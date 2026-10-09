@@ -2,6 +2,70 @@
 
 Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
+## Current State (2026-10-08 — PTZ widget tested on the real camera; preset buttons; stop race fixed)
+
+- [x] **Real-camera test:** pan/tilt/zoom/Home confirmed working by the operator.
+- [x] **Preset buttons:** presets now show as big one-tap buttons; an **Edit** mode adds a
+  button for a slot the camera *already* stores (`save_position=false`, camera untouched),
+  renames inline, and keeps Update view / remove there, out of reach during service.
+  Slot picker now includes slot 0.
+- [x] **Bug (operator, high speed): release sometimes kept the camera moving.** A stop could
+  overtake an in-flight drive (drive does a power inquiry first; requests run on a thread
+  pool), so the drive landed after the stop and ran until the 1.5 s watchdog. Fixed both
+  ends: `ptz.py` drops a drive that started before the latest stop (generation counter
+  under a lock); the widget sends a second stop once any in-flight drive returns.
+  New race cases in `backend/tests/ptz-visca-test.py`. **Needs operator re-test at high speed.**
+- [x] **Stale pages after deploys:** static files had no Cache-Control, so Chromium cached
+  heuristically and the relaunched widget kept the old HTML/JS. Static mount now sends
+  `Cache-Control: no-cache` (ETag revalidation). Dashboard restarted.
+- [x] **DP-1 goes low-res/"zoomed" when the ATEM is off** (operator report). DP-2 is the
+  ATEM's HDMI input; ATEM off removes DP-2, and the old `monitors.xml` (only `.bak` left)
+  stored that 3-screen set as a **1920x1080 mirror with DP-4 primary**. Wrote a new
+  `~/.config/monitors.xml` from `replicability/provision/generate-monitors-xml.py` (all 8
+  subsets incl. DP-1; 4-screen layout identical to live). **Takes effect at next login/reboot;
+  then verify** by powering the ATEM off and checking DP-1 stays 3440x1440. Note: if anything
+  persists a display change via GNOME Settings before that reboot, Mutter rewrites the file
+  from memory and drops these entries -- just re-run the script. Hardware alternative if
+  window shuffling still bothers: an HDMI EDID emulator between DP-2 and the ATEM keeps DP-2
+  "connected" so nothing changes at all.
+- [x] **ATEM unplug/replug left the outputs wrong** (operator test, 19:00). Found: every
+  display reconfiguration (even re-applying an identical layout) makes Mutter move the
+  fullscreen ffplay program window onto DP-1, and moves FreeShow's Primary output to DP-1
+  (760,180); FreeShow also *hides* Primary when DP-2 vanishes and never re-shows it. On
+  replug, capture recovery restarted ffplay while DP-4 was temporarily at x=5360, so it
+  landed wrong too. Result: booth covered by program video, FOH TVs (via ATEM) showing the
+  desktop/FreeShow UI. Recovered by hand (windowmap/move, restart ffmpeg-display).
+- [x] **New `display-layout-guard.service`** (`audio-routing/scripts/display-layout-guard.py`,
+  installed + enabled, `WantedBy=graphical-session.target`, `PartOf=` per convention).
+  Event-driven on Mutter `MonitorsChanged` + 60 s sweep: (1) DP-1 layout as above, applied
+  TEMPORARY; (2) program window not on DP-4 -> restart ffmpeg-display, DP-4 gone -> minimise;
+  (3) FreeShow Primary/Stage hidden or misplaced while their screen is present and the
+  output is `active` in FreeShow's settings -> map + move. Window actions need two sightings
+  3 s apart and are rate-limited. `--check` prints verdicts, changes nothing. Tests:
+  `audio-routing/tests/display-layout-guard-test.py` (25). **Verified live** by re-applying
+  the layout: both displaced windows put back automatically within ~5 s. **Still to verify:**
+  a real ATEM unplug/replug, and that turning an output off in FreeShow sets `active:false`
+  (the guard relies on that to leave a deliberately-off output alone -- unverified).
+- [x] **FreeShow main window was fullscreen on DP-2** after the replug (operator photo: FOH TV
+  showing FreeShow's "New show" dialog). Moved back to DP-1 (120,100 1200x900, un-fullscreened);
+  guard rule 4 added: main window anywhere but DP-1 -> un-fullscreen + put back (29 tests).
+- [x] **`capture-screen.py CONNECTOR out.jpg [--width N]`** (`audio-routing/scripts`, in `~/bin`):
+  one-shot screenshot of a whole monitor via Mutter ScreenCast (works for DP-1; X11 grabs
+  can't see the desktop or Electron windows). Read-only.
+- [ ] **ScreenCast of DP-2/DP-3 returns black since ~19:00** (fresh sessions too; dashboard tiles
+  frozen at 19:00:14), while DP-1 captures fine and FreeShow's own preview shows live slides.
+  Started with the ATEM replug + my temporary DP-2-primary test (Mutter now reports two
+  primaries). Expect it to clear at next login; if not, investigate. Physical DP-2 output not
+  confirmed either way at the time of writing.
+- **Mutter oddity (my test):** after temporarily making DP-2 primary, Mutter keeps reporting
+  DP-2 *and* DP-1 as primary through every later apply (incl. `gdctl set`); the shell behaves
+  as if DP-1 is the only primary. Should clear at next login. The guard deliberately does not
+  require a single primary (it would loop).
+- **Note:** the monitor layout differs from the 2026-10-04 widget notes: DP-1 is
+  3440x1440 at +0+0 (DP-2 +3440, DP-3 +5360, DP-4 +7280). Widget currently placed by
+  hand at ~2985,131 (launched with `--ozone-platform=x11` so it can be moved); placement
+  and autostart still undecided. Check SYSTEM-STATE's display section against this.
+
 ## Current State (2026-10-04 night — PTZ camera control widget built)
 
 - [x] **PTZ control app with named presets** (`dashboard/backend/app/ptz.py`, `static/widget-camera.html`,

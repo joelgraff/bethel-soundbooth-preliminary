@@ -31,7 +31,10 @@ This installs packages, snaps, and notes the unused ollama/webui cleanup.
   the repo had externalised them.)
 - Restore from backup only what is genuinely not in git: `~/.config/pipewire*`,
   `~/.config/soundbooth/*.conf` (real IPs / SRT streamid), `~/patchbay_profile`,
-  `~/.config/monitors.xml`, `~/.config/freeshow`.
+  `~/.config/freeshow`.
+- Display layout: `python3 replicability/provision/generate-monitors-xml.py` writes
+  `~/.config/monitors.xml` (one fixed layout per set of connected screens, so powering the
+  ATEM off doesn't mirror/zoom DP-1). Re-run if a monitor is replaced (serials are in the script).
 - Or use the `backup-configs.sh` / `restore-configs.sh` pair once they are completed.
 - Copy Documents, Ardour (templates + important sessions), FreeShow shows from separate media backup.
 
