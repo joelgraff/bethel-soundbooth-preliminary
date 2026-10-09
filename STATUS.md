@@ -2,6 +2,22 @@
 
 Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
+## Current State (2026-10-09 late — USB swap: ATEM on the Renesas card, PreSonus on the motherboard)
+
+- [x] **PreSonus on the Renesas card failed again on BIOS P10.62** (same xhci `0x11` / "Not enough bandwidth
+  for altsetting 1" on every playback open; bridge restart-looped; link itself fine at 5.0 GT/s x1 — no
+  BIOS/PCIe setting involved). Operator swapped the two devices (idea: the ATEM only needs 1080p MJPEG +
+  stereo, much lighter than the 32SX's 64-ch audio).
+- [x] **New topology (verified 16:21, health 48/0/0):** ATEM on the **Renesas card (bus 5)**, PreSonus
+  **alone on the Matisse controller (bus 3, 09:00.3)**, chipset controller (02:00.0, buses 1/2) free.
+  ATEM enumerated on bus 5 with no bandwidth errors; `ffmpeg-capture` re-attached by itself and the DP-4
+  preview resumed; `presonus-foh-bridge` needed `reset-failed` (the earlier loop had tripped the start
+  limit). The PreSonus now has a controller to itself, so the old shared-bus Audacity hang cannot recur.
+- [ ] **Soak test still to do:** audio actually reaching FOH for a full service (Spotify/FreeShow ->
+  Mixer -> bridge -> board), the ATEM stream for a Sunday stream, and a reboot (ports must keep the same
+  controllers). If the ATEM misbehaves on the Renesas card later, the fallback is ATEM on the chipset
+  controller (02:00.0) — try any other rear/front port until `lsusb -t` shows bus 1/2.
+
 ## Current State (2026-10-09 evening — BIOS P3.90 -> P10.62; Vivaldi keystore fixed for real)
 
 - [x] **BIOS updated to P10.62** by the operator (was P3.90, 2019). After the reboot: health 48 pass /

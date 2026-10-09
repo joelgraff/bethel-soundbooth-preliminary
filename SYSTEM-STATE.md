@@ -3,7 +3,7 @@
 **Living document.** Update this when hardware, routing, displays, or services change.  
 All AI agent sessions should treat this as the source of truth for “how the system works now.”
 
-Last updated: 2026-10-08
+Last updated: 2026-10-09
 
 ---
 
@@ -372,7 +372,7 @@ this had worked for months. Fixed with `PartOf=`; verified by a clean login on t
   rejects it; GPU process loops, outputs go black). `qpwgraph` is no longer started at boot (manual only).
   Health has a `session-guard` check for the login-loop pattern. The PreSonus 32SX must **not** be on the
   Renesas PCIe card — playback fails on it (xhci `0x11` / "Not enough bandwidth"; card firmware is fine,
-  cause unknown); it is on a motherboard port (bus 3, shared with the ATEM). Spotify is the apt
+  cause unknown; re-confirmed on BIOS P10.62, 2026-10-09); it is on a motherboard port. **Current USB layout (2026-10-09):** PreSonus alone on the Matisse controller (09:00.3, bus 3); **ATEM on the Renesas card** (06:00.0, bus 5 — it works there: 1080p MJPEG + stereo is light enough); chipset controller (02:00.0, buses 1/2) free. Never put the PreSonus on bus 5. Spotify is the apt
   `spotify-client` (the snap's AppArmor blocked FreeShow's MPRIS polling).
 
 **Before any future release upgrade:** read the incident doc's "How to diagnose" section, run
