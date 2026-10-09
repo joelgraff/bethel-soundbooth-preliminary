@@ -25,6 +25,8 @@ workspace dash    output DP-1
 workspace primary output DP-2
 workspace stage   output DP-3
 workspace program output DP-4
+workspace web     output DP-1
+workspace term    output DP-1
 workspace booth
 
 # ---- program + FreeShow outputs (X11 class under XWayland, app_id if ever native) ------------
@@ -35,9 +37,10 @@ for_window [app_id="freeshow" title="^Primary$"] move container to workspace pri
 for_window [class="freeshow" title="^Stage$"]    move container to workspace stage, fullscreen enable
 for_window [app_id="freeshow" title="^Stage$"]   move container to workspace stage, fullscreen enable
 
-# ---- layout: one window at a time as TABS across the top (click a tab to switch), and a reserved
-# 940 px strip on the right so the camera + livestream widgets (928 px wide) never cover a window.
-workspace_layout tabbed
+# ---- layout: tiles (arranged by sway-booth-layout.sh), with a reserved 940 px strip on the right so
+# the camera + livestream widgets (928 px wide) never cover a window.
+# tiling; sway-booth-layout.sh arranges DP-1 (`tabbed` would wrap the first window in a tab container)
+workspace_layout default
 # Sway 1.11 applies config-file gaps only to workspaces created later (and ignores `workspace <n>
 # gaps`), so also set it at runtime on every start/reload. Fullscreen windows - Primary, Stage,
 # Program - ignore gaps, so only DP-1's workspaces are affected.
@@ -51,6 +54,8 @@ assign [class="Spotify"]  workspace booth
 # Vivaldi under Wayland ignores --class: the dashboard window's app_id is vivaldi-127.0.0.1__-Default
 # (the page title is the stable handle; widgets are X11 windows with their own class).
 for_window [title="^Soundbooth Control$"] move container to workspace dash
+# The booth web browser (Subsplash/Tailscale/...) is parked on `web` for now.
+assign [app_id="^vivaldi-stable$"] workspace web
 assign [class="SoundboothDashboard"]  workspace dash
 
 # Cockpit widgets: always-on-top, on every workspace, no decorations, fixed spots at the top right
@@ -79,6 +84,7 @@ bindsym $mod+Up    focus up
 bindsym $mod+Down  focus down
 bindsym $mod+Shift+Left  move left
 bindsym $mod+Shift+Right move right
+bindsym $mod+Shift+l exec ~/bin/sway-booth-layout.sh
 bindsym $mod+w layout tabbed
 bindsym $mod+e layout toggle split
 bindsym $mod+Shift+q kill
@@ -103,3 +109,7 @@ exec ~/bin/wait-for-network.sh /usr/bin/spotify
 exec ~/bin/wait-for-network.sh ~/bin/start-booth-browser.sh
 exec ~/bin/start-widget-camera.sh
 exec ~/bin/start-widget-livestream.sh
+# A Claude Code session in a terminal (the project's SessionStart hook loads HANDOFF.md if present).
+exec gnome-terminal --title=Claude -- bash -lc 'cd ~/soundbooth-project && exec claude'
+# Arrange DP-1 into tiles once the apps above have appeared (waits up to 2 min; Super+Shift+L re-runs).
+exec ~/bin/sway-booth-layout.sh

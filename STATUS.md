@@ -33,6 +33,12 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   existing workspaces on 1.11), dashboard rule by title, arrow-key focus/move + Super+W/E. Verified by
   clearing the gap and reloading from the file. Cheat sheet in `docs/sway-booth-plan.md`.
 - [x] Health `session-guard` no longer flags `sway-session.target` (48/0/0).
+- [x] **Tiled booth layout (operator request):** FreeShow 1500 px wide full height | right column
+  1000 px: Claude terminal (700 tall) over Spotify; camera + livestream widgets keep their sizes in the
+  940 px strip. `sway-booth-layout.sh` builds it (login + Super+Shift+L); browser -> `web`, extra
+  terminal -> `term`, dashboard on `dash`. Startup now also opens a Claude Code terminal. Replaced the
+  tabbed layout from earlier tonight. Next idea (operator's): split the web dashboard into individual
+  panels in the free area under the widgets.
 - [ ] Still to look at under Sway: dashboard preview tiles for DP-2/DP-3 (hdmi-preview is the Mutter
   ScreenCast path; grim backend from phase 2 not yet verified live), FreeShow Primary/Stage placement
   was correct, ATEM off/on behaviour, full reboot into Sway via autologin (still GNOME default).

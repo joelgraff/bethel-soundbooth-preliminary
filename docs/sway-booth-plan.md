@@ -191,7 +191,8 @@ video are fullscreen on DP-2/3/4 by rule and need no handling.
 | Keys (Super = the Windows key) | Does |
 |---|---|
 | Super+1 / Super+2 | workspace `booth` / `dash` (the dashboard) |
-| Super+Left / Right | previous / next tab |
+| Super+Left / Right | focus the tile to the left / right |
+| Super+Shift+L | re-arrange DP-1 into the standard tiles (FreeShow large; Claude terminal over Spotify) |
 | Super+Enter | new terminal |
 | Super+F | fullscreen on/off (same again to undo) |
 | Super+Shift+Q | close the focused window |
@@ -206,3 +207,22 @@ Findings from the first live session: Vivaldi under Wayland ignores `--class`, s
 window's app_id is `vivaldi-127.0.0.1__-Default` (rule now matches the page title); Sway 1.11
 ignores `workspace <n> gaps` and applies config `gaps` only to workspaces created later, hence
 the `exec_always swaymsg 'gaps right all set 940'`.
+
+### Tiled booth layout (2026-10-09, `audio-routing/scripts/sway-booth-layout.sh`)
+
+```
+ DP-1 3440 x 1440     |<------------- 2500 px tiled --------------->|<- 940 px strip, floating ->|
+ +--------------------+----------------+--------------+--------------+
+ |      FreeShow      | Claude terminal|  Camera ctl  |  Livestream  |
+ |     1500 x full    |  1000 x 700    |  460 x 760   |  460 x 900   |
+ |                    +----------------+              |              |
+ |                    |    Spotify     |   (free)     |    (free)    |
+ +--------------------+----------------+--------------+--------------+
+```
+Browser -> workspace `web`, extra terminals -> `term`, dashboard -> `dash` (deferred for now).
+Sway cannot express nested layouts in its config, so the script drives `swaymsg`; it runs at login
+after the apps start (waits up to 2 min) and on Super+Shift+L. Tunables: BOOTH_FREESHOW_W,
+BOOTH_TERM_H. Lessons: `workspace_layout tabbed` makes every new window arrive inside a tab
+container (a workspace keeps the layout it was created under, so the script empties and recreates
+`booth`); config files do not allow trailing `# comments`; `gnome-terminal --app-id` needs a D-Bus
+service file (the script recognises the Claude terminal by title instead).
