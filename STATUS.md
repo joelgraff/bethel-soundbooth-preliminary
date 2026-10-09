@@ -2,6 +2,17 @@
 
 Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
+## Current State (2026-10-09 night — Sway phase 2 built and tested headless)
+
+- [x] **`audio-routing/sway/config` + `sway-session.target` + `hdmi-preview-grim.{sh,service}` +
+  `sway-config-test.sh`** (real config run headless: 16/16 pass incl. unplug/re-plug of the DP-2
+  stand-in, nothing shifts, Primary returns fullscreen). GNOME-only units are now
+  `ConditionEnvironment=XDG_CURRENT_DESKTOP=ubuntu:GNOME`; `start-ffmpeg-display.sh` has a Sway
+  branch (no xrandr DP-4 lookup). Installer deploys the config; `--check` in sync; GNOME unaffected.
+- [ ] **Phase 3 (live trial) needs the operator at the booth** — checklist in
+  `docs/sway-booth-plan.md`. Prereq: Claude sessions must not live only in the GNOME terminal
+  (enable `claude-remote.service` or tmux) because logging out of GNOME ends them.
+
 ## Current State (2026-10-09 night — operator completed sudo items; Sway + Tailscale installed)
 
 - [x] Operator did: Sway + tools installed (sway 1.11, swaybg, grim, wayvnc, python3-i3ipc; session

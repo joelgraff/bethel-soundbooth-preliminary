@@ -122,6 +122,7 @@ ENABLE_UNITS=(
     hdmi-preview-dp4.service
     hdmi-preview-livestream.service
     soundbooth-dashboard.service
+    hdmi-preview-grim.service
 )
 # claude-remote.service is installed but NOT enabled by default: it runs an always-on,
 # internet-reachable Claude agent — the operator opts in with
@@ -189,6 +190,9 @@ done
 for f in "${HOME}"/.config/wireplumber/main.lua.d/*.lua; do
     [[ -f "$f" ]] && drift "stale WirePlumber 0.4 Lua rule (ignored by 0.5): ${f/#$HOME/\~} — port or remove it"
 done
+
+echo "== sway config -> ~/.config/sway =="
+install_file "$REPO/audio-routing/sway/config" "$HOME/.config/sway/config" 0644
 
 if (( ENABLE )); then
     echo "== enable =="

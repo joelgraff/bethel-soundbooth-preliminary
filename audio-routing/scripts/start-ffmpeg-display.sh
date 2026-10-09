@@ -37,16 +37,30 @@ TV_DELAY_RELAY_UDP="${FFMPEG_LOCAL_UDP_TV_DELAYED:-udp://127.0.0.1:5010?pkt_size
 TV_DELAY_PID=""
 soundbooth_export_display_env || true
 MON=""
-if ! soundbooth_wait_for_vlc_display_into MON; then
-    echo "ERROR: preferred display not ready" >&2
-    exit 1
-fi
-if ! soundbooth_export_display_env || [[ -z "${XAUTHORITY:-}" || ! -f "${XAUTHORITY}" ]]; then
-    echo "ERROR: XAUTHORITY missing" >&2
-    exit 1
+SWAY_SESSION=0
+case "${XDG_CURRENT_DESKTOP:-}" in *sway*) SWAY_SESSION=1 ;; esac
+if (( SWAY_SESSION )); then
+    # Sway (docs/sway-booth-plan.md): XWayland's xrandr names outputs XWAYLAND0..., so the DP-4
+    # geometry lookup below cannot work, and does not need to: the Sway config has a rule that
+    # moves the "Soundbooth Program" window to the program workspace (DP-4) and fullscreens it.
+    for _ in $(seq 1 60); do
+        [[ -n "${DISPLAY:-}" ]] && xrandr --listmonitors >/dev/null 2>&1 && break
+        sleep 1
+    done
+    echo "Sway session: placement by Sway rule (DP-4 workspace 'program'), skipping the X connector lookup" >&2
+    MON="0 DP-4 1920 1080 0 0"
+else
+    if ! soundbooth_wait_for_vlc_display_into MON; then
+        echo "ERROR: preferred display not ready" >&2
+        exit 1
+    fi
+    if ! soundbooth_export_display_env || [[ -z "${XAUTHORITY:-}" || ! -f "${XAUTHORITY}" ]]; then
+        echo "ERROR: XAUTHORITY missing" >&2
+        exit 1
+    fi
+    export XAUTHORITY
 fi
 export DISPLAY="${DISPLAY:-:0}"
-export XAUTHORITY
 export SDL_VIDEODRIVER=x11
 
 CONN=$(echo "$MON" | awk '{print $2}')

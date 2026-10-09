@@ -1,0 +1,86 @@
+# Soundbooth Sway config — installed to ~/.config/sway/config by install-soundbooth-system.sh.
+# Design + rationale: docs/sway-booth-plan.md. Outputs are fixed by NAME at fixed positions, so
+# an output vanishing (ATEM off -> DP-2 gone) moves nothing else; its workspace is parked and
+# comes back with it. Windows are assigned by rules, never by position scripting.
+
+xwayland enable
+set $mod Mod4
+floating_modifier $mod normal
+default_border none
+default_floating_border none
+focus_follows_mouse no
+mouse_warping none
+font pango:monospace 9
+
+# ---- outputs (positions match the GNOME layout so nothing downstream changes) ----------------
+output DP-1 mode 3440x1440 pos 0 0 scale 1
+output DP-2 mode 1920x1080 pos 3440 0 scale 1
+output DP-3 mode 1920x1080 pos 5360 0 scale 1
+output DP-4 mode 1920x1080 pos 7280 0 scale 1
+output * bg #1b1b1b solid_color
+
+# ---- workspaces <-> outputs ------------------------------------------------------------------
+workspace booth   output DP-1
+workspace dash    output DP-1
+workspace primary output DP-2
+workspace stage   output DP-3
+workspace program output DP-4
+workspace booth
+
+# ---- program + FreeShow outputs (X11 class under XWayland, app_id if ever native) ------------
+for_window [class="ffplay" title="^Soundbooth Program$"]   move container to workspace program, fullscreen enable
+for_window [app_id="ffplay" title="^Soundbooth Program$"]  move container to workspace program, fullscreen enable
+for_window [class="freeshow" title="^Primary$"]  move container to workspace primary, fullscreen enable
+for_window [app_id="freeshow" title="^Primary$"] move container to workspace primary, fullscreen enable
+for_window [class="freeshow" title="^Stage$"]    move container to workspace stage, fullscreen enable
+for_window [app_id="freeshow" title="^Stage$"]   move container to workspace stage, fullscreen enable
+
+# ---- booth monitor (DP-1) ---------------------------------------------------------------------
+assign [class="freeshow" title="^FreeShow$"]  workspace booth
+assign [app_id="freeshow" title="^FreeShow$"] workspace booth
+assign [class="Spotify"]  workspace booth
+assign [app_id="SoundboothDashboard"] workspace dash
+assign [class="SoundboothDashboard"]  workspace dash
+
+# Cockpit widgets: always-on-top, on every workspace, no decorations, fixed spots at the top right
+# of DP-1 (same coordinates the GNOME launchers use: camera 2512,28 460x760; livestream 2980,28 460x900).
+for_window [app_id="SoundboothWidgetCamera"]     floating enable, sticky enable, resize set 460 760, move absolute position 2512 28
+for_window [class="SoundboothWidgetCamera"]      floating enable, sticky enable, resize set 460 760, move absolute position 2512 28
+for_window [app_id="SoundboothWidgetLivestream"] floating enable, sticky enable, resize set 460 900, move absolute position 2980 28
+for_window [class="SoundboothWidgetLivestream"]  floating enable, sticky enable, resize set 460 900, move absolute position 2980 28
+
+# ---- small panel on DP-1 only (clock + workspace names); the widgets sit below its 24 px ------
+bar {
+    output DP-1
+    position top
+    height 24
+    status_command while :; do date '+%a %b %d  %H:%M'; sleep 20; done
+    colors {
+        background #1b1b1b
+    }
+}
+
+# ---- keys: minimal; the booth is mouse-driven --------------------------------------------------
+bindsym $mod+Return exec gnome-terminal
+bindsym $mod+Shift+q kill
+bindsym $mod+Shift+c reload
+bindsym $mod+f fullscreen toggle
+bindsym $mod+Shift+space floating toggle
+bindsym $mod+1 workspace booth
+bindsym $mod+2 workspace dash
+bindsym $mod+Shift+e exec swaynag -t warning -m 'Exit Sway (ends the session)?' -B 'Exit' 'swaymsg exit'
+
+# ---- session plumbing + booth apps -------------------------------------------------------------
+# Hand the session environment to systemd --user, then bring up sway-session.target (which binds
+# graphical-session.target so the dashboard/preview units that are WantedBy it start).
+exec systemctl --user import-environment WAYLAND_DISPLAY DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
+exec systemctl --user start sway-session.target
+
+# Apps start through the same wrappers GNOME's autostart uses. The internet-dependent ones wait.
+exec ~/bin/start-booth-dashboard-view.sh
+exec ~/bin/start-freeshow.sh
+exec ~/bin/wait-for-network.sh /usr/bin/spotify
+exec ~/bin/wait-for-network.sh ~/bin/start-booth-browser.sh
+exec ~/bin/start-widget-camera.sh
+exec ~/bin/start-widget-livestream.sh

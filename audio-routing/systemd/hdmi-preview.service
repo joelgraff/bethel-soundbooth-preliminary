@@ -3,6 +3,8 @@ Description=Dashboard HDMI preview capture (DP-2 FreeShow Primary, DP-3 FreeShow
 Documentation=file:///home/soundbooth/soundbooth-project/dashboard/README.md
 After=graphical-session.target
 PartOf=graphical-session.target
+# GNOME/Mutter only (Sway does placement and previews itself: see hdmi-preview-grim.service).
+ConditionEnvironment=XDG_CURRENT_DESKTOP=ubuntu:GNOME
 # Ceiling so this can't crash-loop forever (e.g. against a Mutter ScreenCast
 # "Session creation inhibited" error) — same convention as ffmpeg-capture.service.
 StartLimitIntervalSec=600

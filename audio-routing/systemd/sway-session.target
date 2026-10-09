@@ -1,0 +1,6 @@
+[Unit]
+Description=Sway compositor session (started by the Sway config; mirrors what gnome-session does)
+Documentation=file:///home/soundbooth/soundbooth-project/docs/sway-booth-plan.md
+BindsTo=graphical-session.target
+Wants=graphical-session-pre.target
+After=graphical-session-pre.target

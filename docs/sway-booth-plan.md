@@ -1,7 +1,7 @@
 # Plan: move the booth desktop from GNOME to Sway
 
-Status: **proposal + headless prototype done (2026-10-08)**. GNOME stays the default until
-the live trial (phase 3) passes. Nothing here has touched the running session.
+Status: **phase 2 built + tested headless (2026-10-09)**; phase 3 (live trial at the booth) is next.
+GNOME stays the default until the trial passes. Nothing here has touched the running GNOME session.
 
 ## Why
 
@@ -140,3 +140,42 @@ sudo apt install sway swaybg grim wayvnc xdg-desktop-portal-wlr python3-i3ipc wl
 sudo tailscale set --operator=soundbooth
 tailscale up            # add --ssh to also enable Tailscale SSH
 ```
+
+## Phase 2 — what was built (2026-10-09)
+
+Everything is in the repo and deployed to `~/bin`, `~/.config/systemd/user`, `~/.config/sway`
+by `install-soundbooth-system.sh`; none of it changes the GNOME session.
+
+| Piece | File | Notes |
+|---|---|---|
+| Sway config | `audio-routing/sway/config` | outputs by name at fixed positions, workspaces `booth`/`dash`/`primary`/`stage`/`program`, window rules for FreeShow Primary/Stage, the program window, dashboard, widgets (floating+sticky at the GNOME coordinates), a 24 px bar on DP-1, session plumbing + app launches (internet apps via `wait-for-network.sh`) |
+| Session target | `audio-routing/systemd/sway-session.target` | started by the config; `BindsTo=graphical-session.target` so dashboard/preview units that are `WantedBy=graphical-session.target` come up |
+| Previews | `audio-routing/scripts/hdmi-preview-grim.sh` + `hdmi-preview-grim.service` | `grim` every 2 s into the same `dp2.jpg`/`dp3.jpg` the dashboard reads; `ConditionEnvironment=XDG_CURRENT_DESKTOP=sway` |
+| GNOME-only units | `hdmi-preview.service`, `display-layout-guard.service` | now `ConditionEnvironment=XDG_CURRENT_DESKTOP=ubuntu:GNOME`, so they stay out of the way under Sway |
+| Program display | `start-ffmpeg-display.sh` | under Sway skips the xrandr DP-4 lookup (XWayland names outputs XWAYLAND0..); the config's rule fullscreens it on DP-4 |
+| Test | `audio-routing/tests/sway-config-test.sh` | runs the **real config** headless with 4 virtual outputs + stand-in windows: placement, unplug/re-plug of the DP-2 stand-in (nothing shifts, window returns fullscreen), preview capture. 16/16 pass |
+
+Verified headless only. Not yet exercised on real hardware: FreeShow's own hide-on-disconnect
+behaviour, ffplay audio sink under Sway's session (PipeWire/WirePlumber are session-independent),
+real monitors/EDIDs, Vivaldi/Spotify on Wayland vs XWayland, `grim` against the real GPU.
+
+## Phase 3 — live trial checklist (operator at the booth)
+
+Before: make sure no Claude session lives only in the GNOME terminal (it dies with the logout) —
+enable `claude-remote.service` (docs/claude-remote-continuity.md) or run agents in `tmux`; write
+`/handoff`. Pick a quiet day; the booth is silent/dark for a minute during the switch.
+
+1. Log out of GNOME; at the login screen pick the gear -> **Sway**; log in (autologin stays on GNOME
+   until phase 4).
+2. Within a minute: DP-1 shows the bar + widgets top-right, FreeShow, Spotify, the browser; the
+   dashboard is on workspace `dash` (Super+2; Super+1 returns).
+3. Put a slide live in FreeShow: Primary on DP-2 TV, Stage on DP-3, **program video on DP-4 with
+   audio on the HDMI TV (not Mixer/FOH)** — check `pactl list sink-inputs | grep -B2 ffplay`.
+4. Spotify audio reaches FOH (Mixer -> bridge -> board).
+5. Power the ATEM off, wait 10 s, on again: DP-1 unchanged; Primary returns fullscreen on DP-2
+   without touching anything. (This is the whole point.)
+6. Dashboard preview tiles for DP-2/DP-3 update; camera presets move the camera; livestream
+   widget shows state (do not press Start).
+7. `~/bin/soundbooth-health.sh` -> no new FAIL. Reboot -> back to GNOME at login = rollback done.
+
+Rollback at any point: log out, choose Ubuntu/GNOME. Nothing about GNOME was changed.

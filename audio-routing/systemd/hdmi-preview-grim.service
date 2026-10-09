@@ -1,0 +1,19 @@
+[Unit]
+Description=Dashboard HDMI preview capture for Sway (grim: DP-2 FreeShow Primary, DP-3 Stage)
+Documentation=file:///home/soundbooth/soundbooth-project/docs/sway-booth-plan.md
+After=graphical-session.target
+PartOf=graphical-session.target
+# Only under Sway; the GNOME session uses hdmi-preview.service (Mutter ScreenCast) instead.
+ConditionEnvironment=XDG_CURRENT_DESKTOP=sway
+StartLimitIntervalSec=600
+StartLimitBurst=30
+
+[Service]
+Type=simple
+Environment=PATH=%h/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/bin/hdmi-preview-grim.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target
