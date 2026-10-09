@@ -2,6 +2,17 @@
 
 Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
+## Current State (2026-10-09 night — operator completed sudo items; Sway + Tailscale installed)
+
+- [x] Operator did: Sway + tools installed (sway 1.11, swaybg, grim, wayvnc, python3-i3ipc; session
+  `sway.desktop` present), Tailscale up (`soundbooth` = 100.86.108.70), apport/autorandr/venv-bak
+  cleanup. Soak test of the USB swap running (operator monitoring).
+- [x] **Camera widget: buttons greyed out after naming presets (operator).** Cause: any single failed
+  status poll flipped the whole page to "unreachable" — the camera goes quiet for a few seconds after
+  a recall / a preset write — and the grid was rebuilt every 3 s poll (can swallow a click). Fix in
+  `widget-camera.js`: controls stay enabled until 3 polls in a row fail, no status poll for 4 s after
+  our own command, grid rebuilt only when what it shows changes. 9 new test cases (all UI tests pass).
+
 ## Current State (2026-10-09 late — USB swap: ATEM on the Renesas card, PreSonus on the motherboard)
 
 - [x] **PreSonus on the Renesas card failed again on BIOS P10.62** (same xhci `0x11` / "Not enough bandwidth

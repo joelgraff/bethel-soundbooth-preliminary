@@ -12,8 +12,9 @@ const src = fs.readFileSync(path.join(__dirname, "../backend/static/js/widget-ca
 let failed = 0;
 const check = (label, cond) => { console.log((cond ? "  ok   - " : "  FAIL - ") + label); if (!cond) failed++; };
 
-async function makeEnv({ failDrive = false } = {}) {
+async function makeEnv({ failDrive = false, statuses = null } = {}) {
   const calls = [];
+  const statusCalls = [];
   const timers = new Map();
   let nextTimer = 1;
   const listeners = {};
@@ -39,7 +40,11 @@ async function makeEnv({ failDrive = false } = {}) {
   const api = {
     ptzMove: async (d, s) => { calls.push(["move", d, s]); if (failDrive && d !== "stop") throw new Error("boom"); return {}; },
     ptzZoom: async (d) => { calls.push(["zoom", d]); if (failDrive && d !== "stop") throw new Error("boom"); return {}; },
-    ptzStatus: async () => ({ reachable: true, power: "on", presets: [] }),
+    ptzStatus: async () => {
+      statusCalls.push(1);
+      if (statuses && statuses.length) return statuses.shift();
+      return { reachable: true, power: "on", presets: [] };
+    },
     ptzHome: async () => ({}),
   };
   const ctx = {
@@ -53,7 +58,7 @@ async function makeEnv({ failDrive = false } = {}) {
   vm.createContext(ctx);
   vm.runInContext(src.replace("const HOLD_RESEND_MS", "var HOLD_RESEND_MS"), ctx);
   for (let i = 0; i < 4; i++) await new Promise((r) => setImmediate(r)); // let init() finish
-  return { ctx, calls, timers, listeners, mkEl, held, base: timers.size };
+  return { ctx, calls, statusCalls, timers, listeners, mkEl, held, base: timers.size };
 }
 
 const tick = () => new Promise((r) => setImmediate(r));
@@ -122,6 +127,43 @@ const tickAll = (timers) => timers.forEach((t) => t.f());
   html = e.ctx.document.getElementById("ptz-presets").innerHTML;
   check("edit mode: 9 name boxes", (html.match(/class="ptz-rename"/g) || []).length === 9);
   check("edit mode: named slot prefilled", /data-slot="2" maxlength="40"\s+value="Pulpit"/.test(html));
+
+  // status polls: one bad poll must not disable the controls; several in a row must
+  const BAD = { reachable: false, power: "unknown", error: "camera did not answer in time" };
+  const GOOD = { reachable: true, power: "on", presets: [] };
+  const st = (env) => vm.runInContext("ptzState.reachable", env.ctx);
+  const seq = [];
+  e = await makeEnv({ statuses: seq });           // init() already consumed its own poll
+  seq.push(GOOD, BAD, GOOD, BAD, BAD, BAD);
+  vm.runInContext("ptzState = { reachable: false, power: 'unknown', presets: [] }; failStreak = 0; hasGoodState = false; lastCommandAt = 0;", e.ctx);
+  await e.ctx.refreshStatus();
+  check("first good poll -> reachable", st(e) === true);
+  await e.ctx.refreshStatus();
+  check("one failed poll keeps controls enabled", st(e) === true);
+  await e.ctx.refreshStatus();
+  await e.ctx.refreshStatus(); await e.ctx.refreshStatus();
+  check("two failures in a row still enabled", st(e) === true);
+  await e.ctx.refreshStatus();
+  check("three failures in a row -> unreachable", st(e) === false);
+
+  e = await makeEnv();
+  const before = e.statusCalls.length;
+  vm.runInContext("noteCommand()", e.ctx);
+  await e.ctx.refreshStatus();
+  check("no status poll right after a command (camera busy)",
+        e.statusCalls.length === before);
+
+  // the preset grid is not rebuilt on every poll
+  e = await makeEnv();
+  vm.runInContext("ptzState = { reachable: true, power: 'on', presets: [{name:'Pulpit',slot:2}] }; lastGridSig = '';", e.ctx);
+  e.ctx.renderPresets();
+  const el = e.ctx.document.getElementById("ptz-presets");
+  el.innerHTML = el.innerHTML + "<!--marker-->";
+  e.ctx.renderPresets();
+  check("unchanged grid is left alone (no rebuild)", el.innerHTML.includes("<!--marker-->"));
+  vm.runInContext("ptzState.presets = [{name:'Choir',slot:2}]", e.ctx);
+  e.ctx.renderPresets();
+  check("a rename rebuilds the grid", !el.innerHTML.includes("<!--marker-->") && el.innerHTML.includes("Choir"));
 
   console.log(failed ? `\n=== ${failed} failed ===` : "\n=== all passed ===");
   process.exit(failed ? 1 : 0);

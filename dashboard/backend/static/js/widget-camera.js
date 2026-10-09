@@ -46,12 +46,37 @@ function renderStatus() {
   setControlsEnabled(s.reachable && s.power === "on");
 }
 
+// The camera answers one VISCA connection at a time and goes quiet for a few seconds while it
+// moves or writes a preset, so a single failed poll is NOT "camera unreachable". Don't disable
+// the controls (and don't poll over a command) until it has failed several polls in a row.
+const UNREACHABLE_AFTER_FAILS = 3;     // x STATUS_POLL_MS ~ 9 s
+const QUIET_AFTER_COMMAND_MS = 4000;
+let failStreak = 0;
+let lastCommandAt = 0;
+let hasGoodState = false;
+function noteCommand() { lastCommandAt = Date.now(); }
+
 async function refreshStatus() {
   if (holdTimer) return; // don't compete with an active move
+  if (Date.now() - lastCommandAt < QUIET_AFTER_COMMAND_MS) return; // camera is busy with our command
+  let next;
   try {
-    ptzState = await api.ptzStatus();
+    next = await api.ptzStatus();
   } catch (err) {
-    ptzState = { reachable: false, power: "unknown", presets: ptzState.presets, error: err.message };
+    next = { reachable: false, power: "unknown", presets: ptzState.presets, error: err.message };
+  }
+  const ok = next.reachable && next.power && next.power !== "unknown";
+  if (ok) {
+    failStreak = 0;
+    hasGoodState = true;
+    ptzState = next;
+  } else {
+    failStreak++;
+    if (!hasGoodState || failStreak >= UNREACHABLE_AFTER_FAILS) {
+      ptzState = { ...next, presets: next.presets || ptzState.presets };
+    } else if (next.presets) {
+      ptzState = { ...ptzState, presets: next.presets }; // keep controls enabled; presets are local data
+    }
   }
   renderStatus();
   renderPresets();
@@ -62,6 +87,7 @@ async function refreshStatus() {
 async function sendDrive(kind, dir) {
   if (holdBusy) return; // one request in flight; the next tick will catch up
   holdBusy = true;
+  noteCommand();
   try {
     driveInflight = kind === "zoom" ? api.ptzZoom(dir, 3) : api.ptzMove(dir, speedValue());
     await driveInflight;
@@ -128,11 +154,19 @@ function presetName(slot) {
   return p ? p.name : null;
 }
 
+let lastGridSig = "";
+
 function renderPresets() {
   // The 3 s status poll re-renders; don't wipe a name the operator is typing.
   if (editMode && document.activeElement && document.activeElement.classList
       && document.activeElement.classList.contains("ptz-rename")) return;
   const root = document.getElementById("ptz-presets");
+  const enabled = ptzState.reachable && ptzState.power === "on";
+  const sig = JSON.stringify([editMode, enabled, GRID_SLOTS.map((n) => presetName(n))]);
+  if (sig === lastGridSig && root.innerHTML) {
+    return; // nothing the grid shows has changed: leave the buttons alone
+  }
+  lastGridSig = sig;
   if (!editMode) {
     root.innerHTML = `<div class="ptz-preset-grid">${GRID_SLOTS.map((slot) => {
       const name = presetName(slot);
@@ -181,6 +215,7 @@ async function renamePreset(slot, rawName) {
 }
 
 async function recallPreset(slot) {
+  noteCommand();
   try {
     await api.ptzRecall(slot);
   } catch (err) {
@@ -204,6 +239,7 @@ async function updatePreset(slot) {
   const name = presetName(slot);
   const label = name ? `“${name}” (preset ${slot})` : `preset ${slot}`;
   if (!(await confirmSave(slot, label))) return;
+  noteCommand();
   try {
     const res = await api.ptzSavePreset(name || `Preset ${slot}`, slot, true, true);
     if (!name) await api.ptzDeletePreset(slot);  // keep it unnamed: the save needed a name
@@ -227,6 +263,7 @@ async function updatePreset(slot) {
   document.querySelectorAll("#ptz-pad [data-dir]").forEach((b) => wireHoldButton(b, "move", b.dataset.dir));
   document.querySelectorAll(".ptz-zoom [data-zoom]").forEach((b) => wireHoldButton(b, "zoom", b.dataset.zoom));
   document.getElementById("ptz-home").onclick = async () => {
+    noteCommand();
     try { await api.ptzHome(); } catch (err) { showToast(`Camera: ${err.message}`); }
   };
   document.getElementById("ptz-edit-toggle").onclick = () => setEditMode(!editMode);
