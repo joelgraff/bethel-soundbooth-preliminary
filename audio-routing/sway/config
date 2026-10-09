@@ -108,9 +108,9 @@ bindsym $mod+Shift+e exec swaynag -t warning -m 'Exit Sway (ends the session)?' 
 # ---- session plumbing + booth apps -------------------------------------------------------------
 # Hand the session environment to systemd --user, then bring up sway-session.target (which binds
 # graphical-session.target so the dashboard/preview units that are WantedBy it start).
-exec systemctl --user import-environment WAYLAND_DISPLAY DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
-exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
-exec systemctl --user start sway-session.target
+# ...and stop it again (and drop the Sway environment) when Sway exits, so a GNOME login afterwards
+# does not find graphical-session.target already active (sway-session-run.sh explains).
+exec ~/bin/sway-session-run.sh
 
 # Apps start through the same wrappers GNOME's autostart uses. The internet-dependent ones wait.
 exec ~/bin/start-booth-dashboard-view.sh

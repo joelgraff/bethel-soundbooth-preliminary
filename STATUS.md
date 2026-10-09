@@ -24,6 +24,20 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   `widget-camera.js`: controls stay enabled until 3 polls in a row fail, no status poll for 4 s after
   our own command, grid rebuilt only when what it shows changes. 9 new test cases (all UI tests pass).
 
+## Current State (2026-10-09 18:35 — is GNOME still intact? yes, plus one login-loop risk fixed)
+
+- [x] Checked the GNOME path after the Sway work: GNOME exports `XDG_CURRENT_DESKTOP=ubuntu:GNOME`
+  (confirmed from today's GNOME boots), exactly what `hdmi-preview` / `display-layout-guard` require;
+  `start-ffmpeg-display.sh` only takes its Sway branch on `*sway*`; GNOME autostart entries unchanged
+  (camera + livestream widgets; the new panels are Sway-only); installer `--check` in sync.
+- [x] **Fixed a real risk:** Sway started `sway-session.target` (binds `graphical-session.target`) and
+  nothing stopped it on exit. With lingering, logging out of Sway and into GNOME *without a reboot*
+  would have hit the 2026-10-04 "graphical session already running" login loop. New
+  `sway-session-run.sh` (Sway `exec`) imports the env, starts the target, waits for Sway's `shutdown`
+  IPC event, then stops the target and unsets the Sway env. Tested on a throwaway headless Sway with
+  a test target (active while running, inactive after exit). A one-off watcher was attached to the
+  current live session too (it was started before the fix).
+
 ## Current State (2026-10-09 18:20 — Sway previews working; dashboard split into panels)
 
 - [x] **Sway preview tiles:** `hdmi-preview-grim.service` had never started (condition expected

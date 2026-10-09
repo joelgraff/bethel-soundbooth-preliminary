@@ -375,6 +375,12 @@ this had worked for months. Fixed with `PartOf=`; verified by a clean login on t
   cause unknown; re-confirmed on BIOS P10.62, 2026-10-09); it is on a motherboard port. **Current USB layout (2026-10-09):** PreSonus alone on the Matisse controller (09:00.3, bus 3); **ATEM on the Renesas card** (06:00.0, bus 5 — it works there: 1080p MJPEG + stereo is light enough); chipset controller (02:00.0, buses 1/2) free. Never put the PreSonus on bus 5. Spotify is the apt
   `spotify-client` (the snap's AppArmor blocked FreeShow's MPRIS polling).
 
+**Two desktop sessions (2026-10-09):** GNOME (default login, `XDG_CURRENT_DESKTOP=ubuntu:GNOME`) and
+Sway (`sway:wlroots`; config `audio-routing/sway/config`, plan `docs/sway-booth-plan.md`). Session-specific
+units use `ConditionEnvironment=XDG_CURRENT_DESKTOP=<exact value>`. Sway brackets itself with
+`sway-session-run.sh`, which stops `sway-session.target` (and so `graphical-session.target`) when Sway
+exits — required because the user manager lingers; otherwise a later GNOME login hits the login loop.
+
 **Before any future release upgrade:** read the incident doc's "How to diagnose" section, run
 `~/bin/soundbooth-health.sh` before and after, and expect the user manager to start units
 before the session exists — nothing may activate `graphical-session.target` itself.
