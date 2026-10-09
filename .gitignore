@@ -6,3 +6,6 @@ replicability/backups/pre-restore-*/
 __pycache__/
 *.pyc
 ignore/*
+
+# Claude Code per-machine settings
+.claude/settings.local.json

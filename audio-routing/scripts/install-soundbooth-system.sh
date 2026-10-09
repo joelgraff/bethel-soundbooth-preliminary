@@ -123,6 +123,9 @@ ENABLE_UNITS=(
     hdmi-preview-livestream.service
     soundbooth-dashboard.service
 )
+# claude-remote.service is installed but NOT enabled by default: it runs an always-on,
+# internet-reachable Claude agent — the operator opts in with
+# `systemctl --user enable --now claude-remote` (docs/claude-remote-continuity.md).
 
 # Units that must exist but must NOT be enabled. Each has a reason; the check
 # below is a real assertion, because getting these wrong is silently expensive.

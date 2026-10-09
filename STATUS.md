@@ -2,6 +2,31 @@
 
 Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
+## Current State (2026-10-08 night — reboot-proof Claude sessions: built, awaiting opt-in)
+
+- [x] `/handoff` command + SessionStart hook (`.claude/settings.json`, `.claude/hooks/handoff-context.sh`):
+  a `HANDOFF.md` left by the previous session is injected into the next one, which archives it.
+  Pipe-tested (silent without the file; valid JSON with it); fires from the next session start.
+- [ ] `claude-remote.service` + `claude-remote-session.sh` (remote-control server in tmux, boot via
+  lingering, survives logouts): **installed but disabled** — auto mode blocked starting an always-on
+  auto-permission agent without operator sign-off. Needs `--spawn same-dir` (first-run prompt) and
+  `systemctl --user enable --now claude-remote`. See `docs/claude-remote-continuity.md`.
+
+## Current State (2026-10-08 night — Sway migration planned; headless prototype)
+
+- [x] **Plan: `docs/sway-booth-plan.md`** — replace GNOME with Sway for declarative output/
+  window placement (operator: volunteers don't care about the desktop). **Headless prototype
+  passed** (Sway 1.11 unpacked to scratch, 4 virtual outputs): rules put Primary/Stage/Program
+  fullscreen on their outputs; unplugging the DP-2 stand-in moved **nothing** else and hid the
+  `primary` workspace; on replug it returned fullscreen automatically; `grim` per-output
+  capture ~0.24 s. Untested: XWayland apps (FreeShow/ffplay), real hotplug.
+- [ ] **Phase 0 needs the operator (sudo):** `apt install sway swaybg grim wayvnc
+  xdg-desktop-portal-wlr python3-i3ipc wl-clipboard gir1.2-gtk4layershell-1.0`; Tailscale is
+  installed but **logged out** (`NeedsLogin`) — `sudo tailscale set --operator=soundbooth` then
+  `tailscale up`. sshd is up on the LAN (:22, password auth; `authorized_keys` empty).
+- Note: this Claude session runs inside gnome-terminal — a GNOME logout (to try Sway) kills it.
+  Run agents in tmux before the live trial.
+
 ## Current State (2026-10-08 late — housekeeping, widgets autostart, CMP manual, SYSTEM-STATE pass)
 
 - [x] **Livestream + camera widgets autostart** (`audio-routing/autostart/soundbooth-widget-*.desktop`,

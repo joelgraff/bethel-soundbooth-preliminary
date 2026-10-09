@@ -1,0 +1,20 @@
+[Unit]
+Description=Claude Code Remote Control server for ~/soundbooth-project (in tmux; survives GUI logouts)
+Documentation=file:///home/soundbooth/soundbooth-project/docs/claude-remote-continuity.md
+# Not tied to graphical-session.target on purpose: it must keep running across GNOME/Sway
+# logouts and start at boot via lingering, before any login.
+StartLimitIntervalSec=600
+StartLimitBurst=10
+
+[Service]
+Type=forking
+Environment=PATH=%h/.local/bin:%h/bin:/usr/local/bin:/usr/bin:/bin
+# Dedicated tmux socket (-L claude) so it never collides with an interactive tmux.
+ExecStart=/usr/bin/tmux -L claude new-session -d -s claude -x 200 -y 50 -c %h/soundbooth-project %h/bin/claude-remote-session.sh
+ExecStop=/usr/bin/tmux -L claude kill-session -t claude
+# The tmux server exits when the claude process ends; bring it back.
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=default.target
