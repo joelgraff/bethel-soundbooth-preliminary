@@ -46,10 +46,14 @@ fi
 
 echo "Dashboard view -> ${BASE_URL} (app mode, workspace 2 via Shell extension)"
 
+    # No --password-store=basic here: this profile's os_crypt key is bound to the desktop
+    # secret portal (Local State os_crypt={"portal":...}, key "com.vivaldi.Vivaldi" in the login
+    # keyring). Forcing the basic store makes Vivaldi's keystore check fail every launch
+    # ("Encrypted keystore changed ... profile unusable" + a profile picker). The login keyring
+    # has an empty password (2026-10-09), so the portal answers silently at autologin.
 exec "$BROWSER" \
     --app="${DASHBOARD_URL}" \
     --user-data-dir="${PROFILE_DIR}" \
     --class=SoundboothDashboard \
     --window-size=1400,1000 \
-    --password-store=basic \
     "$@"

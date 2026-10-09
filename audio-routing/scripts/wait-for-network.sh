@@ -32,15 +32,17 @@ online() {
     curl -s -o /dev/null -m 4 https://claude.ai 2>/dev/null
 }
 
-start=$(date +%s)
+# $SECONDS (monotonic): the wall clock can step at boot when NTP corrects a wrong RTC
+# (2026-10-09, after a BIOS update the RTC was ~5 min behind and the logged wait read 334 s).
+SECONDS=0
 until online; do
-    if (( $(date +%s) - start >= TIMEOUT )); then
+    if (( SECONDS >= TIMEOUT )); then
         echo "wait-for-network: still offline after ${TIMEOUT}s; starting $1 anyway" >&2
         break
     fi
     sleep 2
 done
-waited=$(( $(date +%s) - start ))
+waited=$SECONDS
 (( DELAY > 0 )) && sleep "$DELAY"
 echo "wait-for-network: online after ${waited}s (+${DELAY}s delay); starting $*" >&2
 exec "$@"

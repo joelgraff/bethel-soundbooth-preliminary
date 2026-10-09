@@ -2,6 +2,27 @@
 
 Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
+## Current State (2026-10-09 evening — BIOS P3.90 -> P10.62; Vivaldi keystore fixed for real)
+
+- [x] **BIOS updated to P10.62** by the operator (was P3.90, 2019). After the reboot: health 48 pass /
+  0 warn / 0 fail; PreSonus + ATEM present on USB. **Not yet checked (BIOS may have reset them):**
+  auto power-on after power loss, boot order, memory speed, the Renesas card's PCIe settings. The RTC
+  came up ~5 min behind and NTP stepped it at boot (journal timestamps jump) — probably the flash
+  resetting CMOS; re-check the BIOS clock/timezone setting (RTC is UTC, Linux-side is fine).
+- [x] **Real cause of "Vivaldi asks for a profile" + dashboard/browser failing the key check:** the two
+  older profiles (main, dashboard) have `os_crypt: portal` in Local State = their key lives in the
+  desktop secret portal (keyring item `com.vivaldi.Vivaldi`). `--password-store=basic` (which reached
+  the live scripts only when I installed from the repo on Oct 8) makes Vivaldi use a different key, so
+  its own keystore check says "changed ... profile unusable" and offers a profile picker — it was
+  *not* the keyring lock. Fix: flag removed from `start-booth-browser.sh` and
+  `start-booth-dashboard-view.sh` (widget profiles are new and keep it). Verified: relaunch shows no
+  keystore errors; main browser restored its tabs. The blank keyring password is still right (no
+  prompts at autologin).
+- [x] The "internal error" dialog = apport report of the previous **shutdown** (FreeShow/Vivaldi/Spotify
+  SIGTRAP when GDM tears the session down, report dated e.g. 16:02:03 = reboot). Harmless; dismiss with
+  "Ignore future problems of this type" or root: `enabled=0` in /etc/default/apport.
+- [x] `wait-for-network.sh` now uses `$SECONDS` (the 334 s it logged was a clock step, not a wait).
+
 ## Current State (2026-10-09 — first boot after the widgets/guard work; keyring + network ordering)
 
 - [x] **Boot looked right:** after reboot with the ATEM already on, widgets, FreeShow outputs,

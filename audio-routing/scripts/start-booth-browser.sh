@@ -70,8 +70,12 @@ echo "Browser → ${BOOTH_CONNECTOR} target ${POS_X},${POS_Y} size ${WIN_W}x${WI
     done
 ) &
 
+    # No --password-store=basic here: this profile's os_crypt key is bound to the desktop
+    # secret portal (Local State os_crypt={"portal":...}, key "com.vivaldi.Vivaldi" in the login
+    # keyring). Forcing the basic store makes Vivaldi's keystore check fail every launch
+    # ("Encrypted keystore changed ... profile unusable" + a profile picker). The login keyring
+    # has an empty password (2026-10-09), so the portal answers silently at autologin.
 exec "$BROWSER" \
     --window-position="${POS_X},${POS_Y}" \
     --window-size="${WIN_W},${WIN_H}" \
-    --password-store=basic \
     "$@"
