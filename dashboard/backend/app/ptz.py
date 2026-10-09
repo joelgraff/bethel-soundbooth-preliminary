@@ -42,6 +42,9 @@ PAN_SPEED_MAX = 0x18
 TILT_SPEED_MAX = 0x14
 ZOOM_SPEED_MAX = 7
 MAX_SLOT = 254
+# The widget always shows a 3x3 grid for these camera slots (the presets already
+# stored on the camera / numbered 1-9 in CMP); they recall with or without a name.
+GRID_SLOTS = range(1, 10)
 NAME_MAX_LEN = 40
 
 _PAN = {"left": 0x01, "right": 0x02, "none": 0x03}
@@ -304,8 +307,8 @@ def _write_presets(presets: list[dict]) -> None:
 
 def recall_preset(slot: int) -> dict:
     _check_slot(slot)
-    if not any(p["slot"] == slot for p in load_presets()):
-        raise PtzError(f"slot {slot} has no name in this app; add it first")
+    if slot not in GRID_SLOTS and not any(p["slot"] == slot for p in load_presets()):
+        raise PtzError(f"slot {slot} is not in the preset grid and has no name in this app")
     _require_on()
     _visca(bytes([0x81, 0x01, 0x04, 0x3F, 0x02, slot, 0xFF]))
     return {"ok": True, "slot": slot}

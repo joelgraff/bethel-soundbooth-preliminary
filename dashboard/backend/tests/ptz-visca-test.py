@@ -138,7 +138,9 @@ check("home frame", cam.commands()[-1] == bytes([0x81, 1, 6, 4, 0xFF]))
 
 # --- presets
 check("no presets initially", ptz.load_presets() == [])
-raises("recall of unnamed slot refused", ptz.PtzError, ptz.recall_preset, 3)
+raises("recall of an unnamed slot outside the 1-9 grid refused", ptz.PtzError, ptz.recall_preset, 20)
+ptz.recall_preset(4)
+check("unnamed grid slot (1-9) recalls", cam.commands()[-1] == bytes([0x81, 1, 4, 0x3F, 0x02, 4, 0xFF]))
 ptz.save_preset("Pulpit", 3, save_position=True)
 check("save sends set-preset frame", cam.commands()[-1] == bytes([0x81, 1, 4, 0x3F, 0x01, 3, 0xFF]))
 ptz.save_preset("Choir", 1, save_position=False)

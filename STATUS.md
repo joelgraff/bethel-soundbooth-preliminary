@@ -5,7 +5,16 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
 ## Current State (2026-10-08 — PTZ widget tested on the real camera; preset buttons; stop race fixed)
 
 - [x] **Real-camera test:** pan/tilt/zoom/Home confirmed working by the operator.
-- [x] **Preset buttons:** presets now show as big one-tap buttons; an **Edit** mode adds a
+- [x] **Preset grid (operator request, 19:50):** the widget always shows **9 buttons, 3x3, for
+  camera slots 1-9** -- the presets already stored on the camera; nothing to re-save. Unnamed
+  = "Preset N" and still recalls (backend now allows recall of slots 1-9 without a name;
+  other unnamed slots still refused). "Edit names": a name box per tile (Enter saves; empty =
+  back to "Preset N"; never touches the camera) + a confirmed "Save view" per tile.
+  **Verified slot mapping on the real camera:** VISCA recall 1/2/3 gave three distinct stored
+  positions, and the camera's parked position equals preset 1 -> camera presets 1-9 = slots 1-9.
+  Tests: grid cases added to `ptz-widget-ui-test.js` (19) and `ptz-visca-test.py`.
+  Not yet seen on screen (operator was using the desktop remotely on the other workspace).
+- [x] **Preset buttons (superseded by the grid above):** presets now show as big one-tap buttons; an **Edit** mode adds a
   button for a slot the camera *already* stores (`save_position=false`, camera untouched),
   renames inline, and keeps Update view / remove there, out of reach during service.
   Slot picker now includes slot 0.
@@ -57,6 +66,14 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   Started with the ATEM replug + my temporary DP-2-primary test (Mutter now reports two
   primaries). Expect it to clear at next login; if not, investigate. Physical DP-2 output not
   confirmed either way at the time of writing.
+- [x] **Real ATEM shutdown observed (20:06:24):** DP-2 dropped; DP-1 stayed 3440x1440,
+  primary, 0,0 (screenshot confirmed, nothing zoomed); DP-3/DP-4 shifted left to 3440/5360;
+  guard moved FreeShow Stage onto DP-3's new position within 3 s; FreeShow hid Primary (expected);
+  ffmpeg-capture lost the ATEM and ffmpeg-display restarted aimed at DP-4's new spot, with no
+  window until video returns. Mutter now reports only DP-1 as primary (the oddity below cleared).
+  **Still unobserved: the ATEM coming back** -- expect DP-4 to move back to 7280 and the guard
+  to restart ffplay onto it and re-show FreeShow Primary on DP-2. Check
+  `journalctl --user -u display-layout-guard` after the next power-on.
 - **Mutter oddity (my test):** after temporarily making DP-2 primary, Mutter keeps reporting
   DP-2 *and* DP-1 as primary through every later apply (incl. `gdctl set`); the shell behaves
   as if DP-1 is the only primary. Should clear at next login. The guard deliberately does not

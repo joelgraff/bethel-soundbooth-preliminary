@@ -108,6 +108,21 @@ const tickAll = (timers) => timers.forEach((t) => t.f());
   check("init registers window blur handler", typeof e.listeners["win:blur"] === "function");
   check("init registers visibilitychange handler", typeof e.listeners["doc:visibilitychange"] === "function");
 
+  // preset grid: always 9 buttons for camera slots 1-9, named or "Preset N"
+  e = await makeEnv();
+  vm.runInContext('ptzState.presets = [{ name: "Pulpit", slot: 2 }, { name: "Choir", slot: 9 }, { name: "Extra", slot: 20 }]', e.ctx);
+  e.ctx.renderPresets();
+  let html = e.ctx.document.getElementById("ptz-presets").innerHTML;
+  const slots = [...html.matchAll(/class="btn btn-ghost ptz-recall[^"]*" data-slot="(\d+)"/g)].map((m) => +m[1]);
+  check("grid shows exactly slots 1-9 in order", JSON.stringify(slots) === "[1,2,3,4,5,6,7,8,9]");
+  check("named slot shows its name", /data-slot="2">Pulpit/.test(html));
+  check("unnamed slot shows Preset N", /data-slot="5">Preset 5</.test(html));
+  check("slot outside the grid is not shown", !html.includes("Extra"));
+  e.ctx.setEditMode(true);
+  html = e.ctx.document.getElementById("ptz-presets").innerHTML;
+  check("edit mode: 9 name boxes", (html.match(/class="ptz-rename"/g) || []).length === 9);
+  check("edit mode: named slot prefilled", /data-slot="2" maxlength="40"\s+value="Pulpit"/.test(html));
+
   console.log(failed ? `\n=== ${failed} failed ===` : "\n=== all passed ===");
   process.exit(failed ? 1 : 0);
 })();
