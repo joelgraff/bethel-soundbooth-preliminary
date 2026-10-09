@@ -82,6 +82,9 @@ do_restart() {
         return
     fi
     log "restarting presonus-foh-bridge (${reason}) [hour count $((n + 1))/${MAX_HOUR}]"
+    # After the board has been off for a while the bridge has usually hit systemd's start limit
+    # ("Start request repeated too quickly"), and a plain restart is refused until it is cleared.
+    systemctl --user reset-failed presonus-foh-bridge.service 2>/dev/null || true
     if systemctl --user restart presonus-foh-bridge.service; then
         LAST_RESTART=$now
         record_restart "$RESTART_LOG"
@@ -193,8 +196,10 @@ while true; do
 
     CARD=$(card_num)
     if [[ -z "$CARD" ]]; then
-        # Board not enumerated at all — genuinely down, not just degraded.
-        STATE="bad"
+        # Board not enumerated at all. Almost always it is simply switched off (end of service,
+        # 2026-10-09): restarting the bridge or resetting USB into an absent device does nothing
+        # and burns the hourly caps. Wait for it instead; it is handled when it comes back.
+        STATE="absent"
         REASON="card not present"
     else
         AMIXER_OK=false
@@ -275,6 +280,17 @@ while true; do
         BAD_STREAK=0
     fi
 
+    if [[ "$STATE" == "absent" ]]; then
+        [[ "$LAST_STATE" != "absent" ]] && log "PreSonus not on USB (board off?) — waiting for it to come back"
+        LAST_STATE="absent"
+        continue
+    fi
+    # Board present and healthy but the bridge is down (typically: the board was off long enough
+    # for the bridge to hit its start limit). Without this, FOH stayed silent after power-on.
+    if [[ "$STATE" == "ok" ]] && ! systemctl --user is-active --quiet presonus-foh-bridge.service; then
+        do_restart "board present but bridge not running"
+    fi
+
     if [[ "$STATE" == "bad" && "$LAST_STATE" == "ok" ]]; then
         log "ALERT: PreSonus 32SX unhealthy ($REASON)"
         do_restart "$REASON"
@@ -289,7 +305,7 @@ while true; do
             do_usb_reset "$REASON (bad for ${BAD_STREAK} consecutive polls)"
         fi
     fi
-    if [[ "$STATE" == "ok" && "$LAST_STATE" == "bad" ]]; then
+    if [[ "$STATE" == "ok" && "$LAST_STATE" != "ok" ]]; then
         log "RECOVERED"
     fi
     LAST_STATE="$STATE"

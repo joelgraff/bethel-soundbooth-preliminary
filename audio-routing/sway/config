@@ -111,5 +111,7 @@ exec ~/bin/start-widget-camera.sh
 exec ~/bin/start-widget-livestream.sh
 # A Claude Code session in a terminal (the project's SessionStart hook loads HANDOFF.md if present).
 exec gnome-terminal --title=Claude -- bash -lc 'cd ~/soundbooth-project && exec claude'
+# Keep the floating widgets on DP-1 when outputs come and go (ATEM off/on removes DP-2).
+exec ~/bin/sway-booth-guard.py
 # Arrange DP-1 into tiles once the apps above have appeared (waits up to 2 min; Super+Shift+L re-runs).
 exec ~/bin/sway-booth-layout.sh

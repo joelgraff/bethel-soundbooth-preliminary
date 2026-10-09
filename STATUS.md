@@ -24,6 +24,24 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   `widget-camera.js`: controls stay enabled until 3 polls in a row fail, no status poll for 4 s after
   our own command, grid rebuilt only when what it shows changes. 9 new test cases (all UI tests pass).
 
+## Current State (2026-10-09 18:05 — operator remote; first ATEM off/on under Sway)
+
+- [x] **ATEM off/on under Sway (operator, ~17:21):** DP-1 unaffected (as designed: outputs keep fixed
+  positions, the `primary` workspace parks hidden on DP-4 and the FreeShow Primary window stayed mapped
+  — under GNOME FreeShow hid it). **Bug: both floating widgets were thrown off-screen** (x~9600/11300).
+  Fixed by `sway-booth-guard.py` (i3ipc; on output changes / widget window events, settles 2 s and
+  moves the widgets back to 2512,28 / 2980,28; single instance via a lock; `--once` for a manual fix).
+  Started from the Sway config. Verified: a widget moved to 9000,500 by hand went back.
+- [x] **Board + ATEM switched off at 17:21:45** (operator confirmed). `presonus-usb-watch` treated "card
+  not present" as unhealthy: it kept restarting the bridge (and could escalate to a USB reset) into an
+  absent device, and when the board came back it logged RECOVERED without noticing the bridge was down
+  at its start limit — FOH would have stayed silent after power-on. Now: absent = wait quietly; present
+  + bridge not running -> `reset-failed` + restart (debounced, hourly cap). Installed; it logs
+  "PreSonus not on USB (board off?) — waiting". **Verify when the board is powered on** that the bridge
+  comes back on its own (`journalctl --user -u presonus-usb-watch`).
+- [ ] Not verifiable remotely: DP-2/DP-3/DP-4 content after the ATEM returns (screenshots via `grim -o
+  DP-n` work under Sway and can be sent).
+
 ## Current State (2026-10-09 night — first live Sway session: layout fixed)
 
 - [x] Operator logged into the Sway session (config from phase 2). Found: six apps tiled side by side
