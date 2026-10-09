@@ -15,6 +15,7 @@ let ptzState = { reachable: false, power: "unknown", presets: [] };
 let holdTimer = null;
 let holdKind = null;
 let holdBusy = false;
+let driveInflight = null; // promise of the drive request currently on the wire
 
 function speedValue() {
   return parseInt(document.getElementById("ptz-speed").value, 10) || 8;
@@ -63,13 +64,14 @@ async function sendDrive(kind, dir) {
   if (holdBusy) return; // one request in flight; the next tick will catch up
   holdBusy = true;
   try {
-    if (kind === "zoom") await api.ptzZoom(dir, 3);
-    else await api.ptzMove(dir, speedValue());
+    driveInflight = kind === "zoom" ? api.ptzZoom(dir, 3) : api.ptzMove(dir, speedValue());
+    await driveInflight;
   } catch (err) {
     stopHold(true);
     showToast(`Camera: ${err.message}`);
   } finally {
     holdBusy = false;
+    driveInflight = null;
   }
 }
 
@@ -86,9 +88,16 @@ function stopHold(quiet) {
     clearInterval(holdTimer);
     holdTimer = null;
     document.querySelectorAll(".ptz-btn.held").forEach((b) => b.classList.remove("held"));
-    const stop = holdKind === "zoom" ? api.ptzZoom("stop", 0) : api.ptzMove("stop", 1);
+    const kind = holdKind;
+    const sendStop = () => (kind === "zoom" ? api.ptzZoom("stop", 0) : api.ptzMove("stop", 1));
     holdKind = null;
-    stop.catch((err) => { if (!quiet) showToast(`Stop failed: ${err.message}`); });
+    sendStop().catch((err) => { if (!quiet) showToast(`Stop failed: ${err.message}`); });
+    // A drive still on the wire can reach the camera after that stop (separate
+    // HTTP requests aren't ordered); stop again once it has landed, unless a
+    // new hold has started meanwhile.
+    if (driveInflight) {
+      driveInflight.catch(() => {}).then(() => { if (!holdTimer) sendStop().catch(() => {}); });
+    }
   }
 }
 
@@ -106,24 +115,82 @@ function wireHoldButton(btn, kind, dir) {
 
 // ---- presets -----------------------------------------------------------
 
+// Two modes. Normal: one big button per preset, tap to recall — nothing else
+// on screen that could overwrite a view mid-service. Edit: rename / update /
+// remove per preset, plus the add form.
+let editMode = false;
+
 function renderPresets() {
+  // The 3 s status poll re-renders; don't wipe a rename the operator is typing.
+  if (editMode && document.activeElement && document.activeElement.classList
+      && document.activeElement.classList.contains("ptz-rename")) return;
   const root = document.getElementById("ptz-presets");
   const presets = ptzState.presets || [];
   if (!presets.length) {
-    root.innerHTML = '<div class="ptz-empty">No named presets yet. Aim the camera, name the view below, and save it.</div>';
+    root.innerHTML = editMode
+      ? '<div class="ptz-empty">No buttons yet. Add one below for each view stored in the camera.</div>'
+      : '<div class="ptz-empty">No preset buttons yet. Tap Edit to add buttons for the views stored in the camera.</div>';
+  } else if (!editMode) {
+    root.innerHTML = `<div class="ptz-preset-grid">${presets.map((p) => `
+      <button class="btn btn-ghost ptz-recall" data-slot="${p.slot}">${escapeHtml(p.name)}<span class="ptz-slot">slot ${p.slot}</span></button>`).join("")}
+    </div>`;
+    root.querySelectorAll(".ptz-recall").forEach((b) => { b.onclick = () => recallPreset(+b.dataset.slot); });
   } else {
     root.innerHTML = presets.map((p) => `
       <div class="ptz-preset-row">
-        <button class="btn btn-ghost ptz-recall" data-slot="${p.slot}">${escapeHtml(p.name)}<span class="ptz-slot">slot ${p.slot}</span></button>
-        <button class="btn btn-ghost ptz-update" data-slot="${p.slot}" title="Store the camera's current view in this preset">Update</button>
-        <button class="btn btn-ghost ptz-forget" data-slot="${p.slot}" title="Remove this name (camera slot is left as is)">✕</button>
+        <input type="text" class="ptz-rename" data-slot="${p.slot}" maxlength="40" value="${escapeHtml(p.name)}" aria-label="Name for slot ${p.slot}">
+        <button class="btn btn-ghost ptz-update" data-slot="${p.slot}" title="Store the camera's current view in slot ${p.slot}">Update view</button>
+        <button class="btn btn-ghost ptz-forget" data-slot="${p.slot}" title="Remove this button (camera slot is left as is)">✕</button>
       </div>`).join("");
-    root.querySelectorAll(".ptz-recall").forEach((b) => { b.onclick = () => recallPreset(+b.dataset.slot); });
+    root.querySelectorAll(".ptz-rename").forEach((inp) => {
+      inp.onkeydown = (e) => { if (e.key === "Enter") inp.blur(); if (e.key === "Escape") { inp.value = inp.defaultValue; inp.blur(); } };
+      inp.onchange = () => renamePreset(+inp.dataset.slot, inp.value);
+    });
     root.querySelectorAll(".ptz-update").forEach((b) => { b.onclick = () => updatePreset(+b.dataset.slot); });
     root.querySelectorAll(".ptz-forget").forEach((b) => { b.onclick = () => forgetPreset(+b.dataset.slot); });
   }
   setControlsEnabled(ptzState.reachable && ptzState.power === "on");
   renderSlotOptions();
+}
+
+function setEditMode(on) {
+  editMode = on;
+  document.getElementById("ptz-editor").hidden = !on;
+  document.getElementById("ptz-edit-toggle").textContent = on ? "Done" : "Edit";
+  renderPresets();
+}
+
+async function renamePreset(slot, rawName) {
+  const name = rawName.trim();
+  const existing = (ptzState.presets || []).find((p) => p.slot === slot);
+  if (!existing || name === existing.name) return;
+  if (!name) { showToast("A button needs a name"); renderPresets(); return; }
+  try {
+    const res = await api.ptzSavePreset(name, slot, false, false);
+    ptzState.presets = res.presets;
+    showToast(`Renamed to “${name}”`);
+  } catch (err) {
+    showToast(`Not renamed: ${err.message}`);
+  }
+  renderPresets();
+}
+
+async function onAddExisting() {
+  const nameEl = document.getElementById("ptz-name");
+  const slot = parseInt(document.getElementById("ptz-slot").value, 10);
+  const name = nameEl.value.trim();
+  if (!name) { showToast("Type a name for the button first"); return; }
+  const taken = (ptzState.presets || []).find((p) => p.slot === slot);
+  if (taken) { showToast(`Slot ${slot} already has a button (“${taken.name}”); rename it above`); return; }
+  try {
+    const res = await api.ptzSavePreset(name, slot, false, false);
+    ptzState.presets = res.presets;
+    nameEl.value = "";
+    renderPresets();
+    showToast(`Added “${name}” — tap Done, then try it`);
+  } catch (err) {
+    showToast(`Not added: ${err.message}`);
+  }
 }
 
 function renderSlotOptions() {
@@ -132,8 +199,8 @@ function renderSlotOptions() {
   const named = new Map((ptzState.presets || []).map((p) => [p.slot, p.name]));
   let firstFree = null;
   let html = "";
-  for (let s = 1; s <= MAX_UI_SLOT; s++) {
-    if (!named.has(s) && firstFree === null) firstFree = s;
+  for (let s = 0; s <= MAX_UI_SLOT; s++) {
+    if (s >= 1 && !named.has(s) && firstFree === null) firstFree = s;
     html += `<option value="${s}">Slot ${s}${named.has(s) ? ` — ${escapeHtml(named.get(s))}` : ""}</option>`;
   }
   sel.innerHTML = html;
@@ -223,6 +290,8 @@ function onSaveNew() {
     try { await api.ptzHome(); } catch (err) { showToast(`Camera: ${err.message}`); }
   };
   document.getElementById("ptz-save").onclick = onSaveNew;
+  document.getElementById("ptz-add-existing").onclick = onAddExisting;
+  document.getElementById("ptz-edit-toggle").onclick = () => setEditMode(!editMode);
   // A hidden/blurred window must never keep driving the camera.
   window.addEventListener("blur", () => stopHold(true));
   document.addEventListener("visibilitychange", () => {

@@ -435,4 +435,20 @@ async def ws_agent(websocket: WebSocket):
 # html=True serves static/index.html for "/" and lets a bare "/service.html"
 # path resolve without the extension too.
 _static_dir = Path(__file__).parent.parent / "static"
-app.mount("/", StaticFiles(directory=_static_dir, html=True), name="static")
+
+
+class _RevalidatingStaticFiles(StaticFiles):
+    """Static files the browser must revalidate (cheap ETag 304) on every load.
+
+    Without a Cache-Control header Chromium caches heuristically, so long-running
+    kiosk/widget windows kept serving old HTML/JS after a deploy, even across a
+    relaunch of the window.
+    """
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers.setdefault("Cache-Control", "no-cache")
+        return response
+
+
+app.mount("/", _RevalidatingStaticFiles(directory=_static_dir, html=True), name="static")

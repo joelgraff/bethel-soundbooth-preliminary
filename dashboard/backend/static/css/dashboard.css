@@ -559,7 +559,15 @@ button:active:not(:disabled),
 .ptz-speed { display: flex; align-items: center; gap: 12px; }
 .ptz-speed input { flex: 1; }
 .ptz-presets-card { padding: 16px; }
+.ptz-presets-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.ptz-presets-head .btn { padding: 6px 12px; font-size: 13px; }
 .ptz-presets { display: flex; flex-direction: column; gap: 8px; }
+.ptz-preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ptz-preset-grid .ptz-recall { min-height: 64px; font-size: 16px; font-weight: 600; padding: 10px; gap: 2px; flex-direction: column; justify-content: center; text-align: center; white-space: normal; overflow-wrap: anywhere; }
+.ptz-preset-grid .ptz-slot { color: var(--text-faint); font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 400; }
+.ptz-preset-row input { flex: 1; min-width: 0; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: inherit; font-size: 14px; padding: 8px 10px; }
+.ptz-add-actions { display: flex; gap: 8px; margin-top: 8px; }
+.ptz-add-actions .btn { flex: 1; }
 .ptz-preset-row { display: flex; gap: 6px; }
 .ptz-preset-row .ptz-recall { flex: 1; text-align: left; justify-content: flex-start; font-size: 15px; padding: 14px 16px; }
 .ptz-preset-row .ptz-slot { color: var(--text-faint); font-family: "IBM Plex Mono", monospace; font-size: 12px; margin-left: auto; }

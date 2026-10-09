@@ -40,14 +40,23 @@
     </label>
   </div>
   <div class="card ptz-presets-card">
-    <div class="lbl" style="margin-bottom:10px;">PRESETS</div>
-    <div class="ptz-presets" id="ptz-presets"></div>
-    <div class="ptz-add">
-      <input type="text" id="ptz-name" maxlength="40" placeholder="New preset name">
-      <select id="ptz-slot" aria-label="Camera slot"></select>
-      <button class="btn btn-ghost" id="ptz-save">Save current view</button>
+    <div class="ptz-presets-head">
+      <div class="lbl">PRESETS</div>
+      <button class="btn btn-ghost ptz-edit-toggle" id="ptz-edit-toggle">Edit</button>
     </div>
-    <div class="brand-sub" style="margin-top:8px;">Saving stores the camera's current view in that slot, replacing whatever the camera held there.</div>
+    <div class="ptz-presets" id="ptz-presets"></div>
+    <div class="ptz-editor" id="ptz-editor" hidden>
+      <div class="lbl" style="margin-top:14px;">ADD A BUTTON</div>
+      <div class="ptz-add">
+        <input type="text" id="ptz-name" maxlength="40" placeholder="Button name">
+        <select id="ptz-slot" aria-label="Camera slot"></select>
+      </div>
+      <div class="ptz-add-actions">
+        <button class="btn btn-ghost" id="ptz-add-existing">Add button</button>
+        <button class="btn btn-ghost" id="ptz-save">Save current view</button>
+      </div>
+      <div class="brand-sub" style="margin-top:8px;"><b>Add button</b> uses the view already stored in that camera slot (nothing is changed on the camera). <b>Save current view</b> replaces the slot's stored view with where the camera points now.</div>
+    </div>
   </div>
 </div>
 <div id="modal-root"></div>

@@ -161,6 +161,32 @@ ptz.delete_preset(1)
 check("delete forgets the name only", [p["slot"] for p in ptz.load_presets()] == [3]
       and len(cam.commands()) == n)
 
+# --- a stop that overtakes an in-flight drive wins (the drive is dropped)
+cam.power = 0x02
+real_require_on = ptz._require_on
+
+
+def stop_overtakes():
+    real_require_on()
+    ptz.move("stop")  # the release lands while the drive's power check is running
+
+
+for label, fn, args in (("pan", ptz.move, ("right", 20)), ("zoom", ptz.zoom, ("in", 7))):
+    cam.frames.clear()
+    ptz._require_on = stop_overtakes
+    try:
+        res = fn(*args)
+    finally:
+        ptz._require_on = real_require_on
+    cmds = cam.commands()
+    check(f"{label}: late drive dropped after an overtaking stop",
+          res.get("dropped") is True and len(cmds) == 1 and cmds[0][3] == 0x01)
+    check(f"{label}: no watchdog armed by the dropped drive", ptz._watchdog is None)
+cam.frames.clear()
+res = ptz.move("left", 5)
+check("next hold after a stop drives normally", res["dropped"] is False and len(cam.commands()) == 1)
+ptz.move("stop")
+
 # --- camera errors / unreachable
 cam.fail_next = True
 raises("VISCA error frame raises", ptz.PtzError, ptz.home)

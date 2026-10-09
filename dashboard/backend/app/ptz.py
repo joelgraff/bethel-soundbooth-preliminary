@@ -198,6 +198,33 @@ def _watchdog_stop() -> None:
         pass  # nothing more we can do; the camera also stops on its own after a bit
 
 
+# Drive ordering. Requests run on a thread pool, so a stop can overtake a drive
+# that is still in flight (a drive first does a power inquiry; a stop doesn't).
+# The drive then lands AFTER the stop and the camera keeps going until the
+# watchdog fires -- visible at high speed. Every stop bumps a generation; a
+# drive that started before the latest stop is dropped instead of sent.
+_drive_lock = threading.Lock()
+_drive_gen = 0
+
+
+def _send_drive(cmd: bytes, gen: int) -> bool:
+    """Send a drive command unless a stop arrived since `gen`; arm the watchdog."""
+    with _drive_lock:
+        if gen != _drive_gen:
+            return False
+        _visca(cmd)
+        _arm_watchdog()
+        return True
+
+
+def _send_stop(cmd: bytes) -> None:
+    global _drive_gen
+    with _drive_lock:
+        _drive_gen += 1
+        _visca(cmd)
+        _disarm_watchdog()
+
+
 def _clamp(value: int, lo: int, hi: int) -> int:
     return max(lo, min(hi, int(value)))
 
@@ -206,33 +233,32 @@ def move(direction: str, speed: int = 8) -> dict:
     if direction not in DIRECTIONS:
         raise PtzError(f"unknown direction {direction!r}")
     pan_dir, tilt_dir = DIRECTIONS[direction]
-    stopping = direction == "stop"
-    if not stopping:
-        _require_on()
     pan_speed = _clamp(speed, 1, PAN_SPEED_MAX)
     tilt_speed = _clamp(speed, 1, TILT_SPEED_MAX)
-    _visca(bytes([0x81, 0x01, 0x06, 0x01, pan_speed, tilt_speed,
-                  _PAN[pan_dir], _TILT[tilt_dir], 0xFF]))
-    if stopping:
-        _disarm_watchdog()
-    else:
-        _arm_watchdog()
-    return {"ok": True, "direction": direction, "speed": pan_speed}
+    cmd = bytes([0x81, 0x01, 0x06, 0x01, pan_speed, tilt_speed,
+                 _PAN[pan_dir], _TILT[tilt_dir], 0xFF])
+    if direction == "stop":
+        _send_stop(cmd)
+        return {"ok": True, "direction": direction, "speed": pan_speed}
+    gen = _drive_gen
+    _require_on()
+    sent = _send_drive(cmd, gen)
+    return {"ok": True, "direction": direction, "speed": pan_speed, "dropped": not sent}
 
 
 def zoom(direction: str, speed: int = 3) -> dict:
     if direction not in ("in", "out", "stop"):
         raise PtzError(f"unknown zoom direction {direction!r}")
-    if direction != "stop":
-        _require_on()
     s = _clamp(speed, 0, ZOOM_SPEED_MAX)
     code = {"in": 0x20 | s, "out": 0x30 | s, "stop": 0x00}[direction]
-    _visca(bytes([0x81, 0x01, 0x04, 0x07, code, 0xFF]))
+    cmd = bytes([0x81, 0x01, 0x04, 0x07, code, 0xFF])
     if direction == "stop":
-        _disarm_watchdog()
-    else:
-        _arm_watchdog()
-    return {"ok": True, "zoom": direction}
+        _send_stop(cmd)
+        return {"ok": True, "zoom": direction}
+    gen = _drive_gen
+    _require_on()
+    sent = _send_drive(cmd, gen)
+    return {"ok": True, "zoom": direction, "dropped": not sent}
 
 
 def home() -> dict:
