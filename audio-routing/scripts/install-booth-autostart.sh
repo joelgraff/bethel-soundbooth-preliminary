@@ -17,6 +17,8 @@ FILES=(
     soundbooth-freeshow.desktop
     soundbooth-browser.desktop
     soundbooth-dashboard.desktop
+    soundbooth-widget-livestream.desktop
+    soundbooth-widget-camera.desktop
 )
 
 if [[ "${1:-}" == "--remove" ]]; then
@@ -54,9 +56,9 @@ if [[ -f "$HOME/soundbooth-project/audio-routing/desktop/soundbooth-dashboard.de
         "$HOME/.local/share/applications/soundbooth-dashboard.desktop"
 fi
 
-# Livestream cockpit widget — manual-launch only for now (no autostart
-# .desktop yet; see docs/dp1-desktop-cockpit-plan.md), but still installed
-# from the repo like every other live script so it can't silently drift.
+# Cockpit widget launchers (livestream + camera autostart via the .desktop
+# files above; chat + subsplash are manual), installed from the repo like
+# every other live script so they can't silently drift.
 if [[ -f "$HOME/soundbooth-project/audio-routing/scripts/start-widget-livestream.sh" ]]; then
     install -m 0755 "$HOME/soundbooth-project/audio-routing/scripts/start-widget-livestream.sh" \
         "$HOME/bin/start-widget-livestream.sh"
@@ -74,7 +76,7 @@ echo "  /usr/bin/spotify &"
 echo "  ~/bin/start-freeshow.sh &"
 echo "  ~/bin/start-booth-browser.sh &        # Vivaldi on DP-1 (not program DP-4)"
 echo "  ~/bin/start-booth-dashboard-view.sh & # dashboard on GNOME workspace 2"
-echo "  ~/bin/start-widget-livestream.sh &    # livestream cockpit widget (manual for now)"
-echo "  ~/bin/start-widget-camera.sh &        # PTZ camera control widget (manual for now)"
+echo "  ~/bin/start-widget-livestream.sh &    # livestream cockpit widget (autostarts)"
+echo "  ~/bin/start-widget-camera.sh &        # PTZ camera control widget (autostarts)"
 echo "  ~/bin/start-widget-chat.sh &          # AI agent chat widget (manual for now)"
 echo "  ~/bin/start-widget-subsplash.sh &     # Subsplash live-status window (needs a one-time login)"

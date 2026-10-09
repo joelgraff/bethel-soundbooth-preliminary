@@ -217,7 +217,7 @@ check "unit not installed -> no result logged (optional check)" no_results
 reset_state
 export FAKE_SYSTEMCTL_KNOWN_UNITS="camera-management.service"
 check_camera_management
-check "unit installed but inactive -> WARN unavailable" assert_result WARN camera-mgmt "unavailable"
+check "unit installed but inactive -> PASS manual only" assert_result PASS camera-mgmt "manual only"
 
 reset_state
 export FAKE_SYSTEMCTL_KNOWN_UNITS="camera-management.service"

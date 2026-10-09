@@ -20,6 +20,10 @@
 #   widget-window-ctl.sh [CLASS] undecorate    strip titlebar/close button
 #   widget-window-ctl.sh [CLASS] close         close the window (clean)
 #   widget-window-ctl.sh [CLASS] move X Y      reposition (absolute, root coords)
+#   widget-window-ctl.sh [CLASS] sticky        show on every workspace
+#   widget-window-ctl.sh [CLASS] settle X Y    launch helper: wait for the window,
+#                                              then undecorate + sticky + move, and
+#                                              keep reasserting for ~8 s (see below)
 #
 # CLASS defaults to SoundboothWidgetLivestream. ACTION defaults to status.
 # move takes X Y as extra positional args after ACTION.
@@ -32,7 +36,37 @@ ACTION="${2:-status}"
 export DISPLAY="${DISPLAY:-:0}"
 
 usage() { sed -n '2,20p' "$0"; exit "${1:-0}"; }
-[[ "$ACTION" =~ ^(decorate|undecorate|close|status|move)$ ]] || usage 1
+[[ "$ACTION" =~ ^(decorate|undecorate|close|status|move|sticky|settle)$ ]] || usage 1
+
+# settle: poll for the window (it isn't mapped the instant the browser starts),
+# then undecorate + sticky + move, and keep reasserting for ~8 s after the
+# first success. Confirmed 2026-10-04: Mutter can re-wrap the window in a
+# decorated frame on its own during Chromium's startup settling (GPU/vsync
+# errors logged around the same time); no confirmed root cause, reasserting
+# sidesteps it. Same philosophy as vlc-display-lib.sh's same-value-twice
+# debounce. Sticky (2026-10-08): a widget on one workspace vanished when the
+# booth switched workspaces; widgets are fixed panels, so show them on all.
+if [[ "$ACTION" == "settle" ]]; then
+    SX="${3:?usage: widget-window-ctl.sh CLASS settle X Y}"
+    SY="${4:?usage: widget-window-ctl.sh CLASS settle X Y}"
+    got_one=0
+    for _ in $(seq 1 20); do
+        if "$0" "$CLASS" undecorate >/dev/null 2>&1; then got_one=1; break; fi
+        sleep 0.5
+    done
+    if (( ! got_one )); then
+        echo "WARN: $CLASS window never appeared to settle" >&2
+        exit 1
+    fi
+    for _ in $(seq 1 8); do
+        sleep 1
+        "$0" "$CLASS" undecorate >/dev/null 2>&1 || true
+        "$0" "$CLASS" sticky >/dev/null 2>&1 || true
+        "$0" "$CLASS" move "$SX" "$SY" >/dev/null 2>&1 || true
+    done
+    echo "settled: $CLASS -> ${SX},${SY} (undecorated, sticky)"
+    exit 0
+fi
 
 # A WM_CLASS match alone is ambiguous: Chromium/Vivaldi also creates a tiny
 # (10x10) hidden helper window carrying the same --class string as the real
@@ -78,6 +112,10 @@ case "$ACTION" in
         MOVE_Y="${4:?usage: widget-window-ctl.sh CLASS move X Y}"
         xdotool windowmove --sync "$WID" "$MOVE_X" "$MOVE_Y"
         echo "moved: $CLASS (window $WID) -> ${MOVE_X},${MOVE_Y}"
+        ;;
+    sticky)
+        wmctrl -i -r "$WID" -b add,sticky
+        echo "sticky: $CLASS (window $WID) - on all workspaces"
         ;;
     status)
         echo "$CLASS -> window $WID"

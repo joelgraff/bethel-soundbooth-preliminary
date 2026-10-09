@@ -67,47 +67,6 @@ WIN_H="${SOUNDBOOTH_WIDGET_H:-900}"
 # by guessing.
 TOP_PANEL_MARGIN="${SOUNDBOOTH_WIDGET_TOP_MARGIN:-28}"
 
-# Poll for the window (it's not mapped the instant the browser process
-# starts) and strip its titlebar/close button once found. Backgrounded so it
-# doesn't delay the browser launch; harmless no-op if $CTL isn't installed
-# yet (e.g. running straight from a repo checkout before an install pass).
-#
-# Keeps reasserting undecorate+move for a while *after* the first success,
-# rather than trusting it and stopping there. Confirmed 2026-10-04: Mutter
-# can re-wrap the window in a decorated frame on its own, after our hint was
-# already applied once - observed while Chromium was still finishing startup
-# (GPU/vsync errors logged around the same time), so it looks like some
-# later internal map/configure event during that settling window makes
-# Mutter re-evaluate decoration and get it wrong, not a one-shot race at
-# first-map. No confirmed root cause; reasserting repeatedly sidesteps it
-# without needing one. Same philosophy as vlc-display-lib.sh's
-# same-value-twice debounce for the DP-4 boot race - don't trust a single
-# good read during a window's startup settling period.
-undecorate_when_ready() {
-    local pos_x="${1:-}" pos_y="${2:-}"
-    [[ -x "$CTL" ]] || return 0
-    local got_one=0
-    for _ in $(seq 1 20); do
-        if "$CTL" "$WIDGET_CLASS" undecorate 2>/dev/null; then
-            got_one=1
-            break
-        fi
-        sleep 0.5
-    done
-    if [[ "$got_one" -ne 1 ]]; then
-        echo "WARN: widget window never appeared for undecorate" >&2
-        return 1
-    fi
-    # Reassert for ~8s in case Mutter re-decorates during Chromium's own
-    # startup settling (observed, not just theoretical - see above).
-    for _ in $(seq 1 8); do
-        sleep 1
-        "$CTL" "$WIDGET_CLASS" undecorate 2>/dev/null || true
-        if [[ -n "$pos_x" && -n "$pos_y" ]]; then
-            "$CTL" "$WIDGET_CLASS" move "$pos_x" "$pos_y" 2>/dev/null || true
-        fi
-    done
-}
 
 geom_line=$(xrandr --query 2>/dev/null | awk -v c="$BOOTH_CONNECTOR" '
     $1 == c && / connected/ {
@@ -125,7 +84,7 @@ if [[ -z "$geom_line" ]]; then
         --password-store=basic \
         "$@" &
     BROWSER_PID=$!
-    undecorate_when_ready &
+    [[ -x "$CTL" ]] && ( sleep 5; "$CTL" "$WIDGET_CLASS" undecorate; "$CTL" "$WIDGET_CLASS" sticky ) &
     disown
     wait "$BROWSER_PID"
     exit $?
@@ -138,9 +97,11 @@ rest=${rest#*+}
 X=${rest%%+*}
 Y=${rest#*+}
 
-# Placeholder placement: right edge of the connector, top-aligned (below the
-# panel). Final position is a tiling-zone decision, not this script's job.
-POS_X=$((X + W - WIN_W))
+# Right edge of DP-1, top-aligned below the panel. The camera widget sits
+# directly to its left (start-widget-camera.sh). Override with
+# SOUNDBOOTH_WIDGET_RIGHT_OFFSET (px from the right edge).
+RIGHT_OFFSET="${SOUNDBOOTH_WIDGET_RIGHT_OFFSET:-0}"
+POS_X=$((X + W - WIN_W - RIGHT_OFFSET))
 POS_Y=$((Y + TOP_PANEL_MARGIN))
 
 echo "Livestream widget -> ${BOOTH_CONNECTOR} target ${POS_X},${POS_Y} size ${WIN_W}x${WIN_H}"
@@ -155,6 +116,8 @@ echo "Livestream widget -> ${BOOTH_CONNECTOR} target ${POS_X},${POS_Y} size ${WI
     --password-store=basic \
     "$@" &
 BROWSER_PID=$!
-undecorate_when_ready "$POS_X" "$POS_Y" &
+# Undecorate + all workspaces + position, reasserted while Chromium settles
+# (see widget-window-ctl.sh settle). Harmless no-op if $CTL is not installed.
+[[ -x "$CTL" ]] && "$CTL" "$WIDGET_CLASS" settle "$POS_X" "$POS_Y" &
 disown
 wait "$BROWSER_PID"

@@ -1,5 +1,11 @@
-fastapi
-uvicorn[standard]
-itsdangerous
-anthropic
-pyyaml
+# Pinned 2026-10-08 to what runs on the booth (Python 3.14, Ubuntu 26.04) after
+# the venv rebuild; anthropic had silently jumped 1.4 -> 1.11 on that rebuild.
+# Full resolved set (transitive deps too): requirements.lock
+#   exact rebuild:  .venv/bin/pip install -r requirements.lock
+#   upgrade:        bump here deliberately, test, then
+#                   .venv/bin/pip freeze > requirements.lock
+fastapi==0.142.2
+uvicorn[standard]==0.54.0
+itsdangerous==2.2.0
+anthropic==1.11.0
+pyyaml==6.0.3

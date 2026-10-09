@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Soundbooth widget: Camera control
+Comment=DP-1 cockpit widget: PTZ pad, zoom, 3x3 presets (left of the livestream widget)
+Exec=/home/soundbooth/bin/start-widget-camera.sh
+Terminal=false
+Categories=AudioVideo;
+StartupNotify=false
+X-GNOME-Autostart-enabled=true
+# After the dashboard backend (widgets are its pages) and the monitor layout
+X-GNOME-Autostart-Delay=20
+OnlyShowIn=GNOME;Unity;XFCE;

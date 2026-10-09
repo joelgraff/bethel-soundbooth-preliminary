@@ -169,7 +169,9 @@ check_camera_management() {
     state=$(systemctl --user is-active camera-management.service 2>/dev/null) || true
     state=${state:-unknown}
     if [[ "$state" != "active" ]]; then
-        log_result WARN "$section" "camera-management.service: ${state} (CMP/PTZ preview unavailable — not the program path)"
+        # Manual-only since 2026-10-08 (not started at boot; the camera widget does
+        # day-to-day control), so not running is the normal state.
+        log_result PASS "$section" "camera-management.service: not running (manual only — systemctl --user start camera-management)"
         return
     fi
     log_result PASS "$section" "camera-management.service: active"

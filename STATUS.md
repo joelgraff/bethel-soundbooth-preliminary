@@ -2,6 +2,29 @@
 
 Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
+## Current State (2026-10-08 late — housekeeping, widgets autostart, CMP manual, SYSTEM-STATE pass)
+
+- [x] **Livestream + camera widgets autostart** (`audio-routing/autostart/soundbooth-widget-*.desktop`,
+  delay 20 s). Livestream at DP-1's right edge (2980,28), camera to its left (2512,28); both
+  undecorated and **sticky (all workspaces)** via new `widget-window-ctl.sh sticky|settle`
+  (the reassert loop moved there from the livestream launcher). Camera launcher now X11 +
+  positioned like the livestream one. Launched live and screenshot-verified.
+- [x] **CMP removed from startup:** `camera-management(-watch)` disabled, dropped from
+  `soundbooth.target` `Wants=`, installer `MUST_NOT_ENABLE`s them; health PASS when stopped
+  (23/23 health unit tests). CMP is still running this session; it won't start next boot.
+- [x] Drift fixed (`install-booth-autostart.sh`, `start-booth-browser.sh` installed from repo);
+  `--check` in sync. Old `auto-move-windows-soundbooth-patch/` deleted from the repo.
+  Dashboard deps pinned (`requirements.txt` + `requirements.lock`).
+- [ ] **Left for the operator:** `rm -rf dashboard/backend/.venv.py312.bak` (74 MB, untracked;
+  auto-mode refused an irreversible delete) and `sudo systemctl disable autorandr.service`
+  (system unit, needs root; harmless as is).
+- [x] **SYSTEM-STATE pass:** qpwgraph/CMP manual, widgets + capture tool documented, VLC-era
+  limitations removed, autologin + workspace extension verified by the 17:17 boot.
+  **WirePlumber 0.5.13 re-test** (silent pacat on a temp null sink): plain stream falls back to
+  Mixer and stays there (unchanged, ffplay-audio-guard still needed); `node.dont-fallback=true`
+  now **kills** the stream (0.4 ignored it). Still unverified on 0.5: restore-stream stale
+  channelVolumes replay. Test left inert `zz_*` entries in WirePlumber's restore-stream state.
+
 ## Current State (2026-10-08 — PTZ widget tested on the real camera; preset buttons; stop race fixed)
 
 - [x] **Real-camera test:** pan/tilt/zoom/Home confirmed working by the operator.

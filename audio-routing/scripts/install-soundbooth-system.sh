@@ -118,8 +118,6 @@ ENABLE_UNITS=(
     ffmpeg-srt-watch.service
     livestream-camera-watch.service
     livestream-autostart.timer
-    camera-management.service
-    camera-management-watch.service
     hdmi-preview.service
     hdmi-preview-dp4.service
     hdmi-preview-livestream.service
@@ -131,7 +129,10 @@ ENABLE_UNITS=(
 #   ffmpeg-srt-relay.service  — enabling it streams to Subsplash at EVERY boot
 #   ardour.service            — manual only (systemctl --user start ardour)
 #   virtual-sinks-loaded.target — ordering anchor, pulled in via Requires=
-MUST_NOT_ENABLE=( ffmpeg-srt-relay.service ardour.service virtual-sinks-loaded.target )
+#   camera-management(-watch).service — CMP is manual since 2026-10-08 (camera widget
+#                                 replaces it); systemctl --user start camera-management
+MUST_NOT_ENABLE=( ffmpeg-srt-relay.service ardour.service virtual-sinks-loaded.target
+                  camera-management.service camera-management-watch.service )
 
 install_file() {  # src dst mode
     local src="$1" dst="$2" mode="$3"
