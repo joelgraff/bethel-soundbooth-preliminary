@@ -24,6 +24,8 @@ import i3ipc
 WIDGETS = {
     "SoundboothWidgetCamera": (2512, 28),
     "SoundboothWidgetLivestream": (2980, 28),
+    "SoundboothWidgetHealth": (2512, 796),
+    "SoundboothWidgetServices": (2980, 936),
 }
 SETTLE_S = 2.0
 

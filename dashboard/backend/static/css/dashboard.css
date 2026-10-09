@@ -262,6 +262,21 @@ button { font-family: inherit; cursor: pointer; }
 .widget-hdmi-card { padding: 16px; flex: 1; display: flex; flex-direction: column; }
 .widget-hdmi-card .hdmi-grid { min-height: 0; }
 
+/* Cockpit panels (widget-health.html, widget-services.html): small fixed windows, so the page
+   is exactly the window height and long content scrolls inside its card, never the page. */
+.panel-page { padding: 12px; gap: 12px; height: 100vh; min-height: 0; box-sizing: border-box; }
+.panel-card { padding: 14px; }
+.panel-fill { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 14px; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.panel-scroll { flex: 1; min-height: 0; overflow-y: auto; max-height: none; margin-top: 8px; }
+.panel-actions { display: flex; flex-direction: column; gap: 8px; }
+.panel-actions .btn { justify-content: flex-start; text-align: left; padding: 10px 14px; gap: 10px; }
+.panel-actions .qa-label { font-size: 13px; font-weight: 700; }
+.panel-actions .qa-caption { font-size: 11px; color: var(--text-faint); }
+.panel-page .svc-row { padding: 6px 8px; gap: 10px; }
+.panel-page .svc-state { width: 62px; font-size: 11.5px; }
+.panel-page .health-issue { padding: 8px 0; gap: 8px; }
+
 /* ---- AI agent chat ---- */
 .chat-card { padding: 20px; display: flex; flex-direction: column; gap: 14px; height: 520px; }
 .chat-header { display: flex; align-items: center; justify-content: space-between; }

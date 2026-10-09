@@ -112,5 +112,7 @@ M "workspace booth"
 # Moving windows between workspaces displaces the sticky floating widgets; put them back last.
 M '[class="SoundboothWidgetCamera"] move absolute position 2512 28'
 M '[class="SoundboothWidgetLivestream"] move absolute position 2980 28'
+M '[class="SoundboothWidgetHealth"] move absolute position 2512 796'
+M '[class="SoundboothWidgetServices"] move absolute position 2980 936'
 
 echo "sway-booth-layout: freeshow=${FS:-none} claude=${CL:-none} spotify=${SP:-none} browser->web=${BR:-none}"

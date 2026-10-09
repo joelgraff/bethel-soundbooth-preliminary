@@ -215,8 +215,10 @@ the `exec_always swaymsg 'gaps right all set 940'`.
  +--------------------+----------------+--------------+--------------+
  |      FreeShow      | Claude terminal|  Camera ctl  |  Livestream  |
  |     1500 x full    |  1000 x 700    |  460 x 760   |  460 x 900   |
- |                    +----------------+              |              |
- |                    |    Spotify     |   (free)     |    (free)    |
+ |                    +----------------+--------------+              |
+ |                    |    Spotify     | Health panel +--------------+
+ |                    |                |  460 x 620   | Services     |
+ |                    |                |              |  460 x 480   |
  +--------------------+----------------+--------------+--------------+
 ```
 Browser -> workspace `web`, extra terminals -> `term`, dashboard -> `dash` (deferred for now).
@@ -226,3 +228,14 @@ BOOTH_TERM_H. Lessons: `workspace_layout tabbed` makes every new window arrive i
 container (a workspace keeps the layout it was created under, so the script empties and recreates
 `booth`); config files do not allow trailing `# comments`; `gnome-terminal --app-id` needs a D-Bus
 service file (the script recognises the Claude terminal by title instead).
+
+### Dashboard panels (2026-10-09)
+
+`widget-health.html` (health banner, issues with Quick Fix, quick actions — not Start/Stop
+Livestream, which is the livestream widget's, nor CMP which is manual) and `widget-services.html`
+(service list with restart / start-stop) are cockpit panels on the same REST endpoints and
+confirm-token flow as the main dashboard. Launched by `start-widget-panel.sh health|services`
+(Sway config `exec`), placed and pinned by Sway rules, re-placed by `sway-booth-guard.py`.
+`js/service-state.js` (stateOf + SECTION_QUICK_FIX) is shared with `dashboard.js` so the views
+cannot disagree. Remaining dashboard cards (schedule, recording, AI chat, troubleshooting) stay on
+the full dashboard (`dash`) for now. Not added to GNOME autostart (Sway is the target session).

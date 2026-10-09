@@ -24,6 +24,17 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   `widget-camera.js`: controls stay enabled until 3 polls in a row fail, no status poll for 4 s after
   our own command, grid rebuilt only when what it shows changes. 9 new test cases (all UI tests pass).
 
+## Current State (2026-10-09 18:20 — Sway previews working; dashboard split into panels)
+
+- [x] **Sway preview tiles:** `hdmi-preview-grim.service` had never started (condition expected
+  `XDG_CURRENT_DESKTOP=sway`; Sway exports `sway:wlroots`). Fixed; DP-3 refreshes every 2 s. Dashboard
+  accepts either capturer for DP-2/DP-3 and reports a stale grim frame as "DP-2 not connected (ATEM
+  off?)" (grim refreshes continuously, so staleness = output gone). `tests/output-status-test.py` (5).
+- [x] **Dashboard panels** (operator idea): Health panel under the camera widget (2512,796 460x620),
+  Services panel under the livestream widget (2980,936 460x480); see `docs/sway-booth-plan.md`. Shared
+  `js/service-state.js` extracted from `dashboard.js`; main dashboard re-checked (renders; schedule UI +
+  PTZ UI tests pass). Screenshot-verified on DP-1. Not yet clicked by a human.
+
 ## Current State (2026-10-09 18:05 — operator remote; first ATEM off/on under Sway)
 
 - [x] **ATEM off/on under Sway (operator, ~17:21):** DP-1 unaffected (as designed: outputs keep fixed

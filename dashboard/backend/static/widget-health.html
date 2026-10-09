@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+<div class="widget-page panel-page">
+  <div class="card health-banner good panel-fill" id="health-banner">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <span id="health-icon"></span>
+      <div>
+        <div class="health-headline" id="health-headline">Checking system health…</div>
+        <div class="health-sub" id="health-sub">&nbsp;</div>
+      </div>
+    </div>
+    <div id="health-issues" class="panel-scroll"></div>
+  </div>
+  <div class="card panel-card">
+    <div class="lbl" style="margin-bottom:10px;">QUICK ACTIONS</div>
+    <div class="panel-actions" id="quick-actions"></div>
+  </div>
+</div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+<script src="/js/api.js"></script>
+<script src="/js/icons.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/service-state.js"></script>
+<script src="/js/widget-health.js"></script>
+</body>
+</html>

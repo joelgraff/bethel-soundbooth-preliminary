@@ -64,6 +64,9 @@ for_window [app_id="SoundboothWidgetCamera"]     floating enable, sticky enable,
 for_window [class="SoundboothWidgetCamera"]      floating enable, sticky enable, resize set 460 760, move absolute position 2512 28
 for_window [app_id="SoundboothWidgetLivestream"] floating enable, sticky enable, resize set 460 900, move absolute position 2980 28
 for_window [class="SoundboothWidgetLivestream"]  floating enable, sticky enable, resize set 460 900, move absolute position 2980 28
+# Dashboard panels docked under the two widgets (start-widget-panel.sh; same geometry there).
+for_window [class="SoundboothWidgetHealth"]   floating enable, sticky enable, resize set 460 620, move absolute position 2512 796
+for_window [class="SoundboothWidgetServices"] floating enable, sticky enable, resize set 460 480, move absolute position 2980 936
 
 # ---- small panel on DP-1 only (clock + workspace names); the widgets sit below its 24 px ------
 bar {
@@ -109,6 +112,8 @@ exec ~/bin/wait-for-network.sh /usr/bin/spotify
 exec ~/bin/wait-for-network.sh ~/bin/start-booth-browser.sh
 exec ~/bin/start-widget-camera.sh
 exec ~/bin/start-widget-livestream.sh
+exec ~/bin/start-widget-panel.sh health
+exec ~/bin/start-widget-panel.sh services
 # A Claude Code session in a terminal (the project's SessionStart hook loads HANDOFF.md if present).
 exec gnome-terminal --title=Claude -- bash -lc 'cd ~/soundbooth-project && exec claude'
 # Keep the floating widgets on DP-1 when outputs come and go (ATEM off/on removes DP-2).
