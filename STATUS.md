@@ -24,6 +24,19 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   `widget-camera.js`: controls stay enabled until 3 polls in a row fail, no status poll for 4 s after
   our own command, grid rebuilt only when what it shows changes. 9 new test cases (all UI tests pass).
 
+## Current State (2026-10-09 night — first live Sway session: layout fixed)
+
+- [x] Operator logged into the Sway session (config from phase 2). Found: six apps tiled side by side
+  (573 px each) with the floating widgets on top of the right ones; dashboard on `booth` instead of
+  `dash`. Fixed live then in `audio-routing/sway/config`: `workspace_layout tabbed`, a 940 px right gap
+  (via `exec_always swaymsg 'gaps right all set 940'` — config `gaps`/`workspace gaps` don't apply to
+  existing workspaces on 1.11), dashboard rule by title, arrow-key focus/move + Super+W/E. Verified by
+  clearing the gap and reloading from the file. Cheat sheet in `docs/sway-booth-plan.md`.
+- [x] Health `session-guard` no longer flags `sway-session.target` (48/0/0).
+- [ ] Still to look at under Sway: dashboard preview tiles for DP-2/DP-3 (hdmi-preview is the Mutter
+  ScreenCast path; grim backend from phase 2 not yet verified live), FreeShow Primary/Stage placement
+  was correct, ATEM off/on behaviour, full reboot into Sway via autologin (still GNOME default).
+
 ## Current State (2026-10-09 late — USB swap: ATEM on the Renesas card, PreSonus on the motherboard)
 
 - [x] **PreSonus on the Renesas card failed again on BIOS P10.62** (same xhci `0x11` / "Not enough bandwidth

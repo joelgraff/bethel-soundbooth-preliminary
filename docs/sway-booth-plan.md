@@ -179,3 +179,30 @@ enable `claude-remote.service` (docs/claude-remote-continuity.md) or run agents 
 7. `~/bin/soundbooth-health.sh` -> no new FAIL. Reboot -> back to GNOME at login = rollback done.
 
 Rollback at any point: log out, choose Ubuntu/GNOME. Nothing about GNOME was changed.
+
+
+## Using the Sway session (booth cheat sheet, 2026-10-09)
+
+Mouse first. Windows on DP-1 are **tabs** across the top of the main area; click a tab to switch.
+The camera + livestream widgets live in a reserved strip at the right (940 px). The workspace names
+in the small bar at the top-left (`booth`, `dash`) are clickable. Primary, Stage and the program
+video are fullscreen on DP-2/3/4 by rule and need no handling.
+
+| Keys (Super = the Windows key) | Does |
+|---|---|
+| Super+1 / Super+2 | workspace `booth` / `dash` (the dashboard) |
+| Super+Left / Right | previous / next tab |
+| Super+Enter | new terminal |
+| Super+F | fullscreen on/off (same again to undo) |
+| Super+Shift+Q | close the focused window |
+| Super+W / Super+E | tabs / split side-by-side |
+| Super+Shift+Left / Right | move the window within the row |
+| Super+Shift+C | reload the config (apps are not restarted) |
+| Super+Shift+E | exit Sway (asks first) |
+
+Mouse: Super+left-drag moves a *floating* window, Super+right-drag resizes it.
+
+Findings from the first live session: Vivaldi under Wayland ignores `--class`, so the dashboard
+window's app_id is `vivaldi-127.0.0.1__-Default` (rule now matches the page title); Sway 1.11
+ignores `workspace <n> gaps` and applies config `gaps` only to workspaces created later, hence
+the `exec_always swaymsg 'gaps right all set 940'`.

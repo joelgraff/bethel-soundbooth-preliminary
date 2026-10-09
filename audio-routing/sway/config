@@ -35,11 +35,22 @@ for_window [app_id="freeshow" title="^Primary$"] move container to workspace pri
 for_window [class="freeshow" title="^Stage$"]    move container to workspace stage, fullscreen enable
 for_window [app_id="freeshow" title="^Stage$"]   move container to workspace stage, fullscreen enable
 
+# ---- layout: one window at a time as TABS across the top (click a tab to switch), and a reserved
+# 940 px strip on the right so the camera + livestream widgets (928 px wide) never cover a window.
+workspace_layout tabbed
+# Sway 1.11 applies config-file gaps only to workspaces created later (and ignores `workspace <n>
+# gaps`), so also set it at runtime on every start/reload. Fullscreen windows - Primary, Stage,
+# Program - ignore gaps, so only DP-1's workspaces are affected.
+gaps right 940
+exec_always swaymsg 'gaps right all set 940'
+
 # ---- booth monitor (DP-1) ---------------------------------------------------------------------
 assign [class="freeshow" title="^FreeShow$"]  workspace booth
 assign [app_id="freeshow" title="^FreeShow$"] workspace booth
 assign [class="Spotify"]  workspace booth
-assign [app_id="SoundboothDashboard"] workspace dash
+# Vivaldi under Wayland ignores --class: the dashboard window's app_id is vivaldi-127.0.0.1__-Default
+# (the page title is the stable handle; widgets are X11 windows with their own class).
+for_window [title="^Soundbooth Control$"] move container to workspace dash
 assign [class="SoundboothDashboard"]  workspace dash
 
 # Cockpit widgets: always-on-top, on every workspace, no decorations, fixed spots at the top right
@@ -62,6 +73,14 @@ bar {
 
 # ---- keys: minimal; the booth is mouse-driven --------------------------------------------------
 bindsym $mod+Return exec gnome-terminal
+bindsym $mod+Left  focus left
+bindsym $mod+Right focus right
+bindsym $mod+Up    focus up
+bindsym $mod+Down  focus down
+bindsym $mod+Shift+Left  move left
+bindsym $mod+Shift+Right move right
+bindsym $mod+w layout tabbed
+bindsym $mod+e layout toggle split
 bindsym $mod+Shift+q kill
 bindsym $mod+Shift+c reload
 bindsym $mod+f fullscreen toggle

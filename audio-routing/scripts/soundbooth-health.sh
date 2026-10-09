@@ -712,8 +712,12 @@ check_ffmpeg_program_audio() {
 check_graphical_session_activation() {
     local section="session-guard"
     local hits
+    # sway-session.target is allowed: it is the Sway session's own target (the role gnome-session's
+    # units play) and is only started by the Sway config after login - never by soundbooth.target
+    # at boot, which is what broke GNOME 50 login.
     hits=$(grep -rEl '^(Wants|Requires|BindsTo|Upholds)=.*graphical-session\.target' \
-        "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user" 2>/dev/null || true)
+        "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user" 2>/dev/null \
+        | grep -v '/sway-session\.target$' || true)
     if [[ -n "$hits" ]]; then
         log_result FAIL "$section" "user unit(s) activate graphical-session.target (breaks GNOME 50 login): $(echo "$hits" | xargs -n1 basename | tr '\n' ' ')— use PartOf="
     else
