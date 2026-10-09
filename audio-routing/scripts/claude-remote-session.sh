@@ -24,5 +24,7 @@ for _ in $(seq 1 36); do
     sleep 5
 done
 
-echo "$(date '+%F %T') starting: claude remote-control --name $NAME --permission-mode $MODE (in $PROJECT)"
-exec "$CLAUDE" remote-control --name "$NAME" --permission-mode "$MODE"
+# --spawn same-dir answers remote-control's one-time "spawn mode" question, which otherwise
+# blocks an unattended start (seen 2026-10-08 and again 2026-10-09: service "active" but stuck).
+echo "$(date '+%F %T') starting: claude remote-control --name $NAME --permission-mode $MODE --spawn same-dir (in $PROJECT)"
+exec "$CLAUDE" remote-control --name "$NAME" --permission-mode "$MODE" --spawn same-dir
