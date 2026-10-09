@@ -47,12 +47,18 @@ PREVIEW_FILES = {
 # Before this, get_output_status() only checked frame age, which flagged
 # every long-static slide as "unavailable" even though the capture pipeline
 # was fine — see STATUS.md 2026-09-04.
+#
+# DP-2/DP-3 have two possible capture services: hdmi-preview.service (GNOME, Mutter ScreenCast,
+# damage-based) and hdmi-preview-grim.service (Sway, `grim` every 2 s whatever is on screen). Only
+# one runs per session. Because the grim one rewrites the file continuously, an old frame from it
+# means the output itself is gone (ATEM off -> DP-2 disconnected), not a static slide.
 PREVIEW_SERVICES = {
-    "DP-2": "hdmi-preview.service",
-    "DP-3": "hdmi-preview.service",
-    "DP-4": "hdmi-preview-dp4.service",
-    "LIVESTREAM": "hdmi-preview-livestream.service",
+    "DP-2": ("hdmi-preview.service", "hdmi-preview-grim.service"),
+    "DP-3": ("hdmi-preview.service", "hdmi-preview-grim.service"),
+    "DP-4": ("hdmi-preview-dp4.service",),
+    "LIVESTREAM": ("hdmi-preview-livestream.service",),
 }
+CONTINUOUS_PREVIEW_SERVICES = {"hdmi-preview-grim.service"}
 
 # Fixed allowlist for read_doc — not arbitrary filesystem access.
 _READABLE_DOCS = {
@@ -110,13 +116,24 @@ def get_output_status(*, display: str, preview_dir: Path, max_age_sec: int) -> d
         return {"display": display, "available": False, "reason": "no frame captured yet"}
     age = time.time() - frame_path.stat().st_mtime
 
-    service = PREVIEW_SERVICES.get(display)
-    if service:
-        try:
-            service_active = systemctl_client.get_status(service)["active_state"] == "active"
-        except systemctl_client.SystemctlError:
-            service_active = False
-        if service_active:
+    services = PREVIEW_SERVICES.get(display)
+    if services:
+        active = None
+        for service in services:
+            try:
+                if systemctl_client.get_status(service)["active_state"] == "active":
+                    active = service
+                    break
+            except systemctl_client.SystemctlError:
+                continue
+        if active and active in CONTINUOUS_PREVIEW_SERVICES and age > max_age_sec:
+            # A continuous capturer stopped refreshing this file: the output is not there.
+            return {
+                "display": display,
+                "available": False,
+                "reason": f"{display} not connected (ATEM off?) — last frame {age:.0f}s ago",
+            }
+        if active:
             # Capture pipeline is alive — hold the last frame indefinitely,
             # however old, rather than flagging normal static content as
             # broken (see PREVIEW_SERVICES comment above).
@@ -124,7 +141,7 @@ def get_output_status(*, display: str, preview_dir: Path, max_age_sec: int) -> d
         return {
             "display": display,
             "available": False,
-            "reason": f"{service} not running — last frame {age:.0f}s ago",
+            "reason": f"{' / '.join(services)} not running — last frame {age:.0f}s ago",
         }
 
     # No known capture service for this display (shouldn't happen for any

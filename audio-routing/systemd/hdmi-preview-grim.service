@@ -4,7 +4,8 @@ Documentation=file:///home/soundbooth/soundbooth-project/docs/sway-booth-plan.md
 After=graphical-session.target
 PartOf=graphical-session.target
 # Only under Sway; the GNOME session uses hdmi-preview.service (Mutter ScreenCast) instead.
-ConditionEnvironment=XDG_CURRENT_DESKTOP=sway
+# Sway exports XDG_CURRENT_DESKTOP=sway:wlroots (an exact match is required here).
+ConditionEnvironment=XDG_CURRENT_DESKTOP=sway:wlroots
 StartLimitIntervalSec=600
 StartLimitBurst=30
 
