@@ -2,6 +2,33 @@
 
 Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
+## Current State (2026-10-09 — first boot after the widgets/guard work; keyring + network ordering)
+
+- [x] **Boot looked right:** after reboot with the ATEM already on, widgets, FreeShow outputs,
+  program window and previews came up in place; CMP did not start (as intended).
+- [x] **Network-dependent apps now wait for the internet:** `wait-for-network.sh` (polls
+  NetworkManager `CONNECTIVITY=full`, 240 s cap, then starts anyway) wraps Spotify and the booth
+  browser in their autostart entries. Measured this boot: link/`network-online.target` at 15:33:34,
+  real internet (`CONNECTED_GLOBAL`) at 15:34:06. **GNOME 50 ignores `X-GNOME-Autostart-Delay`**
+  (all autostart apps launched within the same second despite delays of 8/12/20) — the wrapper's
+  `--delay` is the replacement if ordering is ever needed.
+- [x] **Root cause of the password prompts + missing dashboard window:** autologin never unlocks the
+  login keyring (`gkr-pam: couldn't unlock the login keyring`, every boot). Vivaldi's keystore
+  check ("Encrypted keystore changed or is now unavailable ... Profile validation failed") ran at
+  15:33:38 against the locked keyring for the **main and dashboard profiles** (the widget profiles,
+  created later, are fine) — the dashboard window never appeared. Keyring items: Vivaldi/Chrome
+  Safe Storage, gh token, an SMB password, Spotify portal key.
+- [x] **Login keyring password set to empty (2026-10-09 ~16:00)** via GNOME's own change-password
+  dialog (`audio-routing/scripts/keyring-blank-password.py` pops it; typed into the dialog, never
+  seen by a script). Backup of the old encrypted keyring: `~/keyring-backup-20261009/`. Stored
+  unencrypted now (0600, soundbooth only) — the usual autologin-kiosk trade-off. Affects: gh token,
+  an SMB password (192.168.1.20), Vivaldi/Chrome Safe Storage key, Spotify's portal key.
+  **Verify at the next reboot:** no password prompts, no Vivaldi profile picker, dashboard on ws 2.
+- [x] The "Ubuntu has experienced an internal error ... spotify crashed with SIGTRAP" dialog is
+  apport's report of the *previous* shutdown: FreeShow, Vivaldi and Spotify all SIGTRAP when the
+  session ends (reports in /var/crash dated at each shutdown), shown by update-notifier at the
+  next login. Not a live Spotify failure. Suppress with root: `enabled=0` in /etc/default/apport.
+
 ## Current State (2026-10-08 night — reboot-proof Claude sessions: built, awaiting opt-in)
 
 - [x] `/handoff` command + SessionStart hook (`.claude/settings.json`, `.claude/hooks/handoff-context.sh`):
