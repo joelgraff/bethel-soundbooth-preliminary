@@ -190,7 +190,7 @@ video are fullscreen on DP-2/3/4 by rule and need no handling.
 
 | Keys (Super = the Windows key) | Does |
 |---|---|
-| Super+1 / Super+2 | workspace `booth` / `dash` (the dashboard) |
+| Super+1 / Super+2 / Super+3 | workspace `booth` / `dash` (full dashboard) / `panels` (schedule, recording, troubleshooting, AI chat) |
 | Super+Left / Right | focus the tile to the left / right |
 | Super+Shift+L | re-arrange DP-1 into the standard tiles (FreeShow large; Claude terminal over Spotify) |
 | Super+Enter | new terminal |
@@ -237,5 +237,9 @@ Livestream, which is the livestream widget's, nor CMP which is manual) and `widg
 confirm-token flow as the main dashboard. Launched by `start-widget-panel.sh health|services`
 (Sway config `exec`), placed and pinned by Sway rules, re-placed by `sway-booth-guard.py`.
 `js/service-state.js` (stateOf + SECTION_QUICK_FIX) is shared with `dashboard.js` so the views
-cannot disagree. Remaining dashboard cards (schedule, recording, AI chat, troubleshooting) stay on
-the full dashboard (`dash`) for now. Not added to GNOME autostart (Sway is the target session).
+cannot disagree. The other cards are panels too (2026-10-09), tiled side by side on DP-1's **`panels`** workspace
+(Super+3 or click `panels` in the bar): Schedule, Recording, Troubleshooting (needs-attention
+list + service log viewer), AI chat. Their logic moved verbatim out of `dashboard.js` into shared
+`schedule.js`, `recording.js`, `service-log.js` (line-multiset checked identical; the schedule UI
+test now reads `schedule.js`). The full dashboard stays on `dash`. Not added to GNOME autostart
+(Sway is the target session).

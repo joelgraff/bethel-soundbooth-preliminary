@@ -27,6 +27,7 @@ workspace stage   output DP-3
 workspace program output DP-4
 workspace web     output DP-1
 workspace term    output DP-1
+workspace panels  output DP-1
 workspace booth
 
 # ---- program + FreeShow outputs (X11 class under XWayland, app_id if ever native) ------------
@@ -67,6 +68,11 @@ for_window [class="SoundboothWidgetLivestream"]  floating enable, sticky enable,
 # Dashboard panels docked under the two widgets (start-widget-panel.sh; same geometry there).
 for_window [class="SoundboothWidgetHealth"]   floating enable, sticky enable, resize set 460 620, move absolute position 2512 796
 for_window [class="SoundboothWidgetServices"] floating enable, sticky enable, resize set 460 480, move absolute position 2980 936
+# The other dashboard cards as panels, tiled side by side on their own DP-1 workspace.
+assign [class="SoundboothWidgetSchedule"]        workspace panels
+assign [class="SoundboothWidgetRecording"]       workspace panels
+assign [class="SoundboothWidgetTroubleshooting"] workspace panels
+assign [class="SoundboothWidgetChat"]            workspace panels
 
 # ---- small panel on DP-1 only (clock + workspace names); the widgets sit below its 24 px ------
 bar {
@@ -96,6 +102,7 @@ bindsym $mod+f fullscreen toggle
 bindsym $mod+Shift+space floating toggle
 bindsym $mod+1 workspace booth
 bindsym $mod+2 workspace dash
+bindsym $mod+3 workspace panels
 bindsym $mod+Shift+e exec swaynag -t warning -m 'Exit Sway (ends the session)?' -B 'Exit' 'swaymsg exit'
 
 # ---- session plumbing + booth apps -------------------------------------------------------------
@@ -114,6 +121,10 @@ exec ~/bin/start-widget-camera.sh
 exec ~/bin/start-widget-livestream.sh
 exec ~/bin/start-widget-panel.sh health
 exec ~/bin/start-widget-panel.sh services
+exec ~/bin/start-widget-panel.sh schedule
+exec ~/bin/start-widget-panel.sh recording
+exec ~/bin/start-widget-panel.sh troubleshooting
+exec ~/bin/start-widget-panel.sh chat
 # A Claude Code session in a terminal (the project's SessionStart hook loads HANDOFF.md if present).
 exec gnome-terminal --title=Claude -- bash -lc 'cd ~/soundbooth-project && exec claude'
 # Keep the floating widgets on DP-1 when outputs come and go (ATEM off/on removes DP-2).

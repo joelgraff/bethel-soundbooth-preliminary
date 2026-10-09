@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recording</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+<div class="widget-page panel-page panel-page-tall">
+  <div class="card svc-card panel-fill panel-scroll-card">
+        <div class="svc-header">
+          <div class="svc-title">Board Recording</div>
+          <div class="pill" id="rec-status-pill">…</div>
+        </div>
+        <label style="display:flex; align-items:center; justify-content:flex-end; gap:6px; font-size:12px; color:var(--text-muted); cursor:pointer;">
+          <input type="checkbox" id="rec-split" style="cursor:pointer;"> Separate file per channel
+        </label>
+        <div class="lbl" style="padding-bottom:2px;">Channels (board numbering, 1-32)</div>
+        <div class="rec-channel-grid" id="rec-channel-grid"></div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <input id="rec-name" placeholder="Recording name (optional)" style="flex:1; min-width:180px;">
+          <button class="btn btn-primary btn-sm" id="rec-start-btn">Start Recording</button>
+          <button class="btn btn-warn btn-sm" id="rec-stop-btn" style="display:none;">Stop Recording</button>
+        </div>
+        <div class="mono" id="rec-active-info" style="display:none; font-size:12px; color:var(--text-muted);"></div>
+        <div class="lbl" style="padding-top:6px;">Past recordings</div>
+        <div id="rec-list" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;"></div>
+      </div>
+</div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+<script src="/js/api.js"></script>
+<script src="/js/icons.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/recording.js"></script>
+<script src="/js/widget-recording.js"></script>
+</body>
+</html>

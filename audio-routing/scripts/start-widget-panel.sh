@@ -3,6 +3,8 @@
 #
 #   start-widget-panel.sh health     # health banner + quick actions, under the camera widget
 #   start-widget-panel.sh services   # service list, under the livestream widget
+#   start-widget-panel.sh schedule|recording|troubleshooting|chat
+#                                    # tiled side by side on DP-1's `panels` workspace (Sway)
 #
 # Pages: dashboard/backend/static/widget-<name>.html. Geometry below matches the Sway
 # for_window rules and sway-booth-guard.py (Sway places and pins them); under GNOME,
@@ -10,12 +12,20 @@
 # --ozone-platform=x11 for the same reason as the other widgets (stable class, X11 tools).
 set -euo pipefail
 
-NAME="${1:?usage: start-widget-panel.sh health|services}"
+NAME="${1:?usage: start-widget-panel.sh health|services|schedule|recording|troubleshooting|chat}"
+TILED=0
 case "$NAME" in
     health)   CLASS=SoundboothWidgetHealth;   W=460; H=620; X=2512; Y=796 ;;
     services) CLASS=SoundboothWidgetServices; W=460; H=480; X=2980; Y=936 ;;
+    # Tiled panels: Sway assigns them to the `panels` workspace and sizes them; the
+    # position/size here only matter outside Sway.
+    schedule)        CLASS=SoundboothWidgetSchedule;        TILED=1 ;;
+    recording)       CLASS=SoundboothWidgetRecording;       TILED=1 ;;
+    troubleshooting) CLASS=SoundboothWidgetTroubleshooting; TILED=1 ;;
+    chat)            CLASS=SoundboothWidgetChat;            TILED=1 ;;
     *) echo "unknown panel: $NAME" >&2; exit 2 ;;
 esac
+if (( TILED )); then W=620; H=1400; X=0; Y=24; fi
 
 BROWSER="${SOUNDBOOTH_BROWSER:-/usr/bin/vivaldi-stable}"
 BASE_URL="${SOUNDBOOTH_DASHBOARD_BASE:-http://127.0.0.1:8420}/widget-${NAME}.html"
@@ -43,7 +53,7 @@ echo "Panel $NAME -> ${X},${Y} ${W}x${H}"
     "${@:2}" &
 BROWSER_PID=$!
 # GNOME only: undecorate + all workspaces + hold position. Sway's own rules do this.
-if [[ -z "${SWAYSOCK:-}" && -x "$CTL" ]]; then
+if [[ -z "${SWAYSOCK:-}" && "$TILED" -eq 0 && -x "$CTL" ]]; then
     "$CTL" "$CLASS" settle "$X" "$Y" &
 fi
 disown

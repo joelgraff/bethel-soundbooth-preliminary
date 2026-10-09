@@ -276,6 +276,8 @@ button { font-family: inherit; cursor: pointer; }
 .panel-page .svc-row { padding: 6px 8px; gap: 10px; }
 .panel-page .svc-state { width: 62px; font-size: 11.5px; }
 .panel-page .health-issue { padding: 8px 0; gap: 8px; }
+.panel-page-tall .panel-scroll-card { overflow-y: auto; gap: 12px; }
+.panel-page-tall .trbl-card { gap: 12px; }
 
 /* ---- AI agent chat ---- */
 .chat-card { padding: 20px; display: flex; flex-direction: column; gap: 14px; height: 520px; }

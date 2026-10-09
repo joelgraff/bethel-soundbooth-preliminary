@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+<div class="widget-page panel-page panel-page-tall">
+  <div class="card trbl-card panel-fill">
+    <div class="svc-title">Troubleshooting</div>
+    <div>
+      <div class="lbl" style="padding-bottom:8px;">Needs attention</div>
+      <div id="trbl-issues" class="panel-scroll" style="display:flex; flex-direction:column; gap:8px; max-height:40vh;"></div>
+    </div>
+    <div style="flex:1; display:flex; flex-direction:column; gap:8px; min-height:0;">
+      <div class="log-picker">
+        <div class="lbl" style="flex-shrink:0;">Service log</div>
+        <select id="log-unit-select"></select>
+      </div>
+      <div class="log-view mono" id="log-view">Select a service above.</div>
+    </div>
+  </div>
+</div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+<script src="/js/api.js"></script>
+<script src="/js/icons.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/service-log.js"></script>
+<script src="/js/widget-troubleshooting.js"></script>
+</body>
+</html>

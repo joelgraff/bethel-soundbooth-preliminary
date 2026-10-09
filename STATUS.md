@@ -34,6 +34,10 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   Services panel under the livestream widget (2980,936 460x480); see `docs/sway-booth-plan.md`. Shared
   `js/service-state.js` extracted from `dashboard.js`; main dashboard re-checked (renders; schedule UI +
   PTZ UI tests pass). Screenshot-verified on DP-1. Not yet clicked by a human.
+- [x] **All other cards converted too:** Schedule, Recording, Troubleshooting (+ service log viewer) and
+  AI chat are panels tiled on DP-1's `panels` workspace (Super+3). Shared `schedule.js`, `recording.js`,
+  `service-log.js` moved out of `dashboard.js` (verified nothing lost); schedule UI test repointed and
+  passing. All four render live data (screenshot). Full dashboard still on `dash`.
 
 ## Current State (2026-10-09 18:05 — operator remote; first ATEM off/on under Sway)
 

@@ -11,16 +11,17 @@
 // This machine has no usable headless browser (no Chrome; Vivaldi strips
 // headless support; Firefox --screenshot produces no file), so rather than skip
 // frontend verification entirely, the schedule block is sliced out of
-// dashboard.js and evaluated against a DOM stub. It reads the real file on every
+// schedule.js and evaluated against a DOM stub. It reads the real file on every
 // run, so it cannot drift from the shipped code the way a copied fixture would.
 // It does NOT check appearance/CSS — only behaviour.
 
 const fs = require("fs");
 const path = require("path");
 
-const DASHBOARD_JS = path.join(__dirname, "..", "backend", "static", "js", "dashboard.js");
+// The schedule card moved out of dashboard.js into schedule.js (shared with its cockpit panel).
+const DASHBOARD_JS = path.join(__dirname, "..", "backend", "static", "js", "schedule.js");
 const START_MARKER = "// ---------- livestream schedule ----------";
-const END_MARKER = "// ---------- init ----------";
+const END_MARKER = "// ---------- end livestream schedule ----------";
 
 function extractScheduleBlock() {
   const src = fs.readFileSync(DASHBOARD_JS, "utf8");
