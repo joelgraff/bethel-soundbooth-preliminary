@@ -387,6 +387,18 @@ before the session exists — nothing may activate `graphical-session.target` it
 
 ---
 
+## Remote access
+
+- **Tailscale** (tailnet `joelgraff@` GitHub): booth = `soundbooth` / 100.86.108.70, Tailscale SSH on
+  (`ssh soundbooth@soundbooth`, no key/password). `claude-remote.service` for remote Claude sessions.
+- **GNOME Remote Desktop (RDP, full control)** — user-mode desktop sharing of the live autologin
+  session (2026-10-09): `gnome-remote-desktop.service` (user) enabled, port 3389, view-only off,
+  self-signed TLS in `~/.local/share/gnome-remote-desktop/rdp-tls.{crt,key}` (10 yr), credentials
+  user `soundbooth` in the GNOME keyring (`grdctl rdp set-credentials` to change; password is not
+  stored in this repo). GNOME only (Sway would need wayvnc). Connect via the Tailscale address only.
+  ufw is active; 3389 needs `sudo ufw allow in on tailscale0 to any port 3389 proto tcp` if blocked.
+  Undo: `grdctl rdp disable && systemctl --user disable --now gnome-remote-desktop`.
+
 ## Project tree (all durable work)
 
 ```

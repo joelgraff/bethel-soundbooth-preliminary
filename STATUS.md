@@ -2,6 +2,16 @@
 
 Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
+## Current State (2026-10-09 21:30 — GNOME verified after reboot; RDP enabled)
+
+- [x] GNOME boot verified per handoff: session `ubuntu:GNOME`, sway-session inactive, apps autostarted
+  on DP-1, no keyring/profile prompts, layout guard ok, health fails only from board/ATEM power-off.
+- [ ] `hdmi-preview` hit its restart limit with DP-2 absent (ATEM off): after ATEM on, run
+  `systemctl --user reset-failed hdmi-preview && systemctl --user start hdmi-preview`.
+- [x] GNOME Remote Desktop (RDP, full control) enabled for the operator over Tailscale — see
+  SYSTEM-STATE "Remote access". Not yet confirmed from the operator's client.
+- Decision: stay on GNOME for Sunday; Sway Phase 3 live trial after the service.
+
 ## Current State (2026-10-09 night — Sway phase 2 built and tested headless)
 
 - [x] **`audio-routing/sway/config` + `sway-session.target` + `hdmi-preview-grim.{sh,service}` +
