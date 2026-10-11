@@ -34,6 +34,20 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   `widget-camera.js`: controls stay enabled until 3 polls in a row fail, no status poll for 4 s after
   our own command, grid rebuilt only when what it shows changes. 9 new test cases (all UI tests pass).
 
+## Current State (2026-10-11 Sunday ~11:50 — ATEM at 1080p30)
+
+- [x] Operator set the ATEM video standard to **1080p30** (was 1080p24; read back from the ATEM:
+  `video-mode mode=26 1080p30`) and its streaming quality to "HyperDeck Low". Capture re-attached by
+  itself at 11:06:42 (USB re-enumerated): input mjpeg 1080p30 -> TV leg and stream leg 30 fps; stream leg
+  measured **29.9 fps, 3991 kbit/s, High@4.0, keyframes every 2.0 s** (GOP = 2 x fps = 60). Capture
+  ~3.3 cores, 0 drops. ATEM recording time available fell 413 h -> 158 h (30p records at a higher
+  bitrate than 24p). Recorder follower reconnected on its own.
+- The ATEM's own "streaming quality" only concerns its built-in RTMP streamer (Ethernet, service
+  "Custom URL H.264" -> the Subsplash/StreamSpot ingest, currently idle): our stream goes through
+  this PC's relay, not the ATEM's streamer, and the USB UVC output follows the video standard.
+- Still unverified: A/V lip-sync at 30 fps (audio delay 0.25 s was tuned at 24 fps) and that the
+  camera's SDI output rate matches (PT12X web UI) — judder if it is, e.g., 25/60.
+
 ## Current State (2026-10-11 Sunday ~11:45 — dashboard output tiles faster)
 
 - [x] Tiles were stale-feeling: capture side = one frame per 2 s (`HDMI_PREVIEW_MIN_INTERVAL_SEC` 2.0;
