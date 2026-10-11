@@ -34,6 +34,17 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   `widget-camera.js`: controls stay enabled until 3 polls in a row fail, no status poll for 4 s after
   our own command, grid rebuilt only when what it shows changes. 9 new test cases (all UI tests pass).
 
+## Current State (2026-10-11 Sunday ~12:10 — repo is PUBLIC; backup plan drafted)
+
+- [!] **`joelgraff/bethel-soundbooth-preliminary` is PUBLIC** (operator believed private). Nothing pushed:
+  30 commits are unpushed. History scan (keys, tokens, passwords, dashboard token): no hits, but it
+  contains equipment names, internal addresses and operations detail. Waiting on operator's go to run
+  `gh repo edit --visibility private` and then push.
+- [x] `docs/church-backup-plan.md`: whole-church backup design (3-2-1, immutable cloud copy, NAS +
+  rotated drive, SaaS exports, bootable PC image), roll-out order, 3 cost levels (~$330–$600 one-time
+  + ~$15–$20/mo; ~$760–$1,450 + ~$55–$95/mo; ~$1,610–$2,400 + ~$130–$220/mo — estimates, drive/UPS/
+  SaaS prices not looked up), and the questions needed to size it.
+
 ## Current State (2026-10-11 Sunday ~11:50 — ATEM at 1080p30)
 
 - [x] Operator set the ATEM video standard to **1080p30** (was 1080p24; read back from the ATEM:
