@@ -34,6 +34,19 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   `widget-camera.js`: controls stay enabled until 3 polls in a row fail, no status poll for 4 s after
   our own command, grid rebuilt only when what it shows changes. 9 new test cases (all UI tests pass).
 
+## Current State (2026-10-11 Sunday ~11:45 — dashboard output tiles faster)
+
+- [x] Tiles were stale-feeling: capture side = one frame per 2 s (`HDMI_PREVIEW_MIN_INTERVAL_SEC` 2.0;
+  ffmpeg tiles 0.5 fps), browser polled every 2.5 s. Measured (stage screen changing 10x/s): DP-3 file
+  updated exactly every 2.0 s. Now: screen-capture throttle 0.5 s, ffmpeg tiles 2 fps
+  (`HDMI_PREVIEW_DP4_FPS` / `_LIVESTREAM_FPS`), grim 1 s, browser poll 1 s. Measured after: ~1.5–2
+  updates/s per tile; preview pipelines ~50% of one core combined.
+- **GNOME-specific weakness (unchanged):** Mutter ScreenCast is damage-based — a static screen produces
+  no frames, and the throttle can drop the *last* frame of a change (tile stays on a mid-transition
+  frame until the next change). 0.5 s makes that rare, not impossible. Sway's `grim` samples
+  unconditionally, so it cannot go stale that way.
+- Capture with a live camera picture: 3.2 cores, speed 0.998x, 0 drops (split encode).
+
 ## Current State (2026-10-11 Sunday ~11:30 — UPS plan saved)
 
 - [x] `docs/ups-plan.md`: battery-backup proposal after the 10:34 outage (what to protect and in what

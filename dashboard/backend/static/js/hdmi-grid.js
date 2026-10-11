@@ -61,5 +61,5 @@ async function refreshHdmiTile(o) {
 async function loadHdmiGrid() {
   renderHdmiGrid();
   await Promise.all(HDMI_OUTPUTS.map(refreshHdmiTile));
-  setInterval(() => HDMI_OUTPUTS.forEach(refreshHdmiTile), 2500);
+  setInterval(() => HDMI_OUTPUTS.forEach(refreshHdmiTile), 1000);
 }

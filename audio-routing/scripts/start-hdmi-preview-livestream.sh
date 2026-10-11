@@ -19,8 +19,8 @@ set -euo pipefail
 OUT_DIR="${HDMI_PREVIEW_DIR:-/dev/shm/soundbooth-dashboard}"
 OUT_FILE="${OUT_DIR}/livestream.jpg"
 UDP_URL="${HDMI_PREVIEW_LIVESTREAM_UDP:-udp://127.0.0.1:5001?fifo_size=5000000&overrun_nonfatal=1&timeout=0}"
-# One frame every ~2s — a glance tile, not a video wall.
-FPS="${HDMI_PREVIEW_LIVESTREAM_FPS:-0.5}"
+# 2 fps (was 0.5): the tile is a glance, not a video wall, but 2 s felt frozen.
+FPS="${HDMI_PREVIEW_LIVESTREAM_FPS:-2}"
 WIDTH="${HDMI_PREVIEW_WIDTH:-640}"
 HEIGHT="${HDMI_PREVIEW_HEIGHT:-360}"
 

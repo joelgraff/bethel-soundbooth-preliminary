@@ -52,7 +52,7 @@ TILE_W = int(os.environ.get("HDMI_PREVIEW_WIDTH", "640"))
 TILE_H = int(os.environ.get("HDMI_PREVIEW_HEIGHT", "360"))
 # Minimum seconds between written frames per monitor — a "glance" dashboard
 # tile has no reason to burn CPU/GPU encoding faster than the UI polls.
-MIN_INTERVAL_SEC = float(os.environ.get("HDMI_PREVIEW_MIN_INTERVAL_SEC", "2.0"))
+MIN_INTERVAL_SEC = float(os.environ.get("HDMI_PREVIEW_MIN_INTERVAL_SEC", "0.5"))
 
 TARGETS = {
     "primary": (
