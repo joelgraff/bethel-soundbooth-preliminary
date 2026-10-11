@@ -34,6 +34,24 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   `widget-camera.js`: controls stay enabled until 3 polls in a row fail, no status poll for 4 s after
   our own command, grid rebuilt only when what it shows changes. 9 new test cases (all UI tests pass).
 
+## Current State (2026-10-11 Sunday ~10:55 — after a power outage: split encode live, recorder follower fixed)
+
+- [x] **Power outage + failed reboot at 10:34** (operator). Machine back up 10:37 in GNOME; remount rw
+  after the journal recovered; health 50/0/0 once the FOH bridge restarted itself. **Today's ATEM
+  recording was cut by the outage** (started 10:26:50, so it covers only ~8 min of the service in any
+  case; the file on T9 may be unplayable — check it from the ATEM/Mac).
+- [x] **Bug found and fixed in my recorder follower:** `pyatem`'s `loop()` blocks until the ATEM sends a
+  packet; an idle ATEM sends none, so with nothing recording the follower would never have reached its
+  "stream live -> start" check (it only worked while a recording was producing packets). Now a reader
+  thread runs the receive loop and the decisions run on a timer. Verified: state file updates every
+  5 s idle; **real start/stop cycle** on the ATEM using an always-active unit as a stand-in for the relay
+  (`ATEM_RECORD_RELAY_UNIT`, `ATEM_RECORD_NAME`, `ATEM_RECORD_STOP_GRACE_SEC` are test overrides).
+- [x] **Encoder split is live** (`FFMPEG_ENCODE_MODE=split` in `ffmpeg-srt.conf`, backup
+  `.bak.20261011-1050`): TV leg superfast CRF 18; stream leg tapped on :5003 = H.264 High@4.0 1080p24
+  4033 kbit/s, keyframes every 2.0 s. Capture process ~1.3 cores. Not yet seen through Subsplash —
+  needs a test stream (Subsplash must accept High profile CBR; their 1080p profile says it does).
+  Rollback: `FFMPEG_ENCODE_MODE=x264` + `systemctl --user restart ffmpeg-capture`.
+
 ## Current State (2026-10-11 Sunday ~10:40 — ATEM records to disk automatically)
 
 - [x] ATEM was **not recording** mid-service. Started it at 10:26:50 on operator's go (file

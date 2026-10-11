@@ -27,6 +27,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import time
 from datetime import datetime
 from pathlib import Path
@@ -40,7 +41,8 @@ except ImportError:
         os.execv(str(VENV_PY), [str(VENV_PY), *sys.argv])
     sys.exit("atem-record: pyatem not installed (run install-soundbooth-system.sh)")
 
-RELAY_UNIT = "ffmpeg-srt-relay.service"
+RELAY_UNIT = os.environ.get("ATEM_RECORD_RELAY_UNIT", "ffmpeg-srt-relay.service")
+NAME_OVERRIDE = os.environ.get("ATEM_RECORD_NAME")  # tests only
 STOP_GRACE = int(os.environ.get("ATEM_RECORD_STOP_GRACE_SEC", "120"))
 START_AFTER = int(os.environ.get("ATEM_RECORD_START_AFTER_SEC", "5"))
 RETRY_START_SEC = 60
@@ -135,7 +137,7 @@ def save_state(state):
 
 
 def default_name():
-    return datetime.now().strftime("Service %Y-%m-%d")
+    return NAME_OVERRIDE or datetime.now().strftime("Service %Y-%m-%d")
 
 
 def send_start(a, name):
@@ -157,17 +159,36 @@ def settle(a, seconds):
         a.loop()
 
 
+class Reader(threading.Thread):
+    """Runs pyatem's blocking receive loop. protocol.loop() waits for the next packet, and an idle
+    ATEM sends none, so the follower's decisions must not live in the same loop (2026-10-11: with
+    nothing recording it never got to the "stream is live -> start" check)."""
+
+    def __init__(self, atem):
+        super().__init__(daemon=True)
+        self.atem = atem
+        self.alive = True
+
+    def run(self):
+        try:
+            while self.atem.connected:
+                self.atem.loop()
+        except Exception as exc:  # protocol corruption etc.: drop the link, main loop reconnects
+            log(f"reader error: {exc!r}")
+        self.alive = False
+
+
 def follow():
     state = load_state()
     a = None
+    reader = None
     live_since = None
     last_live = 0.0
     last_start_try = 0.0
-    last_decide = 0.0
     warned_no_disk = False
     log(f"following {RELAY_UNIT}; stop {STOP_GRACE}s after it ends")
     while True:
-        if a is None or not a.connected:
+        if a is None or reader is None or not reader.alive or not a.connected:
             a = connect()
             if a is None:
                 state.update({"atem": "unreachable", "updated": time.time()})
@@ -175,11 +196,10 @@ def follow():
                 time.sleep(10)
                 continue
             log(f"connected via {a.atem_ip}")
-        a.loop()  # returns after a packet, or after the transport's 5 s timeout
+            reader = Reader(a)
+            reader.start()
+        time.sleep(DECIDE_EVERY)
         now = time.time()
-        if now - last_decide < DECIDE_EVERY:
-            continue
-        last_decide = now
 
         snap = snapshot(a)
         live = relay_live()
