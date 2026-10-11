@@ -34,6 +34,12 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   `widget-camera.js`: controls stay enabled until 3 polls in a row fail, no status poll for 4 s after
   our own command, grid rebuilt only when what it shows changes. 9 new test cases (all UI tests pass).
 
+## Current State (2026-10-11 Sunday ~11:30 — UPS plan saved)
+
+- [x] `docs/ups-plan.md`: battery-backup proposal after the 10:34 outage (what to protect and in what
+  order, sizing method, `nut` setup notes, BIOS "restore on AC power loss"). Proposal only — nothing
+  bought; wattages still to be measured.
+
 ## Current State (2026-10-11 Sunday ~11:15 — root filesystem was 98% full: dashboard access log)
 
 - [x] `/` (46 GB) at **98%**, 1.3 GB free. `/var/log/syslog.1` was **2.6 GB** (rotation 10-11): the
