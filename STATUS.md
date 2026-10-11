@@ -34,6 +34,19 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   `widget-camera.js`: controls stay enabled until 3 polls in a row fail, no status poll for 4 s after
   our own command, grid rebuilt only when what it shows changes. 9 new test cases (all UI tests pass).
 
+## Current State (2026-10-11 Sunday ~11:15 — root filesystem was 98% full: dashboard access log)
+
+- [x] `/` (46 GB) at **98%**, 1.3 GB free. `/var/log/syslog.1` was **2.6 GB** (rotation 10-11): the
+  dashboard's uvicorn access log, ~30 lines/s from the cockpit widgets/panels polling every 2–8 s.
+  **Fixed at the source:** `dashboard/backend/run.py` now runs uvicorn with `access_log=False`
+  (`DASHBOARD_ACCESS_LOG=1` re-enables). Verified: 0 request lines after the restart.
+- [ ] **Needs root (operator):** the space is not freed yet. Biggest: `/var/lib/snapd` 6.1 GB (old snap
+  revisions), `/var/log/journal` 4.0 GB, `syslog.1` 2.6 GB, `/var/crash` 118 MB (apport reports of the
+  shutdown crashes). Suggested: `sudo rm /var/log/syslog.1`; `sudo journalctl --vacuum-size=500M` and
+  `SystemMaxUse=500M` in `/etc/systemd/journald.conf.d/`; remove disabled snap revisions
+  (`snap list --all | awk '/disabled/{print $1, $3}'` then `sudo snap remove NAME --revision=REV`);
+  `sudo rm /var/crash/*.crash`.
+
 ## Current State (2026-10-11 Sunday ~10:55 — after a power outage: split encode live, recorder follower fixed)
 
 - [x] **Power outage + failed reboot at 10:34** (operator). Machine back up 10:37 in GNOME; remount rw
