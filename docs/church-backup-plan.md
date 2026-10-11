@@ -4,6 +4,10 @@ Status: **proposal** (2026-10-11). Written after the 2026-10-11 power outage (cu
 recording, forced a filesystem recovery, `/` reached 98%) when asked what an ideal backup system
 for the *whole church* would look like and what it would cost.
 
+**Scope note (2026-10-11):** this is about *data* backup. The question that prompted it was really
+about *power* backup for the whole building — see `docs/church-power-backup-plan.md`. The church
+already has a NAS, so the NAS/cost tiers below are for reference only.
+
 **Read this first:** the data inventory below is *assumed* from what the soundbooth work has
 touched. Only the soundbooth part is known in detail. Section 7 lists what to find out. Prices are
 rough, taken from third-party price trackers in October 2026 or from general experience — marked

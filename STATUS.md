@@ -34,6 +34,16 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   `widget-camera.js`: controls stay enabled until 3 polls in a row fail, no status poll for 4 s after
   our own command, grid rebuilt only when what it shows changes. 9 new test cases (all UI tests pass).
 
+## Current State (2026-10-11 Sunday ~12:30 — power backup plan for the whole church)
+
+- [x] Operator clarified the "backup system" question was about **power**, not data (they already have
+  a NAS). `docs/church-power-backup-plan.md`: goals (clean shutdown vs keep running), critical-load
+  tiers, options (UPS, portable generator + interlock, standby generator + ATS, battery, hybrid),
+  cost ranges from residential guides (standby 20–22 kW $10–18k, 30 kW+ $18–30k+, Powerwall-class
+  $13–16.5k, interlock $400–900, manual transfer switch $1–2.2k), church-specific issues, next steps.
+  Sources are residential/low quality; commercial quotes needed. Linked from `ups-plan.md`.
+  The data-backup doc is marked as data-only.
+
 ## Current State (2026-10-11 Sunday ~12:10 — repo is PUBLIC; backup plan drafted)
 
 - [!] **`joelgraff/bethel-soundbooth-preliminary` is PUBLIC** (operator believed private). Nothing pushed:

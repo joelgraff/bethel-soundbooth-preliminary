@@ -5,6 +5,9 @@ at 10:34 during the Sunday 2026-10-11 service that cut the ATEM's disk recording
 the PC needing a filesystem recovery on its next boot. Source: a research pass run during that
 session (general UPS guidance, not measured figures for this room).
 
+See also `docs/church-power-backup-plan.md` for building-wide options (portable/standby
+generator, battery storage, critical-loads subpanel) and their cost.
+
 ## Is a UPS worth it?
 
 Yes. Two things were lost or put at risk by one short outage:
