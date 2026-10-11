@@ -1,0 +1,18 @@
+[Unit]
+Description=ATEM disk recording follows the livestream (start when live, stop 2 min after it ends)
+Documentation=file:///home/soundbooth/soundbooth-project/SYSTEM-STATE.md
+# Independent of the GUI session; reads ffmpeg-srt-relay.service state, talks to the ATEM over
+# Ethernet or its USB network link.
+After=network-online.target
+StartLimitIntervalSec=600
+StartLimitBurst=30
+
+[Service]
+Type=simple
+Environment=PATH=%h/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/bin/atem-record.py follow
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=soundbooth.target

@@ -25,6 +25,7 @@ from . import docs_editor
 from . import signal_chain as signal_chain_mod
 from . import livestream_schedule as schedule_mod
 from . import ptz as ptz_mod
+from . import atem_record as atem_record_mod
 from . import recording as recording_mod
 from .agent import AgentBridge
 from .auth import check_local_token, check_pin, require_session
@@ -243,6 +244,11 @@ class ScheduleSetBody(BaseModel):
 
 class ScheduleArmBody(BaseModel):
     armed: bool
+
+
+@app.get("/api/atem/recording")
+def api_atem_recording(_: None = Depends(require_session)):
+    return atem_record_mod.get_status()
 
 
 @app.get("/api/livestream/schedule")

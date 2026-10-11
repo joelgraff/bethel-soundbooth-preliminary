@@ -235,6 +235,19 @@ export FAKE_SS_PORT=9999
 check_camera_management
 check "active, :9999 bound -> PASS bound" assert_result PASS camera-mgmt "bound"
 
+echo "=== check_atem_recording ==="
+ATEM_RECORD_STATE=$(mktemp)
+rec_state() { printf '{"updated": %s, "atem": "ok", "live": %s, "recording": %s, "disk": %s, "disk_hours_left": %s}\n' "$(date +%s)" "$1" "$2" "$3" "$4" > "$ATEM_RECORD_STATE"; }
+reset_state; rec_state true true '"T9"' 413; check_atem_recording
+check "live + recording -> PASS" assert_result PASS atem-record "recording to disk"
+reset_state; rec_state true false '"T9"' 413; check_atem_recording
+check "live + NOT recording -> FAIL" assert_result FAIL atem-record "NOT recording"
+reset_state; rec_state false false null null; check_atem_recording
+check "no disk -> WARN" assert_result WARN atem-record "no recording disk"
+reset_state; rec_state false false '"T9"' 1.5; check_atem_recording
+check "disk nearly full -> WARN" assert_result WARN atem-record "nearly full"
+rm -f "$ATEM_RECORD_STATE"
+
 echo "=== check_livestream_schedule ==="
 TIMER_UNIT="livestream-autostart.timer"
 

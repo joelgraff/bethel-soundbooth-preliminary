@@ -228,6 +228,44 @@ check_livestream_schedule() {
 }
 
 # --- Capture device ---
+# ATEM record-to-disk (2026-10-11): atem-record-follow.service starts the ATEM recorder when the
+# livestream is live. It writes its last view of the recorder to a JSON state file; read that
+# rather than opening another ATEM session from here.
+ATEM_RECORD_STATE="${ATEM_RECORD_STATE:-$HOME/.local/state/soundbooth/atem-record.json}"
+check_atem_recording() {
+    local section="atem-record"
+    if [[ ! -f "$ATEM_RECORD_STATE" ]]; then
+        log_result WARN "$section" "no recorder state — is atem-record-follow.service running?"
+        return
+    fi
+    local out
+    out=$(python3 -I - "$ATEM_RECORD_STATE" <<'PY'
+import json, sys, time
+s = json.load(open(sys.argv[1]))
+age = time.time() - float(s.get("updated") or 0)
+print(int(age), s.get("atem", "?"), int(bool(s.get("live"))), int(bool(s.get("recording"))),
+      s.get("disk") or "-", s.get("disk_hours_left") if s.get("disk_hours_left") is not None else -1)
+PY
+) || { log_result WARN "$section" "recorder state unreadable"; return; }
+    local age atem live rec disk hours
+    read -r age atem live rec disk hours <<<"$out"
+    if (( age > 60 )); then
+        log_result WARN "$section" "recorder state is ${age}s old — atem-record-follow.service stuck or stopped?"
+    elif [[ "$atem" != "ok" ]]; then
+        log_result WARN "$section" "ATEM not reachable for record-to-disk control"
+    elif [[ "$disk" == "-" ]]; then
+        log_result WARN "$section" "no recording disk in the ATEM — services will not be recorded"
+    elif (( live == 1 && rec == 0 )); then
+        log_result FAIL "$section" "livestream is live but the ATEM is NOT recording to disk"
+    elif awk -v h="$hours" 'BEGIN{exit !(h >= 0 && h < 3)}'; then
+        log_result WARN "$section" "recording disk ${disk} nearly full (${hours} h left)"
+    elif (( rec == 1 )); then
+        log_result PASS "$section" "recording to disk ${disk} (${hours} h left)"
+    else
+        log_result PASS "$section" "recorder ready on ${disk} (${hours} h left); starts with the stream"
+    fi
+}
+
 check_video() {
     if [[ -e "$VIDEO_DEV" ]]; then
         log_result PASS "video" "Capture device $VIDEO_DEV exists"
@@ -867,6 +905,7 @@ check_atem_network
 check_camera_network
 check_camera_management
 check_livestream_schedule
+check_atem_recording
 check_video
 check_displays
 check_services

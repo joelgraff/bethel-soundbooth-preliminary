@@ -34,6 +34,18 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   `widget-camera.js`: controls stay enabled until 3 polls in a row fail, no status poll for 4 s after
   our own command, grid rebuilt only when what it shows changes. 9 new test cases (all UI tests pass).
 
+## Current State (2026-10-11 Sunday ~10:40 — ATEM records to disk automatically)
+
+- [x] ATEM was **not recording** mid-service. Started it at 10:26:50 on operator's go (file
+  `Service 2026-10-11`, disk T9, ~413 h free), verified duration counting.
+- [x] **Record-to-disk follows the livestream** (operator policy): `atem-record.py` +
+  `atem-record-follow.service` (enabled, running; adopted today's recording, so it stops ~2 min after
+  the stream ends). Ethernet + USB-link fallback both verified read-only. Livestream widget shows a
+  "Recording to disk" line (screenshot-verified); health `atem-record` (+4 tests, 50/0/0 now);
+  installer creates the pyatem venv and enables the unit. See SYSTEM-STATE "ATEM record-to-disk".
+- [ ] Watch at end of service: recording stops ~2 min after the stream ends
+  (`journalctl --user -u atem-record-follow`). Then switch on the split encode (below).
+
 ## Current State (2026-10-11 Sunday ~10:00 — overflow audio fixed; split encode ready to switch on)
 
 - [x] Overflow TVs "a bit quiet": HDMI sink (DP-4 audio) was at 40%. Raised live to 100% in steps

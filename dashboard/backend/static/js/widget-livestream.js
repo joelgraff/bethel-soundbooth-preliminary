@@ -55,8 +55,43 @@ async function handleRelayAction(action, confirmToken) {
   }
 }
 
+// ATEM record-to-disk (atem-record-follow.service starts it when the stream goes live and stops
+// it ~2 min after the stream ends). Read-only here: the backend serves the follower's last view.
+async function refreshRecording() {
+  const lamp = document.getElementById("rec-lamp");
+  const label = document.getElementById("rec-label");
+  const sub = document.getElementById("rec-sub");
+  let r;
+  try {
+    r = await api.atemRecording();
+  } catch (err) {
+    r = { available: false, reason: err.message };
+  }
+  if (!r.available) {
+    lamp.className = "tally-lamp";
+    label.textContent = "Record to disk: unknown";
+    sub.textContent = r.reason || "";
+    return;
+  }
+  const hours = r.disk_hours_left != null ? `${Math.floor(r.disk_hours_left)} h left` : "";
+  if (r.recording) {
+    lamp.className = "tally-lamp rec";
+    label.textContent = "Recording to disk";
+    sub.textContent = [r.filename, r.disk, hours].filter(Boolean).join(" · ");
+  } else if (r.live) {
+    lamp.className = "tally-lamp warn";
+    label.textContent = "NOT recording to disk";
+    sub.textContent = r.disk ? "Live, but the ATEM is not recording — starting automatically…" : "No recording disk in the ATEM";
+  } else {
+    lamp.className = "tally-lamp";
+    label.textContent = "Not recording";
+    sub.textContent = r.disk ? `Starts with the stream · ${r.disk} · ${hours}` : "No recording disk in the ATEM";
+  }
+}
+
 (async function init() {
   await bootstrapLocalToken();
-  await Promise.all([refreshRelayStatus(), loadHdmiGrid()]);
+  await Promise.all([refreshRelayStatus(), loadHdmiGrid(), refreshRecording()]);
   setInterval(refreshRelayStatus, 4000);
+  setInterval(refreshRecording, 5000);
 })();

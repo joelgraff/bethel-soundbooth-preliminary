@@ -184,6 +184,22 @@ keeping a live event open for up to 8 hours if not explicitly ended.
   `camera-management-watch.service` (restarts the CMP preview app; unrelated
   purpose despite the similar name).
 
+#### ATEM record-to-disk follows the livestream (`atem-record-follow.service`, 2026-10-11)
+
+Operator policy: **record whenever the stream is live** (people forgot the ATEM's record button).
+`~/bin/atem-record.py follow` watches `ffmpeg-srt-relay.service`: live -> sets the ATEM recording
+filename to `Service YYYY-MM-DD` and starts recording (ATEM `CRMS` + `RcTM` via pyatem); relay
+inactive for 2 min -> stops (a brief relay restart does not split the file). It only stops
+recordings it started or adopted while live; a recording started by hand with the stream off is left
+alone. Talks to the ATEM over Ethernet (`ATEM_NETWORK_IP`) with fallback to the ATEM's own USB
+network link (cdc_ncm, the other end of a /30, 172.27.13.x). State JSON:
+`~/.local/state/soundbooth/atem-record.json` -> dashboard `GET /api/atem/recording` (livestream widget
+shows "Recording to disk · file · disk · hours left", amber "NOT recording" if live but not
+recording) and health section `atem-record` (FAIL if live and not recording; WARN no disk / <3 h
+left / stale state). Manual: `atem-record.py status|start [NAME]|stop`. Library: pyatem 0.10.0 +
+pyusb in `~/.local/share/soundbooth/atem-venv` (`audio-routing/atem/requirements.txt`, created by the
+installer). ATEM: Mini Extreme fw 2.31, video mode 1080p24, recording disk "T9".
+
 #### Livestream auto-start schedule (`livestream-autostart.timer`, 2026-09-13)
 
 Simple recurring scheduler for starting the stream — a systemd user timer, no new

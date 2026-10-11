@@ -194,6 +194,15 @@ done
 echo "== sway config -> ~/.config/sway =="
 install_file "$REPO/audio-routing/sway/config" "$HOME/.config/sway/config" 0644
 
+# ATEM record-to-disk control library (atem-record.py), in a private venv (no root needed).
+echo "== atem venv -> ~/.local/share/soundbooth/atem-venv =="
+ATEM_VENV="$HOME/.local/share/soundbooth/atem-venv"
+ATEM_REQ="$REPO/audio-routing/atem/requirements.txt"
+if [[ ! -x "$ATEM_VENV/bin/python" ]] || ! diff -q <("$ATEM_VENV/bin/pip" freeze 2>/dev/null | grep -i -E '^(pyatem|pyusb)==' | sort -f) <(sort -f "$ATEM_REQ") >/dev/null; then
+    if (( CHECK )); then drift "atem venv missing or differs from audio-routing/atem/requirements.txt"; else
+        python3 -m venv "$ATEM_VENV" && "$ATEM_VENV/bin/pip" install -q -r "$ATEM_REQ" && note "atem venv ready"; fi
+fi
+
 if (( ENABLE )); then
     echo "== enable =="
     (( CHECK )) || systemctl --user daemon-reload
