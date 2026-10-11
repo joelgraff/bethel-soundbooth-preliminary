@@ -34,6 +34,21 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   `widget-camera.js`: controls stay enabled until 3 polls in a row fail, no status poll for 4 s after
   our own command, grid rebuilt only when what it shows changes. 9 new test cases (all UI tests pass).
 
+## Current State (2026-10-11 Sunday 08:45 — FOH screens showed the desktop: FreeShow Primary at 640x480)
+
+- [x] **Cause:** my display-layout-guard "FreeShow main -> home" rule matched FreeShow's *output* windows
+  while they were still titled "FreeShow" (startup), resized the Primary output to 1200x900, FreeShow
+  persisted that, and then recreated Primary at its minimum 640x480 on every start (window managers
+  can't resize it). DP-2 therefore showed the bare desktop into the ATEM / FOH screens.
+- [x] **Fix:** stopped the guard; quit FreeShow; corrected `Primary.bounds` in
+  `~/.config/freeshow/settings.json` (backup `.bak.20261011-0830`) to 3440,0 1920x1080; relaunched with
+  `start-freeshow.sh`. Primary/Stage now 1919x1079 at DP-2/DP-3 origins, program feed on DP-4 shows the
+  lyrics keyed over the camera. Guard rule now waits until every active output has its own titled window
+  (+3 tests) and the guard was restarted.
+- [ ] Open: DP-2/DP-3 ScreenCast captures still black under GNOME (not investigated); `hdmi-preview`
+  had failed (restarted); why `~/.config/freeshow/settings.json` bounds can be rewritten by a displaced
+  window — FreeShow saves them on move/resize; a parked/hidden Primary (ATEM off) can corrupt them.
+
 ## Current State (2026-10-09 18:35 — is GNOME still intact? yes, plus one login-loop risk fixed)
 
 - [x] Checked the GNOME path after the Sway work: GNOME exports `XDG_CURRENT_DESKTOP=ubuntu:GNOME`

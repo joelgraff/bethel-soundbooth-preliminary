@@ -101,7 +101,16 @@ DP1 = (0, 0, 3440, 1440)
 check("FreeShow main on DP-1 -> ok", wp(DP1, ("w", 120, 100, 1200, 900, True), "home") is None)
 check("FreeShow main fullscreen on DP-2 (2026-10-08) -> home", wp(DP1, ("w", 3440, 0, 1920, 1080, True), "home") == "home")
 check("FreeShow main minimised -> nothing", wp(DP1, ("w", 3440, 0, 1920, 1080, False), "home") is None)
-check("FreeShow main rule always on", g.rule_applies("FreeShow main", "home"))
+# "home" must wait until FreeShow's output windows have their real titles (startup race, 2026-10-11)
+_real_active, _real_find = g.freeshow_active_outputs, g.find_window
+g.freeshow_active_outputs = lambda: {"Primary", "Stage"}
+g.find_window = lambda match: None
+check("FreeShow main rule OFF while output windows are still untitled (startup)", not g.rule_applies("FreeShow main", "home"))
+g.find_window = lambda match: ("w", 0, 0, 1920, 1080, True)
+check("FreeShow main rule ON once Primary and Stage exist", g.rule_applies("FreeShow main", "home"))
+g.freeshow_active_outputs = lambda: None
+check("FreeShow main rule OFF when settings are unreadable", not g.rule_applies("FreeShow main", "home"))
+g.freeshow_active_outputs, g.find_window = _real_active, _real_find
 
 import json, tempfile
 with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:

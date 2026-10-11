@@ -239,7 +239,16 @@ def unit_active(unit):
 
 def rule_applies(name, fix):
     if fix == "home":
-        return True
+        # FreeShow titles its output windows "FreeShow" until their real titles ("Primary",
+        # "Stage") are set, so during startup an output window looks exactly like the main
+        # window. Homing it shrank the Primary output to 1200x900, FreeShow saved that, and it
+        # then recreated Primary at 640x480 on every start (2026-10-11, FOH showed the desktop).
+        # Only treat a "FreeShow" window as the main one once every active output has its own
+        # titled window, i.e. startup has finished.
+        active = freeshow_active_outputs()
+        if active is None:
+            return False
+        return all(find_window((out, "freeshow")) is not None for out in active)
     if fix == "restart":
         return unit_active(PROGRAM_UNIT)
     active = freeshow_active_outputs()
