@@ -31,6 +31,16 @@ LOCAL_UDP="${FFMPEG_LOCAL_UDP:-udp://239.255.42.42:5000?pkt_size=1316&ttl=1}"
 LOCAL_HTTP="${FFMPEG_LOCAL_HTTP:-}"
 ENCODE_MODE="${FFMPEG_ENCODE_MODE:-x264}"
 VBITRATE="${FFMPEG_VBITRATE:-4500k}"
+# split mode (2026-10-11): separate encodes for the overflow TVs and the livestream.
+#   TV leg (:5000 ffplay, :5002 DP-4 tile/calibrator): low delay, high quality, local only.
+#   Stream leg (:5003 relay -> Subsplash, :5001 livestream tile): Subsplash's 1080p live profile
+#   (H.264 High@4.0, CBR, 2 s keyframes) with look-ahead + B-frames, which the shared low-delay
+#   encode could not use. Measured on real 1080p24 footage: new stream 4.13 Mbit/s SSIM 0.978 vs
+#   old 4.64 Mbit/s SSIM 0.973; both encoders together ~2.8 cores (old ~1.9).
+TV_CRF="${FFMPEG_TV_CRF:-18}"
+TV_MAXRATE="${FFMPEG_TV_MAXRATE:-20M}"
+STREAM_VBITRATE="${FFMPEG_STREAM_VBITRATE:-4000k}"
+STREAM_PRESET="${FFMPEG_STREAM_PRESET:-fast}"
 ABITRATE="${FFMPEG_ABITRATE:-160k}"
 LOGLEVEL="${FFMPEG_LOGLEVEL:-info}"
 
@@ -136,10 +146,19 @@ if [[ -z "$TEE_OUT" ]]; then
 fi
 echo "  tee: ${TEE_OUT}"
 
+# split mode: same outputs, divided between the two encodes.
+join_tee() { local out="" u; for u in "$@"; do [[ -n "${u// }" ]] || continue; [[ -n "$out" ]] && out+="|"; out+="[f=mpegts:onfail=ignore]${u}"; done; printf '%s' "$out"; }
+TEE_TV=$(join_tee "$LOCAL_UDP" "$LOCAL_UDP_PROBE")
+TEE_STREAM=$(join_tee "$LOCAL_UDP_RELAY" "$LOCAL_UDP_PREVIEW")
+
 echo "FFmpeg capture (local-only; livestream relay is a separate service)"
 echo "  video:  v4l2 ${VIDEO_DEV} ${VIDEO_SIZE}@${VIDEO_FPS}"
 echo "  audio:  ${AUDIO_FMT}:${ATEM_AUDIO} delay=${AUDIO_DELAY_SEC}s"
-echo "  encode: $([[ $USE_VAAPI -eq 1 ]] && echo h264_vaapi || echo libx264) ${VBITRATE}"
+if [[ "$ENCODE_MODE" == "split" ]]; then
+    echo "  encode: split — TV libx264 superfast crf ${TV_CRF} (max ${TV_MAXRATE}); stream libx264 ${STREAM_PRESET} high CBR ${STREAM_VBITRATE}"
+else
+    echo "  encode: $([[ $USE_VAAPI -eq 1 ]] && echo h264_vaapi || echo libx264) ${VBITRATE}"
+fi
 echo "  local:  ${LOCAL_UDP}"
 echo "  preview:${LOCAL_UDP_PREVIEW:-(none)}"
 echo "  relay:  ${LOCAL_UDP_RELAY:-(none)}"
@@ -177,7 +196,32 @@ AUDIO_DELAY_MS=$(awk -v s="${AUDIO_DELAY_SEC}" 'BEGIN { printf "%d", s*1000 + 0.
 AUDIO_FILTER="aresample=48000:async=100,adelay=${AUDIO_DELAY_MS}|${AUDIO_DELAY_MS}:all=1"
 echo "  audio delay: ${AUDIO_DELAY_MS} ms + mild aresample async"
 
-if [[ $USE_VAAPI -eq 1 ]]; then
+if [[ "$ENCODE_MODE" == "split" ]]; then
+    # One capture, two encodes. Audio is the same AAC settings on both legs (asplit only).
+    exec /usr/bin/ffmpeg \
+        "${common_in[@]}" \
+        -filter_complex "[0:v]split=2[vtv][vst];[1:a]${AUDIO_FILTER},asplit=2[atv][ast]" \
+        -map "[vtv]" -map "[atv]" \
+        -c:v libx264 -preset superfast -tune zerolatency \
+        -profile:v high -pix_fmt yuv420p \
+        -g "$GOP" -keyint_min "$GOP" -sc_threshold 0 \
+        -force_key_frames "expr:gte(t,n_forced*2)" \
+        -x264-params "repeat-headers=1:aud=1:keyint=${GOP}:min-keyint=${GOP}:scenecut=0" \
+        -crf "$TV_CRF" -maxrate "$TV_MAXRATE" -bufsize 10M \
+        -c:a aac -b:a "$ABITRATE" -ar 48000 -ac 2 \
+        -muxdelay 0 -muxpreload 0 -flush_packets 1 \
+        -f tee "$TEE_TV" \
+        -map "[vst]" -map "[ast]" \
+        -c:v libx264 -preset "$STREAM_PRESET" \
+        -profile:v high -level 4.0 -pix_fmt yuv420p \
+        -bf 2 -g "$GOP" -keyint_min "$GOP" -sc_threshold 0 \
+        -force_key_frames "expr:gte(t,n_forced*2)" \
+        -x264-params "repeat-headers=1:aud=1:nal-hrd=cbr:keyint=${GOP}:min-keyint=${GOP}:scenecut=0" \
+        -b:v "$STREAM_VBITRATE" -minrate "$STREAM_VBITRATE" -maxrate "$STREAM_VBITRATE" -bufsize "$STREAM_VBITRATE" \
+        -c:a aac -b:a "$ABITRATE" -ar 48000 -ac 2 \
+        -muxdelay 0 -muxpreload 0 -flush_packets 1 \
+        -f tee "$TEE_STREAM"
+elif [[ $USE_VAAPI -eq 1 ]]; then
     exec /usr/bin/ffmpeg \
         -init_hw_device "vaapi=va:${RENDER_DEV}" -filter_hw_device va \
         "${common_in[@]}" \

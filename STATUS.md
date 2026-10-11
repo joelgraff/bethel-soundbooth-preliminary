@@ -34,6 +34,22 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   `widget-camera.js`: controls stay enabled until 3 polls in a row fail, no status poll for 4 s after
   our own command, grid rebuilt only when what it shows changes. 9 new test cases (all UI tests pass).
 
+## Current State (2026-10-11 Sunday ~10:00 — overflow audio fixed; split encode ready to switch on)
+
+- [x] Overflow TVs "a bit quiet": HDMI sink (DP-4 audio) was at 40%. Raised live to 100% in steps
+  (09:46); `start-ffmpeg-display.sh` now sets it every start (`522c0f9`). Operator: "great".
+- [x] Operator decisions: **no audio changes** to the stream; **livestream improvements go in at the end
+  of the service.** Subsplash 1080p live profile (their help article 9085541): H.264 High@4.0,
+  2800–4000 kb/s CBR, 2 s keyframes, AAC 160 kb/s 48 kHz. We sent Main@4.0 4500k low-delay.
+- [x] **`FFMPEG_ENCODE_MODE=split`** added to `start-ffmpeg-capture.sh` (repo, **not installed, conf still
+  `x264`**): TV leg (:5000/:5002) superfast zerolatency CRF 18 (max 20M); stream leg (:5003 relay,
+  :5001 tile) `fast` High@4.0 CBR 4000k, B-frames, look-ahead. Measured on real 1080p24 footage: stream
+  4.13 Mbit/s SSIM 0.978 vs old 4.64 Mbit/s SSIM 0.973; TV leg SSIM 0.982; ~2.8 cores total (old ~1.9).
+  End-to-end test on spare ports 5100–5103: both legs decode, 4.05 Mbit/s CBR on the stream leg.
+- [ ] **Switch at end of service:** install script; in `~/.config/soundbooth/ffmpeg-srt.conf` set
+  `FFMPEG_ENCODE_MODE=split` (backup first); restart `ffmpeg-capture` (its ExecStartPost re-attaches
+  display/relay). Rollback: `FFMPEG_ENCODE_MODE=x264` + restart. Then a Subsplash test event.
+
 ## Current State (2026-10-11 Sunday 08:45 — FOH screens showed the desktop: FreeShow Primary at 640x480)
 
 - [x] **Cause:** my display-layout-guard "FreeShow main -> home" rule matched FreeShow's *output* windows
