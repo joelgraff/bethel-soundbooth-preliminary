@@ -82,6 +82,14 @@ fi
 
 export SDL_AUDIODRIVER=pulse
 export PULSE_SINK="${HDMI_SINK}"
+
+# Program audio level on the TV output: full scale, so the room volume is set on the TVs.
+# Found at 40% on 2026-10-11 (overflow TVs "a bit quiet", ~-24 dB); nothing reset it. The
+# stream's own volume is forced to 100% below as well. Override: FFMPEG_HDMI_SINK_VOLUME.
+if [[ "$HDMI_SINK" != "LocalLive" ]]; then
+    pactl set-sink-volume "$HDMI_SINK" "${FFMPEG_HDMI_SINK_VOLUME:-100%}" 2>/dev/null || true
+    pactl set-sink-mute "$HDMI_SINK" 0 2>/dev/null || true
+fi
 export PIPEWIRE_NODE="${HDMI_SINK}"
 
 echo "ffplay program display → ${CONN} ${W}x${H}+${X}+${Y}"
