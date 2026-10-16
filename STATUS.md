@@ -13,8 +13,8 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   (`~/.config/soundbooth/ffmpeg-srt.conf`; restart `ffmpeg-capture` + `ffmpeg-display`).
 - After each service check: relay/capture restarts + SRT drops, CPU / dropped frames, viewer buffering
   reports. Revert = one config line. Recording cap on Subsplash: 7.5 GB / 8 h (~2.75 h at 6000k).
-- Second camera (same PTZOptics model, balcony) via the ATEM is planned; 4K deferred (ATEM Mini
-  Extreme is HD-only).
+- Second camera (same PTZOptics model, balcony) via the ATEM is planned — see `docs/second-camera-plan.md`;
+  4K deferred (ATEM Mini Extreme is HD-only).
 - [x] Upload test 2026-10-15 21:05 (single TCP stream to Cloudflare, 3 x 25 s): ~5.1 MB/s (~41 Mbps)
   sustained, 0% ping loss, ~20 ms RTT. 6000k (~7.5 Mbps with SRT overhead) is ~15-20% of that.
 - [x] **Step 1 applied 2026-10-15 21:06:** `FFMPEG_STREAM_VBITRATE=5000k`, `FFMPEG_STREAM_PRESET=medium`
