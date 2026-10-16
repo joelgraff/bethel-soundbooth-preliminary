@@ -13,10 +13,10 @@
 # Leftovers are parked where they can be reached without covering the booth: the web browser on
 # workspace `web`, any other terminal on `term`, the dashboard stays on `dash`.
 #
-# Tunables (env): BOOTH_FREESHOW_W (default 1500), BOOTH_TERM_H (default 700), BOOTH_WAIT_SEC (120).
+# Tunables (env): BOOTH_FREESHOW_W (default 1800), BOOTH_TERM_H (default 700), BOOTH_WAIT_SEC (120).
 set -u
 
-FS_W="${BOOTH_FREESHOW_W:-1500}"
+FS_W="${BOOTH_FREESHOW_W:-1800}"
 TERM_H="${BOOTH_TERM_H:-700}"
 WAIT="${BOOTH_WAIT_SEC:-120}"
 export SWAYSOCK="${SWAYSOCK:-$(ls /run/user/"$(id -u)"/sway-ipc.*.sock 2>/dev/null | head -1)}"

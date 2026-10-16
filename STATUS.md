@@ -2,6 +2,27 @@
 
 Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
+## Plan (2026-10-15 — stream quality step-up, NOT yet applied)
+
+- Live stream is 1080p30 x264 `fast`, 4000k CBR (matches Subsplash's *recommended starting* settings;
+  their page also lists 6000/8000k in the recording-duration table, so higher rates are accepted).
+- Operator's understanding: Subsplash passes the ingest bitrate through to viewers, no transcode
+  (not verified by me — confirm with Subsplash support if it matters).
+- **Operator decision: cap at 6000k.** Step weekly, between services: 4000k -> 5000k -> 6000k, and
+  preset `fast` -> `medium` at the first step. Config: `FFMPEG_STREAM_VBITRATE` / `FFMPEG_STREAM_PRESET`
+  (`~/.config/soundbooth/ffmpeg-srt.conf`; restart `ffmpeg-capture` + `ffmpeg-display`).
+- After each service check: relay/capture restarts + SRT drops, CPU / dropped frames, viewer buffering
+  reports. Revert = one config line. Recording cap on Subsplash: 7.5 GB / 8 h (~2.75 h at 6000k).
+- Second camera (same PTZOptics model, balcony) via the ATEM is planned; 4K deferred (ATEM Mini
+  Extreme is HD-only).
+- [x] Upload test 2026-10-15 21:05 (single TCP stream to Cloudflare, 3 x 25 s): ~5.1 MB/s (~41 Mbps)
+  sustained, 0% ping loss, ~20 ms RTT. 6000k (~7.5 Mbps with SRT overhead) is ~15-20% of that.
+- [x] **Step 1 applied 2026-10-15 21:06:** `FFMPEG_STREAM_VBITRATE=5000k`, `FFMPEG_STREAM_PRESET=medium`
+  appended to `~/.config/soundbooth/ffmpeg-srt.conf` (backup: `ffmpeg-srt.conf.bak-20261015`);
+  capture + display restarted. **NOT yet verified under load: the ATEM was off (`/dev/video0` missing),
+  so capture is in its wait loop.** Next time the ATEM is on: confirm the `encode:` log line shows 5000k
+  medium, CPU and drops are fine, then run a service. Step 2 (6000k) a week later if clean.
+
 ## Current State (2026-10-09 21:30 — GNOME verified after reboot; RDP enabled)
 
 - [x] GNOME boot verified per handoff: session `ubuntu:GNOME`, sway-session inactive, apps autostarted
