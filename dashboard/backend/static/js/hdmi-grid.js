@@ -33,28 +33,71 @@ function renderHdmiGrid() {
     </div>`).join("");
 }
 
+// Keep the last good frame on screen instead of going dark: a frame is fetched whole, checked, and only
+// then swapped in (a half-written/failed/404 response leaves the previous picture); when the output
+// reports unavailable or fetches keep failing, the old frame stays up for FRAME_HOLD_MS with an amber
+// dot and "no new frame Ns" before the tile falls back to the placeholder (2026-10-18).
+const FRAME_HOLD_MS = 60000;
+const hdmiLast = {};      // display -> ms timestamp of the last frame actually shown
+const hdmiBusy = {};      // display -> a fetch is in flight
+const hdmiObjUrl = {};    // display -> current blob URL (revoked when replaced)
+
+async function fetchFrame(o, img) {
+  const res = await fetch(`/api/outputs/${o.display}/frame.jpg?t=${Date.now()}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`frame ${res.status}`);
+  const blob = await res.blob();
+  if (blob.size < 500 || !/image\/jpeg/.test(blob.type)) throw new Error("bad frame");
+  const url = URL.createObjectURL(blob);
+  await new Promise((resolve, reject) => {  // decode off-screen first; a corrupt JPEG rejects here
+    const probe = new Image();
+    probe.onload = resolve;
+    probe.onerror = () => reject(new Error("undecodable frame"));
+    probe.src = url;
+  }).catch((err) => { URL.revokeObjectURL(url); throw err; });
+  if (hdmiObjUrl[o.display]) URL.revokeObjectURL(hdmiObjUrl[o.display]);
+  hdmiObjUrl[o.display] = url;
+  img.src = url;
+  hdmiLast[o.display] = Date.now();
+}
+
 async function refreshHdmiTile(o) {
+  if (hdmiBusy[o.display]) return;
+  hdmiBusy[o.display] = true;
   const img = document.getElementById(`hdmi-img-${o.display}`);
   const placeholder = document.getElementById(`hdmi-placeholder-${o.display}`);
   const roleEl = document.getElementById(`hdmi-role-${o.display}`);
   const dot = document.getElementById(`hdmi-dot-${o.display}`);
-  let status;
-  try {
-    status = await api.outputStatus(o.display);
-  } catch (_) {
-    return;
-  }
-  if (status.available) {
-    img.src = `/api/outputs/${o.display}/frame.jpg?t=${Date.now()}`;
+  const showFrame = (good, note) => {
     img.style.display = "block";
     placeholder.style.display = "none";
-    roleEl.textContent = o.role;
-    dot.className = "hdmi-dot good";
-  } else {
-    img.style.display = "none";
-    placeholder.style.display = "flex";
-    roleEl.textContent = `${o.role} — ${status.reason || "not available"}`;
-    dot.className = "hdmi-dot off";
+    roleEl.textContent = note ? `${o.role} — ${note}` : o.role;
+    dot.className = good ? "hdmi-dot good" : "hdmi-dot warn";
+  };
+  try {
+    let reason = "";
+    try {
+      const status = await api.outputStatus(o.display);
+      if (status.available) {
+        await fetchFrame(o, img);
+        showFrame(true, "");
+        return;
+      }
+      reason = status.reason || "not available";
+    } catch (err) {
+      reason = err.message || "no new frame";
+    }
+    const last = hdmiLast[o.display];
+    const age = last ? Date.now() - last : Infinity;
+    if (age <= FRAME_HOLD_MS) {
+      showFrame(false, `no new frame ${Math.round(age / 1000)}s`);
+    } else {
+      img.style.display = "none";
+      placeholder.style.display = "flex";
+      roleEl.textContent = `${o.role} — ${reason}`;
+      dot.className = "hdmi-dot off";
+    }
+  } finally {
+    hdmiBusy[o.display] = false;
   }
 }
 

@@ -249,6 +249,7 @@ button { font-family: inherit; cursor: pointer; }
   border: 1px solid var(--border-soft); background: var(--surface-2);
   display: flex; align-items: center; justify-content: center; min-height: 140px;
 }
+.hdmi-tile .hdmi-dot.warn { background: var(--warn); }
 .hdmi-tile .hdmi-dot { position: absolute; top: 12px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--text-faint); }
 .hdmi-tile .hdmi-placeholder { color: var(--text-faint); opacity: .6; }
 .hdmi-caption {

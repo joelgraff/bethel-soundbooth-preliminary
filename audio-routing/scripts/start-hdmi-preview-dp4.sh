@@ -36,5 +36,5 @@ exec /usr/bin/ffmpeg \
     -i "$UDP_URL" \
     -an \
     -vf "fps=${FPS},scale=${WIDTH}:${HEIGHT}:force_original_aspect_ratio=decrease,pad=${WIDTH}:${HEIGHT}:(ow-iw)/2:(oh-ih)/2" \
-    -update 1 -y \
+    -update 1 -atomic_writing 1 -y \
     "$OUT_FILE"
