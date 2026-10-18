@@ -118,6 +118,12 @@ Updated: 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Pr
   after it is summarized AND older than 14 days (or oldest-first if raw files exceed 5 MB). Files touched in the last 10 min are left alone.
   Today's raw file: analyse it after the service; it is summarized at Sunday 13:00 and removed ~2026-11-01.
 
+### Step 2 APPLIED 2026-10-18 10:59 (stream off, ATEM off)
+`FFMPEG_STREAM_VBITRATE=6000k` (preset still `medium`) in `~/.config/soundbooth/ffmpeg-srt.conf` (backup `ffmpeg-srt.conf.bak-20261018-step2`);
+`ffmpeg-capture` + `ffmpeg-display` restarted (capture is in its wait loop: no `/dev/video0`). **Not yet verified under load** - when the ATEM is next on,
+confirm the capture log `encode:` line shows 6000k/medium and watch CPU/drops; start `stream-cpu-sampler.sh` for the next service and read its
+report. Revert: set 5000k, restart the same two services. Operator chose to proceed without viewer feedback from the 5000k service.
+
 ### Step 2 (6000k) go/no-go — target Sunday 2026-10-25 or later (never while live)
 
 After the 2026-10-18 service, apply only if ALL are clean (else stay at 5000k and note what failed):
