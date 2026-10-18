@@ -2,15 +2,13 @@
 
 Updated: 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
-## Prepared, NOT installed (2026-10-18, written while live): Super+5 Claude terminal overlay
+## Installed 2026-10-18 after the service: Super+5 Claude terminal overlay
 
-- Layout: Spotify ("audio panel") fills the whole right tile column next to FreeShow (x 1800-2500); the Claude terminal is a scratchpad
-  overlay that covers that column when toggled with Super+5 (press again to hide). Files (Super+4) still covers the widget strip to the
-  right, so the two do not overlap and need no mutual hiding.
-- Files: `audio-routing/scripts/sway-claude-terminal.sh` (new; geometry follows `BOOTH_FREESHOW_W`), `sway-booth-layout.sh` (terminal no longer
-  tiled; parks it via `--no-switch`; `BOOTH_TILE_CLAUDE=1` restores the old terminal-over-Spotify column), `sway/config` (`bindsym $mod+5`).
-- Untested. After the service: copy scripts + config to `~/bin` / `~/.config/sway/config` (backup first), `swaymsg reload`, re-run the layout
-  (Super+Shift+L), then test Super+5 toggling and that Spotify fills the column. Caution: this session's own terminal may be the one that moves.
+- Spotify ("audio panel") fills the whole right tile column (x 1800-2500); the Claude terminal is a scratchpad overlay over that column,
+  toggled with Super+5 (tested show/hide/show). Files (Super+4) covers the widget strip; the two do not overlap.
+- Files: `sway-claude-terminal.sh` (new), `sway-booth-layout.sh` (parks the terminal BEFORE the rebuild; first version parked it after and
+  left gaps in the tiles; `BOOTH_TILE_CLAUDE=1` restores the old column), `sway/config` (`bindsym $mod+5`). Config backup:
+  `~/.config/sway/config.bak-20261018b`. Login autostart path (layout script parks the terminal) not yet tested on a real login.
 
 ## 2026-10-18 service incident — ATEM recording did not auto-start
 
@@ -18,9 +16,10 @@ Updated: 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Pr
   state file still showed the ATEM as of 6 days earlier (filename "Follower test", recording False). Its ATEM session (up since 2026-10-11)
   had gone stale; a fresh connection (`atem-record.py status`) saw the truth. Operator started recording by hand on the ATEM.
   Follower restarted 09:26 (before "no system changes" was requested): it re-synced and adopted the running recording.
-- **Fix prepared in the repo, NOT installed or tested** (no live changes during service): `audio-routing/scripts/atem-record.py` now
-  reconnects after 2 start attempts that did not produce a recording, and refreshes an idle session older than 4 h. After the service:
-  review, `cp` to `~/bin/`, restart `atem-record-follow` while NOT live, test with a dry run (stream off), then push.
+- **Fix installed 2026-10-18 10:42 (after the service)** in `~/bin/atem-record.py`: reconnects after 2 start attempts that did not produce a
+  recording, and refreshes an idle session older than 4 h. Tested: stopped the follower, ran a test follower against a fake "live" unit
+  (`ATEM_RECORD_RELAY_UNIT`) -> it started the ATEM recording; stopped it by hand; the real follower is running again. (The test left a
+  ~40 s recording on T9 named like the service file.) The reconnect branch itself can only be exercised by a real stale session.
 - Possible extra: health WARN when the follower's view disagrees with a fresh `atem-record.py status`.
 
 ## 2026-10-18 — summary of the day (details in the sections below; SYSTEM-STATE updated to match)

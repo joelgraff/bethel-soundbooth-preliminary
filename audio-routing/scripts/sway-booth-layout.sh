@@ -74,6 +74,10 @@ M() { swaymsg "$@" >/dev/null; }
 [[ -n "$BR" ]] && M "[con_id=$BR] move container to workspace web"
 for t in $OTHER_TERMS; do M "[con_id=$t] move container to workspace term"; done
 
+# Park the Claude terminal as an overlay BEFORE the rebuild (otherwise the sweep below moves it to `tmp` and it
+# comes back into the tiles after the sizes are set, throwing them off).
+[[ -n "$CL" && "${BOOTH_TILE_CLAUDE:-0}" != 1 ]] && "$HOME/bin/sway-claude-terminal.sh" --no-switch
+
 # Rebuild the booth workspace from scratch: empty it, set a horizontal root, bring windows back.
 M "workspace booth"
 M '[workspace="booth" tiling] move container to workspace tmp'
@@ -116,5 +120,5 @@ M '[class="SoundboothWidgetCamera"] move absolute position 2512 28'
 M '[class="SoundboothWidgetLivestream"] move absolute position 2980 28'
 M '[class="SoundboothWidgetOps"] move absolute position 2512 796'
 
-[[ -n "$CL" ]] && { [[ "${BOOTH_TILE_CLAUDE:-0}" == 1 ]] && M "[con_id=$CL] move container to workspace booth" || "$HOME/bin/sway-claude-terminal.sh" --no-switch; }
+[[ -n "$CL" && "${BOOTH_TILE_CLAUDE:-0}" == 1 ]] && M "[con_id=$CL] move container to workspace booth"
 echo "sway-booth-layout: freeshow=${FS:-none} claude=${CL:-none} spotify=${SP:-none} browser->web=${BR:-none}"
