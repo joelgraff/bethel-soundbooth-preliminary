@@ -1,8 +1,11 @@
 [Unit]
-Description=Daily metric housekeeping (summarize, then delete old raw samples)
+Description=Metric housekeeping after Sunday service / Thursday rehearsal (summarize, then delete old raw samples)
 
 [Timer]
-OnCalendar=*-*-* 03:30
+# The PC is only on for Thursday rehearsal and Sunday service. Persistent=true runs a missed
+# trigger at the next boot, so a late or skipped night only delays the cleanup.
+OnCalendar=Sun 13:00
+OnCalendar=Thu 22:00
 Persistent=true
 
 [Install]
