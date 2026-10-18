@@ -23,6 +23,8 @@ async function refreshRelayStatus() {
   }
   const svc = data.services.find((s) => s.unit === RELAY_UNIT);
   const isRunning = !!svc && svc.active_state === "active";
+  relayLive = isRunning;
+  renderCountdown();
   lamp.className = isRunning ? "tally-lamp live" : "tally-lamp";
   label.textContent = isRunning ? "LIVE — on Subsplash" : "Off air";
   sub.textContent = isRunning ? "Streaming now" : "Not streaming";
@@ -89,9 +91,60 @@ async function refreshRecording() {
   }
 }
 
+// Countdown to the scheduled auto-start (livestream-autostart.timer). The server supplies the
+// next fire time as epoch seconds; ticking is local so it stays smooth between 30 s refreshes.
+let schedule = null;
+let relayLive = false;
+
+async function refreshSchedule() {
+  try {
+    schedule = await api.scheduleGet();
+  } catch (err) {
+    schedule = null;
+  }
+  renderCountdown();
+}
+
+function fmtCountdown(sec) {
+  const d = Math.floor(sec / 86400);
+  const h = Math.floor((sec % 86400) / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  const p2 = (n) => String(n).padStart(2, "0");
+  if (d > 0) return `${d}d ${h}h ${p2(m)}m`;
+  return h > 0 ? `${h}:${p2(m)}:${p2(s)}` : `${p2(m)}:${p2(s)}`;
+}
+
+function renderCountdown() {
+  const box = document.getElementById("relay-countdown");
+  const time = document.getElementById("countdown-time");
+  const sub = document.getElementById("countdown-sub");
+  const hide = () => { box.hidden = true; };
+  if (!schedule || !schedule.installed || relayLive) return hide();
+  if (schedule.autostart_running) {
+    time.textContent = "Starting…";
+    sub.textContent = "auto-start waiting for the camera";
+    box.hidden = false;
+    return;
+  }
+  if (!schedule.armed || !schedule.next_run_epoch) {
+    time.textContent = "";
+    sub.textContent = "Auto-start not armed";
+    box.hidden = false;
+    return;
+  }
+  const left = Math.max(0, schedule.next_run_epoch - Math.floor(Date.now() / 1000));
+  time.textContent = fmtCountdown(left);
+  sub.textContent = `until auto-start · ${schedule.next_run.replace(/:\d\d (?=[A-Z]{2,4}$)/, " ")}`;
+  box.hidden = false;
+}
+
 (async function init() {
   await bootstrapLocalToken();
   await Promise.all([refreshRelayStatus(), loadHdmiGrid(), refreshRecording()]);
   setInterval(refreshRelayStatus, 4000);
   setInterval(refreshRecording, 5000);
+  refreshSchedule();
+  setInterval(refreshSchedule, 30000);
+  setInterval(renderCountdown, 1000);
 })();

@@ -12,6 +12,10 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   (installed to `~/bin/`). Live-tested show/hide + geometry; login autostart not yet tested on a real
   Sway login. Config backup: `~/.config/sway/config.bak-20261017`.
 
+- [x] 2026-10-18: livestream widget shows a countdown to the next auto-start under the Start button ("Starting…" while the
+  autostart waits for the camera; "not armed" if disarmed; hidden while live). Backend adds `next_run_epoch` / `autostart_running`
+  to `/api/livestream/schedule`. Not yet seen rendered in the live widget (reload it).
+
 ## Plan (2026-10-15 — stream quality step-up, NOT yet applied)
 
 - Live stream is 1080p30 x264 `fast`, 4000k CBR (matches Subsplash's *recommended starting* settings;

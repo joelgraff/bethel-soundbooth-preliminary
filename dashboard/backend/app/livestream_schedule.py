@@ -24,6 +24,7 @@ the action that can quietly cost a Sunday.
 from __future__ import annotations
 
 import re
+from datetime import datetime
 import subprocess
 from pathlib import Path
 
@@ -72,6 +73,17 @@ def _calendar_specs(timers_calendar: str) -> list[str]:
     return [m.strip() for m in re.findall(r"OnCalendar=([^;}]*)", timers_calendar)]
 
 
+def _next_run_epoch(text: str) -> int | None:
+    """Epoch seconds for systemd's local-time string ('Sun 2026-10-18 09:23:00 CDT')."""
+    m = re.match(r"^\w{3} (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)", text or "")
+    if not m:
+        return None
+    try:
+        return int(datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S").timestamp())
+    except ValueError:
+        return None
+
+
 def get_schedule() -> dict:
     """Current schedule state. Never raises for 'not installed' — reports it."""
     timer = _show(
@@ -84,6 +96,8 @@ def get_schedule() -> dict:
         "LastTriggerUSec",
     )
     relay = _show(RELAY_UNIT, "ActiveState", "UnitFileState")
+    # The oneshot waits for a camera frame after the timer fires (up to 20 min).
+    autostart = _show("livestream-autostart.service", "ActiveState")
 
     installed = timer.get("LoadState") == "loaded"
     specs = _calendar_specs(timer.get("TimersCalendar", ""))
@@ -101,6 +115,8 @@ def get_schedule() -> dict:
         "schedule": specs,
         "schedule_text": "; ".join(specs),
         "next_run": next_run if next_run not in ("0", "n/a") else "",
+        "next_run_epoch": _next_run_epoch(next_run),
+        "autostart_running": autostart.get("ActiveState") in ("active", "activating"),
         "last_run": last_run if last_run not in ("0", "n/a") else "",
         "stream_active": relay.get("ActiveState") == "active",
         # Surfaced so the UI can warn: 'enabled' here means the relay would start
