@@ -2,6 +2,17 @@
 
 Updated: 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
+## 2026-10-18 service incident — ATEM recording did not auto-start
+
+- Stream went live 09:23; the ATEM did not record. `atem-record-follow` logged "start recording" at 09:23/09:24/09:25 with no effect and its
+  state file still showed the ATEM as of 6 days earlier (filename "Follower test", recording False). Its ATEM session (up since 2026-10-11)
+  had gone stale; a fresh connection (`atem-record.py status`) saw the truth. Operator started recording by hand on the ATEM.
+  Follower restarted 09:26 (before "no system changes" was requested): it re-synced and adopted the running recording.
+- **Fix prepared in the repo, NOT installed or tested** (no live changes during service): `audio-routing/scripts/atem-record.py` now
+  reconnects after 2 start attempts that did not produce a recording, and refreshes an idle session older than 4 h. After the service:
+  review, `cp` to `~/bin/`, restart `atem-record-follow` while NOT live, test with a dry run (stream off), then push.
+- Possible extra: health WARN when the follower's view disagrees with a fresh `atem-record.py status`.
+
 ## 2026-10-18 — summary of the day (details in the sections below; SYSTEM-STATE updated to match)
 
 - Stream quality step 1 live (5000k, `medium`); first look under load: ~420% CPU, no drops; health "encode heavy" threshold now 700%.

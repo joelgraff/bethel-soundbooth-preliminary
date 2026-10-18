@@ -46,6 +46,12 @@ NAME_OVERRIDE = os.environ.get("ATEM_RECORD_NAME")  # tests only
 STOP_GRACE = int(os.environ.get("ATEM_RECORD_STOP_GRACE_SEC", "120"))
 START_AFTER = int(os.environ.get("ATEM_RECORD_START_AFTER_SEC", "5"))
 RETRY_START_SEC = 60
+# 2026-10-18: after 7 days the follower's ATEM session went stale -- it kept reporting the ATEM's old
+# state (recording False, old filename) and its start commands did nothing, so the stream went live with
+# no recording. A fresh connection worked. Defences: reconnect when a start did not take effect, and
+# refresh an idle session periodically.
+RECONNECT_AFTER_FAILED_STARTS = 2
+MAX_SESSION_IDLE_AGE = 4 * 3600
 DECIDE_EVERY = 5
 STATE_FILE = Path.home() / ".local/state/soundbooth/atem-record.json"
 CONF = Path.home() / ".config/soundbooth/atem.conf"
@@ -186,6 +192,8 @@ def follow():
     last_live = 0.0
     last_start_try = 0.0
     warned_no_disk = False
+    connected_at = 0.0
+    failed_starts = 0
     log(f"following {RELAY_UNIT}; stop {STOP_GRACE}s after it ends")
     while True:
         if a is None or reader is None or not reader.alive or not a.connected:
@@ -198,11 +206,15 @@ def follow():
             log(f"connected via {a.atem_ip}")
             reader = Reader(a)
             reader.start()
+            connected_at = time.time()
+            failed_starts = 0
         time.sleep(DECIDE_EVERY)
         now = time.time()
 
         snap = snapshot(a)
         live = relay_live()
+        if live and snap["recording"]:
+            failed_starts = 0
         if live:
             last_live = now
             live_since = live_since or now
@@ -220,9 +232,16 @@ def follow():
                     log("WARNING: stream is live but the ATEM has no recording disk")
                     warned_no_disk = True
             else:
+                if last_start_try and failed_starts >= RECONNECT_AFTER_FAILED_STARTS - 1 and state.get("owned"):
+                    # The previous attempt(s) did not make the ATEM record: our session is probably stale.
+                    log(f"{failed_starts + 1} start attempts without a recording -> reconnecting")
+                    reader.alive = False  # main loop reconnects on the next pass
+                    last_start_try = 0.0
+                    continue
                 name = default_name()
                 log(f"stream live -> start recording '{name}' on {snap['disk']}")
                 send_start(a, name)
+                failed_starts += 1
                 state.update({"owned": True, "started": now, "name": name})
         if not live and snap["recording"] and state.get("owned") and now - last_live >= STOP_GRACE:
             log(f"stream ended {int(now - last_live)}s ago -> stop recording")
@@ -232,6 +251,9 @@ def follow():
             state["owned"] = False  # stopped elsewhere; nothing of ours to stop
         if snap["disk"]:
             warned_no_disk = False
+        if not live and not snap["recording"] and now - connected_at > MAX_SESSION_IDLE_AGE:
+            log("idle session is old -> reconnecting to keep the ATEM view fresh")
+            reader.alive = False
 
         state.update({"atem": "ok", "live": live, **snap, "updated": now})
         save_state(state)
