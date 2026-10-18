@@ -591,7 +591,7 @@ check_vlc_journal() {
             ff_cpu=$(ps -p "$ff_pid" -o pcpu= 2>/dev/null | tr -d ' ' || echo 0)
             ff_cpu=${ff_cpu%%.*}
             ff_cpu=${ff_cpu:-0}
-            if [[ "$ff_cpu" -ge 300 ]]; then
+            if [[ "$ff_cpu" -ge 700 ]]; then
                 log_result WARN "ffmpeg-capture" "FFmpeg CPU ~${ff_cpu}% (pid ${ff_pid}) — encode heavy"
             else
                 log_result PASS "ffmpeg-capture" "ffmpeg-capture active (pid ${ff_pid}, CPU ~${ff_cpu}%)"

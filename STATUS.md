@@ -32,6 +32,9 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   capture + display restarted. **NOT yet verified under load: the ATEM was off (`/dev/video0` missing),
   so capture is in its wait loop.** Next time the ATEM is on: confirm the `encode:` log line shows 5000k
   medium, CPU and drops are fine, then run a service. Step 2 (6000k) a week later if clean.
+- [x] **Step 1 seen under load 2026-10-18 08:15** (ATEM on): ffmpeg-capture ~420% CPU (~4 of 12 cores, box ~56% idle),
+  no drops/queue warnings in 20 min. Health WARN "encode heavy" threshold raised 300 -> 700% (`soundbooth-health.sh`).
+  Still to confirm over a full service before step 2.
 
 ## Current State (2026-10-09 21:30 — GNOME verified after reboot; RDP enabled)
 
