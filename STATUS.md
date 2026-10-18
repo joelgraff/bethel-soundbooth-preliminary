@@ -2,13 +2,15 @@
 
 Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
-## 2026-10-17 — Sway file browser workspace
+## 2026-10-17 — Sway Files overlay (Super+4)
 
-- [x] New DP-1 workspace `files` with Nautilus: **Super+4** (or the bar button) switches to it, opening
-  Nautilus only if it isn't already running (`audio-routing/scripts/sway-file-browser.sh`, installed to
-  `~/bin/`); started once at login with `--no-switch`. Nautilus is assigned to `files` by app_id.
-  Live-tested: reload OK, one window, switch and return to `booth` OK. Backup: `~/.config/sway/config.bak-20261017`.
-  Super+1 returns to the booth layout; the widget strip stays visible.
+- [x] **Super+4 shows Nautilus over the right-hand widget strip** (x 2512, 928 x 1408, topmost over the
+  sticky widgets) and pressing it again hides it; works from any workspace, booth tiles untouched.
+  Nautilus lives in Sway's scratchpad, started hidden at login (`sway-file-browser.sh --no-switch`).
+  Replaced my first attempt (a separate `files` workspace) at the operator's request: files and the
+  widgets are never needed at the same time. Script: `audio-routing/scripts/sway-file-browser.sh`
+  (installed to `~/bin/`). Live-tested show/hide + geometry; login autostart not yet tested on a real
+  Sway login. Config backup: `~/.config/sway/config.bak-20261017`.
 
 ## Plan (2026-10-15 — stream quality step-up, NOT yet applied)
 
