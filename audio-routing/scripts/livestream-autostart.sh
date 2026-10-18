@@ -94,10 +94,22 @@ camera_reachable() {
     return "$got_frame"
 }
 
+# Measure the service: CPU/load samples while live, then a report + summary after it ends
+# (stream-cpu-sampler.sh). A transient unit, so it outlives this script and cannot run twice.
+start_sampler() {
+    [[ -x "${HOME}/bin/stream-cpu-sampler.sh" ]] || return 0
+    if systemd-run --user --quiet --collect --unit=stream-cpu-sampler "${HOME}/bin/stream-cpu-sampler.sh" >/dev/null 2>&1; then
+        log "CPU sampler started (stream-cpu-sampler.service)"
+    else
+        log "CPU sampler not started (already running?)"
+    fi
+}
+
 start_stream() {
     log "starting livestream via start-live-stream.sh"
     if "${HOME}/bin/start-live-stream.sh"; then
         log "livestream started OK"
+        start_sampler
     else
         log "ERROR: start-live-stream.sh failed (exit $?)"
     fi

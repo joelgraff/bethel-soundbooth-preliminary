@@ -110,7 +110,10 @@ Updated: 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Pr
   (relay inactive 5 min after being live), then runs `stream-service-report.sh` -> `~/.local/state/soundbooth/service-report-YYYYMMDD.txt`
   (restarts / errors / drops in the relay, capture and display journals, CPU avg/max while live, ATEM recording state, health WARN/FAIL)
   and `stream-metrics-housekeeping.py --now` (summary row). Ask Claude to read that report for the go/no-go; viewer buffering
-  and upload headroom still need a human. Started by hand for now (running for 2026-10-18); not yet wired into livestream-autostart.
+  and upload headroom still need a human. **Now started automatically (2026-10-18):** `livestream-autostart.sh` launches it as the transient
+  unit `stream-cpu-sampler.service` once the stream starts OK (so Thursday/Sunday timer starts are covered; hand/dashboard starts are NOT -
+  run `systemd-run --user --unit=stream-cpu-sampler ~/bin/stream-cpu-sampler.sh`). A second launch is refused while one runs. Hard stop 4 h
+  after launch (arg: HH:MM or seconds). Tested as a transient unit against a scratch file; the autostart hook itself runs at the next timer start.
 - `stream-cpu-sampler.sh` (30 s CPU/load samples, started by hand for a service; ends at a fixed time) writes
   `~/.local/state/soundbooth/cpu-sample-YYYYMMDD.csv` (~20 KB per service).
 - `stream-metrics-housekeeping.timer` (Sun 13:00 + Thu 22:00, Persistent, enabled; `~/bin/stream-metrics-housekeeping.py`) appends ONE summary row per raw

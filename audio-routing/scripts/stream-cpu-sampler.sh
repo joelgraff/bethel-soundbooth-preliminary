@@ -1,12 +1,14 @@
 #!/bin/bash
 # Samples ffmpeg-capture / relay CPU + load every ~30 s into ~/.local/state/soundbooth/cpu-sample-YYYYMMDD.csv.
 # Ends when the livestream has ended (relay inactive >= END_GRACE s after being live) or at the hard
-# stop time (arg 1, "HH:MM", default 14:00), then writes a service report and summarizes the raw
-# samples (stream-service-report.sh, stream-metrics-housekeeping.py --now). Started by hand (or by
-# livestream-autostart); raw files are pruned by stream-metrics-housekeeping.timer.
+# stop (arg 1: "HH:MM" today, or a number of seconds; default 4 h from start), then writes a service report and summarizes the raw
+# samples (stream-service-report.sh, stream-metrics-housekeeping.py --now). Started by livestream-autostart.sh
+# (as the transient unit stream-cpu-sampler.service) or by hand; raw files are pruned by stream-metrics-housekeeping.timer.
 STATE=~/.local/state/soundbooth
-OUT="$STATE/cpu-sample-$(date +%Y%m%d).csv"
-END=$(date -d "today ${1:-14:00}" +%s)
+OUT="${STREAM_SAMPLER_OUT:-$STATE/cpu-sample-$(date +%Y%m%d).csv}"
+if [[ "${1:-}" =~ ^[0-9]+$ ]]; then END=$(( $(date +%s) + $1 ))
+elif [[ -n "${1:-}" ]]; then END=$(date -d "today $1" +%s)
+else END=$(( $(date +%s) + 4 * 3600 )); fi
 END_GRACE=300
 [[ -s "$OUT" ]] || echo "time,relay_active,capture_cpu_pct,relay_ffmpeg_cpu_pct,load1,cpu_idle_pct" > "$OUT"
 was_live=0; last_live=0; first_live=""
