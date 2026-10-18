@@ -115,6 +115,17 @@ After the 2026-10-18 service, apply only if ALL are clean (else stay at 5000k an
 - [ ] ATEM recorded the whole service.
 - [ ] Upload healthy on the 25 Mbps line (Oct 15 test: ~41 Mbps; 6000k ~ 7.5 Mbps with SRT overhead = ~15-20%).
 
+**Result of the 2026-10-18 service (09:23-10:40, 5000k/medium; from `service-report-20261018.txt` + journals):**
+- [x] Relay: one start/stop, 1:16:43 at speed=1x, 138,063 frames, avg 5,379 kbit/s, 3.0 GB, no errors/reconnects. Capture + display journals: no
+  errors, drops or restarts during the stream.
+- [x] CPU: capture avg 429% / p95 465% / max 483%, no "encode heavy". BUT whole machine: avg idle 20%, min idle ~5%, load1 avg 17 (max 26) on 12
+  cores - thin margin at peaks (Vivaldi widgets, previews, sampler overhead). Preset drives x264 CPU, not bitrate, so 6000k adds little.
+- [ ] Recording: FAILED to auto-start (stale follower session, see incident above); started by hand at ~09:26+, so the first minutes are missing.
+  Fix installed after the service.
+- [ ] Viewers: no feedback recorded yet (operator to say whether anyone reported buffering).
+- [ ] Upload: nothing wrong seen on our side; Subsplash-side quality unknown.
+Recommendation: go for 6000k during the week if viewers reported no problems; keep an eye on the CPU margin.
+
 Apply (Mon-Sat, stream off, ATEM on for the check):
 ```
 cp ~/.config/soundbooth/ffmpeg-srt.conf ~/.config/soundbooth/ffmpeg-srt.conf.bak-$(date +%Y%m%d)
