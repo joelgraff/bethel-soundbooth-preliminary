@@ -91,17 +91,20 @@ async function refreshRecording() {
   }
 }
 
-// Countdown to the scheduled auto-start (livestream-autostart.timer). The server supplies the
-// next fire time as epoch seconds; ticking is local so it stays smooth between 30 s refreshes.
+// Countdown to the next auto-start: the recurring timer (livestream-autostart.timer) or a one-time
+// event start (transient livestream-once.timer), whichever is sooner. The server supplies epoch
+// seconds; ticking is local so it stays smooth between 30 s refreshes. "Change" edits both.
+// schedule.js (shared with the Schedule card) supplies SCHED_DAYS / parseSimpleSpec / buildSpec.
 let schedule = null;
 let relayLive = false;
 
-async function refreshSchedule() {
+async function refreshCountdownSchedule() {
   try {
     schedule = await api.scheduleGet();
   } catch (err) {
     schedule = null;
   }
+  schedArmed = !!(schedule && schedule.armed);
   renderCountdown();
 }
 
@@ -115,36 +118,127 @@ function fmtCountdown(sec) {
   return h > 0 ? `${h}:${p2(m)}:${p2(s)}` : `${p2(m)}:${p2(s)}`;
 }
 
+// Epoch seconds -> "Sunday, October 18, 9:23 AM" (browser local time = booth time).
+function whenText(epoch) {
+  const d = new Date(epoch * 1000);
+  const day = d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  const t = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
+  return `${day}, ${t}`;
+}
+
+// The soonest upcoming start: {epoch, text, kind} or null.
+function nextStart() {
+  if (!schedule) return null;
+  const c = [];
+  if (schedule.armed && schedule.next_run_epoch) {
+    c.push({ epoch: schedule.next_run_epoch, text: schedule.next_run, kind: "recurring" });
+  }
+  if (schedule.once_epoch) {
+    c.push({ epoch: schedule.once_epoch, text: schedule.once_text, kind: "one-time" });
+  }
+  c.sort((a, b) => a.epoch - b.epoch);
+  return c[0] || null;
+}
+
 function renderCountdown() {
   const box = document.getElementById("relay-countdown");
   const time = document.getElementById("countdown-time");
   const sub = document.getElementById("countdown-sub");
-  const hide = () => { box.hidden = true; };
-  if (!schedule || !schedule.installed || relayLive) return hide();
+  const kindEl = document.getElementById("countdown-kind");
+  kindEl.textContent = "";
+  kindEl.title = "";
+  if (!schedule || !schedule.installed || relayLive) { box.hidden = true; return; }
+  box.hidden = false;
   if (schedule.autostart_running) {
     time.textContent = "Starting…";
-    sub.textContent = "auto-start waiting for the camera";
-    box.hidden = false;
+    sub.textContent = "waiting for the camera";
     return;
   }
-  if (!schedule.armed || !schedule.next_run_epoch) {
+  const n = nextStart();
+  if (!n) {
     time.textContent = "";
     sub.textContent = "Auto-start not armed";
-    box.hidden = false;
     return;
   }
-  const left = Math.max(0, schedule.next_run_epoch - Math.floor(Date.now() / 1000));
+  const left = Math.max(0, n.epoch - Math.floor(Date.now() / 1000));
   time.textContent = fmtCountdown(left);
-  sub.textContent = `until auto-start · ${schedule.next_run.replace(/:\d\d (?=[A-Z]{2,4}$)/, " ")}`;
-  box.hidden = false;
+  sub.textContent = whenText(n.epoch);
+  kindEl.textContent = n.kind === "one-time" ? "①" : "↻";
+  kindEl.title = n.kind === "one-time" ? "One-time start (special event)" : "Recurring weekly start";
+}
+
+// ---- schedule editor (modal) ----
+function closeScheduleEditor() { document.getElementById("modal-root").innerHTML = ""; }
+
+function openScheduleEditor() {
+  if (!schedule) { showToast("Schedule unavailable"); return; }
+  const simple = schedule.schedule.length === 1 ? parseSimpleSpec(schedule.schedule[0]) : null;
+  const root = document.getElementById("modal-root");
+  const recurring = simple
+    ? `<div class="sched-day-row" id="sched-days"></div>
+       <div class="row" style="margin-top:8px;">
+         <input type="time" id="sched-time" value="${simple.time}">
+         <button class="btn btn-primary btn-sm" id="ed-save">Save weekly</button>
+       </div>`
+    : `<div class="mono" style="font-size:12.5px;">${escapeHtml(schedule.schedule_text || "(none)")}</div>
+       <div class="brand-sub">More complex than this editor handles — use the Schedule card or
+       <span class="mono">livestream-schedule.sh --set</span>.</div>`;
+  const onceNote = schedule.once_epoch
+    ? `Set for ${escapeHtml(whenText(schedule.once_epoch))}`
+    : "None set";
+  root.innerHTML = `
+    <div class="modal-backdrop" id="modal-backdrop">
+      <div class="modal">
+        <h3>Livestream start time</h3>
+        <div class="lbl">WEEKLY AUTO-START · ${schedule.armed ? "armed" : "OFF"}</div>
+        ${recurring}
+        <div class="row" style="margin-top:8px;">
+          <button class="btn btn-ghost btn-sm" id="ed-arm">${schedule.armed ? "Turn off" : "Turn on"}</button>
+        </div>
+        <div class="lbl" style="margin-top:16px;">ONE-TIME START · ${onceNote}</div>
+        <div class="row" style="margin-top:8px;">
+          <input type="datetime-local" id="ed-once">
+          <button class="btn btn-primary btn-sm" id="ed-once-set">Set</button>
+          ${schedule.once_epoch ? '<button class="btn btn-ghost btn-sm" id="ed-once-clear">Clear</button>' : ""}
+        </div>
+        <div class="row" style="margin-top:16px;">
+          <button class="btn btn-ghost" id="ed-close">Close</button>
+        </div>
+      </div>
+    </div>`;
+  if (simple) { schedSelectedDays = new Set(simple.days); renderSchedDays(); }
+  const done = async (msg) => { if (msg) showToast(msg); await refreshCountdownSchedule(); openScheduleEditor(); };
+  const run = (fn, msg) => async () => {
+    try { await fn(); await done(msg); } catch (err) { showToast(err.message || "Failed"); }
+  };
+  document.getElementById("ed-close").onclick = closeScheduleEditor;
+  document.getElementById("modal-backdrop").onclick = (e) => { if (e.target.id === "modal-backdrop") closeScheduleEditor(); };
+  const save = document.getElementById("ed-save");
+  if (save) save.onclick = async () => {
+    const time = document.getElementById("sched-time").value;
+    if (!time || schedSelectedDays.size === 0) { showToast("Pick at least one day and a time"); return; }
+    const spec = buildSpec([...schedSelectedDays], time);
+    await run(() => api.scheduleSet(spec), `Weekly start set: ${spec}`)();
+  };
+  document.getElementById("ed-arm").onclick = run(() => api.scheduleArm(!schedule.armed),
+    schedule.armed ? "Weekly auto-start off" : "Weekly auto-start on");
+  document.getElementById("ed-once-set").onclick = async () => {
+    const v = document.getElementById("ed-once").value;
+    if (!v) { showToast("Pick a date and time"); return; }
+    await run(() => api.scheduleOnce(v.replace("T", " ")), "One-time start set")();
+  };
+  const clear = document.getElementById("ed-once-clear");
+  if (clear) clear.onclick = run(() => api.scheduleOnceCancel(), "One-time start cleared");
 }
 
 (async function init() {
   await bootstrapLocalToken();
+  // Schedule/countdown first: the DP-output grid can be slow to load and must not delay "Change".
+  document.getElementById("countdown-edit").addEventListener("click", openScheduleEditor);
+  refreshCountdownSchedule();
+  setInterval(refreshCountdownSchedule, 30000);
+  setInterval(renderCountdown, 1000);
   await Promise.all([refreshRelayStatus(), loadHdmiGrid(), refreshRecording()]);
   setInterval(refreshRelayStatus, 4000);
   setInterval(refreshRecording, 5000);
-  refreshSchedule();
-  setInterval(refreshSchedule, 30000);
-  setInterval(renderCountdown, 1000);
 })();

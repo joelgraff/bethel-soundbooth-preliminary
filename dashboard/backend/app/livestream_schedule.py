@@ -30,6 +30,10 @@ from pathlib import Path
 
 TIMER_UNIT = "livestream-autostart.timer"
 RELAY_UNIT = "ffmpeg-srt-relay.service"
+# One-time start (special event): a transient timer that starts the same autostart job
+# (camera wait included). Independent of the recurring timer and its armed state.
+ONCE_UNIT = "livestream-once.timer"
+_ONCE_RE = re.compile(r"^\d{4}-\d\d-\d\d \d\d:\d\d$")
 
 # Belt-and-braces only: the spec is always passed as a single argv element (never
 # shell=True) and `systemd-analyze calendar` is the real gate — verified to reject
@@ -98,6 +102,10 @@ def get_schedule() -> dict:
     relay = _show(RELAY_UNIT, "ActiveState", "UnitFileState")
     # The oneshot waits for a camera frame after the timer fires (up to 20 min).
     autostart = _show("livestream-autostart.service", "ActiveState")
+    once = _show(ONCE_UNIT, "ActiveState", "NextElapseUSecRealtime")
+    once_epoch = None
+    if once.get("ActiveState") == "active":
+        once_epoch = _next_run_epoch(once.get("NextElapseUSecRealtime", ""))
 
     installed = timer.get("LoadState") == "loaded"
     specs = _calendar_specs(timer.get("TimersCalendar", ""))
@@ -116,6 +124,8 @@ def get_schedule() -> dict:
         "schedule_text": "; ".join(specs),
         "next_run": next_run if next_run not in ("0", "n/a") else "",
         "next_run_epoch": _next_run_epoch(next_run),
+        "once_epoch": once_epoch,
+        "once_text": (once.get("NextElapseUSecRealtime", "") if once_epoch else ""),
         "autostart_running": autostart.get("ActiveState") in ("active", "activating"),
         "last_run": last_run if last_run not in ("0", "n/a") else "",
         "stream_active": relay.get("ActiveState") == "active",
@@ -167,4 +177,39 @@ def set_armed(*, armed: bool, script: Path) -> dict:
             f"failed to {flag.lstrip('-')} schedule: "
             f"{(proc.stderr or proc.stdout).strip()}"
         )
+    return get_schedule()
+
+
+def set_once(*, when: str) -> dict:
+    """Schedule a single start at local 'YYYY-MM-DD HH:MM' (replaces any earlier one-time start)."""
+    when = (when or "").strip()
+    if not _ONCE_RE.match(when):
+        raise ScheduleError("one-time start must look like 2026-10-21 18:30")
+    try:
+        ts = datetime.strptime(when, "%Y-%m-%d %H:%M").timestamp()
+    except ValueError as exc:
+        raise ScheduleError("not a valid date/time") from exc
+    now = datetime.now().timestamp()
+    if ts <= now + 30:
+        raise ScheduleError("that time has already passed")
+    if ts > now + 366 * 86400:
+        raise ScheduleError("more than a year away — check the date")
+    cancel_once()
+    proc = _run(
+        [
+            "systemd-run", "--user", f"--unit={ONCE_UNIT.removesuffix('.timer')}",
+            f"--on-calendar={when}:00", "--timer-property=AccuracySec=1s",
+            "--description=Livestream one-time start",
+            "systemctl", "--user", "start", "--no-block", "livestream-autostart.service",
+        ],
+        timeout=20,
+    )
+    if proc.returncode != 0:
+        raise ScheduleError(f"failed to set one-time start: {(proc.stderr or proc.stdout).strip()}")
+    return get_schedule()
+
+
+def cancel_once() -> dict:
+    _run(["systemctl", "--user", "stop", ONCE_UNIT], timeout=20)
+    _run(["systemctl", "--user", "reset-failed", "livestream-once.service"], timeout=20)
     return get_schedule()

@@ -14,7 +14,9 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
 
 - [x] 2026-10-18: livestream widget shows a countdown to the next auto-start under the Start button ("Starting…" while the
   autostart waits for the camera; "not armed" if disarmed; hidden while live). Backend adds `next_run_epoch` / `autostart_running`
-  to `/api/livestream/schedule`. Not yet seen rendered in the live widget (reload it).
+  to `/api/livestream/schedule`. Seen rendered 2026-10-18. "Change" opens an editor: weekly days/time + arm/disarm, and a
+  one-time event start (transient `livestream-once.timer` -> `livestream-autostart.service`; POST/DELETE
+  `/api/livestream/schedule/once`). Symbol: ↻ recurring, ① one-time (soonest of the two is shown).
 
 ## Plan (2026-10-15 — stream quality step-up, NOT yet applied)
 

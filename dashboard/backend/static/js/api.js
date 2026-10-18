@@ -60,6 +60,10 @@ const api = {
   scheduleSet: (schedule) => apiFetch("/api/livestream/schedule", {
     method: "POST", body: JSON.stringify({ schedule }),
   }),
+  scheduleOnce: (when) => apiFetch("/api/livestream/schedule/once", {
+    method: "POST", body: JSON.stringify({ when }),
+  }),
+  scheduleOnceCancel: () => apiFetch("/api/livestream/schedule/once", { method: "DELETE" }),
   scheduleArm: (armed) => apiFetch("/api/livestream/schedule/arm", {
     method: "POST", body: JSON.stringify({ armed: !!armed }),
   }),

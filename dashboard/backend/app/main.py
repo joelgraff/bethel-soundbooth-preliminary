@@ -242,6 +242,10 @@ class ScheduleSetBody(BaseModel):
     schedule: str
 
 
+class ScheduleOnceBody(BaseModel):
+    when: str
+
+
 class ScheduleArmBody(BaseModel):
     armed: bool
 
@@ -265,6 +269,19 @@ def api_schedule_set(body: ScheduleSetBody, _: None = Depends(require_session)):
     except schedule_mod.ScheduleError as exc:
         # 400: an invalid calendar spec is bad input, not a conflicting state.
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/livestream/schedule/once")
+def api_schedule_once(body: ScheduleOnceBody, _: None = Depends(require_session)):
+    try:
+        return schedule_mod.set_once(when=body.when)
+    except schedule_mod.ScheduleError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.delete("/api/livestream/schedule/once")
+def api_schedule_once_cancel(_: None = Depends(require_session)):
+    return schedule_mod.cancel_once()
 
 
 @app.post("/api/livestream/schedule/arm")
