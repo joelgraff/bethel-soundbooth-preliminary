@@ -2,6 +2,19 @@
 
 Updated: 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
+## 2026-10-18 FreeShow: title line only for shows that have a title (workaround; feature request filed upstream)
+
+- Problem: the output style's metadata template printed `{show_name}`, so every show (PDFs, sermon slides) got a title line at the bottom.
+  FreeShow has no per-category metadata display (per-show only). Operator filed a feature request (per-category default).
+- Done (FreeShow closed and restarted, backup `~/freeshow-backups/pre-meta-title-20261018.tar.gz` of Shows + Config): `Config/templates.json`
+  template `metadata` now shows `{meta_title}` (the show's Title metadata field). Added a Title to 7 song shows that had none (Calling on the
+  Name, Hymn of Heaven, I Pledge Allegiance to the Lamb 3, Michel Funeral, Praise, Run to the Father, palm sunday). Left alone: `Unnamed`,
+  `Unnamed 2` (no title -> no line), 2 presentation shows that have titles ("go make disciples", "Prep time 2" -> still show a line; clear their
+  Title field if unwanted). 60 converted + 15 presentation shows have no title -> no line.
+- NOT yet seen on screen: check one lyric show (title appears on the first slide) and one PDF/converted show (nothing). If `{meta_title}`
+  renders blank for lyrics on 1.6.4 (an old 1.5.8 bug did this), restore `templates.json` from the backup or pick the value from the template
+  editor's right-click dynamic values. FreeShow 1.6.6 is out (booth runs the 1.6.4 .deb).
+
 ## Installed 2026-10-18 after the service: Super+5 Claude terminal overlay
 
 - Spotify ("audio panel") fills the whole right tile column (x 1800-2500); the Claude terminal is a scratchpad overlay over that column,
