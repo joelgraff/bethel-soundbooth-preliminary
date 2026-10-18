@@ -29,6 +29,7 @@ import os
 import re
 import socket
 import threading
+import time
 from pathlib import Path
 from typing import Optional
 
@@ -99,7 +100,30 @@ def _read_frame(sock: socket.socket) -> bytes:
     return buf
 
 
+# The camera tolerates only one VISCA client at a time: parallel connections (status poll +
+# preset recall + drive resends from the browser, which FastAPI runs on separate threads) make it
+# answer late or reject commands (reproduced 2026-10-18: 5 parallel clients -> 14/50 failures,
+# 0 failures sequentially). Every exchange goes through this lock; compound operations
+# (status = 3 inquiries, recall = power check + command) hold it across the whole sequence.
+_io_lock = threading.RLock()
+RETRIES = 1
+RETRY_DELAY_SEC = 0.3
+
+
 def _visca(cmd: bytes, *, inquiry: bool = False) -> bytes:
+    """Serialized, with one retry on a late/dropped answer. See _visca_once."""
+    with _io_lock:
+        for attempt in range(RETRIES + 1):
+            try:
+                return _visca_once(cmd, inquiry=inquiry)
+            except PtzError as exc:
+                transient = "did not answer" in str(exc) or "connection" in str(exc)
+                if attempt >= RETRIES or not transient:
+                    raise
+                time.sleep(RETRY_DELAY_SEC)
+
+
+def _visca_once(cmd: bytes, *, inquiry: bool = False) -> bytes:
     """Send one VISCA frame on a fresh connection; return the final reply.
 
     Commands: wait for the ACK and (best effort) completion; an error frame
@@ -150,6 +174,11 @@ def _require_on() -> None:
 
 def get_status() -> dict:
     """Never raises: the page polls this and needs to show 'unreachable' calmly."""
+    with _io_lock:
+        return _get_status_locked()
+
+
+def _get_status_locked() -> dict:
     try:
         power = get_power()
     except PtzError as exc:
@@ -309,8 +338,9 @@ def recall_preset(slot: int) -> dict:
     _check_slot(slot)
     if slot not in GRID_SLOTS and not any(p["slot"] == slot for p in load_presets()):
         raise PtzError(f"slot {slot} is not in the preset grid and has no name in this app")
-    _require_on()
-    _visca(bytes([0x81, 0x01, 0x04, 0x3F, 0x02, slot, 0xFF]))
+    with _io_lock:
+        _require_on()
+        _visca(bytes([0x81, 0x01, 0x04, 0x3F, 0x02, slot, 0xFF]))
     return {"ok": True, "slot": slot}
 
 

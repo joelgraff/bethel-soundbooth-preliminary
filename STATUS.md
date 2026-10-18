@@ -25,6 +25,12 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   `start-widget-livestream.sh` updated and installed to `~/bin`. Troubleshooting no longer autostarts on `panels` (Super+3).
   Login autostart of `ops` untested (needs a real Sway login).
 
+- [x] 2026-10-18: camera widget stopped responding after Home + one preset ("camera did not answer in time"). Cause (reproduced):
+  the PT12X tolerates one VISCA client at a time; the backend opened parallel connections (status poll + recall + drive
+  resends) -> 5 parallel clients gave 14/50 failures, sequential 0/40. Fix in `dashboard/backend/app/ptz.py`: one global lock
+  around all VISCA traffic (status / recall hold it across their sequence) + one retry on a late answer. Parallel test now 0 errors;
+  tests/ptz-visca-test.py passes. Not yet re-tried by the operator on the live widget.
+
 ## Plan (2026-10-15 — stream quality step-up, NOT yet applied)
 
 - Live stream is 1080p30 x264 `fast`, 4000k CBR (matches Subsplash's *recommended starting* settings;
