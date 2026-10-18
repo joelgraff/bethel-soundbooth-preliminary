@@ -17,6 +17,12 @@
         <div class="widget-status-label" id="cam-label">Checking…</div>
         <div class="brand-sub" id="cam-sub"></div>
       </div>
+      <button class="btn btn-ghost ptz-gear" id="ptz-gear" aria-label="Camera settings" title="Camera settings">⚙</button>
+    </div>
+    <div class="ptz-settings" id="ptz-settings" hidden>
+      <label class="ptz-speed"><span class="lbl">MOVE SPEED</span>
+        <input type="range" id="ptz-speed" min="1" max="20" value="8">
+      </label>
     </div>
   </div>
   <div class="card ptz-card">
@@ -31,12 +37,10 @@
       <button class="ptz-btn" data-dir="down" aria-label="Down">↓</button>
       <button class="ptz-btn" data-dir="downright" aria-label="Down right">↘</button>
     </div>
-    <div class="ptz-zoom">
-      <button class="ptz-btn" data-zoom="out" aria-label="Zoom out">Zoom −</button>
-      <button class="ptz-btn" data-zoom="in" aria-label="Zoom in">Zoom +</button>
-    </div>
-    <label class="ptz-speed"><span class="lbl">SPEED</span>
-      <input type="range" id="ptz-speed" min="1" max="20" value="8">
+    <label class="ptz-zoom-slider"><span class="lbl">ZOOM</span>
+      <span class="ptz-zoom-row"><span class="ptz-zoom-end">Wide</span>
+        <input type="range" id="ptz-zoom" min="0" max="16384" step="64" value="0" aria-label="Zoom">
+        <span class="ptz-zoom-end">Tele</span></span>
     </label>
   </div>
   <div class="card ptz-presets-card">

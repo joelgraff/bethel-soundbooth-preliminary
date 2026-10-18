@@ -344,6 +344,20 @@ def zoom(direction: str, speed: int = 3) -> dict:
     return {"ok": True, "zoom": direction, "dropped": not sent}
 
 
+ZOOM_MAX = 0x4000  # PT12X: 12x optical = position 0x0000 (wide) .. 0x4000 (tele)
+
+
+def zoom_to(position: int) -> dict:
+    """Zoom Direct: go to an absolute position (what the widget's slider sends)."""
+    if not isinstance(position, int) or isinstance(position, bool):
+        raise PtzError("zoom position must be an integer")
+    p = _clamp(position, 0, ZOOM_MAX)
+    with _io_lock:
+        _require_on()
+        _visca(bytes([0x81, 0x01, 0x04, 0x47, (p >> 12) & 0x0F, (p >> 8) & 0x0F, (p >> 4) & 0x0F, p & 0x0F, 0xFF]))
+    return {"ok": True, "zoom": p}
+
+
 def home() -> dict:
     _require_on()
     _visca(bytes([0x81, 0x01, 0x06, 0x04, 0xFF]))

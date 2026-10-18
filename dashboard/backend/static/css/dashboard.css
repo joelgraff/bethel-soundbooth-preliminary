@@ -585,6 +585,12 @@ button:active:not(:disabled),
 .ptz-btn:active, .ptz-btn.held { background: var(--accent-bg); border-color: var(--accent-border); }
 .ptz-btn:disabled { opacity: .4; cursor: not-allowed; }
 .ptz-home { font-size: 14px; }
+.ptz-zoom-slider { display: flex; flex-direction: column; gap: 6px; }
+.ptz-zoom-row { display: flex; align-items: center; gap: 10px; }
+.ptz-zoom-row input { flex: 1; height: 36px; accent-color: var(--accent); }
+.ptz-zoom-end { font-size: 12px; color: var(--text-muted); }
+.ptz-gear { margin-left: auto; padding: 6px 10px; font-size: 16px; }
+.ptz-settings { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-soft); }
 .ptz-zoom { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ptz-zoom .ptz-btn { font-size: 15px; }
 .ptz-speed { display: flex; align-items: center; gap: 12px; }

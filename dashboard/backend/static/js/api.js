@@ -77,6 +77,7 @@ const api = {
   ptzStatus: () => apiFetch("/api/ptz/status"),
   atemRecording: () => apiFetch("/api/atem/recording"),
   ptzMove: (direction, speed) => apiFetch("/api/ptz/move", { method: "POST", body: JSON.stringify({ direction, speed }) }),
+  ptzZoomTo: (position) => apiFetch("/api/ptz/zoom/position", { method: "POST", body: JSON.stringify({ position }) }),
   ptzZoom: (direction, speed) => apiFetch("/api/ptz/zoom", { method: "POST", body: JSON.stringify({ direction, speed }) }),
   ptzHome: () => apiFetch("/api/ptz/home", { method: "POST" }),
   ptzRecall: (slot) => apiFetch(`/api/ptz/presets/${slot}/recall`, { method: "POST" }),

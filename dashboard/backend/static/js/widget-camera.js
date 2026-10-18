@@ -21,7 +21,7 @@ function speedValue() {
 }
 
 function setControlsEnabled(enabled) {
-  document.querySelectorAll("#ptz-pad .ptz-btn, .ptz-zoom .ptz-btn, .ptz-recall, .ptz-update")
+  document.querySelectorAll("#ptz-pad .ptz-btn, .ptz-recall, .ptz-update, #ptz-zoom")
     .forEach((b) => { b.disabled = !enabled; });
 }
 
@@ -80,6 +80,47 @@ async function refreshStatus() {
   }
   renderStatus();
   renderPresets();
+  syncZoomSlider();
+}
+
+// ---- zoom slider (Zoom Direct) ----------------------------------------
+// Dragging sends the position at most every ZOOM_SEND_MS (one request in flight, latest value wins) and
+// the final value on release. The status poll moves the slider to the camera's real zoom unless the
+// operator is dragging or has just commanded a zoom.
+const ZOOM_SEND_MS = 150;
+let zoomDragging = false;
+let zoomPending = null;
+let zoomSending = false;
+let zoomTimer = null;
+let zoomTouchedAt = 0;
+
+async function flushZoom() {
+  zoomTimer = null;
+  if (zoomSending || zoomPending === null) return;
+  const value = zoomPending;
+  zoomPending = null;
+  zoomSending = true;
+  noteCommand();
+  try {
+    await api.ptzZoomTo(value);
+  } catch (err) {
+    showToast(`Camera: ${err.message}`);
+  } finally {
+    zoomSending = false;
+    if (zoomPending !== null) zoomTimer = setTimeout(flushZoom, ZOOM_SEND_MS);
+  }
+}
+
+function queueZoom(value) {
+  zoomPending = value;
+  zoomTouchedAt = Date.now();
+  if (!zoomTimer && !zoomSending) zoomTimer = setTimeout(flushZoom, 0);
+}
+
+function syncZoomSlider() {
+  const slider = document.getElementById("ptz-zoom");
+  if (zoomDragging || Date.now() - zoomTouchedAt < 6000) return;
+  if (typeof ptzState.zoom === "number") slider.value = String(ptzState.zoom);
 }
 
 // ---- press-and-hold driving ------------------------------------------
@@ -261,7 +302,16 @@ async function updatePreset(slot) {
     try { localStorage.setItem("ptz-speed", e.target.value); } catch (_) { /* ignore */ }
   });
   document.querySelectorAll("#ptz-pad [data-dir]").forEach((b) => wireHoldButton(b, "move", b.dataset.dir));
-  document.querySelectorAll(".ptz-zoom [data-zoom]").forEach((b) => wireHoldButton(b, "zoom", b.dataset.zoom));
+  const zoomEl = document.getElementById("ptz-zoom");
+  zoomEl.addEventListener("pointerdown", () => { zoomDragging = true; });
+  const zoomDone = () => { zoomDragging = false; zoomTouchedAt = Date.now(); };
+  zoomEl.addEventListener("pointerup", zoomDone);
+  zoomEl.addEventListener("pointercancel", zoomDone);
+  zoomEl.addEventListener("input", () => queueZoom(parseInt(zoomEl.value, 10)));
+  document.getElementById("ptz-gear").onclick = () => {
+    const box = document.getElementById("ptz-settings");
+    box.hidden = !box.hidden;
+  };
   document.getElementById("ptz-home").onclick = async () => {
     noteCommand();
     try { await api.ptzHome(); } catch (err) { showToast(`Camera: ${err.message}`); }

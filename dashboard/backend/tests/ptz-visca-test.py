@@ -104,6 +104,7 @@ check("pan decoded", st["pan"] == 0x10)
 check("tilt decoded negative", st["tilt"] == -0x10)
 check("zoom decoded", st["zoom"] == 0x1234)
 cam.power = 0x03
+cam.frames.clear()
 st = ptz.get_status()
 check("standby reported, no position queried", st["power"] == "standby" and "pan" not in st)
 
@@ -112,6 +113,15 @@ cam.frames.clear()
 raises("move refused in standby", ptz.PtzStandbyError, ptz.move, "left")
 raises("home refused in standby", ptz.PtzStandbyError, ptz.home)
 raises("zoom refused in standby", ptz.PtzStandbyError, ptz.zoom, "in")
+cam.power = 0x02
+n0 = len(cam.commands())
+ptz.zoom_to(0x2345)
+check("zoom direct frame", cam.commands()[n0] == bytes([0x81, 1, 4, 0x47, 2, 3, 4, 5, 0xFF]))
+ptz.zoom_to(99999)
+check("zoom direct clamped to tele", cam.commands()[n0 + 1] == bytes([0x81, 1, 4, 0x47, 4, 0, 0, 0, 0xFF]))
+cam.power = 0x03
+cam.frames.clear()
+
 check("no drive frame sent in standby", cam.commands() == [])
 ptz.move("stop")  # a stop must always go through
 check("stop sent even in standby", cam.commands() == [bytes([0x81, 1, 6, 1, 8, 8, 3, 3, 0xFF])])

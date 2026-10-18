@@ -307,6 +307,10 @@ class PtzMoveBody(BaseModel):
     speed: int = 8
 
 
+class PtzZoomPosBody(BaseModel):
+    position: int
+
+
 class PtzZoomBody(BaseModel):
     direction: str
     speed: int = 3
@@ -346,6 +350,11 @@ def api_ptz_move(body: PtzMoveBody, _: None = Depends(require_session)):
 @app.post("/api/ptz/zoom")
 def api_ptz_zoom(body: PtzZoomBody, _: None = Depends(require_session)):
     return _ptz_call(ptz_mod.zoom, body.direction, body.speed)
+
+
+@app.post("/api/ptz/zoom/position")
+def api_ptz_zoom_position(body: PtzZoomPosBody, _: None = Depends(require_session)):
+    return _ptz_call(ptz_mod.zoom_to, body.position)
 
 
 @app.post("/api/ptz/home")
