@@ -56,6 +56,7 @@ const api = {
   }),
   recordingStop: () => apiFetch("/api/recording/stop", { method: "POST" }),
   recordingList: () => apiFetch("/api/recording/list"),
+  atemRecordingControl: (action) => apiFetch(`/api/atem/recording/${action}`, { method: "POST" }),
   scheduleGet: () => apiFetch("/api/livestream/schedule"),
   scheduleSet: (schedule) => apiFetch("/api/livestream/schedule", {
     method: "POST", body: JSON.stringify({ schedule }),

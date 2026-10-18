@@ -11,6 +11,12 @@
 <body>
 <div class="widget-page">
   <div class="card widget-status-card">
+    <div class="widget-countdown" id="relay-countdown" hidden>
+      <span class="widget-countdown-time" id="countdown-time"></span>
+      <span class="brand-sub" id="countdown-sub"></span>
+      <span class="widget-countdown-kind" id="countdown-kind"></span>
+      <button class="btn btn-ghost btn-sm" id="countdown-edit">Change</button>
+    </div>
     <div class="widget-status-row">
       <div class="tally-lamp" id="relay-lamp"></div>
       <div class="widget-status-text">
@@ -19,18 +25,13 @@
       </div>
       <button class="btn widget-relay-btn" id="relay-btn" disabled>…</button>
     </div>
-    <div class="widget-countdown" id="relay-countdown" hidden>
-      <span class="widget-countdown-time" id="countdown-time"></span>
-      <span class="brand-sub" id="countdown-sub"></span>
-      <span class="widget-countdown-kind" id="countdown-kind"></span>
-      <button class="btn btn-ghost btn-sm" id="countdown-edit">Change</button>
-    </div>
     <div class="widget-status-row widget-rec-row">
       <div class="tally-lamp" id="rec-lamp"></div>
-      <div>
+      <div class="widget-status-text">
         <div class="widget-rec-label" id="rec-label">Record to disk: checking…</div>
         <div class="brand-sub" id="rec-sub"></div>
       </div>
+      <button class="btn widget-relay-btn" id="rec-btn" disabled>Start Recording</button>
     </div>
   </div>
   <div class="card widget-hdmi-card">

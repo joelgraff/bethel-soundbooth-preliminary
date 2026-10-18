@@ -255,6 +255,14 @@ def api_atem_recording(_: None = Depends(require_session)):
     return atem_record_mod.get_status()
 
 
+@app.post("/api/atem/recording/{action}")
+def api_atem_recording_control(action: str, _: None = Depends(require_session)):
+    try:
+        return atem_record_mod.control(action)
+    except atem_record_mod.RecordError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
 @app.get("/api/livestream/schedule")
 def api_schedule_get(_: None = Depends(require_session)):
     return schedule_mod.get_schedule()

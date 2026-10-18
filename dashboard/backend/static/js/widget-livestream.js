@@ -57,18 +57,51 @@ async function handleRelayAction(action, confirmToken) {
   }
 }
 
+let recNow = false;
+let recBusy = false;
+
+async function recControl(action) {
+  recBusy = true;
+  document.getElementById("rec-btn").disabled = true;
+  try {
+    await api.atemRecordingControl(action);
+    showToast(action === "start" ? "Recording started" : "Recording stopped");
+  } catch (err) {
+    showToast(`Failed: ${err.message}`);
+  } finally {
+    recBusy = false;
+    setTimeout(refreshRecording, 2000);
+    setTimeout(refreshRecording, 8000);
+  }
+}
+
+function handleRecClick() {
+  if (!recNow) { recControl("start"); return; }
+  showConfirmModal({
+    title: "Stop recording?",
+    message: "This stops the ATEM disk recording now. While the stream is live, autostart will start a new recording within about a minute.",
+    confirmLabel: "Stop",
+    onConfirm: () => recControl("stop"),
+  });
+}
+
 // ATEM record-to-disk (atem-record-follow.service starts it when the stream goes live and stops
 // it ~2 min after the stream ends). Read-only here: the backend serves the follower's last view.
 async function refreshRecording() {
   const lamp = document.getElementById("rec-lamp");
   const label = document.getElementById("rec-label");
   const sub = document.getElementById("rec-sub");
+  const btn = document.getElementById("rec-btn");
   let r;
   try {
     r = await api.atemRecording();
   } catch (err) {
     r = { available: false, reason: err.message };
   }
+  btn.disabled = !r.available || recBusy;
+  btn.textContent = r.available && r.recording ? "Stop Recording" : "Start Recording";
+  btn.className = `btn widget-relay-btn ${r.available && r.recording ? "btn-warn" : "btn-primary"}`;
+  recNow = !!(r.available && r.recording);
   if (!r.available) {
     lamp.className = "tally-lamp";
     label.textContent = "Record to disk: unknown";
@@ -87,7 +120,7 @@ async function refreshRecording() {
   } else {
     lamp.className = "tally-lamp";
     label.textContent = "Not recording";
-    sub.textContent = r.disk ? `Starts with the stream · ${r.disk} · ${hours}` : "No recording disk in the ATEM";
+    sub.textContent = r.disk ? `Autostart · ${r.disk} · ${hours}` : "No recording disk in the ATEM";
   }
 }
 
@@ -235,6 +268,7 @@ function openScheduleEditor() {
   await bootstrapLocalToken();
   // Schedule/countdown first: the DP-output grid can be slow to load and must not delay "Change".
   document.getElementById("countdown-edit").addEventListener("click", openScheduleEditor);
+  document.getElementById("rec-btn").addEventListener("click", handleRecClick);
   refreshCountdownSchedule();
   setInterval(refreshCountdownSchedule, 30000);
   setInterval(renderCountdown, 1000);
