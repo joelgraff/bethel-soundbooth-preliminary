@@ -4,11 +4,13 @@ Updated: 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Pr
 
 ## Prepared, NOT installed (2026-10-18, written while live): Super+5 Claude terminal overlay
 
-- `audio-routing/scripts/sway-claude-terminal.sh` (new), `sway-file-browser.sh` (hides the terminal overlay when Files opens),
-  `sway-booth-layout.sh` (terminal no longer tiled; parks it via `--no-switch`; `BOOTH_TILE_CLAUDE=1` restores the old column),
-  `sway/config` (`bindsym $mod+5`). Overlay = same 928 x 1408 strip as Files; one overlay at a time.
-- Untested. After the service: copy scripts + config to `~/bin` / `~/.config/sway/config` (backup first), `swaymsg reload`, then test
-  Super+5 / Super+4 toggling and that Spotify fills the right column. Caution: this session's own terminal may be the one that moves.
+- Layout: Spotify ("audio panel") fills the whole right tile column next to FreeShow (x 1800-2500); the Claude terminal is a scratchpad
+  overlay that covers that column when toggled with Super+5 (press again to hide). Files (Super+4) still covers the widget strip to the
+  right, so the two do not overlap and need no mutual hiding.
+- Files: `audio-routing/scripts/sway-claude-terminal.sh` (new; geometry follows `BOOTH_FREESHOW_W`), `sway-booth-layout.sh` (terminal no longer
+  tiled; parks it via `--no-switch`; `BOOTH_TILE_CLAUDE=1` restores the old terminal-over-Spotify column), `sway/config` (`bindsym $mod+5`).
+- Untested. After the service: copy scripts + config to `~/bin` / `~/.config/sway/config` (backup first), `swaymsg reload`, re-run the layout
+  (Super+Shift+L), then test Super+5 toggling and that Spotify fills the column. Caution: this session's own terminal may be the one that moves.
 
 ## 2026-10-18 service incident — ATEM recording did not auto-start
 
