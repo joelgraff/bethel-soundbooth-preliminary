@@ -100,23 +100,78 @@ def _read_frame(sock: socket.socket) -> bytes:
     return buf
 
 
-# The camera tolerates only one VISCA client at a time: parallel connections (status poll +
-# preset recall + drive resends from the browser, which FastAPI runs on separate threads) make it
-# answer late or reject commands (reproduced 2026-10-18: 5 parallel clients -> 14/50 failures,
-# 0 failures sequentially). Every exchange goes through this lock; compound operations
-# (status = 3 inquiries, recall = power check + command) hold it across the whole sequence.
+# The camera tolerates only one VISCA client at a time AND never closes its end of a connection
+# we close: every command on a fresh connection leaked a session on the camera until it stopped
+# answering on :5678 (seen 2026-10-18 as "camera did not answer in time" after a few presets;
+# `ss` showed ~10 FIN-WAIT-2 sockets to :5678, i.e. we had sent FIN and the camera never did).
+# So: ONE persistent connection, used under a lock, reopened only when it breaks. Compound
+# operations (status = 3 inquiries, recall = power check + command) hold the lock across the
+# whole sequence, and parallel browser requests (FastAPI threads) simply queue.
 _io_lock = threading.RLock()
+_sock: Optional[socket.socket] = None
+_rx = b""
 RETRIES = 1
 RETRY_DELAY_SEC = 0.3
 
 
+def _drop_sock() -> None:
+    global _sock, _rx
+    if _sock is not None:
+        try:
+            _sock.close()
+        except OSError:
+            pass
+    _sock, _rx = None, b""
+
+
+def _get_sock() -> socket.socket:
+    global _sock, _rx
+    if _sock is None:
+        try:
+            _sock = socket.create_connection((camera_ip(), VISCA_PORT), timeout=CONNECT_TIMEOUT_SEC)
+        except OSError as exc:
+            raise PtzError(f"camera unreachable: {exc}") from exc
+        _sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        _rx = b""
+    return _sock
+
+
+def _next_frame(sock: socket.socket) -> bytes:
+    """Next complete VISCA frame (ends 0xFF); a recv may carry several frames, keep the rest."""
+    global _rx
+    while b"\xff" not in _rx:
+        chunk = sock.recv(256)
+        if not chunk:
+            raise PtzError("camera closed the connection")
+        _rx += chunk
+    i = _rx.index(b"\xff") + 1
+    frame, _rx = _rx[:i], _rx[i:]
+    return frame
+
+
+def _drain(sock: socket.socket) -> None:
+    """Discard late ACK/completion frames from earlier commands before sending a new one."""
+    global _rx
+    _rx = b""
+    sock.settimeout(0)
+    try:
+        while True:
+            if not sock.recv(256):
+                raise PtzError("camera closed the connection")
+    except (BlockingIOError, socket.timeout):
+        pass
+    finally:
+        sock.settimeout(REPLY_TIMEOUT_SEC)
+
+
 def _visca(cmd: bytes, *, inquiry: bool = False) -> bytes:
-    """Serialized, with one retry on a late/dropped answer. See _visca_once."""
+    """Serialized, on the shared connection, with one retry (fresh connection) on failure."""
     with _io_lock:
         for attempt in range(RETRIES + 1):
             try:
                 return _visca_once(cmd, inquiry=inquiry)
             except PtzError as exc:
+                _drop_sock()
                 transient = "did not answer" in str(exc) or "connection" in str(exc)
                 if attempt >= RETRIES or not transient:
                     raise
@@ -124,33 +179,29 @@ def _visca(cmd: bytes, *, inquiry: bool = False) -> bytes:
 
 
 def _visca_once(cmd: bytes, *, inquiry: bool = False) -> bytes:
-    """Send one VISCA frame on a fresh connection; return the final reply.
+    """Send one VISCA frame; return the reply.
 
-    Commands: wait for the ACK and (best effort) completion; an error frame
-    raises. Inquiries return the 90 50 ... FF payload.
+    Commands: return on the ACK (or completion); an error frame raises. Inquiries return the
+    90 50 ... FF payload (3-byte 90 5z FF frames are command completions, skipped).
     """
+    sock = _get_sock()
+    sock.settimeout(REPLY_TIMEOUT_SEC)
     try:
-        sock = socket.create_connection((camera_ip(), VISCA_PORT), timeout=CONNECT_TIMEOUT_SEC)
+        _drain(sock)
+        sock.sendall(cmd)
+        while True:
+            frame = _next_frame(sock)
+            kind = frame[1] & 0xF0 if len(frame) > 1 else 0
+            if kind == 0x60:
+                raise PtzError(f"camera rejected command (VISCA error {frame.hex()})")
+            if inquiry and kind == 0x50 and len(frame) > 3:
+                return frame
+            if not inquiry and kind in (0x40, 0x50):
+                return frame
+    except socket.timeout as exc:
+        raise PtzError("camera did not answer in time") from exc
     except OSError as exc:
-        raise PtzError(f"camera unreachable: {exc}") from exc
-    with sock:
-        sock.settimeout(REPLY_TIMEOUT_SEC)
-        try:
-            sock.sendall(cmd)
-            while True:
-                frame = _read_frame(sock)
-                kind = frame[1] & 0xF0 if len(frame) > 1 else 0
-                if kind == 0x60:
-                    raise PtzError(f"camera rejected command (VISCA error {frame.hex()})")
-                if inquiry and kind == 0x50:
-                    return frame
-                if not inquiry and kind in (0x40, 0x50):
-                    # ACK is enough for moves; stop reading, don't wait out a slow completion.
-                    return frame
-        except socket.timeout as exc:
-            raise PtzError("camera did not answer in time") from exc
-        except OSError as exc:
-            raise PtzError(f"camera connection failed: {exc}") from exc
+        raise PtzError(f"camera connection failed: {exc}") from exc
 
 
 def _nibbles_to_int(data: bytes, signed: bool) -> int:

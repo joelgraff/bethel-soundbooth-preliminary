@@ -29,7 +29,13 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   the PT12X tolerates one VISCA client at a time; the backend opened parallel connections (status poll + recall + drive
   resends) -> 5 parallel clients gave 14/50 failures, sequential 0/40. Fix in `dashboard/backend/app/ptz.py`: one global lock
   around all VISCA traffic (status / recall hold it across their sequence) + one retry on a late answer. Parallel test now 0 errors;
-  tests/ptz-visca-test.py passes. Not yet re-tried by the operator on the live widget.
+  tests/ptz-visca-test.py passes. **That was not the whole cause** — it still broke after Home + several presets. Real cause (seen in
+  `ss`): the camera never closes its end of a connection we close, so each command on a fresh connection leaked a session
+  on the camera (~10 FIN-WAIT-2 to :5678) until it stopped answering on :5678 (HTTP/RTSP/ping kept working; it recovered
+  by itself after the dashboard restart dropped its sockets). Fix #2 in `ptz.py`: ONE persistent VISCA connection under the lock,
+  reopened only on failure (frame-buffered reads, late ACK/completion drained). 4 threads x 40 status polls (480 inquiries):
+  0 errors, one connection. Fake camera in the test now serves frames per connection. Not yet re-tried by the operator on the live widget;
+  if it recurs, check `ss -tan | grep :5678` and whether CMP / the phone app also hold sessions.
 
 ## Plan (2026-10-15 — stream quality step-up, NOT yet applied)
 

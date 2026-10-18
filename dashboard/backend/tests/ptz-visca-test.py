@@ -28,9 +28,15 @@ class FakeCamera:
 
         class Handler(socketserver.BaseRequestHandler):
             def handle(self):
-                data = self.request.recv(64)
-                if not data:
-                    return
+                # Like the real camera, serve frames until the client closes (the backend now keeps
+                # one persistent connection).
+                while True:
+                    data = self.request.recv(64)
+                    if not data:
+                        return
+                    self.serve(data)
+
+            def serve(self, data):
                 outer.frames.append(data)
                 if outer.fail_next:
                     outer.fail_next = False
