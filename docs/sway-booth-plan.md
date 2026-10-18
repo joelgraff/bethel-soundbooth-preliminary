@@ -215,11 +215,11 @@ the `exec_always swaymsg 'gaps right all set 940'`.
  DP-1 3440 x 1440     |<------------- 2500 px tiled --------------->|<- 940 px strip, floating ->|
  +--------------------+----------------+--------------+--------------+
  |      FreeShow      | Claude terminal|  Camera ctl  |  Livestream  |
- |     1500 x full    |  1000 x 700    |  460 x 760   |  460 x 900   |
+ |     1500 x full    |  1000 x 700    |  460 x 760   | 460 x 1408   |
  |                    +----------------+--------------+              |
- |                    |    Spotify     | Health panel +--------------+
- |                    |                |  460 x 620   | Services     |
- |                    |                |              |  460 x 480   |
+ |                    |    Spotify     | Ops tabs     |  (tiles:     |
+ |                    |                |  460 x 620   |   all 4 DP)  |
+ |                    |                |              |              |
  +--------------------+----------------+--------------+--------------+
 ```
 Browser -> workspace `web`, extra terminals -> `term`, dashboard -> `dash` (deferred for now).
@@ -235,7 +235,9 @@ service file (the script recognises the Claude terminal by title instead).
 `widget-health.html` (health banner, issues with Quick Fix, quick actions — not Start/Stop
 Livestream, which is the livestream widget's, nor CMP which is manual) and `widget-services.html`
 (service list with restart / start-stop) are cockpit panels on the same REST endpoints and
-confirm-token flow as the main dashboard. Launched by `start-widget-panel.sh health|services`
+confirm-token flow as the main dashboard. Since 2026-10-18 Health, Services and Troubleshooting share one window, `widget-ops.html` (tabs; each tab is the
+existing page in an iframe; the Health tab shows a warn/fail count badge), launched by `start-widget-panel.sh ops` under the
+camera widget; the livestream widget takes the whole right column (460 x 1408). Standalone launch still works: `start-widget-panel.sh health|services|troubleshooting`
 (Sway config `exec`), placed and pinned by Sway rules, re-placed by `sway-booth-guard.py`.
 `js/service-state.js` (stateOf + SECTION_QUICK_FIX) is shared with `dashboard.js` so the views
 cannot disagree. The other cards are panels too (2026-10-09), tiled side by side on DP-1's **`panels`** workspace

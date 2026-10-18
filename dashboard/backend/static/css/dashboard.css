@@ -140,11 +140,12 @@ button { font-family: inherit; cursor: pointer; }
 .tally-lamp { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; background: var(--text-faint); }
 .tally-lamp.rec { background: var(--fail); box-shadow: 0 0 0 3px var(--fail-bg), 0 0 8px 1px var(--fail); }
 .tally-lamp.warn { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-bg); }
-.widget-countdown { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.widget-countdown { display: flex; align-items: center; gap: 10px; padding: 14px 16px; margin: -6px -6px 2px; border-radius: 12px; background: oklch(0.82 0.12 215 / 0.10); border: 1px solid oklch(0.82 0.12 215 / 0.35); }
 .widget-countdown[hidden] { display: none; }
-.widget-countdown-time { font-family: "IBM Plex Mono", monospace; font-size: 20px; font-weight: 600; color: var(--countdown); }
-.widget-countdown .brand-sub { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
-.widget-countdown-kind { margin-left: auto; font-size: 18px; color: var(--countdown); cursor: default; }
+.widget-countdown-main { flex: 1; min-width: 0; }
+.widget-countdown-time { font-family: "IBM Plex Mono", monospace; font-size: 42px; line-height: 1.05; font-weight: 700; color: var(--countdown); white-space: nowrap; }
+.widget-countdown .brand-sub { font-size: 14px; margin-top: 4px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.widget-countdown-kind { font-size: 24px; color: var(--countdown); cursor: default; }
 .widget-rec-row { padding-top: 12px; border-top: 1px solid var(--border-soft); }
 .widget-rec-label { font-size: 13.5px; font-weight: 700; }
 .tally-lamp.live {
@@ -269,7 +270,7 @@ button { font-family: inherit; cursor: pointer; }
 .widget-status-card { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
 .widget-status-row { display: flex; align-items: center; gap: 12px; }
 .widget-status-text { flex: 1; min-width: 0; }
-.widget-relay-btn { white-space: nowrap; padding-left: 14px; padding-right: 14px; }
+.widget-relay-btn { white-space: nowrap; width: 168px; flex: none; padding-left: 8px; padding-right: 8px; }
 .widget-status-label { font-size: 16px; font-weight: 800; }
 .widget-hdmi-card { padding: 16px; flex: 1; display: flex; flex-direction: column; }
 .widget-hdmi-card .hdmi-grid { min-height: 0; }
@@ -612,3 +613,17 @@ button:active:not(:disabled),
 .ptz-add input { flex: 1; min-width: 140px; }
 .ptz-speed input { accent-color: var(--accent); }
 .widget-chat-card { height: calc(100vh - 40px); }
+
+/* ---- ops widget: Health / Services / Troubleshooting tabs (widget-ops.html) ---- */
+.ops-body { margin: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+.ops-tabs { display: flex; gap: 6px; padding: 10px 12px 0; flex: none; }
+.ops-tab { flex: 1; padding: 10px 6px; border-radius: 10px 10px 0 0; border: 1px solid var(--border); border-bottom: none;
+  background: var(--surface); color: var(--text-muted); font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; white-space: nowrap; }
+.ops-tab.active { background: var(--accent-bg); border-color: var(--accent-border); color: var(--accent); }
+.ops-badge { display: inline-block; min-width: 16px; padding: 2px 5px; margin-left: 4px; border-radius: 9px; font-size: 11px; color: var(--accent-text); }
+.ops-badge.warn { background: var(--warn); }
+.ops-badge.fail { background: var(--fail); }
+.ops-badge[hidden] { display: none; }
+.ops-frames { flex: 1; min-height: 0; position: relative; border-top: 1px solid var(--accent-border); }
+.ops-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: none; background: transparent; }
+.ops-frame.active { display: block; }

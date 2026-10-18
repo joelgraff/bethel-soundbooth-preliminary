@@ -29,7 +29,7 @@ async function refreshRelayStatus() {
   label.textContent = isRunning ? "LIVE — on Subsplash" : "Off air";
   sub.textContent = isRunning ? "Streaming now" : "Not streaming";
   btn.textContent = isRunning ? "Stop Livestream" : "Start Livestream";
-  btn.className = `btn ${isRunning ? "btn-warn" : "btn-primary"}`;
+  btn.className = `btn widget-relay-btn ${isRunning ? "btn-warn" : "btn-primary"}`;
   btn.disabled = false;
   btn.onclick = () => handleRelayAction(isRunning ? "stop" : "start");
 }

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body class="ops-body">
+<div class="ops-tabs" role="tablist">
+  <button class="ops-tab" role="tab" data-tab="health">Health <span class="ops-badge" id="ops-badge" hidden></span></button>
+  <button class="ops-tab" role="tab" data-tab="services">Services</button>
+  <button class="ops-tab" role="tab" data-tab="troubleshooting">Troubleshooting</button>
+</div>
+<div class="ops-frames">
+  <iframe class="ops-frame" data-tab="health" title="Health"></iframe>
+  <iframe class="ops-frame" data-tab="services" title="Services"></iframe>
+  <iframe class="ops-frame" data-tab="troubleshooting" title="Troubleshooting"></iframe>
+</div>
+<script src="/js/api.js"></script>
+<script src="/js/widget-ops.js"></script>
+</body>
+</html>

@@ -2,7 +2,8 @@
 # Launch one of the cockpit dashboard panels in Vivaldi app mode (its own profile):
 #
 #   start-widget-panel.sh health     # health banner + quick actions, under the camera widget
-#   start-widget-panel.sh services   # service list, under the livestream widget
+#   start-widget-panel.sh services   # service list (standalone; normally a tab of `ops`)
+#   start-widget-panel.sh ops        # Health | Services | Troubleshooting tabs, under the camera widget
 #   start-widget-panel.sh schedule|recording|troubleshooting|chat
 #                                    # tiled side by side on DP-1's `panels` workspace (Sway)
 #
@@ -12,11 +13,13 @@
 # --ozone-platform=x11 for the same reason as the other widgets (stable class, X11 tools).
 set -euo pipefail
 
-NAME="${1:?usage: start-widget-panel.sh health|services|schedule|recording|troubleshooting|chat}"
+NAME="${1:?usage: start-widget-panel.sh health|services|ops|schedule|recording|troubleshooting|chat}"
 TILED=0
 case "$NAME" in
     health)   CLASS=SoundboothWidgetHealth;   W=460; H=620; X=2512; Y=796 ;;
     services) CLASS=SoundboothWidgetServices; W=460; H=480; X=2980; Y=936 ;;
+    # Left column under the camera: Health / Services / Troubleshooting as tabs (widget-ops.html)
+    ops)      CLASS=SoundboothWidgetOps;      W=460; H=620; X=2512; Y=796 ;;
     # Tiled panels: Sway assigns them to the `panels` workspace and sizes them; the
     # position/size here only matter outside Sway.
     schedule)        CLASS=SoundboothWidgetSchedule;        TILED=1 ;;

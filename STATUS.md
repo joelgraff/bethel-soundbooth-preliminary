@@ -19,6 +19,12 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   `/api/livestream/schedule/once`). Widget also has a manual Start/Stop Recording button (POST `/api/atem/recording/{start,stop}` -> `~/bin/atem-record.py`;
   while live the follower restarts a stopped recording within ~1 min). Symbol: ↻ recurring, ① one-time (soonest of the two is shown).
 
+- [x] 2026-10-18: left column = camera + **Ops tabs** (Health | Services | Troubleshooting, `widget-ops.html`, class
+  `SoundboothWidgetOps`, 2512,796 460x620; Health tab badge = warn/fail count); right column = livestream widget 460x1408.
+  Sway config (backup `config.bak-20261018`), `start-widget-panel.sh`, `sway-booth-layout.sh`, `sway-booth-guard.py`,
+  `start-widget-livestream.sh` updated and installed to `~/bin`. Troubleshooting no longer autostarts on `panels` (Super+3).
+  Login autostart of `ops` untested (needs a real Sway login).
+
 ## Plan (2026-10-15 — stream quality step-up, NOT yet applied)
 
 - Live stream is 1080p30 x264 `fast`, 4000k CBR (matches Subsplash's *recommended starting* settings;

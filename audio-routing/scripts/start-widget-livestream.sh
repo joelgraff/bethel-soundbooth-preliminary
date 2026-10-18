@@ -53,7 +53,7 @@ else
 fi
 
 WIN_W="${SOUNDBOOTH_WIDGET_W:-460}"
-WIN_H="${SOUNDBOOTH_WIDGET_H:-900}"
+WIN_H="${SOUNDBOOTH_WIDGET_H:-1408}"
 
 # GNOME's top bar on this box isn't visible to EWMH _NET_WORKAREA (it reports
 # the full virtual desktop, no panel reserved - confirmed 2026-10-04, likely
