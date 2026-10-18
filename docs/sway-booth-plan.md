@@ -191,6 +191,7 @@ video are fullscreen on DP-2/3/4 by rule and need no handling.
 | Keys (Super = the Windows key) | Does |
 |---|---|
 | Super+1 / Super+2 / Super+3 | workspace `booth` / `dash` (full dashboard) / `panels` (schedule, recording, troubleshooting, AI chat) |
+| Super+4 | workspace `files` (Nautilus file browser; opened if not already running; also a bar button; Super+1 returns) |
 | Super+Left / Right | focus the tile to the left / right |
 | Super+Shift+L | re-arrange DP-1 into the standard tiles (FreeShow large; Claude terminal over Spotify) |
 | Super+Enter | new terminal |

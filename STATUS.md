@@ -2,6 +2,14 @@
 
 Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
+## 2026-10-17 — Sway file browser workspace
+
+- [x] New DP-1 workspace `files` with Nautilus: **Super+4** (or the bar button) switches to it, opening
+  Nautilus only if it isn't already running (`audio-routing/scripts/sway-file-browser.sh`, installed to
+  `~/bin/`); started once at login with `--no-switch`. Nautilus is assigned to `files` by app_id.
+  Live-tested: reload OK, one window, switch and return to `booth` OK. Backup: `~/.config/sway/config.bak-20261017`.
+  Super+1 returns to the booth layout; the widget strip stays visible.
+
 ## Plan (2026-10-15 — stream quality step-up, NOT yet applied)
 
 - Live stream is 1080p30 x264 `fast`, 4000k CBR (matches Subsplash's *recommended starting* settings;

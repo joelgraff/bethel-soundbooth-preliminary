@@ -52,6 +52,8 @@ exec_always swaymsg 'gaps right all set 940'
 assign [class="freeshow" title="^FreeShow$"]  workspace booth
 assign [app_id="freeshow" title="^FreeShow$"] workspace booth
 assign [class="Spotify"]  workspace booth
+# File browser: its own DP-1 workspace (Super+4 / bar button). The widget strip stays visible on it.
+assign [app_id="^org.gnome.Nautilus$"] workspace files
 # Vivaldi under Wayland ignores --class: the dashboard window's app_id is vivaldi-127.0.0.1__-Default
 # (the page title is the stable handle; widgets are X11 windows with their own class).
 for_window [title="^Soundbooth Control$"] move container to workspace dash
@@ -103,6 +105,7 @@ bindsym $mod+Shift+space floating toggle
 bindsym $mod+1 workspace booth
 bindsym $mod+2 workspace dash
 bindsym $mod+3 workspace panels
+bindsym $mod+4 exec ~/bin/sway-file-browser.sh
 bindsym $mod+Shift+e exec swaynag -t warning -m 'Exit Sway (ends the session)?' -B 'Exit' 'swaymsg exit'
 
 # ---- session plumbing + booth apps -------------------------------------------------------------
@@ -115,6 +118,7 @@ exec ~/bin/sway-session-run.sh
 # Apps start through the same wrappers GNOME's autostart uses. The internet-dependent ones wait.
 exec ~/bin/start-booth-dashboard-view.sh
 exec ~/bin/start-freeshow.sh
+exec ~/bin/sway-file-browser.sh --no-switch
 exec ~/bin/wait-for-network.sh /usr/bin/spotify
 exec ~/bin/wait-for-network.sh ~/bin/start-booth-browser.sh
 exec ~/bin/start-widget-camera.sh
