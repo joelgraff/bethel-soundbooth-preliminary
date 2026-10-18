@@ -30,4 +30,16 @@ if [[ -z "$ID" ]]; then
 fi
 
 [[ "${1:-}" == "--no-switch" ]] && exit 0
+# One overlay at a time: hide the Claude terminal overlay if it is showing (sway-claude-terminal.sh).
+CT=$(swaymsg -t get_tree -r | python3 -I -c '
+import json, re, sys
+def is_claude(n):
+    app = n.get("app_id") or ""; title = n.get("name") or ""
+    return app == "org.soundbooth.Claude" or ("terminal" in app.lower() and bool(re.search(r"Claude|Project status|[✳-✿◐-◓⠐-⣿]", title)))
+def walk(n):
+    if n.get("pid") and n.get("type") == "floating_con" and is_claude(n): print(n["id"]); raise SystemExit
+    for c in n.get("nodes", []) + n.get("floating_nodes", []):
+        if n.get("name") != "__i3_scratch": walk(c)
+walk(json.load(sys.stdin))')
+[[ -n "$CT" ]] && swaymsg "[con_id=$CT] move scratchpad" >/dev/null
 swaymsg "[con_id=$ID] scratchpad show, resize set $W px $H px, move absolute position $X px $Y px" >/dev/null

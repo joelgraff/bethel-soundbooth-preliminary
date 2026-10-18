@@ -2,10 +2,12 @@
 # Arrange the booth workspace on DP-1 as tiles:
 #
 #   +--------------------------+------------------+  <- 2500 px (the right 940 px strip holds the
-#   |                          |  Claude terminal |     floating camera + livestream widgets)
-#   |        FreeShow          +------------------+
-#   |        (large)           |     Spotify      |
+#   |                          |     Spotify      |     floating camera + livestream widgets)
+#   |        FreeShow          |    (full height) |
+#   |        (large)           |                  |
 #   +--------------------------+------------------+
+#   The Claude terminal is a Super+5 overlay (sway-claude-terminal.sh); BOOTH_TILE_CLAUDE=1 restores
+#   the old tiled terminal-over-Spotify column.
 #
 # Sway cannot describe nested layouts in its config, so this drives swaymsg. Run at login (after
 # the apps are launched; it waits for them) and by hand with Super+Shift+L.
@@ -58,7 +60,7 @@ have() { find_windows | awk -v r="$1" '$1==r{print $2; exit}'; }
 # arrange what exists; re-run later with Super+Shift+L).
 waited=0
 while (( waited < WAIT )); do
-    [[ -n "$(have freeshow)" && -n "$(have spotify)" && -n "$(have claude)" ]] && break
+    [[ -n "$(have freeshow)" && -n "$(have spotify)" ]] && { [[ "${BOOTH_TILE_CLAUDE:-0}" != 1 || -n "$(have claude)" ]] && break; }
     sleep 2; waited=$((waited + 2))
 done
 
@@ -84,10 +86,10 @@ M "layout splith"
 [[ -n "$FS" ]] && M "[con_id=$FS] move container to workspace booth"
 [[ -n "$FS" ]] && { M "[con_id=$FS] focus"; M "focus parent"; M "layout splith"; }
 [[ -n "$SP" ]] && M "[con_id=$SP] move container to workspace booth"
-[[ -n "$CL" ]] && M "[con_id=$CL] move container to workspace booth"
+# (the Claude terminal is NOT tiled any more: it is a Super+5 overlay, parked after the layout, see below)
 
 # Right column: terminal over Spotify. Wrap Spotify in a vertical container, move the terminal in.
-if [[ -n "$SP" && -n "$CL" ]]; then
+if [[ -n "$SP" && -n "$CL" && "${BOOTH_TILE_CLAUDE:-0}" == 1 ]]; then
     M "[con_id=$SP] mark --add booth_col"
     M "[con_id=$SP] focus"
     M "splitv"
@@ -102,7 +104,7 @@ fi
 
 # Sizes.
 [[ -n "$FS" ]] && M "[con_id=$FS] resize set width $FS_W px"
-[[ -n "$CL" && -n "$SP" ]] && M "[con_id=$CL] resize set height $TERM_H px"
+[[ -n "$CL" && -n "$SP" && "${BOOTH_TILE_CLAUDE:-0}" == 1 ]] && M "[con_id=$CL] resize set height $TERM_H px"
 
 # Anything still left in `tmp` (windows that matched no role) comes back after the others.
 M '[workspace="tmp"] move container to workspace booth'
@@ -114,4 +116,5 @@ M '[class="SoundboothWidgetCamera"] move absolute position 2512 28'
 M '[class="SoundboothWidgetLivestream"] move absolute position 2980 28'
 M '[class="SoundboothWidgetOps"] move absolute position 2512 796'
 
+[[ -n "$CL" ]] && { [[ "${BOOTH_TILE_CLAUDE:-0}" == 1 ]] && M "[con_id=$CL] move container to workspace booth" || "$HOME/bin/sway-claude-terminal.sh" --no-switch; }
 echo "sway-booth-layout: freeshow=${FS:-none} claude=${CL:-none} spotify=${SP:-none} browser->web=${BR:-none}"

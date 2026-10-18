@@ -106,6 +106,8 @@ bindsym $mod+2 workspace dash
 bindsym $mod+3 workspace panels
 # Super+4: Files overlay over the right-hand widget strip (press again to hide); see sway-file-browser.sh
 bindsym $mod+4 exec ~/bin/sway-file-browser.sh
+# Super+5: Claude terminal overlay over the same strip (press again to hide); see sway-claude-terminal.sh
+bindsym $mod+5 exec ~/bin/sway-claude-terminal.sh
 bindsym $mod+Shift+e exec swaynag -t warning -m 'Exit Sway (ends the session)?' -B 'Exit' 'swaymsg exit'
 
 # ---- session plumbing + booth apps -------------------------------------------------------------

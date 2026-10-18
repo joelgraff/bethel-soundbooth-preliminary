@@ -2,6 +2,14 @@
 
 Updated: 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
+## Prepared, NOT installed (2026-10-18, written while live): Super+5 Claude terminal overlay
+
+- `audio-routing/scripts/sway-claude-terminal.sh` (new), `sway-file-browser.sh` (hides the terminal overlay when Files opens),
+  `sway-booth-layout.sh` (terminal no longer tiled; parks it via `--no-switch`; `BOOTH_TILE_CLAUDE=1` restores the old column),
+  `sway/config` (`bindsym $mod+5`). Overlay = same 928 x 1408 strip as Files; one overlay at a time.
+- Untested. After the service: copy scripts + config to `~/bin` / `~/.config/sway/config` (backup first), `swaymsg reload`, then test
+  Super+5 / Super+4 toggling and that Spotify fills the right column. Caution: this session's own terminal may be the one that moves.
+
 ## 2026-10-18 service incident — ATEM recording did not auto-start
 
 - Stream went live 09:23; the ATEM did not record. `atem-record-follow` logged "start recording" at 09:23/09:24/09:25 with no effect and its

@@ -192,6 +192,7 @@ video are fullscreen on DP-2/3/4 by rule and need no handling.
 |---|---|
 | Super+1 / Super+2 / Super+3 | workspace `booth` / `dash` (full dashboard) / `panels` (schedule, recording, troubleshooting, AI chat) |
 | Super+4 | **Files overlay**: Nautilus shown over the right-hand 928 px widget strip of DP-1 (any workspace); press again to hide. Parked in the scratchpad, started hidden at login |
+| Super+5 | Claude terminal overlay (PREPARED 2026-10-18, not installed): the Claude Code terminal is parked in the scratchpad and shown over the right-hand strip; press again to hide; showing it hides the Files overlay and vice versa. Spotify then takes the whole right tile column. |
 | Super+Left / Right | focus the tile to the left / right |
 | Super+Shift+L | re-arrange DP-1 into the standard tiles (FreeShow large; Claude terminal over Spotify) |
 | Super+Enter | new terminal |
