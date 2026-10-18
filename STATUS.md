@@ -72,6 +72,27 @@ Updated: 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Pr
   no drops/queue warnings in 20 min. Health WARN "encode heavy" threshold raised 300 -> 700% (`soundbooth-health.sh`).
   Still to confirm over a full service before step 2.
 
+### Step 2 (6000k) go/no-go — target Sunday 2026-10-25 or later (never while live)
+
+After the 2026-10-18 service, apply only if ALL are clean (else stay at 5000k and note what failed):
+- [ ] Relay/capture: no unexpected restarts or SRT drops —
+  `journalctl --user -u ffmpeg-srt-relay -u ffmpeg-capture --since "Sun 09:00" | grep -iE "error|drop|reconnect|restart|queue"`
+- [ ] CPU: no "encode heavy" health warning (fires at 700%; seen ~420%).
+- [ ] Viewers: no buffering/stutter reports on Subsplash.
+- [ ] ATEM recorded the whole service.
+- [ ] Upload healthy on the 25 Mbps line (Oct 15 test: ~41 Mbps; 6000k ~ 7.5 Mbps with SRT overhead = ~15-20%).
+
+Apply (Mon-Sat, stream off, ATEM on for the check):
+```
+cp ~/.config/soundbooth/ffmpeg-srt.conf ~/.config/soundbooth/ffmpeg-srt.conf.bak-$(date +%Y%m%d)
+sed -i 's/^FFMPEG_STREAM_VBITRATE=.*/FFMPEG_STREAM_VBITRATE=6000k/' ~/.config/soundbooth/ffmpeg-srt.conf
+systemctl --user restart ffmpeg-capture ffmpeg-display
+```
+Then confirm the capture log `encode:` line shows 6000k + medium and watch CPU / dropped frames a few minutes.
+Next Sunday: same checks. Subsplash recording cap 7.5 GB / 8 h = ~2.75 h at 6000k (~4 h at 4000k) — fine for a normal
+service, would cut off a long event. Revert: set `FFMPEG_STREAM_VBITRATE=5000k`, restart the same two services.
+6000k is the cap (operator decision): no step 3; later gains come from camera/lighting or a slower preset if CPU allows.
+
 ## Current State (2026-10-09 21:30 — GNOME verified after reboot; RDP enabled)
 
 - [x] GNOME boot verified per handoff: session `ubuntu:GNOME`, sway-session inactive, apps autostarted
