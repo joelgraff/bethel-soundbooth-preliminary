@@ -267,6 +267,8 @@ button { font-family: inherit; cursor: pointer; }
 .widget-page { padding: 20px; display: flex; flex-direction: column; gap: 16px; min-height: 100vh; }
 .widget-status-card { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
 .widget-status-row { display: flex; align-items: center; gap: 12px; }
+.widget-status-text { flex: 1; min-width: 0; }
+.widget-relay-btn { white-space: nowrap; padding-left: 14px; padding-right: 14px; }
 .widget-status-label { font-size: 16px; font-weight: 800; }
 .widget-hdmi-card { padding: 16px; flex: 1; display: flex; flex-direction: column; }
 .widget-hdmi-card .hdmi-grid { min-height: 0; }
