@@ -120,7 +120,7 @@ keeping a live event open for up to 8 hours if not explicitly ended.
 - Config: `~/.config/soundbooth/ffmpeg-srt.conf` (**SRT URL / streamid — local only, not in git**; shared with the relay below)
   - Template: `soundbooth-project/audio-routing/ffmpeg-srt.conf.example`
   - Connector target still from `vlc-display.conf` → `VLC_OUTPUT_CONNECTOR=DP-4` (shared name)
-- Encode: **libx264** veryfast/zerolatency; audio delay `FFMPEG_AUDIO_DELAY_SEC` via **`adelay`** (live conf **0.25** — raw ATEM path audio leads ~0.25s; A/B 2026-07-30: delay 0 → lead, delay 0.25 → match). Edit `~/.config/soundbooth/ffmpeg-srt.conf` then `systemctl --user restart ffmpeg-capture ffmpeg-display`
+- Encode (2026-10-18): **libx264**, two legs from one capture. **TV/local leg** (:5000/:5001/:5002 tees) `superfast`/zerolatency CRF 18. **Stream leg** (:5003 -> relay -> Subsplash) 1080p30 high/4.0, CBR, GOP 2 s, AAC 160k/48k; preset and bitrate come from `FFMPEG_STREAM_PRESET` / `FFMPEG_STREAM_VBITRATE` in `ffmpeg-srt.conf` (defaults in `start-ffmpeg-capture.sh`: fast / 4000k). **Live conf: `medium` / `5000k`** (step 1 of 4000k -> 5000k -> 6000k, **cap 6000k** by operator decision; step 2 a week after a clean service; Subsplash's table lists 4000k as the recommended *starting* point and accepts higher; recording cap 7.5 GB / 8 h). Whole `ffmpeg-capture` ~420% CPU (~4 of 12 cores) at medium; health warns at 700%. Plan/history: STATUS.md. Audio delay below. Earlier text: veryfast/zerolatency; audio delay `FFMPEG_AUDIO_DELAY_SEC` via **`adelay`** (live conf **0.25** — raw ATEM path audio leads ~0.25s; A/B 2026-07-30: delay 0 → lead, delay 0.25 → match). Edit `~/.config/soundbooth/ffmpeg-srt.conf` then `systemctl --user restart ffmpeg-capture ffmpeg-display`
 - Local UDP tees (**all four are consumed — there is no spare tee**, verified live
   2026-09-13): **:5000** ffplay/DP-4 · **:5001** `hdmi-preview-livestream.service` ·
   **:5002** `hdmi-preview-dp4.service` · **:5003** livestream relay input. The
@@ -196,7 +196,7 @@ network link (cdc_ncm, the other end of a /30, 172.27.13.x). State JSON:
 `~/.local/state/soundbooth/atem-record.json` -> dashboard `GET /api/atem/recording` (livestream widget
 shows "Recording to disk · file · disk · hours left", amber "NOT recording" if live but not
 recording) and health section `atem-record` (FAIL if live and not recording; WARN no disk / <3 h
-left / stale state). Manual: `atem-record.py status|start [NAME]|stop`. Library: pyatem 0.10.0 +
+left / stale state). Manual: `atem-record.py status|start [NAME]|stop`; the livestream widget has a **Start/Stop Recording** button (`POST /api/atem/recording/{start|stop}` runs that CLI; Stop asks to confirm; while the stream is live the follower restarts a stopped recording within ~1 min). Library: pyatem 0.10.0 +
 pyusb in `~/.local/share/soundbooth/atem-venv` (`audio-routing/atem/requirements.txt`, created by the
 installer). ATEM: Mini Extreme fw 2.31, video mode 1080p24, recording disk "T9".
 
@@ -233,6 +233,13 @@ daemon. **Live schedule: every Sunday 09:23** local (`America/Chicago`).
   this, a 09:23 trigger with the camera still off would start a stream that
   `livestream-camera-watch` then killed ~75s later — a stream that "won't stay up"
   for no visible reason. On timeout it does **not** start, and logs a WARNING.
+- **Widget countdown + editor (2026-10-18):** the livestream widget shows a large countdown to the next start
+  (soonest of the weekly timer and a one-time start; symbol ↻ weekly / ① one-time; "Starting…" while the job waits
+  for the camera; hidden while live) and a **Change** button: weekly days/time + arm/disarm, and a **one-time start**
+  (special event). One-time start = transient user timer `livestream-once.timer` (made with `systemd-run --user
+  --on-calendar`) that starts `livestream-autostart.service`, so the camera wait applies; independent of the weekly
+  timer's armed state; gone after it fires or on Clear. API: `/api/livestream/schedule` also returns `next_run_epoch`,
+  `once_epoch`, `autostart_running`; `POST|DELETE /api/livestream/schedule/once`.
 - Tuning: `~/.config/soundbooth/livestream-schedule.conf`
   (template `audio-routing/livestream-schedule.conf.example`) —
   `LIVESTREAM_AUTOSTART_DISABLE`, `…_REQUIRE_CAMERA`, `…_CAMERA_WAIT_SEC`,
@@ -265,6 +272,10 @@ Program video is **SDI → ATEM**, not this IP stream.
   grid recalling camera presets 1-9** (the presets stored on the camera; VISCA slot N = camera
   preset N, verified 2026-10-08). Names are app-side only
   (`~/.config/soundbooth/ptz-presets.json`); "Save view" overwrites the camera's slot.
+- **VISCA connection (2026-10-18):** the PT12X never closes its end of a connection we close, so a
+  connection per command leaked camera sessions until `:5678` stopped answering ("camera did not answer in
+  time" after a few presets; HTTP/RTSP/ping still fine). `ptz.py` now keeps **one persistent connection** under
+  a global lock (parallel clients also upset it) with one retry. Check with `ss -tan | grep :5678`.
 - **CMP is manual-only since 2026-10-08** — `camera-management.service` and
   `camera-management-watch.service` are disabled and out of `soundbooth.target` (installer
   asserts they stay disabled). Start it when its IP preview is wanted:
@@ -306,16 +317,26 @@ case they're ever wanted again — reinstate via
 - Static pages/JS are served with `Cache-Control: no-cache` (2026-10-08) — without it Chromium kept stale widget/dashboard code after deploys, even across relaunches.
 - Python deps **pinned** (`dashboard/backend/requirements.txt` + full `requirements.lock`, 2026-10-08).
 
-### Cockpit widgets (DP-1, 2026-10-08)
+### Cockpit widgets (DP-1, 2026-10-08; re-laid out 2026-10-18)
 
-Small Vivaldi `--app=` pages served by the dashboard backend, autostarted, top of DP-1:
-**livestream** (`widget-livestream.html`: start/stop + output preview tiles) at the right
-edge, **camera** (`widget-camera.html`, see PTZOptics) directly to its left. Both run under
-`--ozone-platform=x11` so `~/bin/widget-window-ctl.sh` can strip the titlebar, put them on
-**all workspaces** (a widget on one workspace vanished when the booth switched) and hold
-their position (`settle` reasserts for ~8 s while Chromium settles). No close button by
-design: `widget-window-ctl.sh <CLASS> decorate|close` is the escape hatch.
-`start-widget-chat.sh` / `start-widget-subsplash.sh` exist but are manual.
+Small Vivaldi `--app=` pages served by the dashboard backend, autostarted, in the 940 px strip at
+the right of DP-1 (Sway; tiles occupy the left 2500 px):
+- **Right column:** **livestream** (`widget-livestream.html`, 460 x 1408 at 2980,28): countdown panel
+  (see schedule), Start/Stop Livestream and Start/Stop Recording buttons on their status rows, then
+  the four DP output preview tiles.
+- **Left column:** **camera** (`widget-camera.html`, 460 x 760 at 2512,28) and under it **Ops tabs**
+  (`widget-ops.html`, class `SoundboothWidgetOps`, 460 x 620 at 2512,796): Health | Services |
+  Troubleshooting, each tab the existing widget page in an iframe; the Health tab shows a warn/fail
+  count badge. Started by `start-widget-panel.sh ops`; Health/Services/Troubleshooting no longer
+  autostart on their own (still launchable standalone).
+- **Files overlay:** Super+4 toggles Nautilus (scratchpad, 928 x 1408 at 2512,28) over the strip.
+All run under `--ozone-platform=x11` so `~/bin/widget-window-ctl.sh` can strip the titlebar, keep them on
+**all workspaces** and hold position (`settle` reasserts for ~8 s; under Sway the config's `for_window`
+rules and `sway-booth-guard.py` do it). No close button by design: `widget-window-ctl.sh <CLASS>
+decorate|close` is the escape hatch. To reload a widget after editing its JS/CSS: `close`, then
+re-run its `start-widget-*.sh`. `start-widget-chat.sh` / `start-widget-subsplash.sh` exist but are manual.
+Booth tiles: FreeShow width default 1800 (`BOOTH_FREESHOW_W`). Second (balcony) camera plan:
+`docs/second-camera-plan.md` (not installed yet).
 
 ### Screenshots of a whole monitor
 

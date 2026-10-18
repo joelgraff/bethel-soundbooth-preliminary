@@ -1,6 +1,17 @@
 # Soundbooth Project — Cross-Session Status
 
-Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
+Updated: 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
+
+## 2026-10-18 — summary of the day (details in the sections below; SYSTEM-STATE updated to match)
+
+- Stream quality step 1 live (5000k, `medium`); first look under load: ~420% CPU, no drops; health "encode heavy" threshold now 700%.
+  **Still to do:** watch a full service, then step 2 (6000k) a week later; cap 6000k.
+- Livestream widget: countdown panel + Change editor (weekly + one-time start), Start/Stop Recording button, buttons on the status
+  rows, full-height right column. Cockpit left column: camera + Ops tabs (Health | Services | Troubleshooting).
+- PTZ: fixed the camera "did not answer in time" failures (one persistent VISCA connection + lock). Operator confirmed it works.
+- Files overlay on Super+4; FreeShow tile 1800 wide; second-camera plan written (`docs/second-camera-plan.md`).
+- Untested on a real login: autostart of `ops` and the Files overlay. Second-camera open items remain (docs note).
+- Pushed to origin/main (`9e504ae` and earlier today's commits).
 
 ## 2026-10-17 — Sway Files overlay (Super+4)
 
@@ -37,7 +48,7 @@ Updated: 2026-10-04 night (remote follow-ups; see first section). Earlier: (hand
   0 errors, one connection. Fake camera in the test now serves frames per connection. Not yet re-tried by the operator on the live widget;
   if it recurs, check `ss -tan | grep :5678` and whether CMP / the phone app also hold sessions.
 
-## Plan (2026-10-15 — stream quality step-up, NOT yet applied)
+## Plan (2026-10-15 — stream quality step-up; step 1 applied 2026-10-15, seen under load 2026-10-18)
 
 - Live stream is 1080p30 x264 `fast`, 4000k CBR (matches Subsplash's *recommended starting* settings;
   their page also lists 6000/8000k in the recording-duration table, so higher rates are accepted).
