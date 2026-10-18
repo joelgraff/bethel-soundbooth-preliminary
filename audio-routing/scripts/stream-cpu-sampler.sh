@@ -1,12 +1,22 @@
 #!/bin/bash
-# One-off (2026-10-18; raw files are summarized+pruned by stream-metrics-housekeeping.py): log ffmpeg-capture / relay CPU + load every 30 s until END, for the step-2 go/no-go.
-OUT=~/.local/state/soundbooth/cpu-sample-20261018.csv
-END=$(date -d "2026-10-18 12:30" +%s)
-echo "time,relay_active,capture_cpu_pct,relay_ffmpeg_cpu_pct,load1,cpu_idle_pct" > "$OUT"
+# Samples ffmpeg-capture / relay CPU + load every ~30 s into ~/.local/state/soundbooth/cpu-sample-YYYYMMDD.csv.
+# Ends when the livestream has ended (relay inactive >= END_GRACE s after being live) or at the hard
+# stop time (arg 1, "HH:MM", default 14:00), then writes a service report and summarizes the raw
+# samples (stream-service-report.sh, stream-metrics-housekeeping.py --now). Started by hand (or by
+# livestream-autostart); raw files are pruned by stream-metrics-housekeeping.timer.
+STATE=~/.local/state/soundbooth
+OUT="$STATE/cpu-sample-$(date +%Y%m%d).csv"
+END=$(date -d "today ${1:-14:00}" +%s)
+END_GRACE=300
+[[ -s "$OUT" ]] || echo "time,relay_active,capture_cpu_pct,relay_ffmpeg_cpu_pct,load1,cpu_idle_pct" > "$OUT"
+was_live=0; last_live=0; first_live=""
 while (( $(date +%s) < END )); do
     cpid=$(systemctl --user show ffmpeg-capture.service -p MainPID --value)
     rpid=$(systemctl --user show ffmpeg-srt-relay.service -p MainPID --value)
     relay=$(systemctl --user show ffmpeg-srt-relay.service -p ActiveState --value)
+    now=$(date +%s)
+    if [[ "$relay" == active ]]; then was_live=1; last_live=$now; first_live=${first_live:-$(date +%Y-%m-%dT%H:%M:%S)}; fi
+    if (( was_live )) && [[ "$relay" != active ]] && (( now - last_live >= END_GRACE )); then break; fi
     pids=""; [[ "$cpid" != 0 ]] && pids="$cpid"; [[ "$rpid" != 0 ]] && pids="$pids${pids:+,}$rpid"
     t=$(top -bn2 -d 2 ${pids:+-p $pids} | awk '/^top -/{n++} n==2')
     c=$(echo "$t" | awk -v p="$cpid" '$1==p{print $9}')
@@ -15,3 +25,7 @@ while (( $(date +%s) < END )); do
     echo "$(date +%H:%M:%S),$relay,${c:-},${r:-},$(cut -d' ' -f1 /proc/loadavg),${idle:-}" >> "$OUT"
     sleep 25
 done
+if [[ -n "$first_live" ]]; then
+    ~/bin/stream-service-report.sh "$first_live" > "$STATE/service-report-$(date +%Y%m%d).txt" 2>&1
+    python3 ~/bin/stream-metrics-housekeeping.py --now
+fi

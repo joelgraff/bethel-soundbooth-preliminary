@@ -73,6 +73,11 @@ Updated: 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Pr
   Still to confirm over a full service before step 2.
 
 ### Metric files stay small (2026-10-18)
+- **After-service automation (2026-10-18):** `stream-cpu-sampler.sh [HH:MM hard stop, default 14:00]` now ends when the stream has ended
+  (relay inactive 5 min after being live), then runs `stream-service-report.sh` -> `~/.local/state/soundbooth/service-report-YYYYMMDD.txt`
+  (restarts / errors / drops in the relay, capture and display journals, CPU avg/max while live, ATEM recording state, health WARN/FAIL)
+  and `stream-metrics-housekeeping.py --now` (summary row). Ask Claude to read that report for the go/no-go; viewer buffering
+  and upload headroom still need a human. Started by hand for now (running for 2026-10-18); not yet wired into livestream-autostart.
 - `stream-cpu-sampler.sh` (30 s CPU/load samples, started by hand for a service; ends at a fixed time) writes
   `~/.local/state/soundbooth/cpu-sample-YYYYMMDD.csv` (~20 KB per service).
 - `stream-metrics-housekeeping.timer` (Sun 13:00 + Thu 22:00, Persistent, enabled; `~/bin/stream-metrics-housekeeping.py`) appends ONE summary row per raw

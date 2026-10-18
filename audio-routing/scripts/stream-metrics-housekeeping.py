@@ -58,13 +58,14 @@ def summarize(path: Path) -> dict:
 
 def main() -> int:
     now = time.time()
+    guard = 0 if "--now" in sys.argv else 600  # --now: summarize a file just finished (the sampler calls it)
     done = set()
     if SUMMARY.exists():
         done = {r["file"] for r in csv.DictReader(SUMMARY.open())}
     raws = sorted(STATE.glob("cpu-sample-*.csv"), key=lambda p: p.stat().st_mtime)
     new = []
     for p in raws:
-        if p.name in done or now - p.stat().st_mtime < 600:
+        if p.name in done or now - p.stat().st_mtime < guard:
             continue
         new.append(summarize(p))
         done.add(p.name)
@@ -76,7 +77,7 @@ def main() -> int:
                 w.writeheader()
             w.writerows(new)
         print(f"summarized {len(new)} file(s)")
-    removable = [p for p in raws if p.name in done and now - p.stat().st_mtime > 600]
+    removable = [p for p in raws if p.name in done and now - p.stat().st_mtime > guard]
     size = sum(p.stat().st_size for p in raws)
     for p in removable:  # oldest first
         too_old = now - p.stat().st_mtime > RAW_KEEP_DAYS * 86400
