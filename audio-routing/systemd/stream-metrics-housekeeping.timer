@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily metric housekeeping (summarize, then delete old raw samples)
+
+[Timer]
+OnCalendar=*-*-* 03:30
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -72,6 +72,14 @@ Updated: 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Pr
   no drops/queue warnings in 20 min. Health WARN "encode heavy" threshold raised 300 -> 700% (`soundbooth-health.sh`).
   Still to confirm over a full service before step 2.
 
+### Metric files stay small (2026-10-18)
+- `stream-cpu-sampler.sh` (30 s CPU/load samples, started by hand for a service; ends at a fixed time) writes
+  `~/.local/state/soundbooth/cpu-sample-YYYYMMDD.csv` (~20 KB per service).
+- `stream-metrics-housekeeping.timer` (daily 03:30, enabled; `~/bin/stream-metrics-housekeeping.py`) appends ONE summary row per raw
+  file to `stream-metrics-summary.csv` (kept; avg/p95/max capture CPU while live, min idle, max load) and deletes a raw file only
+  after it is summarized AND older than 14 days (or oldest-first if raw files exceed 5 MB). Files touched in the last 10 min are left alone.
+  Today's raw file: analyse it after the service; it is summarized overnight and removed ~2026-11-01.
+
 ### Step 2 (6000k) go/no-go — target Sunday 2026-10-25 or later (never while live)
 
 After the 2026-10-18 service, apply only if ALL are clean (else stay at 5000k and note what failed):

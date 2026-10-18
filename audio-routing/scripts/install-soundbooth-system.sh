@@ -118,6 +118,7 @@ ENABLE_UNITS=(
     ffmpeg-srt-watch.service
     livestream-camera-watch.service
     livestream-autostart.timer
+    stream-metrics-housekeeping.timer
     hdmi-preview.service
     hdmi-preview-dp4.service
     hdmi-preview-livestream.service

@@ -1,0 +1,7 @@
+[Unit]
+Description=Summarize and prune raw stream/CPU metric samples
+Documentation=file:///home/soundbooth/soundbooth-project/SYSTEM-STATE.md
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/bin/stream-metrics-housekeeping.py
