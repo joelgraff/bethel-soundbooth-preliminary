@@ -2,6 +2,17 @@
 
 Updated: 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
+## 2026-10-22 — FreeShow "hardware acceleration not working" warning (investigated, NOT fixed)
+- FreeShow 1.6 (Electron 37 / Chrome 138) logs `[GPU-HEALTH] degraded: issue=video-decode ... probe=false` (journal, ~25 s after
+  start). Its probe is `mediaCapabilities.decodingInfo(avc1.640028 1080p).powerEfficient`, which is false. GPU compositing/video_decode
+  report `enabled`, the radeonsi VA driver opens in the GPU process, and `ffmpeg -hwaccel vaapi` decodes H.264 High at ~14.6x.
+- Reproduced in a throwaway headless Sway (fresh `XDG_CONFIG_HOME`, no booth outputs touched). Playback works (0 dropped frames) but no
+  GPU decode-engine activity, so decode is software. Flags tried, none changed the probe: `--enable-features=VaapiVideoDecoder`,
+  `VaapiVideoDecodeLinuxGL`, `AcceleratedVideoDecodeLinuxZeroCopyGL`, `--use-angle=gl`, `--use-angle=gl-egl` (worse: software
+  compositing), `--disable-gpu-sandbox`, `--ignore-gpu-blocklist`, `--ozone-platform=wayland`, `--disable-features=UseSkiaRenderer`.
+- Same under Sway; unknown whether GNOME differed (FreeShow stdout was not kept there). Practical mitigation: H.264 media via
+  `convert-for-freeshow.sh` (CPU decode of 1080p H.264 is cheap); next idea: check CPU use during real playback.
+
 ## 2026-10-22 — Sway login usability fixes (UNTESTED on a real login)
 - Reported: after Sway login the terminal is hidden, no way to launch apps / log out, no mouse cursor, and GNOME not selectable.
 - Found: AccountsService `Session` was `sway`, so GDM autologin went straight to Sway (no greeter). Claude terminal was parked
