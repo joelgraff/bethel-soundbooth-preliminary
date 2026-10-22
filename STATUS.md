@@ -2,6 +2,17 @@
 
 Updated: 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
+## 2026-10-22 — Sway login usability fixes (UNTESTED on a real login)
+- Reported: after Sway login the terminal is hidden, no way to launch apps / log out, no mouse cursor, and GNOME not selectable.
+- Found: AccountsService `Session` was `sway`, so GDM autologin went straight to Sway (no greeter). Claude terminal was parked
+  in the scratchpad on purpose (Super+5 only) and the config was keyboard-only.
+- Done: AccountsService Session/XSession set to `ubuntu` (next boot/login = GNOME; Sway = pick it from the greeter gear, or
+  `busctl call org.freedesktop.Accounts /org/freedesktop/Accounts/User1000 org.freedesktop.Accounts.User SetSession s sway`).
+  Clickable bar (`sway-bar-status.py`: Terminal/Claude/Files/Apps/Logout), `sway-app-menu.sh` (zenity launcher, Super+D),
+  `sway-logout.sh` (Super+Shift+E), foot floats on Super+Return; layout script now SHOWS the Claude terminal after the layout
+  (`BOOTH_HIDE_CLAUDE=1` to hide). Cursor: `seat seat0 xcursor_theme Adwaita 24` + `~/.config/environment.d/90-sway-cursor.conf`
+  (WLR_NO_HARDWARE_CURSORS=1; cause not confirmed - sway was VT-suspended so inputs could not be inspected). Backup `config.bak-20261022`.
+
 ## 2026-10-18 FreeShow: title line only for shows that have a title (workaround; feature request filed upstream)
 
 - Problem: the output style's metadata template printed `{show_name}`, so every show (PDFs, sermon slides) got a title line at the bottom.

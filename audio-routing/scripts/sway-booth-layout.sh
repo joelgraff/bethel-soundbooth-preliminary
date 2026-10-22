@@ -121,4 +121,7 @@ M '[class="SoundboothWidgetLivestream"] move absolute position 2980 28'
 M '[class="SoundboothWidgetOps"] move absolute position 2512 796'
 
 [[ -n "$CL" && "${BOOTH_TILE_CLAUDE:-0}" == 1 ]] && M "[con_id=$CL] move container to workspace booth"
+# Show the Claude terminal once the layout is done (it used to stay hidden, with no mouse way to get it back).
+# The bar's "Claude" button toggles it; BOOTH_HIDE_CLAUDE=1 keeps it hidden.
+[[ -n "$CL" && "${BOOTH_TILE_CLAUDE:-0}" != 1 && "${BOOTH_HIDE_CLAUDE:-0}" != 1 ]] && "$HOME/bin/sway-claude-terminal.sh"
 echo "sway-booth-layout: freeshow=${FS:-none} claude=${CL:-none} spotify=${SP:-none} browser->web=${BR:-none}"

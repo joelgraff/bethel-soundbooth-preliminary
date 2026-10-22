@@ -19,6 +19,10 @@ output DP-3 mode 1920x1080 pos 5360 0 scale 1
 output DP-4 mode 1920x1080 pos 7280 0 scale 1
 output * bg #1b1b1b solid_color
 
+# ---- cursor: explicit theme (an unresolved theme gives an invisible cursor) ---------------------
+seat seat0 xcursor_theme Adwaita 24
+seat seat0 hide_cursor 0
+
 # ---- workspaces <-> outputs ------------------------------------------------------------------
 workspace booth   output DP-1
 workspace dash    output DP-1
@@ -75,19 +79,25 @@ assign [class="SoundboothWidgetRecording"]       workspace panels
 assign [class="SoundboothWidgetTroubleshooting"] workspace panels
 assign [class="SoundboothWidgetChat"]            workspace panels
 
+# Plain terminals / menus opened from the bar float in the middle instead of joining the tiles.
+for_window [app_id="foot"] floating enable, resize set 1000 650, move position center
+for_window [app_id="zenity"] floating enable
+for_window [class="Zenity"] floating enable
+
 # ---- small panel on DP-1 only (clock + workspace names); the widgets sit below its 24 px ------
 bar {
     output DP-1
     position top
     height 24
-    status_command while :; do date '+%a %b %d  %H:%M'; sleep 20; done
+    status_command ~/bin/sway-bar-status.py
     colors {
         background #1b1b1b
     }
 }
 
 # ---- keys: minimal; the booth is mouse-driven --------------------------------------------------
-bindsym $mod+Return exec gnome-terminal
+bindsym $mod+Return exec foot
+bindsym $mod+d exec ~/bin/sway-app-menu.sh
 bindsym $mod+Left  focus left
 bindsym $mod+Right focus right
 bindsym $mod+Up    focus up
@@ -108,7 +118,7 @@ bindsym $mod+3 workspace panels
 bindsym $mod+4 exec ~/bin/sway-file-browser.sh
 # Super+5: Claude terminal overlay over the same strip (press again to hide); see sway-claude-terminal.sh
 bindsym $mod+5 exec ~/bin/sway-claude-terminal.sh
-bindsym $mod+Shift+e exec swaynag -t warning -m 'Exit Sway (ends the session)?' -B 'Exit' 'swaymsg exit'
+bindsym $mod+Shift+e exec ~/bin/sway-logout.sh
 
 # ---- session plumbing + booth apps -------------------------------------------------------------
 # Hand the session environment to systemd --user, then bring up sway-session.target (which binds

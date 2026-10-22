@@ -194,6 +194,7 @@ done
 
 echo "== sway config -> ~/.config/sway =="
 install_file "$REPO/audio-routing/sway/config" "$HOME/.config/sway/config" 0644
+install_file "$REPO/audio-routing/sway/90-sway-cursor.conf" "$HOME/.config/environment.d/90-sway-cursor.conf" 0644
 
 # ATEM record-to-disk control library (atem-record.py), in a private venv (no root needed).
 echo "== atem venv -> ~/.local/share/soundbooth/atem-venv =="
