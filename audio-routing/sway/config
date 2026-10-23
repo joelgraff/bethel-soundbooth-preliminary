@@ -82,6 +82,7 @@ assign [class="SoundboothWidgetChat"]            workspace panels
 # Plain terminals / menus opened from the bar float in the middle instead of joining the tiles.
 for_window [app_id="foot"] floating enable, resize set 1000 650, move position center
 for_window [app_id="zenity"] floating enable
+for_window [title="^Soundbooth Help$"] floating enable, resize set 900 700, move position center
 for_window [class="Zenity"] floating enable
 
 # ---- small panel on DP-1 only (clock + workspace names); the widgets sit below its 24 px ------
@@ -108,6 +109,8 @@ bindsym $mod+Shift+l exec ~/bin/sway-booth-layout.sh
 bindsym $mod+w layout tabbed
 bindsym $mod+e layout toggle split
 bindsym $mod+Shift+q kill
+bindsym $mod+q kill
+bindsym $mod+h exec ~/bin/sway-help.sh
 bindsym $mod+Shift+c reload
 bindsym $mod+f fullscreen toggle
 bindsym $mod+Shift+space floating toggle

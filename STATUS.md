@@ -13,6 +13,14 @@ Updated: 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Pr
 - Same under Sway; unknown whether GNOME differed (FreeShow stdout was not kept there). Practical mitigation: H.264 media via
   `convert-for-freeshow.sh` (CPU decode of 1080p H.264 is cheap); next idea: check CPU use during real playback.
 
+## 2026-10-22 — Sway: Close/Help buttons, Claude hidden again (PREPARED; Sway config not reloaded)
+- Floating foot had no way to close it. Added bar buttons **Help** and **Close** (Close only closes a focused foot/zenity window),
+  `Super+Q` (kill focused), `Super+H` (help sheet = `docs/sway-keys.md` via `sway-help.sh`). Layout script hides the Claude terminal
+  again (Super+5 / bar "Claude" brings it back; `BOOTH_SHOW_CLAUDE=1` to show). Scripts copied to `~/bin`; the bar
+  needs a Sway reload/restart and the config needs `Super+Shift+C` to take effect - do this when not live.
+- **IDEA / TODO: a "Help" workspace** (how-to space): key commands, booth/monitor layout diagram, the Claude window, quick
+  how-tos for volunteers. Not built yet; `docs/sway-keys.md` is the seed.
+
 ## 2026-10-22 — Sway login usability fixes (UNTESTED on a real login)
 - Reported: after Sway login the terminal is hidden, no way to launch apps / log out, no mouse cursor, and GNOME not selectable.
 - Found: AccountsService `Session` was `sway`, so GDM autologin went straight to Sway (no greeter). Claude terminal was parked
