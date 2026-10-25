@@ -32,6 +32,19 @@ Updated: 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/st
   `~/bin/start-freeshow.sh`, check `gpu_compositing=enabled` and that Primary/Stage are not black; roll back if they are. The
   GPU-health warning will probably return (false alarm, see 2026-10-22). Upstream: ChurchApps/FreeShow issues #3900 (Kubuntu 1.6.6/1.6.7b, same warning, GPU in use, probably cosmetic) and #3831 (NVIDIA, decode stays on CPU).
 
+## 2026-10-25 (after service) — Spotify volume guard + FreeShow relaunch layout (INSTALLED)
+- **`spotify-volume-guard.service`** (new; `audio-routing/scripts/spotify-volume-guard.sh`, enabled, in `soundbooth.target`, health-checked):
+  reacts to `pactl subscribe` sink-input events + a 10 s sweep and lowers any Spotify stream above `SPOTIFY_VOLUME_PCT` (50) to it; never
+  raises, never touches other apps. Tested with a fake "spotify" stream on LocalLive (100% -> 50% in ~3 s). `ensure-audio-routes.sh` also
+  uses 50 for Spotify.
+- **Test mishap, fixed**: a first test pointed the guard at `ffplay` (`SPOTIFY_GUARD_APP=ffplay ... --once`) and really lowered the program-TV
+  ffplay stream from 100% to 50% for ~8 s (stream was off air); restored to 100% right away. Never test the guard against a real
+  non-Spotify stream.
+- **`start-freeshow.sh`** now reruns `sway-booth-layout.sh` ~3 s after the FreeShow window appears (only when Sway is >2 min old), so a
+  relaunch no longer leaves Spotify left / FreeShow right at 1250 px each. Backups of replaced `~/bin` files: `*.bak-20261025`.
+- Operator confirmed the 860 px Spotify width is good (volume control no longer cut off).
+- Operator: hardware acceleration improved FreeShow performance (my CPU-% comparison was not the right measure).
+
 ## 2026-10-25 (after service) — FreeShow hardware acceleration back ON: verified
 - Closed FreeShow, backed up config (`config.json.bak-20261025`), restarted via `start-freeshow.sh` with `disableHardwareAcceleration: false`.
   Log: `gpu_compositing/rasterization/webgl/video_decode = enabled` at t=10s; no GPU-process crashes; Primary (DP-2) and Stage (DP-3)

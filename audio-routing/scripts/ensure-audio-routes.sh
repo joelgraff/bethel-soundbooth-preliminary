@@ -51,6 +51,8 @@ TARGET_SINK="Mixer"          # Preferred stable target for software
 # "FreeShow" as far as an operator adjusting one knob is concerned.
 FREESHOW_VOLUME_PCT="${FREESHOW_VOLUME_PCT:-50}"
 SOFTWARE_VOLUME_PCT="${SOFTWARE_VOLUME_PCT:-33}"
+# Spotify gets its own level (operator, 2026-10-25: its stream sat at 100%; hold it at 50%). Browsers etc. stay on SOFTWARE_VOLUME_PCT.
+SPOTIFY_VOLUME_PCT="${SPOTIFY_VOLUME_PCT:-50}"
 
 SOFTWARE_PATTERNS=(
     "spotify"
@@ -115,19 +117,20 @@ move_sink_input() {
 # Keep WirePlumber restore-stream aligned with our % targets (channelVolumes: 100%=1.0).
 fix_stream_restore_levels() {
     local rs="${HOME}/.local/state/wireplumber/restore-stream"
-    local lin_fs lin_soft
+    local lin_fs lin_soft lin_spot
     [[ -f "$rs" ]] || return 0
     lin_fs=$(awk -v p="${FREESHOW_VOLUME_PCT}" 'BEGIN { printf "%.4g", p/100.0 }')
     lin_soft=$(awk -v p="${SOFTWARE_VOLUME_PCT}" 'BEGIN { printf "%.4g", p/100.0 }')
+    lin_spot=$(awk -v p="${SPOTIFY_VOLUME_PCT}" 'BEGIN { printf "%.4g", p/100.0 }')
     local tmp
     tmp=$(mktemp)
     sed -E \
         -e 's|^(Output/Audio:media.role:Movie:channelVolumes=).*|\1 1.0;1.0;|' \
-        -e "s|^(Output/Audio:media.role:Music:channelVolumes=).*|\\1 ${lin_soft};${lin_soft};|" \
+        -e "s|^(Output/Audio:media.role:Music:channelVolumes=).*|\\1 ${lin_spot};${lin_spot};|" \
         -e "s|^(Output/Audio:application.name:Chromium:channelVolumes=).*|\\1 ${lin_fs};${lin_fs};|" \
         "$rs" >"$tmp" && mv "$tmp" "$rs"
     sed -i -E 's|channelVolumes= +|channelVolumes=|g' "$rs"
-    log "WP restore-stream: Music=${lin_soft} Chromium/FreeShow=${lin_fs} Movie=1.0"
+    log "WP restore-stream: Music(Spotify)=${lin_spot} Chromium/FreeShow=${lin_fs} Movie=1.0"
 }
 
 # Apply FreeShow / Spotify levels even when already on Mixer
@@ -176,18 +179,18 @@ apply_software_levels() {
             fi
         elif [[ "${app,,}" == *spotify* ]] || [[ "$bin" == "spotify" ]]; then
             if $DRY_RUN; then
-                log "DRY: Spotify $id volume ${SOFTWARE_VOLUME_PCT}%"
+                log "DRY: Spotify $id volume ${SPOTIFY_VOLUME_PCT}%"
             else
-                log "Spotify stream $id volume → ${SOFTWARE_VOLUME_PCT}%"
+                log "Spotify stream $id volume → ${SPOTIFY_VOLUME_PCT}%"
                 pactl set-sink-input-mute "$id" 0 2>/dev/null || true
-                pactl set-sink-input-volume "$id" "${SOFTWARE_VOLUME_PCT}%" 2>/dev/null || true
+                pactl set-sink-input-volume "$id" "${SPOTIFY_VOLUME_PCT}%" 2>/dev/null || true
             fi
         fi
     done < <(pactl list sink-inputs 2>/dev/null | awk '/^Sink Input #/ { gsub("#","",$3); print $3 }')
 }
 
 log "Ensuring software audio sources route to $TARGET_SINK (Presonus path)"
-log "Levels: software=${SOFTWARE_VOLUME_PCT}% FreeShow=${FREESHOW_VOLUME_PCT}%"
+log "Levels: software=${SOFTWARE_VOLUME_PCT}% Spotify=${SPOTIFY_VOLUME_PCT}% FreeShow=${FREESHOW_VOLUME_PCT}%"
 fix_stream_restore_levels
 
 SINK_ID=$(get_sink_id "$TARGET_SINK" || true)

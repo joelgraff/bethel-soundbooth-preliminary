@@ -1,0 +1,17 @@
+[Unit]
+Description=Hold Spotify's stream volume at or below 50% (it resets to its in-app slider)
+Documentation=file:///home/soundbooth/soundbooth-project/SYSTEM-STATE.md
+After=pipewire-pulse.service
+PartOf=soundbooth.target
+StartLimitIntervalSec=600
+StartLimitBurst=30
+
+[Service]
+Type=simple
+Environment=PATH=%h/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/bin/spotify-volume-guard.sh
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=soundbooth.target

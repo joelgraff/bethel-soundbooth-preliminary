@@ -84,6 +84,22 @@ FLAGS=(
 # If you want to force the deb version or AppImage, edit below.
 # Currently uses whatever /usr/bin/freeshow points to.
 
+# Under Sway a relaunched FreeShow re-tiles next to Spotify in the wrong order/size (seen 2026-10-25),
+# so re-run the booth layout once its main window exists. Skipped in the first 2 minutes of the Sway
+# session: the login-time layout run already handles that, and two runs would race.
+(
+    export SWAYSOCK="${SWAYSOCK:-$(ls /run/user/"$(id -u)"/sway-ipc.*.sock 2>/dev/null | head -1)}"
+    [[ -n "$SWAYSOCK" && -x "${HOME}/bin/sway-booth-layout.sh" ]] || exit 0
+    sway_age=$(ps -o etimes= -p "$(pgrep -xn sway)" 2>/dev/null | tr -d ' ')
+    [[ "${sway_age:-0}" -ge 120 ]] || exit 0
+    for _ in $(seq 1 60); do
+        sleep 1
+        swaymsg -t get_tree 2>/dev/null | grep -q '"name": "FreeShow"' && break
+    done
+    sleep 3
+    "${HOME}/bin/sway-booth-layout.sh" >/dev/null 2>&1 || true
+) &
+
 echo "Launching FreeShow (with accel hints)..."
 
 exec /usr/bin/freeshow "${FLAGS[@]}" "$@"

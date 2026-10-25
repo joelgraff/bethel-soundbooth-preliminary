@@ -114,6 +114,7 @@ ENABLE_UNITS=(
     ffmpeg-display.service
     ffmpeg-display-guard.service
     ffplay-audio-guard.service
+    spotify-volume-guard.service
     display-layout-guard.service
     ffmpeg-srt-watch.service
     livestream-camera-watch.service
