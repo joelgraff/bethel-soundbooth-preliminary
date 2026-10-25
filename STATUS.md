@@ -32,6 +32,19 @@ Updated: 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/st
   `~/bin/start-freeshow.sh`, check `gpu_compositing=enabled` and that Primary/Stage are not black; roll back if they are. The
   GPU-health warning will probably return (false alarm, see 2026-10-22). Upstream: ChurchApps/FreeShow issues #3900 (Kubuntu 1.6.6/1.6.7b, same warning, GPU in use, probably cosmetic) and #3831 (NVIDIA, decode stays on CPU).
 
+## 2026-10-25 — CPU during service + ATEM capture loop (findings)
+- **Today's live service (09:23-10:48, from `cpu-sample-20261025.csv`)**: ffmpeg-capture averaged **430%** CPU (max 481%) on the 12-thread
+  3600X, load1 up to **20.4**, idle min **16.7%** - the box was saturated at peaks, consistent with the choppy output seen live. The warn
+  threshold in the report is 700% for the capture alone, so that alarm would not have fired. FreeShow was not measured separately.
+- `stream-cpu-sampler.sh` now also logs `freeshow_cpu_pct`, `xwayland_cpu_pct`, `top_other` (appended columns; report/housekeeping parse by
+  column name, unaffected). Installed to `~/bin` (backup `.bak-20261025`); takes effect at the next livestream (started by
+  `livestream-autostart.sh`). Post-service idle snapshot: FreeShow ~235%, Xwayland ~30%.
+- **ffmpeg-capture restart loop (benign, expected while gear is off)**: since 11:09:32 `/dev/video0` is missing -> `start-ffmpeg-capture.sh`
+  waits ~58 s, exits, systemd restarts it (counter ~51 by 12:06); ffmpeg-display/ffplay on DP-4 restarts with it ("bind failed: Address already
+  in use" for a few seconds each cycle). Kernel log: ATEM (usb 5-1) AND PreSonus (usb 3-1) disconnected in the same second (11:09:32), i.e.
+  probably both powered down after service, not a USB fault; the ATEM still answers on the network. Check whether the loop stops once the
+  ATEM is powered back on; if the gear was NOT powered off, treat as the USB-drop problem (see memory: PreSonus USB instability).
+
 ## 2026-10-25 — FreeShow "Smart" (AI) option: investigated, parked (not in use)
 - Settings -> Smart: mic -> local speech-to-text (Nemotron via sherpa-onnx) -> LLM (Anthropic/OpenAI/Google/Ollama) that suggests/auto-presents
   scripture ("Auto present" confidence levels), plus a chat panel for slide/overlay/template edits (chat needs no mic or STT).
