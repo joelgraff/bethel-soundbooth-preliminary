@@ -104,9 +104,11 @@ async function refreshRecording() {
   btn.className = `btn widget-relay-btn ${r.available && r.recording ? "btn-warn" : "btn-primary"}`;
   recNow = !!(r.available && r.recording);
   if (!r.available) {
-    lamp.className = "tally-lamp";
-    label.textContent = "Record to disk: unknown";
-    sub.textContent = r.reason || "";
+    // Unknown status is an alert, not a neutral state: the follower (or ATEM link) is down, so nothing
+    // would start the recording. Red while the stream is live, amber otherwise.
+    lamp.className = relayLive ? "tally-lamp rec" : "tally-lamp warn";
+    label.textContent = relayLive ? "Recording status UNKNOWN — stream is live" : "Record to disk: status unknown";
+    sub.textContent = (r.reason || "") + (relayLive ? " · press Start Recording to be sure" : "");
     return;
   }
   const hours = r.disk_hours_left != null ? `${Math.floor(r.disk_hours_left)} h left` : "";
