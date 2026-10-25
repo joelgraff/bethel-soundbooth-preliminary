@@ -42,7 +42,7 @@ Updated: 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/st
 - **ffmpeg-capture restart loop (benign, expected while gear is off)**: since 11:09:32 `/dev/video0` is missing -> `start-ffmpeg-capture.sh`
   waits ~58 s, exits, systemd restarts it (counter ~51 by 12:06); ffmpeg-display/ffplay on DP-4 restarts with it ("bind failed: Address already
   in use" for a few seconds each cycle). Kernel log: ATEM (usb 5-1) AND PreSonus (usb 3-1) disconnected in the same second (11:09:32), i.e.
-  probably both powered down after service, not a USB fault; the ATEM still answers on the network. Check whether the loop stops once the
+  both powered down by the operator after service (confirmed), not a USB fault; the ATEM still answers on the network. Check whether the loop stops once the
   ATEM is powered back on; if the gear was NOT powered off, treat as the USB-drop problem (see memory: PreSonus USB instability).
 
 ## 2026-10-25 — FreeShow "Smart" (AI) option: investigated, parked (not in use)
