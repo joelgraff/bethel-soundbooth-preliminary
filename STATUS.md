@@ -1,6 +1,11 @@
 # Soundbooth Project — Cross-Session Status
 
-Updated: 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
+Updated: 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
+
+## 2026-10-25 — Operator clarifications (boot check)
+- USB layout confirmed as already in SYSTEM-STATE: PreSonus on system USB (bus 3), ATEM on the Renesas card (bus 5). Board takes audio over analog and USB.
+- FreeShow dev confirmed templates are assignable by type. **TODO (not live):** replace the `{meta_title}` workaround with a per-category template; consider 1.6.6. Back up Shows + Config first.
+- Committed `.claude/skills/frontend-design` (`99812ec`). Unpushed.
 
 ## 2026-10-22 — FreeShow "hardware acceleration not working" warning (investigated, NOT fixed)
 - FreeShow 1.6 (Electron 37 / Chrome 138) logs `[GPU-HEALTH] degraded: issue=video-decode ... probe=false` (journal, ~25 s after
