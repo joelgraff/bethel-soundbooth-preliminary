@@ -32,6 +32,18 @@ Updated: 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/st
   `~/bin/start-freeshow.sh`, check `gpu_compositing=enabled` and that Primary/Stage are not black; roll back if they are. The
   GPU-health warning will probably return (false alarm, see 2026-10-22). Upstream: ChurchApps/FreeShow issues #3900 (Kubuntu 1.6.6/1.6.7b, same warning, GPU in use, probably cosmetic) and #3831 (NVIDIA, decode stays on CPU).
 
+## 2026-10-25 — FreeShow "Smart" (AI) option: investigated, parked (not in use)
+- Settings -> Smart: mic -> local speech-to-text (Nemotron via sherpa-onnx) -> LLM (Anthropic/OpenAI/Google/Ollama) that suggests/auto-presents
+  scripture ("Auto present" confidence levels), plus a chat panel for slide/overlay/template edits (chat needs no mic or STT).
+- Operator's config: `settings.json` `ai.enabled=true`, LLM anthropic `claude-haiku-5-5`, STT engine nemotron; Claude key saved in
+  `~/.config/freeshow/ACCESS.json` (`secrets.aiProviders.anthropic`). It did nothing because the Nemotron model (~680 MB from Hugging Face +
+  a small VAD file) is not on disk, so STT never starts and the LLM is never called. No model files found anywhere on the machine.
+- Also missing: a usable mic. Only input is the motherboard analog jack; the PreSonus capture is broken via PipeWire (see memory note), so
+  the house mix is not available as a source.
+- Privacy: with a cloud provider the transcribed speech is uploaded to the provider. Ollama would stay local.
+- Decision (2026-10-25): operator sees no use for it now. Do not spend time on it unless asked; consider turning Smart off and removing the
+  stored key if unused.
+
 ## 2026-10-25 (after service) — Spotify volume guard + FreeShow relaunch layout (INSTALLED)
 - **`spotify-volume-guard.service`** (new; `audio-routing/scripts/spotify-volume-guard.sh`, enabled, in `soundbooth.target`, health-checked):
   reacts to `pactl subscribe` sink-input events + a 10 s sweep and lowers any Spotify stream above `SPOTIFY_VOLUME_PCT` (50) to it; never
