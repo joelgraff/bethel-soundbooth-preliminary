@@ -32,6 +32,17 @@ Updated: 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/st
   `~/bin/start-freeshow.sh`, check `gpu_compositing=enabled` and that Primary/Stage are not black; roll back if they are. The
   GPU-health warning will probably return (false alarm, see 2026-10-22). Upstream: ChurchApps/FreeShow issues #3900 (Kubuntu 1.6.6/1.6.7b, same warning, GPU in use, probably cosmetic) and #3831 (NVIDIA, decode stays on CPU).
 
+## 2026-10-25 — Encoder health logging (INSTALLED, first data at the next livestream)
+- `start-ffmpeg-capture.sh` now passes `-progress $XDG_RUNTIME_DIR/ffmpeg-capture-progress.log -stats_period 5` (tmpfs, truncated at each start).
+  Applies the next time ffmpeg-capture really starts (capture was in its ATEM-off restart loop, no encode running, when installed).
+- `stream-cpu-sampler.sh` reads the latest block into new CSV columns `ff_speed, ff_drop_frames, ff_dup_frames, ff_fps`; `stream-service-report.sh`
+  prints min/avg encoder speed and cumulative dropped frames. **Speed < 1.0x or rising drops = the encoders are starving.** Not yet verified
+  against a real capture (tested with a fake progress file and a synthetic ffmpeg run). Backups `~/bin/*.bak-20261025b`.
+- Encode design is intentional (operator: maximum quality, minimum encoding per target): TV leg `libx264 superfast crf 18 (max 20M)`, livestream leg
+  `libx264 medium CBR 6000k`, one capture split two ways. No settings were changed. Today's journal had no "Thread message queue blocking"/overrun
+  warnings during the service, weak evidence the encoders kept up despite load1 up to 20.
+- Candidate (not applied): VAAPI H.264 on the WX 3200 for one leg; AM4 CPU upgrade (B450M Pro4; check ASRock's CPU support list vs BIOS) if the log shows starvation.
+
 ## 2026-10-25 — CPU during service + ATEM capture loop (findings)
 - **Today's live service (09:23-10:48, from `cpu-sample-20261025.csv`)**: ffmpeg-capture averaged **430%** CPU (max 481%) on the 12-thread
   3600X, load1 up to **20.4**, idle min **16.7%** - the box was saturated at peaks, consistent with the choppy output seen live. The warn

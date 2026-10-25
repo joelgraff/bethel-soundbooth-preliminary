@@ -167,8 +167,14 @@ echo "  relay:  ${LOCAL_UDP_RELAY:-(none)}"
 # Larger audio queue + aresample=async keeps continuous AAC.
 # Do NOT use_wallclock_as_timestamps on both inputs — breaks MPEG-TS packet timing
 # and left ffplay blank (stream present, 0 frames).
+# Machine-readable encoder progress (frame/fps/dup_frames/drop_frames/speed) every 5 s, read by
+# stream-cpu-sampler.sh into the per-service CPU CSV. tmpfs, truncated at each start, so it cannot grow
+# across reboots; a speed < 1.0x or rising drop_frames means the encoders are not keeping up.
+PROGRESS_FILE="${XDG_RUNTIME_DIR:-/tmp}/ffmpeg-capture-progress.log"
+: > "$PROGRESS_FILE" 2>/dev/null || true
 common_in=(
     -hide_banner -loglevel "$LOGLEVEL"
+    -progress "$PROGRESS_FILE" -stats_period 5
     -fflags nobuffer+genpts -flags low_delay
     -thread_queue_size 1024
     -f v4l2 -input_format mjpeg -video_size "$VIDEO_SIZE" -framerate "$VIDEO_FPS"

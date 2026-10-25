@@ -15,6 +15,9 @@ f=sorted(glob.glob(os.path.expanduser("~/.local/state/soundbooth/cpu-sample-*.cs
 r=[x for x in csv.DictReader(open(f)) if x["relay_active"]=="active"]
 c=[float(x["capture_cpu_pct"]) for x in r if x["capture_cpu_pct"]]
 i=[float(x["cpu_idle_pct"]) for x in r if x["cpu_idle_pct"]]
+sp=[float(x["ff_speed"]) for x in r if x.get("ff_speed") not in (None,"","N/A")]
+dr=[int(x["ff_drop_frames"]) for x in r if (x.get("ff_drop_frames") or "").isdigit()]
+if sp: print(f"   encoder speed min={min(sp):.2f}x avg={statistics.mean(sp):.2f}x  dropped frames={max(dr) if dr else '?'} (cumulative at end)  -- speed<1.0x or drops = encoder starved")
 if c: print(f"   live samples={len(r)} (~{len(r)*0.5:.0f} min) capture CPU avg={statistics.mean(c):.0f}% max={max(c):.0f}%  min idle={min(i) if i else '?'}%  (warn threshold 700%)")
 else: print("   no live samples")
 P

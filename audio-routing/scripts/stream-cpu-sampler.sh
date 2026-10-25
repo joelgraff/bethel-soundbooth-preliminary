@@ -12,7 +12,7 @@ else END=$(( $(date +%s) + 4 * 3600 )); fi
 END_GRACE=300
 # freeshow_cpu_pct / xwayland_cpu_pct / top_other are appended columns (2026-10-25): FreeShow was suspected of
 # starving the encoder; top_other = busiest process that is not ffmpeg/freeshow/Xwayland ("name:pct").
-[[ -s "$OUT" ]] || echo "time,relay_active,capture_cpu_pct,relay_ffmpeg_cpu_pct,load1,cpu_idle_pct,freeshow_cpu_pct,xwayland_cpu_pct,top_other" > "$OUT"
+[[ -s "$OUT" ]] || echo "time,relay_active,capture_cpu_pct,relay_ffmpeg_cpu_pct,load1,cpu_idle_pct,freeshow_cpu_pct,xwayland_cpu_pct,top_other,ff_speed,ff_drop_frames,ff_dup_frames,ff_fps" > "$OUT"
 was_live=0; last_live=0; first_live=""
 while (( $(date +%s) < END )); do
     cpid=$(systemctl --user show ffmpeg-capture.service -p MainPID --value)
@@ -28,7 +28,12 @@ while (( $(date +%s) < END )); do
     fs=$(echo "$t" | awk '$12=="freeshow"{s+=$9} END{printf "%.0f", s}')
     xw=$(echo "$t" | awk '$12=="Xwayland"{s+=$9} END{printf "%.0f", s}')
     oth=$(echo "$t" | awk -v c="$cpid" -v r="$rpid" '$1~/^[0-9]+$/ && $1!=c && $1!=r && $12!="freeshow" && $12!="Xwayland" && $12!~/^ffmpeg/ && $9+0>m {m=$9+0; n=$12} END{if(n!="") printf "%s:%.0f", n, m}')
-    echo "$(date +%H:%M:%S),$relay,${c:-},${r:-},$(cut -d' ' -f1 /proc/loadavg),${idle:-},${fs:-},${xw:-},${oth:-}" >> "$OUT"
+    # Latest encoder progress block from start-ffmpeg-capture.sh (cumulative drop/dup frames, speed in "x").
+    pg=$(tail -n 40 "${XDG_RUNTIME_DIR:-/tmp}/ffmpeg-capture-progress.log" 2>/dev/null | awk -F= '
+        $1=="speed"{sp=$2} $1=="drop_frames"{dr=$2} $1=="dup_frames"{du=$2} $1=="fps"{f=$2}
+        END{gsub(/[ x]/,"",sp); printf "%s,%s,%s,%s", sp, dr, du, f}')
+    [[ "$pg" == ",,," ]] && pg=""
+    echo "$(date +%H:%M:%S),$relay,${c:-},${r:-},$(cut -d' ' -f1 /proc/loadavg),${idle:-},${fs:-},${xw:-},${oth:-},${pg:-,,,}" >> "$OUT"
     sleep 25
 done
 if [[ -n "$first_live" ]]; then
