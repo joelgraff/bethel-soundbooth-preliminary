@@ -7,6 +7,13 @@ Updated: 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/st
 - FreeShow dev confirmed templates are assignable by type. **TODO (not live):** replace the `{meta_title}` workaround with a per-category template; consider 1.6.6. Back up Shows + Config first.
 - Committed `.claude/skills/frontend-design` (`99812ec`). Unpushed.
 
+## 2026-10-25 — Recording button disabled: follower hung at boot (FIXED)
+- `atem-record-follow` blocked forever in `connect()` (pyatem `loop()` waits for a packet, so the deadline never fired on a silent ATEM).
+  State file stayed at Oct 18 -> widget said "unknown" and disabled Start Recording. Fix: SIGALRM-bounded connect (`atem-record.py`, copied to
+  `~/bin`, follower restarted while idle). Widget button now stays enabled when status is unknown (manual start/stop uses its own ATEM session).
+- Autostart with the stream unchanged. Not yet seen: a real service with the new connect timeout; widget click not tested in a browser.
+- Consider a health WARN when the state file is stale (>30 s) while the follower is active.
+
 ## 2026-10-22 — FreeShow "hardware acceleration not working" warning (investigated, NOT fixed)
 - FreeShow 1.6 (Electron 37 / Chrome 138) logs `[GPU-HEALTH] degraded: issue=video-decode ... probe=false` (journal, ~25 s after
   start). Its probe is `mediaCapabilities.decodingInfo(avc1.640028 1080p).powerEfficient`, which is false. GPU compositing/video_decode

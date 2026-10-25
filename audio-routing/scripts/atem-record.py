@@ -25,6 +25,7 @@ so it keeps working if the Ethernet drops. Library: pyatem (OpenSwitcher), in a 
 import ipaddress
 import json
 import os
+import signal
 import subprocess
 import sys
 import threading
@@ -99,13 +100,27 @@ def connect(timeout=8):
         a = AtemProtocol(ip)
         a.connect()
         t0 = time.time()
-        while time.time() - t0 < timeout:
-            a.loop()
-            if a.connected and "recording-status" in a.mixerstate:
-                a.atem_ip = ip
-                return a
+        # loop() blocks until a packet arrives, so the deadline below can never fire on a silent
+        # ATEM (2026-10-25: follower hung forever at boot, state file went stale, widget disabled).
+        # SIGALRM breaks the wait.
+        signal.signal(signal.SIGALRM, _connect_timeout)
+        signal.alarm(timeout + 2)
+        try:
+            while time.time() - t0 < timeout:
+                a.loop()
+                if a.connected and "recording-status" in a.mixerstate:
+                    a.atem_ip = ip
+                    return a
+        except TimeoutError:
+            pass
+        finally:
+            signal.alarm(0)
         log(f"no answer from {ip}")
     return None
+
+
+def _connect_timeout(signum, frame):
+    raise TimeoutError("ATEM connect timed out")
 
 
 def one(value):

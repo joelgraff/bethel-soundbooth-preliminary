@@ -98,7 +98,8 @@ async function refreshRecording() {
   } catch (err) {
     r = { available: false, reason: err.message };
   }
-  btn.disabled = !r.available || recBusy;
+  // Manual start/stop uses its own ATEM session (not the follower's), so keep it usable when the status is unknown.
+  btn.disabled = recBusy;
   btn.textContent = r.available && r.recording ? "Stop Recording" : "Start Recording";
   btn.className = `btn widget-relay-btn ${r.available && r.recording ? "btn-warn" : "btn-primary"}`;
   recNow = !!(r.available && r.recording);
