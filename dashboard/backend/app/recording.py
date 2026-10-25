@@ -58,6 +58,18 @@ _active: Optional[_ActiveRecording] = None
 _lock = threading.Lock()
 
 
+def _stream_audio_active() -> bool:
+    """stream-audio-record.service holds the same exclusive capture device."""
+    try:
+        proc = subprocess.run(
+            ["systemctl", "--user", "is-active", "stream-audio-record.service"],
+            capture_output=True, text=True, timeout=5, check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return proc.stdout.strip() in ("active", "activating")
+
+
 def _single_file_cmd(channels: list[int], out_file: Path) -> str:
     terms = [f"c{i}=c{ch - 1}" for i, ch in enumerate(channels)]
     pan = f"pan={len(channels)}c|" + "|".join(terms)
@@ -102,6 +114,9 @@ def start_recording(
     with _lock:
         if _active is not None and _active.process.poll() is None:
             raise RecordingError("a recording is already in progress")
+
+        if _stream_audio_active():
+            raise RecordingError("livestream audio recording is using the PreSonus — stop it first")
 
         if not channels:
             raise RecordingError("select at least one channel")

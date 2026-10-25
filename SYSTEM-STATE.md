@@ -201,6 +201,21 @@ left / stale state). Manual: `atem-record.py status|start [NAME]|stop`; the live
 pyusb in `~/.local/share/soundbooth/atem-venv` (`audio-routing/atem/requirements.txt`, created by the
 installer). ATEM: Mini Extreme fw 2.31, video mode 1080p24, recording disk "T9".
 
+#### Livestream audio recording (`stream-audio-follow.service`, 2026-10-25)
+- Records the stream mix (PreSonus **USB return channels 33/34**) as **stereo 24-bit FLAC**, one file per service, to
+  `~/Recordings/stream-audio/stream-audio-YYYY-MM-DD_HHMM.flac` (Audacity opens FLAC; ~0.5 GB/h). Independent of the FFmpeg stack.
+- `stream-audio-follow.service` (boot-enabled, `~/bin/stream-audio-follow.sh`) starts `stream-audio-record.service` ~10 s after
+  `ffmpeg-srt-relay` goes active and stops it 2 min after it ends; it only stops what it started/adopted. A **hand-stop while live holds
+  for the rest of that stream** (unlike the ATEM follower, which restarts); a crash (`failed`) is retried every 30 s.
+- Capture = raw ALSA `hw:CARD=S32SX,DEV=0`, 64 ch, via `arecord` -> FIFO -> `ffmpeg` (PipeWire capture of the 32SX is all-zero). The
+  device is **exclusive**: the dashboard Board Recording and this recorder refuse to start while the other runs. Stop = SIGTERM to the
+  script only (`KillMode=mixed`) so ffmpeg finalizes the file; a USB drop ends the pipeline and systemd starts a new file (`Restart=on-failure`).
+- **Bandwidth/health monitor:** every 5 s the recorder writes `~/.local/state/soundbooth/stream-audio.json` (size, kB/s, arecord overruns,
+  kernel USB errors since start). Capture is a constant ~98 Mbit/s of the 480 Mbit/s bus. Health section `stream-audio` WARNs on overruns, USB
+  errors, a stalled file or a silent monitor, and FAILs if the unit is `failed`.
+- Dashboard: `app/stream_audio.py`, `/api/stream-audio[/start|stop]`, card at the top of the Board Recording panel (`js/stream-audio.js`)
+  with the same unknown-status alert as the ATEM row. Past files are not listed in the panel (they are in the folder above).
+
 #### Livestream auto-start schedule (`livestream-autostart.timer`, 2026-09-13)
 
 Simple recurring scheduler for starting the stream — a systemd user timer, no new
@@ -293,6 +308,7 @@ Program video is **SDI → ATEM**, not this IP stream.
 - Outputs in `~/.config/freeshow/settings.json`: **Primary** (BMD/DP-2 → ATEM), **Stage** (extender/DP-3)
 - FreeShow **hides Primary when DP-2 disappears** (ATEM off) and does not re-show it; Mutter also moves Primary and the main window on display changes. `display-layout-guard.service` re-shows/re-places outputs FreeShow marks active and returns the main window to DP-1 (seen 2026-10-08: main window fullscreen on DP-2 put the FreeShow UI on the FOH TVs)
 - Prefer **MP4/H.264** media; webm/VP9 stutters on WX 3200
+- **Hardware acceleration:** `~/.config/freeshow/config.json` `disableHardwareAcceleration` must be `false` (it was `true` until 2026-10-25, forcing software compositing; see STATUS). Check `[GPU-STATUS]` in FreeShow's log after a launch: `gpu_compositing=enabled`.
 - Show templates are assignable **by type/category** (confirmed by the FreeShow dev, 2026-10-25; not yet applied here). Current metadata line is still the `{meta_title}` workaround in `Config/templates.json`.
 - Helpers: `~/bin/convert-for-freeshow.sh`, `convert-for-freeshow-batch.sh`, `yt-dlp-freeshow.sh`
 

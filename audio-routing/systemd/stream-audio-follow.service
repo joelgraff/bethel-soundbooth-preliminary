@@ -1,0 +1,15 @@
+[Unit]
+Description=Stream-audio recording follows the livestream (start when live, stop 2 min after it ends)
+Documentation=file:///home/soundbooth/soundbooth-project/SYSTEM-STATE.md
+StartLimitIntervalSec=600
+StartLimitBurst=30
+
+[Service]
+Type=simple
+Environment=PATH=%h/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/bin/stream-audio-follow.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=soundbooth.target

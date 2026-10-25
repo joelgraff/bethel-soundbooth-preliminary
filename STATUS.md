@@ -7,12 +7,64 @@ Updated: 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/st
 - FreeShow dev confirmed templates are assignable by type. **TODO (not live):** replace the `{meta_title}` workaround with a per-category template; consider 1.6.6. Back up Shows + Config first.
 - Committed `.claude/skills/frontend-design` (`99812ec`). Unpushed.
 
+## 2026-10-25 — Livestream audio recorder (USB 33/34 -> FLAC) built and installed
+- Details in SYSTEM-STATE ("Livestream audio recording"). Tested while idle: 12 s FLAC (decodes, header OK), follower logic against a fake
+  relay (auto-start, hand-stop holds, next stream restarts, stops after grace), API start/stop, Board Recording exclusion, health PASS.
+- **Not yet seen:** a real service end to end; the panel card in a browser (dashboard restarted, JS served live - reload the panel);
+  bandwidth over a full hour on the shared USB link (watch overruns/usb_errors in the first few services).
+- Board Recording -> stream recorder exclusion only checked one way in code (stream start refuses while Board Recording runs).
+
 ## 2026-10-25 — Recording button disabled: follower hung at boot (FIXED)
 - `atem-record-follow` blocked forever in `connect()` (pyatem `loop()` waits for a packet, so the deadline never fired on a silent ATEM).
   State file stayed at Oct 18 -> widget said "unknown" and disabled Start Recording. Fix: SIGALRM-bounded connect (`atem-record.py`, copied to
   `~/bin`, follower restarted while idle). Widget button now stays enabled when status is unknown (manual start/stop uses its own ATEM session).
 - Autostart with the stream unchanged. Not yet seen: a real service with the new connect timeout; widget click not tested in a browser.
 - Consider a health WARN when the state file is stale (>30 s) while the follower is active.
+
+## 2026-10-25 — AFTER SERVICE checklist (Spotify 50% + layout INSTALLED to ~/bin after service, backups *.bak-20261025; FreeShow GPU: config flag now false, restart pending)
+- **Spotify 50%**: `audio-routing/scripts/ensure-audio-routes.sh` now has `SPOTIFY_VOLUME_PCT` (default 50) for the Spotify stream and the
+  WirePlumber "Music" restore level; other software stays at `SOFTWARE_VOLUME_PCT` (33). Install: `cp` to `~/bin`, then
+  `systemctl --user restart ensure-audio-routes`. (Live now: Spotify node set to 0.50 by hand with `wpctl`; Spotify resets it on its own.)
+- **Layout**: Spotify was 700 px and cut off its volume control. Operator approved 860 px (FreeShow 1640). Applied live with a sway resize;
+  `sway-booth-layout.sh` default `BOOTH_FREESHOW_W` is now 1640 so the layout survives a rerun. Install to `~/bin`.
+- **FreeShow GPU**: set `disableHardwareAcceleration` back to `false` (operator turned it on to silence the warning). Steps are in the
+  entry below; operator wants it ON again. Close FreeShow first (it rewrites config.json on exit), back up config.json, restart via
+  `~/bin/start-freeshow.sh`, check `gpu_compositing=enabled` and that Primary/Stage are not black; roll back if they are. The
+  GPU-health warning will probably return (false alarm, see 2026-10-22). Upstream: ChurchApps/FreeShow issues #3900 (Kubuntu 1.6.6/1.6.7b, same warning, GPU in use, probably cosmetic) and #3831 (NVIDIA, decode stays on CPU).
+
+## 2026-10-25 (after service) — FreeShow hardware acceleration back ON: verified
+- Closed FreeShow, backed up config (`config.json.bak-20261025`), restarted via `start-freeshow.sh` with `disableHardwareAcceleration: false`.
+  Log: `gpu_compositing/rasterization/webgl/video_decode = enabled` at t=10s; no GPU-process crashes; Primary (DP-2) and Stage (DP-3)
+  render slides, not black. The GPU-health warning returned (probe=false) and shows a modal "Hardware video decoding is unavailable" - known
+  false alarm (upstream #3900), click the check to dismiss.
+- CPU unchanged: FreeShow renderer/GPU procs ~108% + ~92% vs ~117% + ~83% in software mode, so hardware decode is NOT actually
+  reducing CPU; benefit is compositing only. Check playback of an H.264 clip if choppiness persists.
+- After the restart sway put Spotify left / FreeShow right at 1250 px each; `sway-booth-layout.sh` fixed it (FreeShow 1640, Spotify 860).
+  Consider running the layout script from `start-freeshow.sh` or the guard when FreeShow is relaunched.
+
+## 2026-10-25 — FreeShow hardware acceleration is OFF by operator choice (diagnosed)
+- `~/.config/freeshow/config.json` has `"disableHardwareAcceleration": true`. The operator set it via Settings -> "Disable hardware
+  acceleration" to silence the 1.6.x GPU-health warning (confirmed by the operator). Effect: `app.disableHardwareAcceleration()` at
+  launch = no GPU process, software compositing (`--disable-gpu-compositing`), FreeShow's own VA-API switches skipped (they are gated
+  on that flag), our `--enable-features=VaapiVideoDecoder` is moot, and the GPU-health check no longer runs (warning hidden, not fixed).
+- The warning itself is the `mediaCapabilities powerEfficient` probe (see 2026-10-22 entry); VA-API/radeonsi works. Separate issue
+  to rule out before re-enabling: GPU process launch failures (`error_code=1002`, Oct 22 18:56, killed FreeShow + Spotify) and
+  exit 139/512 loops (Oct 18, GNOME). Next: throwaway headless-Sway test with accel ON (separate user-data-dir) to see if the GPU
+  process is stable; only then flip the toggle back and restart FreeShow (not while live).
+
+## 2026-10-25 — FreeShow hardware acceleration: ROOT CAUSE found, re-enabled by operator
+- Cause of the "hardware acceleration not working" warning, software compositing and CPU bursts (slow screen updates, choppy stream while
+  live): `~/.config/freeshow/config.json` had `"disableHardwareAcceleration": true`. FreeShow logs "Hardware Acceleration Disabled" at startup and
+  its `[GPU-STATUS]` lines read `gpu_compositing/gpu_rasterization/video_decode=disabled_software`. The 2026-10-22 headless-Sway test used a fresh
+  config (default enabled), which is why it looked fine there. Who/when it was disabled is unknown (guess: the 10-04 GPU-loop incident, whose cause was the
+  removed `--use-gl=desktop` flag). Edit only with FreeShow closed (it rewrites config.json on exit).
+- Operator set it to `false` and restarted FreeShow (10:54). Verified: the GPU process now holds `/dev/dri/renderD128`, `gpu_busy_percent` 10-60%.
+  **Still to confirm:** Primary + Stage outputs are not black; slide-change CPU vs the earlier ~5-core bursts (steady state now ~1 core with something on
+  screen); the `[GPU-STATUS]` line (this launch's stdout was not in the journal). Roll back = set `true` + restart.
+- Same day, live: stream looked choppy, back-TV audio slightly late, FreeShow screen updates slow. CPU: load 8-17 on 12 threads, CPU pressure ~16%;
+  `ffmpeg-capture` ~430-510% **continuously, even with the relay stopped** (the stream leg is always encoded). Idea: encode the stream leg only while
+  streaming (frees ~4 cores for FreeShow/ffplay between and before services). Not done.
+- First real run of the stream-audio recorder: 82 min FLAC, 672 MB, 0 overruns, 0 USB errors, auto start/stop OK.
 
 ## 2026-10-22 — FreeShow "hardware acceleration not working" warning (investigated, NOT fixed)
 - FreeShow 1.6 (Electron 37 / Chrome 138) logs `[GPU-HEALTH] degraded: issue=video-decode ... probe=false` (journal, ~25 s after

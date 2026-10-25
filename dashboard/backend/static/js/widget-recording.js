@@ -3,4 +3,5 @@
 (async function init() {
   await bootstrapLocalToken();
   await initRecording();
+  initStreamAudio();
 })();

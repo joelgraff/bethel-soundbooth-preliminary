@@ -26,6 +26,7 @@ from . import signal_chain as signal_chain_mod
 from . import livestream_schedule as schedule_mod
 from . import ptz as ptz_mod
 from . import atem_record as atem_record_mod
+from . import stream_audio as stream_audio_mod
 from . import recording as recording_mod
 from .agent import AgentBridge
 from .auth import check_local_token, check_pin, require_session
@@ -248,6 +249,19 @@ class ScheduleOnceBody(BaseModel):
 
 class ScheduleArmBody(BaseModel):
     armed: bool
+
+
+@app.get("/api/stream-audio")
+def api_stream_audio(_: None = Depends(require_session)):
+    return stream_audio_mod.get_status()
+
+
+@app.post("/api/stream-audio/{action}")
+def api_stream_audio_control(action: str, _: None = Depends(require_session)):
+    try:
+        return stream_audio_mod.control(action)
+    except stream_audio_mod.StreamAudioError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
 
 
 @app.get("/api/atem/recording")

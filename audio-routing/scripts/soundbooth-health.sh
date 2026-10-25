@@ -266,6 +266,47 @@ PY
     fi
 }
 
+# Livestream audio recorder (USB 33/34 -> FLAC, stream-audio-follow.service). State file is written
+# every ~5 s by stream-audio-record.sh with file size, arecord overruns and kernel USB errors.
+STREAM_AUDIO_STATE="${STREAM_AUDIO_STATE:-$HOME/.local/state/soundbooth/stream-audio.json}"
+check_stream_audio() {
+    local section="stream-audio"
+    local live=0 rec_state
+    systemctl --user is-active --quiet ffmpeg-srt-relay.service && live=1
+    rec_state=$(systemctl --user is-active stream-audio-record.service 2>/dev/null)
+    if ! systemctl --user is-active --quiet stream-audio-follow.service; then
+        log_result WARN "$section" "stream-audio-follow.service not running — livestream audio will not record by itself"
+    fi
+    if [[ "$rec_state" != active && "$rec_state" != activating ]]; then
+        if [[ "$rec_state" == failed ]]; then
+            log_result FAIL "$section" "stream-audio-record.service failed — PreSonus off/busy? (journalctl --user -u stream-audio-record)"
+        elif (( live == 1 )); then
+            log_result WARN "$section" "livestream is live but audio-only recording is not running (stopped by hand, or about to start)"
+        else
+            log_result PASS "$section" "idle; records with the stream"
+        fi
+        return
+    fi
+    local out age bytes kbps overruns usb
+    out=$(python3 -I - "$STREAM_AUDIO_STATE" <<'PY'
+import json, sys, time
+s = json.load(open(sys.argv[1]))
+print(int(time.time() - float(s.get("updated") or 0)), int(s.get("bytes") or 0),
+      int(s.get("kbps") or 0), int(s.get("overruns") or 0), int(s.get("usb_errors") or 0))
+PY
+) || { log_result WARN "$section" "recording but state file unreadable"; return; }
+    read -r age bytes kbps overruns usb <<<"$out"
+    if (( age > 30 )); then
+        log_result WARN "$section" "recording but monitor silent for ${age}s"
+    elif (( overruns > 0 || usb > 0 )); then
+        log_result WARN "$section" "recording with USB trouble: ${overruns} overruns, ${usb} kernel USB errors since start (gaps possible)"
+    elif (( kbps == 0 )) && (( bytes > 0 )); then
+        log_result WARN "$section" "recording but the file is not growing"
+    else
+        log_result PASS "$section" "recording $((bytes / 1048576)) MB, ${kbps} kB/s, no overruns or USB errors"
+    fi
+}
+
 check_video() {
     if [[ -e "$VIDEO_DEV" ]]; then
         log_result PASS "video" "Capture device $VIDEO_DEV exists"
@@ -906,6 +947,7 @@ check_camera_network
 check_camera_management
 check_livestream_schedule
 check_atem_recording
+check_stream_audio
 check_video
 check_displays
 check_services
