@@ -32,6 +32,15 @@ Updated: 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/st
   `~/bin/start-freeshow.sh`, check `gpu_compositing=enabled` and that Primary/Stage are not black; roll back if they are. The
   GPU-health warning will probably return (false alarm, see 2026-10-22). Upstream: ChurchApps/FreeShow issues #3900 (Kubuntu 1.6.6/1.6.7b, same warning, GPU in use, probably cosmetic) and #3831 (NVIDIA, decode stays on CPU).
 
+## 2026-10-25 — Design decision: keep the encode on this one PC (two-computer split considered, not pursued)
+- Operator: **ATEM SRT support is poor** (so native ATEM streaming is not an option) and the **network stack appears unreliable**.
+- Consequence: a split (second machine doing capture + encode) would put the TV leg and/or the encoded stream on the LAN, replacing a local
+  USB path with the least trustworthy link. The ATEM's USB/HDMI output can feed only one machine, and the TV leg runs through the DP-4 HDMI
+  extender on this PC. Not worth the rewiring, second-box upkeep (replicability, dashboard, health) or new failure points.
+- Path instead: read the encoder-speed/drops log from the next service, then tune presets / VAAPI on one leg, then the AM4 CPU drop-in
+  (B450M Pro4). Only revisit a dedicated encoder box for isolation reasons, and only a direct-attached one (no network between capture and TV).
+- Operator's encode philosophy: maximum quality, minimum encoding per target (TV: libx264 superfast crf 18; stream: libx264 medium CBR 6000k).
+
 ## 2026-10-25 — Encoder health logging (INSTALLED, first data at the next livestream)
 - `start-ffmpeg-capture.sh` now passes `-progress $XDG_RUNTIME_DIR/ffmpeg-capture-progress.log -stats_period 5` (tmpfs, truncated at each start).
   Applies the next time ffmpeg-capture really starts (capture was in its ATEM-off restart loop, no encode running, when installed).
