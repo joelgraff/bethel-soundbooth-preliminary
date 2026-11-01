@@ -10,7 +10,9 @@
     "custom/files",
     "custom/apps",
     "custom/help",
-    "custom/close"
+    "custom/close",
+    "custom/hide",
+    "custom/windows"
   ],
   "modules-right": [
     "clock",
@@ -82,6 +84,20 @@
     "tooltip": false,
     "on-click": "~/bin/sway-restart.sh",
     "exec": "echo Restart",
+    "interval": "once"
+  },
+  "custom/hide": {
+    "format": "{}",
+    "tooltip": false,
+    "on-click": "~/bin/sway-hide-window.sh",
+    "exec": "echo Hide",
+    "interval": "once"
+  },
+  "custom/windows": {
+    "format": "{}",
+    "tooltip": false,
+    "on-click": "~/bin/sway-recall-window.sh",
+    "exec": "echo Windows",
     "interval": "once"
   }
 }

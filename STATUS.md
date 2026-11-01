@@ -2,6 +2,9 @@
 
 Updated: 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
+## 2026-11-01 — Bar: Hide / Windows buttons (INSTALLED)
+- **Hide** (`sway-hide-window.sh`) sends the focused window to the Sway scratchpad (refuses FreeShow Primary/Stage and ffplay). **Windows** (`sway-recall-window.sh`) lists hidden windows in a zenity picker and restores the chosen one. Installed to `~/bin`; waybar reloaded with SIGUSR2.
+
 ## 2026-11-01 — Waybar: single instance, 2x text, bar is 36 px (INSTALLED)
 - Two waybars ran: `waybar.service` (systemd user unit) + the sway `exec_always sh -c 'pkill -x waybar; exec waybar'`. Sway now does `exec_always systemctl --user restart waybar.service`; reload via `systemctl --user reload waybar` or `pkill -SIGUSR2 waybar`.
 - Font 13px -> 26px; the bar renders **36 px** tall (config `height` 36). Everything that sat at y=24/28 moved to **y=36**: floating widgets (camera/livestream/ops rules in sway config, `sway-booth-layout.sh`, `start-widget-*.sh`), Claude terminal, file browser; livestream/Claude/file-browser heights now 1404.
