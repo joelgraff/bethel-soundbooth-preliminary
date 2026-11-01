@@ -1,0 +1,79 @@
+{
+  "layer": "top",
+  "position": "top",
+  "output": "DP-1",
+  "height": 24,
+  "spacing": 6,
+  "modules-left": [
+    "custom/terminal",
+    "custom/claude",
+    "custom/files",
+    "custom/apps",
+    "custom/help",
+    "custom/close"
+  ],
+  "modules-right": [
+    "clock",
+    "custom/logout",
+    "custom/shutdown"
+  ],
+  "clock": {
+    "format": "{:%a %b %d  %H:%M}"
+  },
+  "custom/terminal": {
+    "format": "{}",
+    "tooltip": false,
+    "on-click": "foot",
+    "exec": "echo Terminal",
+    "interval": "once"
+  },
+  "custom/claude": {
+    "format": "{}",
+    "tooltip": false,
+    "on-click": "~/bin/sway-claude-terminal.sh",
+    "exec": "echo Claude",
+    "interval": "once"
+  },
+  "custom/files": {
+    "format": "{}",
+    "tooltip": false,
+    "on-click": "~/bin/sway-file-browser.sh",
+    "exec": "echo Files",
+    "interval": "once"
+  },
+  "custom/apps": {
+    "format": "{}",
+    "tooltip": false,
+    "on-click": "~/bin/sway-app-menu.sh",
+    "exec": "echo Apps",
+    "interval": "once"
+  },
+  "custom/help": {
+    "format": "{}",
+    "tooltip": false,
+    "on-click": "~/bin/sway-help.sh",
+    "exec": "echo Help",
+    "interval": "once"
+  },
+  "custom/close": {
+    "format": "{}",
+    "tooltip": false,
+    "on-click": "~/bin/sway-close-terminal.sh",
+    "exec": "echo Close",
+    "interval": "once"
+  },
+  "custom/logout": {
+    "format": "{}",
+    "tooltip": false,
+    "on-click": "~/bin/sway-logout.sh",
+    "exec": "echo Logout",
+    "interval": "once"
+  },
+  "custom/shutdown": {
+    "format": "{}",
+    "tooltip": false,
+    "on-click": "~/bin/sway-shutdown.sh",
+    "exec": "echo Shutdown",
+    "interval": "once"
+  }
+}

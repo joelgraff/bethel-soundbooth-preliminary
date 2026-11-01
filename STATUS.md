@@ -2,6 +2,12 @@
 
 Updated: 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
+## 2026-11-01 — Sway bar replaced with waybar (hover highlight)
+- swaybar can't do hover, so DP-1 bar is now **waybar** (apt `waybar`). Config `audio-routing/sway/waybar/{config.jsonc,style.css}`, installed to `~/.config/waybar/`.
+  Sway config starts it via `exec_always` (swaybar `bar {}` block removed; old live config backed up to `~/.config/sway/config.bak-20261101`).
+  Left: Terminal/Claude/Files/Apps/Help/Close. Right: clock, Logout, Shutdown. Hover = blue (Shutdown red). `sway-bar-status.py` is now unused.
+- Live: waybar running. Edit config then `pkill -SIGUSR2 waybar` to reload (don't `pkill -n waybar`).
+
 ## 2026-11-01 — Sway bar: Shutdown button added
 - Bar had no way to power off. Added `sway-shutdown.sh` (zenity confirm -> `systemctl poweroff`) and a "Shutdown" button after "Logout" in `sway-bar-status.py`.
   Repo copies in `audio-routing/scripts/`, installed to `~/bin`. **Not live until the bar reloads** (`swaymsg reload` or next Sway login); not reloaded to avoid disturbing a live service. Uncommitted.

@@ -86,15 +86,9 @@ for_window [title="^Soundbooth Help$"] floating enable, resize set 900 700, move
 for_window [class="Zenity"] floating enable
 
 # ---- small panel on DP-1 only (clock + workspace names); the widgets sit below its 24 px ------
-bar {
-    output DP-1
-    position top
-    height 24
-    status_command ~/bin/sway-bar-status.py
-    colors {
-        background #1b1b1b
-    }
-}
+# Waybar replaces swaybar (swaybar has no hover styling). Config: waybar/ (installed to ~/.config/waybar).
+# exec_always so a `swaymsg reload` restarts it with the new config.
+exec_always sh -c 'pkill -x waybar; exec waybar'
 
 # ---- keys: minimal; the booth is mouse-driven --------------------------------------------------
 bindsym $mod+Return exec foot
