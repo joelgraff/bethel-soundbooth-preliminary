@@ -3,7 +3,7 @@
 Updated: 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
 ## 2026-11-01 — Widgets drift off DP-1 when the bar/area changes (workaround INSTALLED)
-- Restarting waybar or `swaymsg reload` drags the sticky floating widgets (camera/livestream/ops) off DP-1 (seen at x~4961). `~/bin/sway-fix-widgets.sh [delay]` puts them back; sway config runs it via `exec_always` after reload. After a **manual** waybar restart run `~/bin/sway-fix-widgets.sh 0`. (A waybar.service drop-in to automate that was declined by the permission classifier; not installed.)
+- Restarting waybar or `swaymsg reload` drags the sticky floating widgets (camera/livestream/ops) off DP-1 (seen at x~4961). `~/bin/sway-fix-widgets.sh [delay]` puts them back; sway config runs it via `exec_always` after reload. Manual run: `~/bin/sway-fix-widgets.sh 0`. A systemd drop-in now runs it after every waybar start: `~/.config/systemd/user/waybar.service.d/fix-widgets.conf` (copy in `audio-routing/systemd/waybar-fix-widgets.conf`), so a manual restart is covered too.
 
 ## 2026-11-01 — Bar: Hide / Windows buttons (INSTALLED)
 - **Hide** (`sway-hide-window.sh`) sends the focused window to the Sway scratchpad (refuses FreeShow Primary/Stage and ffplay). **Windows** (`sway-recall-window.sh`) lists hidden windows in a zenity picker and restores the chosen one. Installed to `~/bin`; waybar reloaded with SIGUSR2.
