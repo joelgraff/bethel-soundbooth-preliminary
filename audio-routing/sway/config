@@ -60,7 +60,9 @@ assign [class="Spotify"]  workspace booth
 # (the page title is the stable handle; widgets are X11 windows with their own class).
 for_window [title="^Soundbooth Control$"] move container to workspace dash
 # The booth web browser (Subsplash/Tailscale/...) is parked on `web` for now.
-assign [app_id="^vivaldi-stable$"] workspace web
+# Opens floating in the middle of whatever workspace you are on (no workspace switcher on the bar,
+# so parking it on `web` made it unreachable).
+for_window [app_id="^vivaldi-stable$"] floating enable, resize set 1400 900, move position center
 assign [class="SoundboothDashboard"]  workspace dash
 
 # Cockpit widgets: always-on-top, on every workspace, no decorations, fixed spots at the top right
