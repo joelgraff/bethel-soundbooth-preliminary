@@ -2,6 +2,12 @@
 
 Updated: 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
+## 2026-11-01 — Booth app slots + numbered bar buttons (INSTALLED, committed ab056c1)
+- `sway-slot.sh <app>` (installed in `~/bin`): base layout **FreeShow | Spotify | panels** (panels = camera/livestream/ops widgets); overlays swap in per slot, one at a time: **left** (over FreeShow) Web, Terminal; **middle** (over Spotify) Claude; **right** (over panels) Files. Geometry: left 0,36 1640x1404; middle 1640,36 860x1404; right 2512,36 928x1404.
+- Bar: left = `1 FreeShow 2 Spotify 3 Panels 4 Claude 5 Web 6 Terminal 7 Files` + Apps; centre = Help, Hide, Windows, Close; right = clock/Logout/Restart/Shutdown. Keys Super+1..7 match; Super+8 dashboard ws, Super+9 Recording/Schedule/Chat ws, Super+0 booth. `docs/sway-keys.md` updated.
+- Claude gap fix: old script used x=1800 (Spotify column starts 1640). New Claude/Terminal launches use `foot -o resize-by-cells=no` so they fill the slot exactly; the already-running gnome-terminal Claude session snaps to character cells (854x1396) until restarted.
+- Not done: active-tab highlight on the bar.
+
 ## 2026-11-01 — Widgets drift off DP-1 when the bar/area changes (workaround INSTALLED)
 - Restarting waybar or `swaymsg reload` drags the sticky floating widgets (camera/livestream/ops) off DP-1 (seen at x~4961). `~/bin/sway-fix-widgets.sh [delay]` puts them back; sway config runs it via `exec_always` after reload. Manual run: `~/bin/sway-fix-widgets.sh 0`. A systemd drop-in now runs it after every waybar start: `~/.config/systemd/user/waybar.service.d/fix-widgets.conf` (copy in `audio-routing/systemd/waybar-fix-widgets.conf`), so a manual restart is covered too.
 
