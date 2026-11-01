@@ -2,6 +2,10 @@
 
 Updated: 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
+## 2026-11-01 — Sway bar: Shutdown button added
+- Bar had no way to power off. Added `sway-shutdown.sh` (zenity confirm -> `systemctl poweroff`) and a "Shutdown" button after "Logout" in `sway-bar-status.py`.
+  Repo copies in `audio-routing/scripts/`, installed to `~/bin`. **Not live until the bar reloads** (`swaymsg reload` or next Sway login); not reloaded to avoid disturbing a live service. Uncommitted.
+
 ## 2026-10-25 — Operator clarifications (boot check)
 - USB layout confirmed as already in SYSTEM-STATE: PreSonus on system USB (bus 3), ATEM on the Renesas card (bus 5). Board takes audio over analog and USB.
 - FreeShow dev confirmed templates are assignable by type. **TODO (not live):** replace the `{meta_title}` workaround with a per-category template; consider 1.6.6. Back up Shows + Config first.

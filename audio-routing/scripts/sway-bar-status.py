@@ -2,7 +2,7 @@
 """Swaybar status line for the booth: clickable buttons (the booth is mouse-driven) + a clock.
 
 Speaks the i3bar protocol with click events. Buttons: Terminal, Claude (overlay), Files (overlay),
-Apps (launcher), Help (key list), Close (closes a floating terminal/menu), Logout. Used as `status_command` in audio-routing/sway/config.
+Apps (launcher), Help (key list), Close (closes a floating terminal/menu), Logout, Shutdown. Used as `status_command` in audio-routing/sway/config.
 """
 import json
 import os
@@ -21,9 +21,11 @@ ACTIONS = {
     "help": [os.path.join(BIN, "sway-help.sh")],
     "close": [os.path.join(BIN, "sway-close-terminal.sh")],
     "logout": [os.path.join(BIN, "sway-logout.sh")],
+    "shutdown": [os.path.join(BIN, "sway-shutdown.sh")],
 }
 LABELS = [("terminal", " Terminal "), ("claude", " Claude "), ("files", " Files "),
-          ("apps", " Apps "), ("help", " Help "), ("close", " Close "), ("logout", " Logout ")]
+          ("apps", " Apps "), ("help", " Help "), ("close", " Close "), ("logout", " Logout "),
+          ("shutdown", " Shutdown ")]
 
 
 def render():
