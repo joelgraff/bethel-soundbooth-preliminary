@@ -92,6 +92,8 @@ for_window [class="Zenity"] floating enable
 # waybar.service (user unit) already starts it with the session; restarting via systemd (not a bare
 # 'exec waybar') avoids a second copy. exec_always so a reload picks up the new config.
 exec_always systemctl --user restart waybar.service
+# Sway drags the sticky floating widgets when the bar changes the usable area: put them back.
+exec_always ~/bin/sway-fix-widgets.sh 4
 
 # ---- keys: minimal; the booth is mouse-driven --------------------------------------------------
 bindsym $mod+Return exec foot
