@@ -116,8 +116,8 @@ M "workspace booth"
 [[ -n "$FS" ]] && M "[con_id=$FS] focus"
 
 # Moving windows between workspaces displaces the sticky floating widgets; put them back last.
-M '[class="SoundboothWidgetCamera"] move absolute position 2512 28'
-M '[class="SoundboothWidgetLivestream"] move absolute position 2980 28'
+M '[class="SoundboothWidgetCamera"] move absolute position 2512 36'
+M '[class="SoundboothWidgetLivestream"] move absolute position 2980 36'
 M '[class="SoundboothWidgetOps"] move absolute position 2512 796'
 
 [[ -n "$CL" && "${BOOTH_TILE_CLAUDE:-0}" == 1 ]] && M "[con_id=$CL] move container to workspace booth"

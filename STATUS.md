@@ -2,6 +2,12 @@
 
 Updated: 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
+## 2026-11-01 — Waybar: single instance, 2x text, bar is 36 px (INSTALLED)
+- Two waybars ran: `waybar.service` (systemd user unit) + the sway `exec_always sh -c 'pkill -x waybar; exec waybar'`. Sway now does `exec_always systemctl --user restart waybar.service`; reload via `systemctl --user reload waybar` or `pkill -SIGUSR2 waybar`.
+- Font 13px -> 26px; the bar renders **36 px** tall (config `height` 36). Everything that sat at y=24/28 moved to **y=36**: floating widgets (camera/livestream/ops rules in sway config, `sway-booth-layout.sh`, `start-widget-*.sh`), Claude terminal, file browser; livestream/Claude/file-browser heights now 1404.
+- `swaymsg reload` pushes sticky floating widgets off DP-1 -- re-run `sway-booth-layout.sh` (Super+Shift+L) afterwards. Installed to `~/bin` and `~/.config/{sway,waybar}`; sway config backup `config.bak-20261101b`.
+- Added `sway-restart.sh` (Restart button, zenity confirm -> `systemctl reboot`).
+
 ## 2026-11-01 — Sway bar replaced with waybar (hover highlight)
 - swaybar can't do hover, so DP-1 bar is now **waybar** (apt `waybar`). Config `audio-routing/sway/waybar/{config.jsonc,style.css}`, installed to `~/.config/waybar/`.
   Sway config starts it via `exec_always` (swaybar `bar {}` block removed; old live config backed up to `~/.config/sway/config.bak-20261101`).

@@ -64,11 +64,11 @@ assign [app_id="^vivaldi-stable$"] workspace web
 assign [class="SoundboothDashboard"]  workspace dash
 
 # Cockpit widgets: always-on-top, on every workspace, no decorations, fixed spots at the top right
-# of DP-1 (same coordinates the GNOME launchers use: camera 2512,28 460x760; livestream 2980,28 460x1408 (full column)).
-for_window [app_id="SoundboothWidgetCamera"]     floating enable, sticky enable, resize set 460 760, move absolute position 2512 28
-for_window [class="SoundboothWidgetCamera"]      floating enable, sticky enable, resize set 460 760, move absolute position 2512 28
-for_window [app_id="SoundboothWidgetLivestream"] floating enable, sticky enable, resize set 460 1408, move absolute position 2980 28
-for_window [class="SoundboothWidgetLivestream"]  floating enable, sticky enable, resize set 460 1408, move absolute position 2980 28
+# of DP-1 (same coordinates the GNOME launchers use: camera 2512,36 460x760; livestream 2980,36 460x1404 (full column)).
+for_window [app_id="SoundboothWidgetCamera"]     floating enable, sticky enable, resize set 460 760, move absolute position 2512 36
+for_window [class="SoundboothWidgetCamera"]      floating enable, sticky enable, resize set 460 760, move absolute position 2512 36
+for_window [app_id="SoundboothWidgetLivestream"] floating enable, sticky enable, resize set 460 1404, move absolute position 2980 36
+for_window [class="SoundboothWidgetLivestream"]  floating enable, sticky enable, resize set 460 1404, move absolute position 2980 36
 # Left column under the camera: Health|Services|Troubleshooting tabs (start-widget-panel.sh ops; same geometry there).
 for_window [class="SoundboothWidgetOps"]      floating enable, sticky enable, resize set 460 620, move absolute position 2512 796
 for_window [class="SoundboothWidgetHealth"]   floating enable, sticky enable, resize set 460 620, move absolute position 2512 796
@@ -85,10 +85,11 @@ for_window [app_id="zenity"] floating enable
 for_window [title="^Soundbooth Help$"] floating enable, resize set 900 700, move position center
 for_window [class="Zenity"] floating enable
 
-# ---- small panel on DP-1 only (clock + workspace names); the widgets sit below its 24 px ------
+# ---- small panel on DP-1 only (clock + workspace names); the widgets sit below its 36 px ------
 # Waybar replaces swaybar (swaybar has no hover styling). Config: waybar/ (installed to ~/.config/waybar).
-# exec_always so a `swaymsg reload` restarts it with the new config.
-exec_always sh -c 'pkill -x waybar; exec waybar'
+# waybar.service (user unit) already starts it with the session; restarting via systemd (not a bare
+# 'exec waybar') avoids a second copy. exec_always so a reload picks up the new config.
+exec_always systemctl --user restart waybar.service
 
 # ---- keys: minimal; the booth is mouse-driven --------------------------------------------------
 bindsym $mod+Return exec foot

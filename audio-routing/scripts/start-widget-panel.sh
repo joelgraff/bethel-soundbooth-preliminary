@@ -28,7 +28,7 @@ case "$NAME" in
     chat)            CLASS=SoundboothWidgetChat;            TILED=1 ;;
     *) echo "unknown panel: $NAME" >&2; exit 2 ;;
 esac
-if (( TILED )); then W=620; H=1400; X=0; Y=24; fi
+if (( TILED )); then W=620; H=1404; X=0; Y=36; fi
 
 BROWSER="${SOUNDBOOTH_BROWSER:-/usr/bin/vivaldi-stable}"
 BASE_URL="${SOUNDBOOTH_DASHBOARD_BASE:-http://127.0.0.1:8420}/widget-${NAME}.html"

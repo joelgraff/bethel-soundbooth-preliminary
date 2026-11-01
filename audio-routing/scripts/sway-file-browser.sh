@@ -8,8 +8,8 @@ set -u
 export SWAYSOCK="${SWAYSOCK:-$(ls /run/user/"$(id -u)"/sway-ipc.*.sock 2>/dev/null | head -1)}"
 [[ -n "$SWAYSOCK" ]] || { echo "sway-file-browser: not in a Sway session" >&2; exit 1; }
 
-# Strip geometry: right of the 2500 px tiles, below the 24 px bar.
-X=2512; Y=28; W=928; H=1408
+# Strip geometry: right of the 2500 px tiles, below the 36 px bar.
+X=2512; Y=36; W=928; H=1404
 
 nautilus_id() {
     swaymsg -t get_tree -r | python3 -I -c '

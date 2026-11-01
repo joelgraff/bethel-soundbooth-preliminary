@@ -12,9 +12,9 @@ export SWAYSOCK="${SWAYSOCK:-$(ls /run/user/"$(id -u)"/sway-ipc.*.sock 2>/dev/nu
 [[ -n "$SWAYSOCK" ]] || { echo "sway-claude-terminal: not in a Sway session" >&2; exit 1; }
 
 # Geometry of the Spotify column: right of FreeShow (BOOTH_FREESHOW_W, default 1800, same as the layout
-# script), up to the 2500 px edge of the tiles, below the 24 px bar to the bottom of DP-1 (1440).
+# script), up to the 2500 px edge of the tiles, below the 36 px bar to the bottom of DP-1 (1440).
 FS_W="${BOOTH_FREESHOW_W:-1800}"
-X=$FS_W; Y=24; W=$((2500 - FS_W)); H=1416
+X=$FS_W; Y=36; W=$((2500 - FS_W)); H=1404
 
 # "<con_id> <floating?> <in_scratchpad?>" of the Claude terminal, if any. Claude terminal = app_id
 # org.soundbooth.Claude, else a terminal whose title looks like a Claude Code session.

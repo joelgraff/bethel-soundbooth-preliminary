@@ -53,7 +53,7 @@ else
 fi
 
 WIN_W="${SOUNDBOOTH_WIDGET_W:-460}"
-WIN_H="${SOUNDBOOTH_WIDGET_H:-1408}"
+WIN_H="${SOUNDBOOTH_WIDGET_H:-1404}"
 
 # GNOME's top bar on this box isn't visible to EWMH _NET_WORKAREA (it reports
 # the full virtual desktop, no panel reserved - confirmed 2026-10-04, likely
@@ -65,7 +65,7 @@ WIN_H="${SOUNDBOOTH_WIDGET_H:-1408}"
 # ever changes, override via SOUNDBOOTH_WIDGET_TOP_MARGIN rather than editing
 # this default blind - re-derive it from a currently-correct window's Y, not
 # by guessing.
-TOP_PANEL_MARGIN="${SOUNDBOOTH_WIDGET_TOP_MARGIN:-28}"
+TOP_PANEL_MARGIN="${SOUNDBOOTH_WIDGET_TOP_MARGIN:-36}"
 
 
 geom_line=$(xrandr --query 2>/dev/null | awk -v c="$BOOTH_CONNECTOR" '
