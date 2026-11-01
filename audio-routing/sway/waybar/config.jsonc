@@ -5,14 +5,20 @@
   "height": 36,
   "spacing": 6,
   "modules-left": [
-    "custom/terminal",
-    "custom/claude",
-    "custom/files",
-    "custom/apps",
+    "custom/app-fs",
+    "custom/app-sp",
+    "custom/app-pn",
+    "custom/app-cl",
+    "custom/app-web",
+    "custom/app-tm",
+    "custom/app-fl",
+    "custom/apps"
+  ],
+  "modules-center": [
     "custom/help",
-    "custom/close",
     "custom/hide",
-    "custom/windows"
+    "custom/windows",
+    "custom/close"
   ],
   "modules-right": [
     "clock",
@@ -20,29 +26,57 @@
     "custom/restart",
     "custom/shutdown"
   ],
+  "custom/app-fs": {
+    "format": "{}",
+    "tooltip": false,
+    "on-click": "~/bin/sway-slot.sh freeshow",
+    "exec": "echo '1 FreeShow'",
+    "interval": "once"
+  },
+  "custom/app-sp": {
+    "format": "{}",
+    "tooltip": false,
+    "on-click": "~/bin/sway-slot.sh spotify",
+    "exec": "echo '2 Spotify'",
+    "interval": "once"
+  },
+  "custom/app-pn": {
+    "format": "{}",
+    "tooltip": false,
+    "on-click": "~/bin/sway-slot.sh panels",
+    "exec": "echo '3 Panels'",
+    "interval": "once"
+  },
+  "custom/app-cl": {
+    "format": "{}",
+    "tooltip": false,
+    "on-click": "~/bin/sway-slot.sh claude",
+    "exec": "echo '4 Claude'",
+    "interval": "once"
+  },
+  "custom/app-web": {
+    "format": "{}",
+    "tooltip": false,
+    "on-click": "~/bin/sway-slot.sh web",
+    "exec": "echo '5 Web'",
+    "interval": "once"
+  },
+  "custom/app-tm": {
+    "format": "{}",
+    "tooltip": false,
+    "on-click": "~/bin/sway-slot.sh terminal",
+    "exec": "echo '6 Terminal'",
+    "interval": "once"
+  },
+  "custom/app-fl": {
+    "format": "{}",
+    "tooltip": false,
+    "on-click": "~/bin/sway-slot.sh files",
+    "exec": "echo '7 Files'",
+    "interval": "once"
+  },
   "clock": {
     "format": "{:%a %b %d  %H:%M}"
-  },
-  "custom/terminal": {
-    "format": "{}",
-    "tooltip": false,
-    "on-click": "foot",
-    "exec": "echo Terminal",
-    "interval": "once"
-  },
-  "custom/claude": {
-    "format": "{}",
-    "tooltip": false,
-    "on-click": "~/bin/sway-claude-terminal.sh",
-    "exec": "echo Claude",
-    "interval": "once"
-  },
-  "custom/files": {
-    "format": "{}",
-    "tooltip": false,
-    "on-click": "~/bin/sway-file-browser.sh",
-    "exec": "echo Files",
-    "interval": "once"
   },
   "custom/apps": {
     "format": "{}",

@@ -1,11 +1,13 @@
 * { font-family: sans-serif; font-size: 26px; border: none; border-radius: 0; min-height: 0; }
 window#waybar { background: #1b1b1b; color: #ffffff; }
 #clock { padding: 0 14px; }
-#custom-terminal, #custom-claude, #custom-files, #custom-apps,
+#custom-app-fs, #custom-app-sp, #custom-app-pn, #custom-app-cl, #custom-app-web, #custom-app-tm, #custom-app-fl,
+#custom-apps,
 #custom-help, #custom-close, #custom-hide, #custom-windows, #custom-logout, #custom-restart, #custom-shutdown {
     background: #3a3f4b; color: #ffffff; padding: 0 12px;
 }
-#custom-terminal:hover, #custom-claude:hover, #custom-files:hover, #custom-apps:hover,
+#custom-app-fs:hover, #custom-app-sp:hover, #custom-app-pn:hover, #custom-app-cl:hover, #custom-app-web:hover, #custom-app-tm:hover, #custom-app-fl:hover,
+#custom-apps:hover,
 #custom-help:hover, #custom-close:hover, #custom-hide:hover, #custom-windows:hover, #custom-logout:hover, #custom-restart:hover {
     background: #5a73a8;
 }

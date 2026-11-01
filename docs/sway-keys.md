@@ -1,17 +1,17 @@
 Sway key commands (Super = the Windows key)
 
-LAUNCH
-  Super+Return        New terminal (floats in the middle; close with the bar's Close button, Super+Q, or type `exit`)
-  Super+D             App launcher (pick an app from a list)
-  Super+Shift+E       Log out
-
-OVERLAYS / WORKSPACES
-  Super+1             Booth workspace (FreeShow, Spotify, previews)
-  Super+2             Dashboard workspace
-  Super+3             Panels workspace
-  Super+4             Files overlay (press again to hide)
-  Super+5             Claude terminal overlay (press again to hide)
-  Super+H             This help sheet
+BOOTH APPS (Super+number = the bar's numbered buttons, top left)
+  Layout: FreeShow | Spotify | panels. Others swap in over their slot, one per slot at a time:
+    left   (over FreeShow): 5 Web, 6 Terminal
+    middle (over Spotify):  4 Claude
+    right  (over panels):   7 Files
+  Super+1  FreeShow       Super+2  Spotify       Super+3  Panels (uncovers the camera/livestream/ops widgets)
+  Super+4  Claude         Super+5  Web           Super+6  Terminal      Super+7  Files
+  Super+Return            Terminal (same as 6)
+  Super+D                 Apps menu (everything else installed)
+  Super+8 / Super+9       Dashboard workspace / Recording-Schedule-Chat panels workspace;  Super+0 back to the booth
+  Super+H                 This help sheet
+  Super+Shift+E           Log out
 
 WINDOWS
   Super+Arrows        Move focus
@@ -27,4 +27,4 @@ SYSTEM
   Super+Shift+L       Rebuild the booth layout (moves windows - not during a service)
   Super+Shift+C       Reload the Sway config
 
-BAR (top right): Terminal, Claude, Files, Apps, Help, Close, Logout
+BAR: left = numbered app buttons + Apps; middle = Help, Hide (focused window to the scratchpad), Windows (bring a hidden window back), Close; right = clock, Logout, Restart, Shutdown

@@ -96,7 +96,7 @@ exec_always systemctl --user restart waybar.service
 exec_always ~/bin/sway-fix-widgets.sh 4
 
 # ---- keys: minimal; the booth is mouse-driven --------------------------------------------------
-bindsym $mod+Return exec foot
+bindsym $mod+Return exec ~/bin/sway-slot.sh terminal
 bindsym $mod+d exec ~/bin/sway-app-menu.sh
 bindsym $mod+Left  focus left
 bindsym $mod+Right focus right
@@ -113,13 +113,19 @@ bindsym $mod+h exec ~/bin/sway-help.sh
 bindsym $mod+Shift+c reload
 bindsym $mod+f fullscreen toggle
 bindsym $mod+Shift+space floating toggle
-bindsym $mod+1 workspace booth
-bindsym $mod+2 workspace dash
-bindsym $mod+3 workspace panels
-# Super+4: Files overlay over the right-hand widget strip (press again to hide); see sway-file-browser.sh
-bindsym $mod+4 exec ~/bin/sway-file-browser.sh
-# Super+5: Claude terminal overlay over the same strip (press again to hide); see sway-claude-terminal.sh
-bindsym $mod+5 exec ~/bin/sway-claude-terminal.sh
+# Super+1..7 = the bar's numbered app buttons (sway-slot.sh): base layout FreeShow | Spotify | panels,
+# with Claude (over Spotify), Web + Terminal (over FreeShow) and Files (over the panels) swapped in.
+bindsym $mod+1 exec ~/bin/sway-slot.sh freeshow
+bindsym $mod+2 exec ~/bin/sway-slot.sh spotify
+bindsym $mod+3 exec ~/bin/sway-slot.sh panels
+bindsym $mod+4 exec ~/bin/sway-slot.sh claude
+bindsym $mod+5 exec ~/bin/sway-slot.sh web
+bindsym $mod+6 exec ~/bin/sway-slot.sh terminal
+bindsym $mod+7 exec ~/bin/sway-slot.sh files
+# Other workspaces: Super+8 dashboard, Super+9 the Recording/Schedule/Chat panels, Super+0 back to the booth.
+bindsym $mod+8 workspace dash
+bindsym $mod+9 workspace panels
+bindsym $mod+0 workspace booth
 bindsym $mod+Shift+e exec ~/bin/sway-logout.sh
 
 # ---- session plumbing + booth apps -------------------------------------------------------------
