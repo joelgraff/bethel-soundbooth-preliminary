@@ -6,6 +6,7 @@ Updated: 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/st
 - Two waybars ran: `waybar.service` (systemd user unit) + the sway `exec_always sh -c 'pkill -x waybar; exec waybar'`. Sway now does `exec_always systemctl --user restart waybar.service`; reload via `systemctl --user reload waybar` or `pkill -SIGUSR2 waybar`.
 - Font 13px -> 26px; the bar renders **36 px** tall (config `height` 36). Everything that sat at y=24/28 moved to **y=36**: floating widgets (camera/livestream/ops rules in sway config, `sway-booth-layout.sh`, `start-widget-*.sh`), Claude terminal, file browser; livestream/Claude/file-browser heights now 1404.
 - `swaymsg reload` pushes sticky floating widgets off DP-1 -- re-run `sway-booth-layout.sh` (Super+Shift+L) afterwards. Installed to `~/bin` and `~/.config/{sway,waybar}`; sway config backup `config.bak-20261101b`.
+- Web browser (Vivaldi, app_id `vivaldi-stable`) now opens **floating, centered, 1400x900 on the current workspace**; the old `assign ... workspace web` hid it (bar has no workspace switcher). `web` workspace still exists but is unused.
 - Added `sway-restart.sh` (Restart button, zenity confirm -> `systemctl reboot`).
 
 ## 2026-11-01 — Sway bar replaced with waybar (hover highlight)
