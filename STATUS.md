@@ -11,6 +11,10 @@ Updated: 2026-11-08 (live: capture audio wedge + xrun check); previously 2026-10
   gate (no false stall), widget banner red/amber/hidden on the real DP-1 widget (grim), `/api/capture-health` live.
 - Decided (see chat): **not** shrinking `thread_queue_size` (doesn't fix the mechanism; 8192 was a July fix). **Wallclock timestamps
   (`-use_wallclock_as_timestamps 1`)**: only after a reproduction + lip-sync A/B on a non-service day.
+- **Reboot test 10:51 (camera on): PASS.** Gate held 55 s: CPU idle was fine (55-73%) by uptime 40 s, but the **ATEM delivered 0/90 video
+  frames until ~uptime 60 s** — so the old script started ffmpeg ~40 s before any video existed, which is the likely real trigger of the
+  startup dups (not only CPU). Passed 2/2 at uptime 66 s. Result: dup_frames=2 (vs 495 this morning), 0 ALSA xruns, PCM RUNNING and drained,
+  watchdog "Capture healthy" (cpu ~509%). Boot-to-feed now ~70 s.
 - **Next boot — verify the gate (operator rebooting with camera on, 2026-11-08):**
   ```bash
   journalctl --user -u ffmpeg-capture -b --no-pager -a -o short-precise | tr '\r' '\n' | grep -a -E "gate|Started ffmpeg"   # how long it held, why
