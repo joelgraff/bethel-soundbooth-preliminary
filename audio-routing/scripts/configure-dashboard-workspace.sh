@@ -19,6 +19,10 @@
 #   5) Binds Super+Page_Down / Super+Alt+2 workspace-2 keys
 
 set -euo pipefail
+# `cmd | grep -q` under `set -o pipefail` is racy: grep exits at its first match, cmd gets SIGPIPE,
+# and pipefail turns FOUND into not-found (measured 2026-11-08: 293/2000 with `ss | grep -q`).
+# pipe_has drains the whole input first, then greps it — same flags/semantics as grep.
+pipe_has() { local _in; _in=$(cat); grep "$@" <<< "$_in"; }
 
 DESKTOP_SRC="${HOME}/soundbooth-project/audio-routing/desktop/soundbooth-dashboard.desktop"
 DESKTOP_DST="${HOME}/.local/share/applications/soundbooth-dashboard.desktop"
@@ -63,7 +67,7 @@ if gnome-extensions info "$EXT_ID" &>/dev/null; then
     if [[ -d "$EXT_SCHEMA_DIR" ]]; then
         current=$(gsettings --schemadir "$EXT_SCHEMA_DIR" get \
             org.gnome.shell.extensions.auto-move-windows application-list 2>/dev/null || echo "@as []")
-        if echo "$current" | grep -q 'soundbooth-dashboard.desktop'; then
+        if echo "$current" | pipe_has -q 'soundbooth-dashboard.desktop'; then
             echo "Auto Move already has soundbooth-dashboard rule"
         else
             python3 - <<PY

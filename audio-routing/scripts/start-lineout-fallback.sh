@@ -32,6 +32,10 @@
 # indistinguishable downstream.
 
 set -uo pipefail
+# `cmd | grep -q` under `set -o pipefail` is racy: grep exits at its first match, cmd gets SIGPIPE,
+# and pipefail turns FOUND into not-found (measured 2026-11-08: 293/2000 with `ss | grep -q`).
+# pipe_has drains the whole input first, then greps it — same flags/semantics as grep.
+pipe_has() { local _in; _in=$(cat); grep "$@" <<< "$_in"; }
 
 # The SINK whose monitor we mirror — a node name, NOT a Pulse-style
 # "<sink>.monitor" source name. pw-loopback resolves -C against PipeWire node
@@ -50,8 +54,8 @@ log() { echo "[lineout-fallback $(date +%H:%M:%S)] $*"; }
 # Wait for both ends to exist — this starts alongside the rest of the audio
 # stack and the Mixer sink is created by virtual-audio.service.
 for i in $(seq 1 30); do
-    if pactl list sinks short 2>/dev/null | grep -qE "[[:space:]]${SOURCE}[[:space:]]" && \
-       pactl list sinks short 2>/dev/null | grep -q "$SINK"; then
+    if pactl list sinks short 2>/dev/null | pipe_has -qE "[[:space:]]${SOURCE}[[:space:]]" && \
+       pactl list sinks short 2>/dev/null | pipe_has -q "$SINK"; then
         break
     fi
     [[ $i -eq 30 ]] && { log "ERROR: source '$SOURCE' or sink '$SINK' never appeared"; exit 1; }

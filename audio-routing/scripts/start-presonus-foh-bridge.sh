@@ -13,6 +13,10 @@
 # Systemd: presonus-foh-bridge.service
 
 set -euo pipefail
+# `cmd | grep -q` under `set -o pipefail` is racy: grep exits at its first match, cmd gets SIGPIPE,
+# and pipefail turns FOUND into not-found (measured 2026-11-08: 293/2000 with `ss | grep -q`).
+# pipe_has drains the whole input first, then greps it — same flags/semantics as grep.
+pipe_has() { local _in; _in=$(cat); grep "$@" <<< "$_in"; }
 
 LOG_TAG="presonus-foh-bridge"
 ASOUNDRC="${HOME}/.asoundrc"
@@ -22,12 +26,12 @@ log() { echo "[$(date +%H:%M:%S)] $*" >&2; }
 
 # Wait for Mixer virtual sink (virtual-audio.service / pipewire-pulse)
 for _ in $(seq 1 60); do
-    if pactl list short sinks 2>/dev/null | awk '{print $2}' | grep -qx Mixer; then
+    if pactl list short sinks 2>/dev/null | awk '{print $2}' | pipe_has -qx Mixer; then
         break
     fi
     sleep 0.5
 done
-if ! pactl list short sinks 2>/dev/null | awk '{print $2}' | grep -qx Mixer; then
+if ! pactl list short sinks 2>/dev/null | awk '{print $2}' | pipe_has -qx Mixer; then
     log "ERROR: Mixer sink not found"
     exit 1
 fi

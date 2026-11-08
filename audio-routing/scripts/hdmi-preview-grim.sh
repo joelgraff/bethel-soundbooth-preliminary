@@ -5,6 +5,10 @@
 # dp2.jpg, dp3.jpg, 640x360). An output that is absent (ATEM off) just keeps its last frame, which
 # the dashboard's own staleness check reports honestly.
 set -uo pipefail
+# `cmd | grep -q` under `set -o pipefail` is racy: grep exits at its first match, cmd gets SIGPIPE,
+# and pipefail turns FOUND into not-found (measured 2026-11-08: 293/2000 with `ss | grep -q`).
+# pipe_has drains the whole input first, then greps it — same flags/semantics as grep.
+pipe_has() { local _in; _in=$(cat); grep "$@" <<< "$_in"; }
 
 OUT_DIR="${HDMI_PREVIEW_DIR:-/dev/shm/soundbooth-dashboard}"
 INTERVAL="${HDMI_PREVIEW_GRIM_INTERVAL_SEC:-2}"
@@ -20,7 +24,7 @@ mkdir -p "$OUT_DIR"
 # ~0.06. Pipeline ~0.09 CPU-s per grab, and every 2 s: ~6-7x less CPU next to the encoder.
 grab() {  # output file
     local out="$1" dst="$2" tmp
-    swaymsg -t get_outputs -r 2>/dev/null | grep -q "\"name\": *\"$out\"" || return 0
+    swaymsg -t get_outputs -r 2>/dev/null | pipe_has -q "\"name\": *\"$out\"" || return 0
     tmp="$dst.tmp.$$"
     if grim -o "$out" -t ppm - 2>/dev/null | convert ppm:- -scale "$SIZE" -quality 70 "jpg:$tmp" 2>/dev/null; then
         mv -f "$tmp" "$dst"

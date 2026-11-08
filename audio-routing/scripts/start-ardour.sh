@@ -2,6 +2,10 @@
 # Robust Ardour launcher - native PipeWire + PreSonus wait + notification
 
 set -euo pipefail
+# `cmd | grep -q` under `set -o pipefail` is racy: grep exits at its first match, cmd gets SIGPIPE,
+# and pipefail turns FOUND into not-found (measured 2026-11-08: 293/2000 with `ss | grep -q`).
+# pipe_has drains the whole input first, then greps it — same flags/semantics as grep.
+pipe_has() { local _in; _in=$(cat); grep "$@" <<< "$_in"; }
 
 echo "=== Ardour starting at $(date) ==="
 
@@ -17,7 +21,7 @@ done
 # Wait for PreSonus 32SX
 echo "Waiting for PreSonus StudioLive 32SX..."
 for i in {1..60}; do
-    if pactl list short sources | grep -q "PreSonus_StudioLive_32SX"; then
+    if pactl list short sources | pipe_has -q "PreSonus_StudioLive_32SX"; then
         echo "PreSonus detected!"
         break
     fi

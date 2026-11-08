@@ -37,6 +37,10 @@
 # systemctl --user status presonus-usb-watch.service
 
 set -uo pipefail
+# `cmd | grep -q` under `set -o pipefail` is racy: grep exits at its first match, cmd gets SIGPIPE,
+# and pipefail turns FOUND into not-found (measured 2026-11-08: 293/2000 with `ss | grep -q`).
+# pipe_has drains the whole input first, then greps it — same flags/semantics as grep.
+pipe_has() { local _in; _in=$(cat); grep "$@" <<< "$_in"; }
 
 POLL="${PRESONUS_WATCH_POLL_SEC:-15}"
 MIN_GAP="${PRESONUS_WATCH_MIN_GAP_SEC:-60}"
@@ -203,7 +207,7 @@ while true; do
         REASON="card not present"
     else
         AMIXER_OK=false
-        amixer -c "$CARD" cget numid=1 2>/dev/null | grep -q "values=on" && AMIXER_OK=true
+        amixer -c "$CARD" cget numid=1 2>/dev/null | pipe_has -q "values=on" && AMIXER_OK=true
 
         KERNEL_BAD=false
         if journalctl -k --since "-${POLL}sec" --no-pager 2>/dev/null | \

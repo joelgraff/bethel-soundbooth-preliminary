@@ -29,6 +29,10 @@
 # systemctl --user status camera-management-watch.service
 
 set -uo pipefail
+# `cmd | grep -q` under `set -o pipefail` is racy: grep exits at its first match, cmd gets SIGPIPE,
+# and pipefail turns FOUND into not-found (measured 2026-11-08: 293/2000 with `ss | grep -q`).
+# pipe_has drains the whole input first, then greps it — same flags/semantics as grep.
+pipe_has() { local _in; _in=$(cat); grep "$@" <<< "$_in"; }
 
 POLL="${CAMERA_MGMT_WATCH_POLL_SEC:-30}"
 GRACE="${CAMERA_MGMT_WATCH_GRACE_SEC:-150}"
@@ -51,7 +55,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/soundbooth-watch-lib.sh"
 log() { echo "[camera-management-watch $(date +%H:%M:%S)] $*"; }
 
 port_bound() {
-    ss -tln 2>/dev/null | grep -qE ":${PORT}([[:space:]]|\$)"
+    ss -tln 2>/dev/null | pipe_has -qE ":${PORT}([[:space:]]|\$)"
 }
 
 # Ping is a fast pre-check for a fully-dead network path. It is NOT

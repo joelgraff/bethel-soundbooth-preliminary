@@ -26,7 +26,7 @@ count_restarts_last_hour() {  # log_path
     now=$(date +%s)
     cutoff=$((now - 3600))
     [[ -f "$log_path" ]] || { echo 0; return; }
-    awk -v c="$cutoff" '$1 >= c { n++ } END { print n+0 }' "$log_path"
+    awk -v c="$cutoff" '$1 ~ /^[0-9]+$/ && $1+0 >= c { n++ } END { print n+0 }' "$log_path"  # numeric lines only: a torn/junk line must not count as a restart
 }
 
 record_restart() {  # log_path

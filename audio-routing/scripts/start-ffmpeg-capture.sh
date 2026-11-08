@@ -117,12 +117,15 @@ BOOT_WINDOW="${FFMPEG_BOOT_GATE_WINDOW_SEC:-300}"
 GATE_MAX="${FFMPEG_BOOT_GATE_MAX_SEC:-90}"
 GATE_MIN_UPTIME="${FFMPEG_BOOT_GATE_MIN_UPTIME_SEC:-40}"
 GATE_IDLE_MIN="${FFMPEG_BOOT_GATE_IDLE_PCT:-50}"
+# Test hooks (audio-routing/tests/boot-gate-test.sh): fake /proc files; exit right after the gate.
+GATE_UPTIME_FILE="${FFMPEG_BOOT_GATE_UPTIME_FILE:-/proc/uptime}"
+GATE_STAT_FILE="${FFMPEG_BOOT_GATE_STAT_FILE:-/proc/stat}"
 
 cpu_idle_pct() {  # idle % over $1 seconds, from /proc/stat
     local a b
-    a=$(awk '/^cpu /{t=0; for (i=2;i<=NF;i++) t+=$i; print $5+$6, t}' /proc/stat)
+    a=$(awk '/^cpu /{t=0; for (i=2;i<=NF;i++) t+=$i; print $5+$6, t}' "$GATE_STAT_FILE")
     sleep "$1"
-    b=$(awk '/^cpu /{t=0; for (i=2;i<=NF;i++) t+=$i; print $5+$6, t}' /proc/stat)
+    b=$(awk '/^cpu /{t=0; for (i=2;i<=NF;i++) t+=$i; print $5+$6, t}' "$GATE_STAT_FILE")
     awk -v a="$a" -v b="$b" 'BEGIN { split(a, x, " "); split(b, y, " "); dt = y[2]-x[2];
         printf "%d", (dt > 0 ? (y[1]-x[1]) * 100 / dt : 0) }'
 }
@@ -134,14 +137,14 @@ probe_video_frames() {  # frames the ATEM delivers in $1 s of input time (stream
         | awk -F= '/^frame=/{ f=$2 } END { print f+0 }'
 }
 
-uptime_s=$(cut -d. -f1 /proc/uptime)
+uptime_s=$(cut -d. -f1 "$GATE_UPTIME_FILE")
 if [[ "${FFMPEG_BOOT_GATE:-1}" == "1" ]] && (( uptime_s < BOOT_WINDOW )); then
     echo "Boot-settle gate: uptime ${uptime_s}s — waiting for desktop startup to settle and full-rate video (max ${GATE_MAX}s)"
     gate_t0=$SECONDS
     gate_streak=0
     gate_need=$(( VIDEO_FPS * 3 * 9 / 10 ))
     while (( SECONDS - gate_t0 < GATE_MAX )); do
-        up=$(cut -d. -f1 /proc/uptime)
+        up=$(cut -d. -f1 "$GATE_UPTIME_FILE")
         if (( up < GATE_MIN_UPTIME )); then
             sleep 2
             continue
@@ -162,6 +165,7 @@ if [[ "${FFMPEG_BOOT_GATE:-1}" == "1" ]] && (( uptime_s < BOOT_WINDOW )); then
         echo "Boot-settle gate: not settled after ${GATE_MAX}s — starting anyway (watchdog will catch an audio wedge)"
     fi
 fi
+[[ "${FFMPEG_CAPTURE_EXIT_AFTER_GATE:-0}" == "1" ]] && { echo "EXIT_AFTER_GATE"; exit 0; }
 
 RENDER_DEV="${FFMPEG_RENDER_DEV:-/dev/dri/renderD128}"
 USE_VAAPI=0

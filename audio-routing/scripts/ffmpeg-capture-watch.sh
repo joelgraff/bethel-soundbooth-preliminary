@@ -49,6 +49,7 @@
 #   FFMPEG_CAPTURE_WATCH_DUP_RATIO_MAX     dup/frames share in one poll that counts as bad (default 0.30)
 #   FFMPEG_CAPTURE_WATCH_VIDEO_BAD_POLLS   consecutive high-dup polls before restart (default 2)
 #   FFMPEG_CAPTURE_WATCH_RECENT_WARN_SEC   keep the "auto-restarted" warning up this long (default 900)
+#   FFMPEG_CAPTURE_WATCH_SAMPLE_SEC / _STALL_SEC  sample window (5) / no-progress seconds = stalled (15)
 #   FFMPEG_CAPTURE_WATCH_DISABLE=1         detect + alert, but never restart (for testing)
 #   FFMPEG_CAPTURE_WATCH_PCM_STATUS / _PROGRESS_LOG / _ALERT_FILE / _STATE_DIR  path overrides (testing)
 #
@@ -66,7 +67,8 @@ XRUN_PER_POLL="${FFMPEG_CAPTURE_WATCH_XRUN_PER_POLL:-2}"
 DUP_RATIO_MAX="${FFMPEG_CAPTURE_WATCH_DUP_RATIO_MAX:-0.30}"
 VIDEO_BAD_POLLS="${FFMPEG_CAPTURE_WATCH_VIDEO_BAD_POLLS:-2}"
 RECENT_WARN_SEC="${FFMPEG_CAPTURE_WATCH_RECENT_WARN_SEC:-900}"
-SAMPLE_SEC=5
+SAMPLE_SEC="${FFMPEG_CAPTURE_WATCH_SAMPLE_SEC:-5}"
+STALL_SEC="${FFMPEG_CAPTURE_WATCH_STALL_SEC:-15}"
 CLK_TCK=$(getconf CLK_TCK 2>/dev/null || echo 100)
 RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 PCM_STATUS="${FFMPEG_CAPTURE_WATCH_PCM_STATUS:-/proc/asound/Extreme/pcm0c/sub0/status}"
@@ -279,7 +281,7 @@ while true; do
     prog_age=$(( $(date +%s) - $(stat -c %Y "$PROGRESS_LOG" 2>/dev/null || echo 0) ))
     if [[ "$fr" =~ ^[0-9]+$ && -n "$PREV_PROG" ]]; then
         read -r pfr pdup pot <<< "$PREV_PROG"
-        if (( ot <= pot && prog_age > 15 )); then
+        if (( ot <= pot && prog_age > STALL_SEC )); then
             video_stalled=1
             video_why="encoder output stalled (no progress for ${prog_age}s)"
         elif (( fr > pfr )); then
@@ -288,6 +290,13 @@ while true; do
                 video_why="video input not arriving (${ratio} of frames duplicated)"
             fi
         fi
+    fi
+    # ffmpeg truncates the -progress file when it opens it, so an existing file with no complete
+    # block after the grace period means it wedged before producing any output (no baseline to
+    # compare against, and a blocked ffmpeg is not always low-CPU). Absent file = not configured: skip.
+    if [[ ! "$fr" =~ ^[0-9]+$ && -e "$PROGRESS_LOG" ]] && (( age >= GRACE + STALL_SEC )); then
+        video_stalled=1
+        video_why="encoder has produced no progress output ${age}s after start"
     fi
     [[ "$fr" =~ ^[0-9]+$ ]] && { PREV_PROG="$fr $dup $ot"; PREV_PROG_TS=$(date +%s); }
     if [[ -n "$video_why" ]]; then VIDEO_BAD=$((VIDEO_BAD + 1)); else VIDEO_BAD=0; fi

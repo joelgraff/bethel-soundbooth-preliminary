@@ -17,6 +17,10 @@
 #     only 2 snap revisions, cap journald at 300M, purge leftover 'rc' package configs, apt clean.
 #     Firefox is kept as the fallback browser; Java is left alone (consumer unknown).
 set -uo pipefail
+# `cmd | grep -q` under `set -o pipefail` is racy: grep exits at its first match, cmd gets SIGPIPE,
+# and pipefail turns FOUND into not-found (measured 2026-11-08: 293/2000 with `ss | grep -q`).
+# pipe_has drains the whole input first, then greps it — same flags/semantics as grep.
+pipe_has() { local _in; _in=$(cat); grep "$@" <<< "$_in"; }
 
 APPLY=0
 [[ "${1:-}" == "--apply" ]] && APPLY=1
@@ -24,7 +28,7 @@ if (( APPLY )) && [[ $EUID -ne 0 ]]; then echo "Run with sudo for --apply" >&2; 
 
 run() { if (( APPLY )); then echo "+ $*"; "$@" || echo "  (non-fatal: exit $?)"; else echo "[dry-run] $*"; fi; }
 section() { echo; echo "=== $* ==="; }
-have_unit() { systemctl list-unit-files "$1" --no-legend 2>/dev/null | grep -q .; }
+have_unit() { systemctl list-unit-files "$1" --no-legend 2>/dev/null | pipe_has -q .; }
 
 section "1. Service-day protection"
 run snap set system refresh.timer=mon-fri,02:00-04:00

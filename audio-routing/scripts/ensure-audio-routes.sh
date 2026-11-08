@@ -16,6 +16,10 @@
 #   VLC is deliberately excluded (HDMI TVs)
 
 set -euo pipefail
+# `cmd | grep -q` under `set -o pipefail` is racy: grep exits at its first match, cmd gets SIGPIPE,
+# and pipefail turns FOUND into not-found (measured 2026-11-08: 293/2000 with `ss | grep -q`).
+# pipe_has drains the whole input first, then greps it — same flags/semantics as grep.
+pipe_has() { local _in; _in=$(cat); grep "$@" <<< "$_in"; }
 
 DRY_RUN=false
 if [[ "${1:-}" == "--dry-run" ]]; then
@@ -248,7 +252,7 @@ pactl list sink-inputs | awk '
     [[ -z "${input_id:-}" ]] && continue
     app_lower=$(echo "$app_name" | tr '[:upper:]' '[:lower:]')
 
-    if echo "$app_lower" | grep -qiE 'vlc|ffplay|ffmpeg'; then
+    if echo "$app_lower" | pipe_has -qiE 'vlc|ffplay|ffmpeg'; then
         log "Skipping program-TV stream (not Mixer): $app_name"
         continue
     fi
@@ -256,13 +260,13 @@ pactl list sink-inputs | awk '
     # Move known software apps, and any stream still unattached (sink unset)
     is_software=false
     for pat in "${SOFTWARE_PATTERNS[@]}"; do
-        if echo "$app_lower" | grep -qi "$pat"; then
+        if echo "$app_lower" | pipe_has -qi "$pat"; then
             is_software=true
             break
         fi
     done
     # Always try Spotify node name / media role music (snap)
-    if echo "$app_lower" | grep -qiE 'spotify|music'; then
+    if echo "$app_lower" | pipe_has -qiE 'spotify|music'; then
         is_software=true
     fi
 
@@ -374,13 +378,13 @@ if command -v pw-link >/dev/null; then
         fi
         PRES_L=""
         PRES_R=""
-        if pw-link -i 2>/dev/null | grep -q "^${PRES}:playback_AUX0$"; then
+        if pw-link -i 2>/dev/null | pipe_has -q "^${PRES}:playback_AUX0$"; then
             PRES_L="${PRES}:playback_AUX0"
             PRES_R="${PRES}:playback_AUX1"
-        elif pw-link -i 2>/dev/null | grep -q "^${PRES}:playback_FL$"; then
+        elif pw-link -i 2>/dev/null | pipe_has -q "^${PRES}:playback_FL$"; then
             PRES_L="${PRES}:playback_FL"
             PRES_R="${PRES}:playback_FR"
-        elif pw-link -i 2>/dev/null | grep -q "^${PRES}:playback_1$"; then
+        elif pw-link -i 2>/dev/null | pipe_has -q "^${PRES}:playback_1$"; then
             PRES_L="${PRES}:playback_1"
             PRES_R="${PRES}:playback_2"
         fi
@@ -403,7 +407,7 @@ if command -v pw-link >/dev/null; then
         fi
     fi
     # Spotify snap ports
-    if pw-link -o 2>/dev/null | grep -q '^spotify:output_FL$'; then
+    if pw-link -o 2>/dev/null | pipe_has -q '^spotify:output_FL$'; then
         if $DRY_RUN; then
             log "DRY: pw-link spotify → Mixer"
         else

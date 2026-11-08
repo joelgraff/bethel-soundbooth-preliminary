@@ -27,6 +27,10 @@
 # Livestream verify (browser): https://dashboard.subsplash.com/-d/#/media/live
 
 set -uo pipefail
+# `cmd | grep -q` under `set -o pipefail` is racy: grep exits at its first match, cmd gets SIGPIPE,
+# and pipefail turns FOUND into not-found (measured 2026-11-08: 293/2000 with `ss | grep -q`).
+# pipe_has drains the whole input first, then greps it — same flags/semantics as grep.
+pipe_has() { local _in; _in=$(cat); grep "$@" <<< "$_in"; }
 
 export DISPLAY="${DISPLAY:-:0}"
 
@@ -117,13 +121,13 @@ check_usb() {
     local lsusb_out
     lsusb_out=$(lsusb 2>/dev/null || true)
 
-    if echo "$lsusb_out" | grep -qi 'PreSonus.*StudioLive\|StudioLive.*32SX\|194f:0809'; then
+    if echo "$lsusb_out" | pipe_has -qi 'PreSonus.*StudioLive\|StudioLive.*32SX\|194f:0809'; then
         log_result PASS "usb" "PreSonus StudioLive 32SX present"
     else
         log_result FAIL "usb" "PreSonus StudioLive 32SX not found on USB (power on before/with boot)"
     fi
 
-    if echo "$lsusb_out" | grep -qi 'Blackmagic\|1edb:'; then
+    if echo "$lsusb_out" | pipe_has -qi 'Blackmagic\|1edb:'; then
         log_result PASS "usb" "Blackmagic ATEM present"
     else
         log_result FAIL "usb" "Blackmagic ATEM not found on USB"
@@ -181,10 +185,10 @@ check_camera_management() {
         log_result WARN "$section" "ss not available; skip CMP :${CMP_WS_PORT} bind check"
         return
     fi
-    if ss -tln 2>/dev/null | grep -qE ":${CMP_WS_PORT}([[:space:]]|\$)"; then
+    if ss -tln 2>/dev/null | pipe_has -qE ":${CMP_WS_PORT}([[:space:]]|\$)"; then
         log_result PASS "$section" "CMP RTSP-MPEG websocket bound on :${CMP_WS_PORT}"
     elif journalctl --user -u camera-management.service -n 3 --no-pager -o cat 2>/dev/null \
-            | tail -1 | grep -qE 'has no stream — waiting|still waiting on camera'; then
+            | tail -1 | pipe_has -qE 'has no stream — waiting|still waiting on camera'; then
         # start-camera-management.sh holds off launching CMP until the camera serves a
         # real RTSP frame — expected whenever the camera is off/standby (e.g. after service).
         log_result PASS "$section" "CMP waiting for the camera's RTSP stream (camera off/standby — expected; preview starts by itself when it streams)"
@@ -343,14 +347,14 @@ check_displays() {
     # Connected connectors from xrandr full output
     local connected
     connected=$(xrandr 2>/dev/null | awk '/ connected/{print $1}' | tr '\n' ' ')
-    if echo " $connected " | grep -q " ${PREFERRED_VLC_CONNECTOR} "; then
+    if echo " $connected " | pipe_has -q " ${PREFERRED_VLC_CONNECTOR} "; then
         log_result PASS "display" "Program target connector ${PREFERRED_VLC_CONNECTOR} connected"
     else
         log_result FAIL "display" "Program target connector ${PREFERRED_VLC_CONNECTOR} not connected (have: ${connected})"
     fi
 
     for c in DP-1 DP-2 DP-3; do
-        if echo " $connected " | grep -q " ${c} "; then
+        if echo " $connected " | pipe_has -q " ${c} "; then
             log_result PASS "display" "Connector ${c} connected"
         else
             log_result WARN "display" "Connector ${c} not connected (FreeShow/booth map may be incomplete)"
@@ -391,8 +395,8 @@ check_displays() {
         # Confirm launch args include preferred geometry when possible
         local fp_args
         fp_args=$(ps -eo args= 2>/dev/null | grep -E '[/]ffplay ' | head -1 || true)
-        if echo "$fp_args" | grep -qE -- '-left[[:space:]]+0|-left 0' \
-            && echo "$fp_args" | grep -qE -- '-top[[:space:]]+1080|-top 1080'; then
+        if echo "$fp_args" | pipe_has -qE -- '-left[[:space:]]+0|-left 0' \
+            && echo "$fp_args" | pipe_has -qE -- '-top[[:space:]]+1080|-top 1080'; then
             log_result PASS "program-display" "ffplay geometry left=0 top=1080 (DP-4 map)"
         elif [[ -n "$fp_args" ]]; then
             log_result PASS "program-display" "ffplay running (check geometry if TV blank)"
@@ -519,16 +523,16 @@ check_audio() {
         return
     fi
 
-    if echo "$sinks" | grep -qi 'Mixer'; then
+    if echo "$sinks" | pipe_has -qi 'Mixer'; then
         log_result PASS "audio" "Virtual sink 'Mixer' present"
     else
         log_result FAIL "audio" "Virtual sink 'Mixer' missing (virtual-audio / null sinks?)"
     fi
 
     # PreSonus may be owned by ALSA bridge (not a PipeWire sink) — either is OK
-    if echo "$sinks" | grep -qi 'PreSonus\|StudioLive\|presonus'; then
+    if echo "$sinks" | pipe_has -qi 'PreSonus\|StudioLive\|presonus'; then
         log_result PASS "audio" "PreSonus PipeWire sink present"
-    elif lsusb 2>/dev/null | grep -qi 'PreSonus\|StudioLive\|194f:0809'; then
+    elif lsusb 2>/dev/null | pipe_has -qi 'PreSonus\|StudioLive\|194f:0809'; then
         if systemctl --user is-active --quiet presonus-foh-bridge.service 2>/dev/null; then
             log_result PASS "audio" "PreSonus USB present (FOH via ALSA bridge, not PW sink)"
         else
@@ -539,12 +543,12 @@ check_audio() {
     fi
 
     # LocalLive = VLC program → HDMI bus; System virtual sink was removed (unused)
-    if echo "$sinks" | grep -qi 'LocalLive'; then
+    if echo "$sinks" | pipe_has -qi 'LocalLive'; then
         log_result PASS "audio" "Virtual sink 'LocalLive' present (program/TV path)"
     else
         log_result WARN "audio" "Virtual sink 'LocalLive' not found (optional program bus)"
     fi
-    if echo "$sinks" | grep -qiE '(^| )System($| )|node.name = "System"'; then
+    if echo "$sinks" | pipe_has -qiE '(^| )System($| )|node.name = "System"'; then
         # leftover null-sink from older configs — not used
         log_result WARN "audio" "Legacy virtual sink 'System' still present (safe to remove; unused)"
     fi
@@ -553,7 +557,7 @@ check_audio() {
     def_sink=$(pactl get-default-sink 2>/dev/null || pactl info 2>/dev/null | awk -F': ' '/Default Sink/{print $2}')
     if [[ -z "$def_sink" ]]; then
         log_result WARN "audio" "Could not read default sink"
-    elif echo "$def_sink" | grep -qiE 'Mixer|PreSonus|StudioLive'; then
+    elif echo "$def_sink" | pipe_has -qiE 'Mixer|PreSonus|StudioLive'; then
         log_result PASS "audio" "Default sink is board path: ${def_sink}"
     else
         log_result WARN "audio" "Default sink is NOT Mixer/Presonus: ${def_sink} (streams with no explicit sink land on the default sink and may go to speakers)"
@@ -569,7 +573,7 @@ check_audio() {
         app=$(echo "$line" | cut -f3-)
         app_l=$(echo "$app" | tr '[:upper:]' '[:lower:]')
         # Program TV (ffplay/ffmpeg/vlc) and session noise must not be forced to Mixer
-        if echo "$app_l" | grep -qiE 'vlc|ffplay|ffmpeg|mutter|speech-dispatcher|chrome_input'; then
+        if echo "$app_l" | pipe_has -qiE 'vlc|ffplay|ffmpeg|mutter|speech-dispatcher|chrome_input'; then
             continue
         fi
         # skip empty / internal
@@ -580,7 +584,7 @@ check_audio() {
         if [[ "$sink" == "4294967295" ]]; then
             sink_name="(unset/graph)"
             # Best-effort: look for app in pw-link toward Mixer
-            if have_cmd pw-link && pw-link -l 2>/dev/null | grep -i "${app}" | grep -qi 'Mixer\|Presonus\|StudioLive'; then
+            if have_cmd pw-link && pw-link -l 2>/dev/null | grep -i "${app}" | pipe_has -qi 'Mixer\|Presonus\|StudioLive'; then
                 log_result PASS "audio-route" "Stream '${app}' appears linked toward Mixer/Presonus (pw-link)"
             else
                 log_result WARN "audio-route" "Stream '${app}' has no Pulse sink (id unset); check qpwgraph / ensure-audio-routes.sh"
@@ -589,7 +593,7 @@ check_audio() {
             continue
         fi
         sink_name=$(echo "$sinks" | awk -v id="$sink" '$1==id {print $2; exit}')
-        if echo "${sink_name}" | grep -qiE 'Mixer|PreSonus|StudioLive'; then
+        if echo "${sink_name}" | pipe_has -qiE 'Mixer|PreSonus|StudioLive'; then
             log_result PASS "audio-route" "Stream '${app}' → ${sink_name}"
         else
             bad_routes=$((bad_routes + 1))
@@ -644,7 +648,7 @@ check_vlc_journal() {
                 log_result WARN "ffmpeg-capture" "Unit active but no ffmpeg process"
             fi
         fi
-        if have_cmd ss && ss -uln 2>/dev/null | grep -qE '127\.0\.0\.1:5000|:5000'; then
+        if have_cmd ss && ss -uln 2>/dev/null | pipe_has -qE '127\.0\.0\.1:5000|:5000'; then
             log_result PASS "stream" "Local MPEG-TS UDP on :5000 (ffplay feed)"
         else
             # Producer may not show as listen; still OK if ffmpeg + ffplay running
@@ -674,24 +678,24 @@ check_ffmpeg_program_audio() {
     ff_cmd=$(ps -p "${ff_pid:-0}" -o args= 2>/dev/null || pgrep -af '[f]fmpeg' | head -1 || true)
 
     # 1) Pipeline shape: must open ATEM audio + encode AAC
-    if echo "$ff_cmd" | grep -qiE 'plughw:Extreme|hw:Extreme|-f alsa|-f pulse'; then
+    if echo "$ff_cmd" | pipe_has -qiE 'plughw:Extreme|hw:Extreme|-f alsa|-f pulse'; then
         log_result PASS "$section" "FFmpeg has ATEM audio input (ALSA/Pulse) in cmdline"
     else
         log_result FAIL "$section" "FFmpeg cmdline missing ATEM audio input (video-only risk)"
     fi
-    if echo "$ff_cmd" | grep -qiE 'aac|-c:a'; then
+    if echo "$ff_cmd" | pipe_has -qiE 'aac|-c:a'; then
         log_result PASS "$section" "FFmpeg encodes audio (aac / -c:a present)"
     else
         log_result FAIL "$section" "FFmpeg cmdline has no audio encoder — stream will be silent"
     fi
-    if echo "$ff_cmd" | grep -qiE 'aresample|async'; then
+    if echo "$ff_cmd" | pipe_has -qiE 'aresample|async'; then
         log_result PASS "$section" "Audio clock drift compensation present (aresample/async)"
     else
         log_result WARN "$section" "No aresample/async in FFmpeg filter — USB clock drift may cause intermittent audio"
     fi
 
     # 2) ATEM USB audio hardware visible
-    if have_cmd arecord && arecord -l 2>/dev/null | grep -qiE 'Extreme|ATEM|Blackmagic'; then
+    if have_cmd arecord && arecord -l 2>/dev/null | pipe_has -qiE 'Extreme|ATEM|Blackmagic'; then
         log_result PASS "$section" "ATEM USB audio card present (arecord -l)"
     else
         log_result FAIL "$section" "ATEM USB audio card not listed — intermittent/no program audio likely"
@@ -764,7 +768,7 @@ check_ffmpeg_program_audio() {
     # 4) Sample local MPEG-TS for audio packets (only if nothing holds exclusive UDP bind,
     #    or use a short decode that shares — skip exclusive probe if ffplay owns the port)
     local udp_busy=0
-    if have_cmd ss && ss -ulnp 2>/dev/null | grep -qE ':5000'; then
+    if have_cmd ss && ss -ulnp 2>/dev/null | pipe_has -qE ':5000'; then
         if pgrep -x ffplay &>/dev/null; then
             udp_busy=1
         fi
@@ -777,7 +781,7 @@ check_ffmpeg_program_audio() {
             -i "udp://@127.0.0.1:5000?fifo_size=1000000&overrun_nonfatal=1&timeout=3000000" \
             -t 2 -vn -f null - 2>&1 || true)
         # If we got size= with audio, good; if only errors, warn
-        if echo "$sample_out" | grep -qiE 'error|Invalid|bind failed'; then
+        if echo "$sample_out" | pipe_has -qiE 'error|Invalid|bind failed'; then
             log_result WARN "$section" "Could not sample local UDP for audio (bind/stream busy or down)"
         else
             log_result PASS "$section" "Local UDP feed accepts short audio-only sample (or idle)"
@@ -806,7 +810,7 @@ check_ffmpeg_program_audio() {
             if [[ "$isink" == "$mixer_id" || "$sink_name" == "Mixer" ]]; then
                 ff_on_mixer=1
             fi
-            if echo "$sink_name" | grep -qiE 'hdmi-stereo|pro-output-7|LocalLive'; then
+            if echo "$sink_name" | pipe_has -qiE 'hdmi-stereo|pro-output-7|LocalLive'; then
                 ff_on_hdmi=1
             fi
         done < <(pactl list short sink-inputs 2>/dev/null || true)
@@ -875,7 +879,7 @@ check_booth_session_apps() {
                     split($i, a, /[x+]/); print a[3]; exit
                 }
             }')
-        if [[ -n "$booth_x" ]] && xwininfo -root -tree 2>/dev/null | grep -qi 'vivaldi'; then
+        if [[ -n "$booth_x" ]] && xwininfo -root -tree 2>/dev/null | pipe_has -qi 'vivaldi'; then
             # Largest Vivaldi-ish window absolute X
             vivaldi_x=$(xwininfo -root -tree 2>/dev/null | awk '
                 /[Vv]ivaldi/ && /[0-9]+x[0-9]+\+[0-9]+\+[0-9]+/ {
@@ -898,7 +902,17 @@ check_booth_session_apps() {
     fi
 
     # Display env readiness for headless/systemd-launched diagnostics
-    if [[ -n "${XAUTHORITY:-}" && -f "${XAUTHORITY}" ]]; then
+    # Since 2026-11 the session is sway: window/display checks use the sway IPC socket, and
+    # XAUTHORITY is irrelevant (it warned on every clean run — a false alarm). X11 path kept as fallback.
+    local sway_sock
+    sway_sock=$(ls "/run/user/$(id -u)"/sway-ipc.*.sock 2>/dev/null | head -1)
+    if [[ -n "$sway_sock" ]]; then
+        if SWAYSOCK="$sway_sock" swaymsg -t get_version >/dev/null 2>&1; then
+            log_result PASS "$section" "sway session reachable for display checks (${sway_sock##*/})"
+        else
+            log_result WARN "$section" "sway IPC socket present but not answering (${sway_sock##*/})"
+        fi
+    elif [[ -n "${XAUTHORITY:-}" && -f "${XAUTHORITY}" ]]; then
         log_result PASS "$section" "XAUTHORITY set for display checks (${XAUTHORITY##*/})"
     else
         log_result WARN "$section" "XAUTHORITY unset — display/session-app window checks may false-fail"

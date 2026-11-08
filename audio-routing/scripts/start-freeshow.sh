@@ -18,6 +18,10 @@
 # exact title "FreeShow" (StartupWMClass=FreeShow), never a substring.
 
 set -euo pipefail
+# `cmd | grep -q` under `set -o pipefail` is racy: grep exits at its first match, cmd gets SIGPIPE,
+# and pipefail turns FOUND into not-found (measured 2026-11-08: 293/2000 with `ss | grep -q`).
+# pipe_has drains the whole input first, then greps it — same flags/semantics as grep.
+pipe_has() { local _in; _in=$(cat); grep "$@" <<< "$_in"; }
 
 # shellcheck disable=SC1091
 if [[ -f "${HOME}/bin/vlc-display-lib.sh" ]]; then
@@ -94,7 +98,7 @@ FLAGS=(
     [[ "${sway_age:-0}" -ge 120 ]] || exit 0
     for _ in $(seq 1 60); do
         sleep 1
-        swaymsg -t get_tree 2>/dev/null | grep -q '"name": "FreeShow"' && break
+        swaymsg -t get_tree 2>/dev/null | pipe_has -q '"name": "FreeShow"' && break
     done
     sleep 3
     "${HOME}/bin/sway-booth-layout.sh" >/dev/null 2>&1 || true

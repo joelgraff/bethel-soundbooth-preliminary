@@ -11,6 +11,10 @@
 # It will grow to support source/sink discovery and declarative config.
 
 set -euo pipefail
+# `cmd | grep -q` under `set -o pipefail` is racy: grep exits at its first match, cmd gets SIGPIPE,
+# and pipefail turns FOUND into not-found (measured 2026-11-08: 293/2000 with `ss | grep -q`).
+# pipe_has drains the whole input first, then greps it — same flags/semantics as grep.
+pipe_has() { local _in; _in=$(cat); grep "$@" <<< "$_in"; }
 
 echo "=== Soundbooth Rig Provisioner ==="
 echo "Working from: $(pwd)"
@@ -44,7 +48,7 @@ fi
 mkdir -p "$HOME/bin" "$HOME/soundbooth-project"
 
 # 3. (Optional) Remove unused ollama / open-webui test install
-if snap list 2>/dev/null | grep -q open-webui || command -v ollama >/dev/null 2>&1; then
+if snap list 2>/dev/null | pipe_has -q open-webui || command -v ollama >/dev/null 2>&1; then
     echo "Detected possible ollama / open-webui test components."
     read -r -p "Remove them? (y/N) " ans
     if [[ "$ans" =~ ^[Yy] ]]; then
