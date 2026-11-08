@@ -43,8 +43,8 @@ Process gaps:
   `~/bin` install.
 - **Health false alarm:** `XAUTHORITY unset` WARN is a GNOME-era check, meaningless under sway —
   the only warning in a clean run, so it trains people to ignore WARN. Remove/adjust (P2).
-- **Untracked live scripts:** `~/bin/soundbooth-backup-configs.sh`, `soundbooth-restore-configs.sh`,
-  `av-sync-calibrate` exist only in `~/bin` — the backup/restore path itself is not version-controlled (P1).
+- ~~Untracked live scripts~~ — **correction:** `~/bin/soundbooth-{backup,restore}-configs.sh` and `av-sync-calibrate` are
+  symlinks into tracked files (`replicability/provision/`, `audio-routing/scripts/`). Not an issue.
 - **Not regression-tested:** lip-sync after any capture change (av-sync-calibrate is manual only);
   glass-to-glass latency never measured.
 
@@ -72,7 +72,7 @@ Process gaps:
 | P3 | gnome-terminal-server alongside foot-server | small | fold Claude session into foot when convenient |
 
 ### Disk — root filesystem 85% (6.5 GB free) (P1 before it bites an upgrade)
-- 4 kernels installed (7.0.0-28/-31/-34/-38, ~160 MB modules each + headers) → keep current + one.
+- ~~4 kernels~~ — **correction:** only -34 and -38 are installed; -28/-31 and six 6.17 kernels are `rc` leftovers (config only, small).
 - Snaps 4.5 GB incl. 2 revisions of ffmpeg-2404, firefox, firmware-updater, lxqt-support, snap-store;
   likely unused snaps: `dragon`, `snap-store`, `firefox` (Vivaldi is the browser), `lxqt-support-core24`.
 - `/var/log` 1.2 GB → cap journald (`SystemMaxUse=300M`).

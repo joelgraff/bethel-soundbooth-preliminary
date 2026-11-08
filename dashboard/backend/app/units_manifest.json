@@ -133,7 +133,7 @@
       "label": "HDMI Preview",
       "units": [
         {
-          "unit": "hdmi-preview.service",
+          "unit": "hdmi-preview-grim.service",
           "display_name": "Preview Capture (DP-2/DP-3)",
           "actions": [
             "restart"

@@ -7,29 +7,29 @@
 set -uo pipefail
 
 OUT_DIR="${HDMI_PREVIEW_DIR:-/dev/shm/soundbooth-dashboard}"
-INTERVAL="${HDMI_PREVIEW_GRIM_INTERVAL_SEC:-1}"
-SCALE="${HDMI_PREVIEW_GRIM_SCALE:-0.3333}"   # 1920x1080 -> 640x360
+INTERVAL="${HDMI_PREVIEW_GRIM_INTERVAL_SEC:-2}"
+SIZE="${HDMI_PREVIEW_GRIM_SIZE:-640x360}"
 PRIMARY_OUTPUT="${HDMI_PREVIEW_PRIMARY_CONNECTOR:-DP-2}"
 STAGE_OUTPUT="${HDMI_PREVIEW_STAGE_CONNECTOR:-DP-3}"
 mkdir -p "$OUT_DIR"
 
-have_jpeg=0
-grim -h 2>&1 | grep -q -- 'jpeg' && have_jpeg=1
-
+# Cost (measured 2026-11-08, 1080p output): grim's own `-s` downscale is software and costs
+# ~0.29 CPU-s per grab, and this build has grim's JPEG support disabled (so the old path was
+# scaled PNG -> ImageMagick, ~0.30 CPU-s, every 1 s x 2 outputs). Grabbing full-size uncompressed
+# PPM is ~0.01 CPU-s; ImageMagick `-scale` (box average, fine for thumbnails) to 640x360 + JPEG
+# ~0.06. Pipeline ~0.09 CPU-s per grab, and every 2 s: ~6-7x less CPU next to the encoder.
 grab() {  # output file
     local out="$1" dst="$2" tmp
     swaymsg -t get_outputs -r 2>/dev/null | grep -q "\"name\": *\"$out\"" || return 0
     tmp="$dst.tmp.$$"
-    if grim -o "$out" -s "$SCALE" -t jpeg -q 70 "$tmp" 2>/dev/null; then
-        mv -f "$tmp" "$dst"
-    elif grim -o "$out" -s "$SCALE" -t png - 2>/dev/null | convert png:- -quality 70 "jpg:$tmp" 2>/dev/null; then
+    if grim -o "$out" -t ppm - 2>/dev/null | convert ppm:- -scale "$SIZE" -quality 70 "jpg:$tmp" 2>/dev/null; then
         mv -f "$tmp" "$dst"
     else
         rm -f "$tmp"
     fi
 }
 
-echo "hdmi-preview-grim: $PRIMARY_OUTPUT -> dp2.jpg, $STAGE_OUTPUT -> dp3.jpg every ${INTERVAL}s (jpeg in grim: $have_jpeg)"
+echo "hdmi-preview-grim: $PRIMARY_OUTPUT -> dp2.jpg, $STAGE_OUTPUT -> dp3.jpg every ${INTERVAL}s at ${SIZE}"
 while true; do
     grab "$PRIMARY_OUTPUT" "$OUT_DIR/dp2.jpg"
     grab "$STAGE_OUTPUT"   "$OUT_DIR/dp3.jpg"
