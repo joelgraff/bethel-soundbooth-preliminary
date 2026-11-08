@@ -267,6 +267,24 @@ function openScheduleEditor() {
   if (clear) clear.onclick = run(() => api.scheduleOnceCancel(), "One-time start cleared");
 }
 
+// Feed watchdog banner (ffmpeg-capture-watch.sh → /api/capture-health). Hidden when ok/idle.
+async function refreshFeedAlert() {
+  const box = document.getElementById("feed-alert");
+  let d;
+  try {
+    d = await api.captureHealth();
+  } catch (err) {
+    return; // dashboard/backend issue — relay status row already shows "Status unavailable"
+  }
+  const show = d.level === "fail" || d.level === "warn";
+  box.hidden = !show;
+  if (!show) return;
+  box.className = `widget-feed-alert ${d.level === "warn" ? "warn" : ""}`;
+  document.getElementById("feed-alert-title").textContent =
+    d.level === "fail" ? "⚠ STREAM / TV FEED PROBLEM" : "Feed auto-restarted";
+  document.getElementById("feed-alert-msg").textContent = d.message || "";
+}
+
 (async function init() {
   await bootstrapLocalToken();
   // Schedule/countdown first: the DP-output grid can be slow to load and must not delay "Change".
@@ -278,4 +296,6 @@ function openScheduleEditor() {
   await Promise.all([refreshRelayStatus(), loadHdmiGrid(), refreshRecording()]);
   setInterval(refreshRelayStatus, 4000);
   setInterval(refreshRecording, 5000);
+  refreshFeedAlert();
+  setInterval(refreshFeedAlert, 5000);
 })();

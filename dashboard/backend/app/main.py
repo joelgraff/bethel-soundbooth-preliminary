@@ -27,6 +27,7 @@ from . import livestream_schedule as schedule_mod
 from . import ptz as ptz_mod
 from . import atem_record as atem_record_mod
 from . import stream_audio as stream_audio_mod
+from . import capture_watch as capture_watch_mod
 from . import recording as recording_mod
 from .agent import AgentBridge
 from .auth import check_local_token, check_pin, require_session
@@ -254,6 +255,12 @@ class ScheduleArmBody(BaseModel):
 @app.get("/api/stream-audio")
 def api_stream_audio(_: None = Depends(require_session)):
     return stream_audio_mod.get_status()
+
+
+@app.get("/api/capture-health")
+def api_capture_health(_: None = Depends(require_session)):
+    # Watchdog verdict on ffmpeg-capture (audio wedge / stalled or frozen video + auto-restarts).
+    return capture_watch_mod.get_status()
 
 
 @app.post("/api/stream-audio/{action}")

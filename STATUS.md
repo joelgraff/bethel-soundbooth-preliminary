@@ -16,9 +16,25 @@ Updated: 2026-11-08 (live: capture audio wedge + xrun check); previously 2026-10
   (stayed high).
 - **Done (repo, committed):** health check now uses `journalctl -a` + `grep -a`, adds a last-5-min rate (≥3 → FAIL "xrunning NOW"), and a live
   PCM probe (XRUN state, or hw advancing with 0 frames read in 1 s → FAIL). Replayed against this morning: FAIL (59 in 5 min); post-restart: PASS.
-- **AFTER SERVICE:** `cp ~/bin/soundbooth-health.sh{,.bak-20261108} && cp audio-routing/scripts/soundbooth-health.sh ~/bin/`.
-- **Open:** (a) operator to decide on always-on alerting/auto-restart for the audio wedge in `ffmpeg-capture-watch` (currently none);
-  (b) root-cause the input-thread block (try reproducing; compare ffmpeg thread_queue / `-use_wallclock_as_timestamps`).
+- **Operator decision:** alert **and auto-restart** when the feed is unconsumable (audio/video corruption or failure).
+- **Done (repo, committed, NOT INSTALLED):** `ffmpeg-capture-watch.sh` now also checks (a) ATEM audio wedge — 1 Hz PCM samples (XRUN state /
+  appl_ptr frozen) + `journalctl -a` xrun count, 2 consecutive bad polls (~70 s) → restart; (b) encoder output stalled (progress out_time not
+  advancing >15 s) → restart at once; (c) frozen input video (>30% dup frames per poll) x2 → restart. Same rate limits (≥180 s apart, ≤4/h).
+  Writes `~/.local/state/soundbooth/capture-watch.json`; dashboard `GET /api/capture-health` (`app/capture_watch.py`); livestream widget
+  shows a red banner (problem now / limit reached) or amber (auto-restarted in last 15 min); stale file → amber "watchdog not reporting".
+  Tested: dry run vs live (ok), fakes for audio wedge / frozen video / stalled encoder (all fail+would-restart), healthy fakes (ok). Banner not
+  yet seen rendered (needs backend restart).
+- **AFTER SERVICE (install):**
+  1. `cp ~/bin/soundbooth-health.sh{,.bak-20261108} && cp audio-routing/scripts/soundbooth-health.sh ~/bin/`
+  2. `cp ~/bin/ffmpeg-capture-watch.sh{,.bak-20261108} && cp audio-routing/scripts/ffmpeg-capture-watch.sh ~/bin/ && systemctl --user restart ffmpeg-capture-watch`
+     (restarts only the watcher, not the capture)
+  3. restart the dashboard backend, reload the livestream widget; check banner with a fake state file; then update SYSTEM-STATE (watchdog section).
+- **Likely cause (hypothesis, from data):** this morning's capture started at 0.16x speed and duplicated ~470 video frames (~16 s) in its first
+  minute — right after boot, with everything launching at once. Audio input queue `-thread_queue_size 8192` × 94-frame packets ≈ **16 s**: ffmpeg's
+  scheduler keeps audio/video in timestamp step, so with video ~16 s "behind" it stops pulling audio, the queue fills, the ALSA demux thread
+  blocks, and the 2 s ALSA buffer overflows every cycle (self-sustaining). Restart on a settled system: 1 dup, 0 xruns. 11-01 had ~300 startup
+  dups and only 13 xruns (below the tipping point). Mitigations to try: delay capture start after boot until video is flowing; smaller audio
+  thread_queue; `-use_wallclock_as_timestamps 1` on both inputs. The watchdog covers it meanwhile (auto-fix ~2-3 min after boot).
 
 ## 2026-11-01 — Booth app slots + numbered bar buttons (INSTALLED, committed ab056c1)
 - `sway-slot.sh <app>` (installed in `~/bin`): base layout **FreeShow | Spotify | panels** (panels = camera/livestream/ops widgets); overlays swap in per slot, one at a time: **left** (over FreeShow) Web, Terminal; **middle** (over Spotify) Claude; **right** (over panels) Files. Geometry: left 0,36 1640x1404; middle 1640,36 860x1404; right 2512,36 928x1404.

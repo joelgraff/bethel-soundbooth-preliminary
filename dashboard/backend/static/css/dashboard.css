@@ -269,6 +269,12 @@ button { font-family: inherit; cursor: pointer; }
    pinned window itself is the badge. First one: widget-livestream.html. */
 .widget-page { padding: 20px; display: flex; flex-direction: column; gap: 16px; min-height: 100vh; }
 .widget-status-card { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+/* Feed watchdog banner (ffmpeg-capture-watch): fail = stream/TV degraded right now, warn = auto-restarted recently. */
+.widget-feed-alert { padding: 12px 14px; margin: -6px -6px 2px; border-radius: 12px; border: 1px solid var(--fail-border); background: var(--fail-bg); }
+.widget-feed-alert.warn { border-color: var(--warn-border); background: var(--warn-bg); }
+.widget-feed-alert-title { font-weight: 800; color: var(--fail); }
+.widget-feed-alert.warn .widget-feed-alert-title { color: var(--warn); }
+.widget-feed-alert-msg { font-size: 13px; color: var(--text-muted); margin-top: 3px; overflow-wrap: anywhere; }
 .widget-status-row { display: flex; align-items: center; gap: 12px; }
 .widget-status-text { flex: 1; min-width: 0; }
 .widget-relay-btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; white-space: nowrap; width: 168px; flex: none; padding-left: 8px; padding-right: 8px; }
