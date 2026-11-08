@@ -704,14 +704,22 @@ check_ffmpeg_program_audio() {
     if [[ -n "$active_ts" && "$active_ts" != "n/a" ]]; then
         since_arg="$active_ts"
     fi
-    local jlog
-    jlog=$(journalctl --user -u ffmpeg-capture.service --since "$since_arg" --no-pager 2>/dev/null || true)
+    # -a is REQUIRED: ffmpeg writes the xrun warning on the same line as its \r progress
+    # output, so journald stores it as "[blob data]" and a plain grep sees nothing.
+    # (2026-11-08: without -a this counted 1 xrun; with -a, 1366 — check PASSed while
+    # the stream and back TV clicked every ~5 s.)
+    local jlog jlog_recent recent_n
+    local recent_min="${HEALTH_XRUN_RECENT_MIN:-5}"
+    jlog=$(journalctl --user -u ffmpeg-capture.service --since "$since_arg" --no-pager -a 2>/dev/null | tr '\r' '\n' || true)
+    jlog_recent=$(journalctl --user -u ffmpeg-capture.service --since "${recent_min} minutes ago" --no-pager -a 2>/dev/null | tr '\r' '\n' || true)
     # Count ALSA-specific failures only (do not treat SRT 401 "Input/output error" as audio path death)
-    xrun_n=$(echo "$jlog" | grep -ciE 'ALSA buffer xrun|ALSA read error' || true)
-    underrun_n=$(echo "$jlog" | grep -ciE 'cannot recover from underrun|snd_pcm_prepare failed' || true)
-    broken_n=$(echo "$jlog" | grep -ciE 'ALSA.*Broken pipe|Broken pipe' || true)
-    demux_n=$(echo "$jlog" | grep -ciE 'in#1/alsa|\[alsa @' | grep -ciE 'Error during demuxing|Input/output error|Broken pipe' || true)
+    xrun_n=$(echo "$jlog" | grep -aciE 'ALSA buffer xrun|ALSA read error' || true)
+    recent_n=$(echo "$jlog_recent" | grep -aciE 'ALSA buffer xrun|ALSA read error' || true)
+    underrun_n=$(echo "$jlog" | grep -aciE 'cannot recover from underrun|snd_pcm_prepare failed' || true)
+    broken_n=$(echo "$jlog" | grep -aciE 'ALSA.*Broken pipe|Broken pipe' || true)
+    demux_n=$(echo "$jlog" | grep -aiE 'in#1/alsa|\[alsa @' | grep -aciE 'Error during demuxing|Input/output error|Broken pipe' || true)
     xrun_n=${xrun_n:-0}
+    recent_n=${recent_n:-0}
     underrun_n=${underrun_n:-0}
     broken_n=${broken_n:-0}
     demux_n=${demux_n:-0}
@@ -721,10 +729,36 @@ check_ffmpeg_program_audio() {
         log_result PASS "$section" "No ALSA xrun/underrun demux errors in journal since process start"
     elif [[ "$underrun_n" -gt 0 || "$demux_n" -gt 0 || "$broken_n" -gt 0 ]]; then
         log_result FAIL "$section" "Program audio path failed in journal (xrun=${xrun_n} underrun=${underrun_n} alsa-broken=${broken_n} demux=${demux_n}) — restart: systemctl --user restart ffmpeg-capture"
+    elif [[ "$recent_n" -ge 3 ]]; then
+        # Ongoing: audible clicks on livestream + back TV right now.
+        log_result FAIL "$section" "ATEM audio xrunning NOW (${recent_n} in last ${recent_min} min, ${xrun_n} since start) — stream + back TV clicking; fix: systemctl --user restart ffmpeg-capture (~5 s blip, relay reattaches)"
     elif [[ "$xrun_n" -ge 3 ]]; then
-        log_result WARN "$section" "Repeated ALSA buffer xruns (${xrun_n}) since start — audio may go intermittent"
+        log_result WARN "$section" "Repeated ALSA buffer xruns (${xrun_n}) since start, ${recent_n} in last ${recent_min} min — audio may go intermittent"
     elif [[ "$xrun_n" -gt 0 ]]; then
         log_result WARN "$section" "ALSA buffer xrun seen (${xrun_n}) — watch for intermittent program audio"
+    fi
+
+    # 3b) Live ALSA state: is ffmpeg actually draining the ATEM capture buffer?
+    # Wedge signature (2026-11-08): appl_ptr frozen while hw_ptr advances → buffer
+    # fills → state XRUN for seconds → recover → repeat. Independent of the journal.
+    local pcm_status="/proc/asound/Extreme/pcm0c/sub0/status"
+    if [[ -r "$pcm_status" ]]; then
+        local s1 s2 st1 st2 hw1 hw2 ap1 ap2
+        s1=$(cat "$pcm_status" 2>/dev/null); sleep 1; s2=$(cat "$pcm_status" 2>/dev/null)
+        st1=$(awk '/^state:/{print $2}' <<<"$s1"); st2=$(awk '/^state:/{print $2}' <<<"$s2")
+        hw1=$(awk '/hw_ptr/{print $3}' <<<"$s1");  hw2=$(awk '/hw_ptr/{print $3}' <<<"$s2")
+        ap1=$(awk '/appl_ptr/{print $3}' <<<"$s1"); ap2=$(awk '/appl_ptr/{print $3}' <<<"$s2")
+        if [[ -z "$st2" || "$st2" == "closed" ]]; then
+            log_result FAIL "$section" "ATEM ALSA capture is closed — ffmpeg is not reading program audio"
+        elif [[ "$st1" == "XRUN" || "$st2" == "XRUN" ]]; then
+            log_result FAIL "$section" "ATEM ALSA capture in XRUN state (ffmpeg not draining buffer) — restart: systemctl --user restart ffmpeg-capture"
+        elif [[ "$st2" == "RUNNING" && -n "$hw1" && -n "$ap1" ]] && (( hw2 > hw1 && ap2 == ap1 )); then
+            log_result FAIL "$section" "ATEM ALSA capture stalled: hw advancing but ffmpeg read 0 frames in 1 s — restart: systemctl --user restart ffmpeg-capture"
+        elif [[ "$st2" == "RUNNING" ]]; then
+            log_result PASS "$section" "ATEM ALSA capture RUNNING and being drained (read $(( ap2 - ap1 )) frames/s, lag $(( hw2 - ap2 )) frames)"
+        else
+            log_result WARN "$section" "ATEM ALSA capture state '${st2}' (expected RUNNING)"
+        fi
     fi
 
     # 4) Sample local MPEG-TS for audio packets (only if nothing holds exclusive UDP bind,

@@ -1,6 +1,24 @@
 # Soundbooth Project — Cross-Session Status
 
-Updated: 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
+Updated: 2026-11-08 (live: capture audio wedge + xrun check); previously 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
+
+## 2026-11-08 — Live: clicking on livestream + back TV = ffmpeg-capture ATEM audio wedge (FIXED live by restart; health check fix NOT YET INSTALLED)
+- **Symptom:** clicking on Subsplash stream AND back TV (DP-4) — both fan out of `ffmpeg-capture`, so the fault is at/before capture.
+- **Cause:** ffmpeg stopped draining `plughw:Extreme,0`. `/proc/asound/Extreme/pcm0c/sub0/status` showed appl_ptr frozen while hw_ptr ran,
+  the 2 s buffer (96000 frames) hit XRUN, sat ~2.5 s, recovered, repeat (~5 s cycle). **1366** "ALSA buffer xrun" lines 07:51-09:46 vs 13 on
+  11-01. Wedged from capture start; machine had **fresh-booted at 07:51:38** (so not a stale week-long session). CPU/load matched 11-01
+  (capture ~473%, load1 ~19-21), USB topology fine (32SX bus 3, ATEM bus 5), USB drives idle. Root cause of the input-thread block still unknown
+  (suspect ffmpeg internal queue / mux interleave backpressure).
+- **Fix (operator-approved, live):** `systemctl --user restart ffmpeg-capture` at 09:46:19; display + relay back 09:46:24; Subsplash event
+  survived; operator confirmed audio good in room and online. 0 xruns afterward, appl_ptr tracks hw_ptr ~0.25 s behind.
+- **Why nothing alarmed:** `soundbooth-health.sh` program-audio grepped `journalctl` without `-a`; ffmpeg's xrun warning shares a line with its
+  `\r` progress output so journald stores it as `[blob data]` → counted **1** instead of 1366 → PASS. `ffmpeg-capture-watch` only checks CPU
+  (stayed high).
+- **Done (repo, committed):** health check now uses `journalctl -a` + `grep -a`, adds a last-5-min rate (≥3 → FAIL "xrunning NOW"), and a live
+  PCM probe (XRUN state, or hw advancing with 0 frames read in 1 s → FAIL). Replayed against this morning: FAIL (59 in 5 min); post-restart: PASS.
+- **AFTER SERVICE:** `cp ~/bin/soundbooth-health.sh{,.bak-20261108} && cp audio-routing/scripts/soundbooth-health.sh ~/bin/`.
+- **Open:** (a) operator to decide on always-on alerting/auto-restart for the audio wedge in `ffmpeg-capture-watch` (currently none);
+  (b) root-cause the input-thread block (try reproducing; compare ffmpeg thread_queue / `-use_wallclock_as_timestamps`).
 
 ## 2026-11-01 — Booth app slots + numbered bar buttons (INSTALLED, committed ab056c1)
 - `sway-slot.sh <app>` (installed in `~/bin`): base layout **FreeShow | Spotify | panels** (panels = camera/livestream/ops widgets); overlays swap in per slot, one at a time: **left** (over FreeShow) Web, Terminal; **middle** (over Spotify) Claude; **right** (over panels) Files. Geometry: left 0,36 1640x1404; middle 1640,36 860x1404; right 2512,36 928x1404.
