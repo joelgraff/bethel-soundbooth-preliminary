@@ -202,10 +202,24 @@ while true; do
     fi
     if [[ "$pid" != "$CUR_PID" ]]; then
         CUR_PID=$pid; AUDIO_BAD=0; VIDEO_BAD=0; PREV_PROG=""; PREV_PROG_TS=0; LAST_JCHECK=0
+        SAW_WAIT=0; FF_SINCE=0
     fi
 
+    # start-ffmpeg-capture.sh waits (device, boot-settle gate up to ~90 s) before it exec's ffmpeg
+    # under the same PID. Until then there is nothing to judge — and its low CPU would look like a
+    # stall — so skip, and (if we saw it waiting) start the grace period when ffmpeg appears.
+    if [[ "$(cat "/proc/${pid}/comm" 2>/dev/null)" != "ffmpeg" ]]; then
+        SAW_WAIT=1
+        write_alert ok "Capture starting (waiting for video / boot settle)"
+        continue
+    fi
     now=$(date +%s)
-    age=$((now - active_since_ts))
+    if (( SAW_WAIT )); then
+        (( FF_SINCE > 0 )) || FF_SINCE=$now
+        age=$((now - FF_SINCE))
+    else
+        age=$((now - active_since_ts))
+    fi
     if (( age < GRACE )); then
         write_alert ok "Capture starting (${age}s)"
         continue
@@ -239,7 +253,8 @@ while true; do
     awk -v p="$pct" -v m="$CPU_PCT_MIN" 'BEGIN { exit !(p < m) }' && cpu_bad=1
 
     # ---- 2. Audio ----
-    jsince=$(( LAST_JCHECK > 0 ? LAST_JCHECK : active_since_ts + GRACE ))
+    # First check for this PID: only the sample window just taken (skips startup xruns).
+    jsince=$(( LAST_JCHECK > 0 ? LAST_JCHECK : $(date +%s) - SAMPLE_SEC - 1 ))
     LAST_JCHECK=$(date +%s)
     jxrun=$(journalctl --user -u ffmpeg-capture.service --since "@${jsince}" --no-pager -a -o cat 2>/dev/null \
         | tr '\r' '\n' | grep -aciE 'ALSA buffer xrun|ALSA read error' || true)

@@ -2,7 +2,18 @@
 
 Updated: 2026-11-08 (live: capture audio wedge + xrun check); previously 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
-## 2026-11-08 — Live: clicking on livestream + back TV = ffmpeg-capture ATEM audio wedge (FIXED live by restart; health check fix NOT YET INSTALLED)
+## 2026-11-08 (after service) — Boot-settle gate + watchdog + banner INSTALLED
+- Installed to `~/bin` (backups `*.bak-20261108`): `soundbooth-health.sh`, `ffmpeg-capture-watch.sh` (restarted), `start-ffmpeg-capture.sh`
+  (new boot-settle gate; takes effect at next boot — later restarts skip it). Dashboard backend restarted; livestream widget relaunched.
+- Hypothesis check across 17 boots: only today's start exceeded ~16 s of startup dup frames (495 = 16.5 s; next worst 12.9 s → 6 xruns),
+  and only it wedged — consistent with the ~16 s audio thread_queue tipping point. Capture started 14 s after boot, same 3 s as sway/FreeShow.
+- Verified: gate end-to-end (settled: passes in 10 s; 12 cores loaded: holds to cap then starts), watchdog shows "Capture starting" during the
+  gate (no false stall), widget banner red/amber/hidden on the real DP-1 widget (grim), `/api/capture-health` live.
+- Decided (see chat): **not** shrinking `thread_queue_size` (doesn't fix the mechanism; 8192 was a July fix). **Wallclock timestamps
+  (`-use_wallclock_as_timestamps 1`)**: only after a reproduction + lip-sync A/B on a non-service day.
+- Next boot: check `journalctl --user -u ffmpeg-capture -b | grep -a gate` and the startup dup count.
+
+## 2026-11-08 — Live: clicking on livestream + back TV = ffmpeg-capture ATEM audio wedge (FIXED live by restart; fixes installed after service — see above)
 - **Symptom:** clicking on Subsplash stream AND back TV (DP-4) — both fan out of `ffmpeg-capture`, so the fault is at/before capture.
 - **Cause:** ffmpeg stopped draining `plughw:Extreme,0`. `/proc/asound/Extreme/pcm0c/sub0/status` showed appl_ptr frozen while hw_ptr ran,
   the 2 s buffer (96000 frames) hit XRUN, sat ~2.5 s, recovered, repeat (~5 s cycle). **1366** "ALSA buffer xrun" lines 07:51-09:46 vs 13 on

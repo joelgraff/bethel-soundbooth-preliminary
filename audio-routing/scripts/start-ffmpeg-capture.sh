@@ -104,6 +104,65 @@ for _ in $(seq 1 30); do
     sleep 1
 done
 
+# Boot-settle gate (2026-11-08). Right after boot this unit starts in the same few seconds as sway,
+# FreeShow and the browsers; starved, ffmpeg ran at 0.16x and duplicated ~16 s of video in its first
+# minute, which wedged the ATEM audio input (ffmpeg stops pulling audio while video lags; the
+# ~16 s audio thread_queue fills; ALSA xruns every ~5 s for the whole service = clicking on stream +
+# back TV). Across 17 boots only that one start exceeded ~16 s of startup dups, and only it wedged.
+# So within the first BOOT_WINDOW s of uptime, wait until the CPU has headroom AND the ATEM delivers
+# full-rate video (two passes in a row), capped at GATE_MAX s — then start regardless (never hold the
+# feed hostage). Later (re)starts skip the gate entirely so watchdog/manual restarts stay ~5 s.
+# ffmpeg-capture-watch ignores the unit until this script has exec'd ffmpeg.
+BOOT_WINDOW="${FFMPEG_BOOT_GATE_WINDOW_SEC:-300}"
+GATE_MAX="${FFMPEG_BOOT_GATE_MAX_SEC:-90}"
+GATE_MIN_UPTIME="${FFMPEG_BOOT_GATE_MIN_UPTIME_SEC:-40}"
+GATE_IDLE_MIN="${FFMPEG_BOOT_GATE_IDLE_PCT:-50}"
+
+cpu_idle_pct() {  # idle % over $1 seconds, from /proc/stat
+    local a b
+    a=$(awk '/^cpu /{t=0; for (i=2;i<=NF;i++) t+=$i; print $5+$6, t}' /proc/stat)
+    sleep "$1"
+    b=$(awk '/^cpu /{t=0; for (i=2;i<=NF;i++) t+=$i; print $5+$6, t}' /proc/stat)
+    awk -v a="$a" -v b="$b" 'BEGIN { split(a, x, " "); split(b, y, " "); dt = y[2]-x[2];
+        printf "%d", (dt > 0 ? (y[1]-x[1]) * 100 / dt : 0) }'
+}
+
+probe_video_frames() {  # frames the ATEM delivers in $1 s of input time (stream copy, no decode)
+    { timeout $(( $1 + 6 )) ffmpeg -hide_banner -loglevel error -nostdin \
+        -f v4l2 -input_format mjpeg -video_size "$VIDEO_SIZE" -framerate "$VIDEO_FPS" -i "$VIDEO_DEV" \
+        -t "$1" -c copy -f null -progress pipe:1 - 2>/dev/null || true; } \
+        | awk -F= '/^frame=/{ f=$2 } END { print f+0 }'
+}
+
+uptime_s=$(cut -d. -f1 /proc/uptime)
+if [[ "${FFMPEG_BOOT_GATE:-1}" == "1" ]] && (( uptime_s < BOOT_WINDOW )); then
+    echo "Boot-settle gate: uptime ${uptime_s}s — waiting for desktop startup to settle and full-rate video (max ${GATE_MAX}s)"
+    gate_t0=$SECONDS
+    gate_streak=0
+    gate_need=$(( VIDEO_FPS * 3 * 9 / 10 ))
+    while (( SECONDS - gate_t0 < GATE_MAX )); do
+        up=$(cut -d. -f1 /proc/uptime)
+        if (( up < GATE_MIN_UPTIME )); then
+            sleep 2
+            continue
+        fi
+        idle=$(cpu_idle_pct 2)
+        frames=$(probe_video_frames 3)
+        if (( idle >= GATE_IDLE_MIN && frames >= gate_need )); then
+            gate_streak=$(( gate_streak + 1 ))
+        else
+            gate_streak=0
+        fi
+        echo "  gate: uptime ${up}s cpu-idle ${idle}% (need ${GATE_IDLE_MIN}) video ${frames}/$(( VIDEO_FPS * 3 )) frames (need ${gate_need}) pass ${gate_streak}/2"
+        (( gate_streak >= 2 )) && break
+    done
+    if (( gate_streak >= 2 )); then
+        echo "Boot-settle gate passed after $(( SECONDS - gate_t0 ))s"
+    else
+        echo "Boot-settle gate: not settled after ${GATE_MAX}s — starting anyway (watchdog will catch an audio wedge)"
+    fi
+fi
+
 RENDER_DEV="${FFMPEG_RENDER_DEV:-/dev/dri/renderD128}"
 USE_VAAPI=0
 [[ "$ENCODE_MODE" == "vaapi" && -e "$RENDER_DEV" ]] && USE_VAAPI=1
