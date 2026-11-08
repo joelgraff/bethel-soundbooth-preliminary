@@ -140,6 +140,9 @@ keeping a live event open for up to 8 hours if not explicitly ended.
 - **Boot races:** waits for openable `/dev/video0` (udev/ACL). No longer waits on SRT/DNS — that's the relay's problem now, so a slow/down network never delays the TV.
 - **Boot-settle gate (2026-11-08):** only when uptime < 300 s, after the device waits: hold until CPU idle ≥ 50% AND a 3 s stream-copy probe of the ATEM gets ≥ 90% of frames, twice in a row; cap 90 s, then start anyway. Reason: a capture started in the same seconds as sway/FreeShow/browsers ran at 0.16x, duplicated ~16 s of video, and wedged the ATEM audio input for the whole service (see watchdog below). Later (re)starts skip the gate (restart blip stays ~5 s). Env: `FFMPEG_BOOT_GATE=0` disables; `FFMPEG_BOOT_GATE_{WINDOW_SEC,MAX_SEC,MIN_UPTIME_SEC,IDLE_PCT}`. Measured: passes in ~10 s on a settled box; under full CPU load holds to the cap.
 - **Watchdog `ffmpeg-capture-watch.service`** (`~/bin/ffmpeg-capture-watch.sh`, auto-restart ON; ≥180 s apart, ≤4/h): every ~35 s checks (1) CPU floor (wedged encode); (2) **ATEM audio wedge** — 1 Hz samples of `/proc/asound/Extreme/pcm0c/sub0/status` (XRUN, or hw_ptr moving with appl_ptr frozen) + "ALSA buffer xrun" count via `journalctl -a` → restart after 2 bad polls; (3) encoder output stalled (`-progress` out_time frozen > 15 s) → restart at once; (4) frozen input video (> 30% dup frames) → restart after 2 polls. Ignores the unit until the start script has exec'd ffmpeg (device waits / boot gate). Writes `~/.local/state/soundbooth/capture-watch.json` → dashboard `GET /api/capture-health` → **livestream cockpit widget banner**: red = problem now / restart limit hit, amber = auto-restarted in last 15 min or watchdog not reporting. `FFMPEG_CAPTURE_WATCH_DISABLE=1` = alert only.
+- **Preview tiles** (`hdmi-preview-dp4/-livestream`): decode the :5002/:5001 tees with `-skip_loop_filter all`, fifo 100000, 2 fps; `HDMI_PREVIEW_KEYFRAMES_ONLY=1` = keyframes only (~4% CPU vs ~35%, one update / 2 s). DP-2/DP-3 tiles: `hdmi-preview-grim` (full-size PPM → ImageMagick `-scale` 640x360, every 2 s).
+- **Scripts with `set -o pipefail`** must not use `cmd | grep -q` (SIGPIPE race → false not-found); use the `pipe_has` helper defined at the top of each such script.
+- **Tests:** `bash tests/run-all.sh` (`--quick`, `--live`) runs every automated suite; run before installing to `~/bin`.
 - **Gotcha:** ffmpeg's ALSA xrun warnings share a line with its `\r` progress output, so journald stores them as `[blob data]` — always `journalctl -a` (and `grep -a`) when counting them.
 - All 4 local tee legs are `onfail=ignore` — none of them can take capture down, and (since 2026-08-23) neither can a Subsplash outage, because SRT delivery no longer lives in this process at all.
 - `ExecStartPost` `try-restart` on both `ffmpeg-display.service` and `ffmpeg-srt-relay.service` so both reattach after a capture (re)start — no-ops for either if it wasn't already running (e.g. relay intentionally stopped between services).
@@ -322,7 +325,7 @@ GStreamer preview grid on DP-1). Its whole job — let the operator glance at
 FreeShow Primary/Stage + program without walking to the physical TVs — moved
 into the web control dashboard's own HDMI preview tiles (`dashboard/`,
 `audio-routing/scripts/hdmi-preview-capture.py` +
-`start-hdmi-preview-dp4.sh`). `booth-multiview.py`/`start-booth-multiview.sh`
+`start-hdmi-preview-dp4.sh`). `booth-multiview.py`/`start-booth-multiview.sh` (files removed 2026-11-08)
 are still in the repo (not deleted, just not autostarted/health-checked) in
 case they're ever wanted again — reinstate via
 `audio-routing/scripts/install-booth-autostart.sh`'s old `FILES` entry and
@@ -493,7 +496,7 @@ Config backup: `~/bin/soundbooth-backup-configs.sh`
 ## Ops habits
 
 1. Presonus on before/with PC boot.  
-2. After HDMI extender glitches / ATEM power cycles: `display-layout-guard` should put DP-1, the program window and FreeShow outputs back within seconds (`journalctl --user -u display-layout-guard`, `~/bin/display-layout-guard.py --check`). If not: `systemctl --user restart ffmpeg-display.service`; re-check FreeShow outputs.  
+2. After HDMI extender glitches / ATEM power cycles: sway's output config + `sway-booth-guard.py` (display-layout-guard was GNOME-only; removed 2026-11-08) should put DP-1, the program window and FreeShow outputs back within seconds (`journalctl --user -u display-layout-guard`, `~/bin/display-layout-guard.py --check`). If not: `systemctl --user restart ffmpeg-display.service`; re-check FreeShow outputs.  
 3. After ATEM USB power cycles: `ffmpeg-capture` recovers by itself once `/dev/video0` returns; if not, restart `ffmpeg-capture` + `ffmpeg-display`.  
 4. FOH silent but apps show on Mixer: `systemctl --user restart presonus-foh-bridge ensure-audio-routes` (health **foh-graph**).  
 5. End productive sessions: update **STATUS.md** + this file if architecture changed; optional `/flush` if memory enabled.

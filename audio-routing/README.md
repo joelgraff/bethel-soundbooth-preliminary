@@ -32,7 +32,6 @@ way to confirm the live machine still matches git. It never starts or stops anyt
 - `scripts/start-ffmpeg-display.sh` — ffplay fullscreen on DP-4.
 - `scripts/soundbooth-health.sh` — Boot/ops diagnostics.
 - `scripts/av-sync-calibrate.py` — Flash+beep A/V sync calibrator (measure / suggest `FFMPEG_AUDIO_DELAY_SEC`).
-- `scripts/start-vlc.sh` — Optional **manual** VLC launcher (not a service; do not enable capture-on-boot).
 - `patchbay/soundbooth.qpwgraph` — qpwgraph profile (Mixer→Presonus; Spotify→Mixer).
 - `systemd/` — user units (`soundbooth.target`, FFmpeg stack, `ensure-audio-routes.service`, …).
 - `ffmpeg-srt.conf.example` — template for `~/.config/soundbooth/ffmpeg-srt.conf` (shared by capture + relay).
@@ -49,8 +48,7 @@ way to confirm the live machine still matches git. It never starts or stops anyt
 4. FFmpeg capture + display + livestream relay for program path (see `SYSTEM-STATE.md`)
 5. **GUI apps (session autostart):** Spotify, FreeShow, browser — `autostart/soundbooth-*.desktop`  
    Install: `~/bin/install-booth-autostart.sh`
-6. **Booth multiview (required / autostart):** `~/bin/start-booth-multiview.sh` — Wayland-safe 2×2 (FreeShow Primary/Stage + DP-4 + encode :5001); workspace 2  
-   (`booth-multiview.py`; x11grab does **not** work under Mutter). Health **FAIL** if not running.
+6. ~~Booth multiview~~ — retired 2026-09-01 (dashboard preview tiles replaced it); files removed 2026-11-08.
 
 ## Health check
 
@@ -83,7 +81,7 @@ On-demand only. Not part of health/boot.
 - **capture-udp** — samples live encode on **UDP :5002** (free probe tee; :5000=ffplay, :5001=multiview). Needs cal pattern on ATEM program for real path skew.
 - Offset convention: audio−video ms; late audio → lower `FFMPEG_AUDIO_DELAY_SEC`.
 
-Manual: `tests/manual-test.md`, multiview: `tests/multiview-checklist.md`.  
+Manual: `tests/manual-test.md`. Automated: `bash tests/run-all.sh` (from the repo root; `--quick`, `--live`).  
 Project health: `audio-routing/scripts/soundbooth-health.sh` → install to `~/bin`.
 
 See `../SYSTEM-STATE.md` for policies this script enforces.

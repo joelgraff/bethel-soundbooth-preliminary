@@ -115,12 +115,10 @@ ENABLE_UNITS=(
     ffmpeg-display-guard.service
     ffplay-audio-guard.service
     spotify-volume-guard.service
-    display-layout-guard.service
     ffmpeg-srt-watch.service
     livestream-camera-watch.service
     livestream-autostart.timer
     stream-metrics-housekeeping.timer
-    hdmi-preview.service
     hdmi-preview-dp4.service
     hdmi-preview-livestream.service
     soundbooth-dashboard.service
@@ -132,12 +130,13 @@ ENABLE_UNITS=(
 
 # Units that must exist but must NOT be enabled. Each has a reason; the check
 # below is a real assertion, because getting these wrong is silently expensive.
+#   hdmi-preview.service      — GNOME/Mutter ScreenCast preview; under sway hdmi-preview-grim replaces it
 #   ffmpeg-srt-relay.service  — enabling it streams to Subsplash at EVERY boot
 #   ardour.service            — manual only (systemctl --user start ardour)
 #   virtual-sinks-loaded.target — ordering anchor, pulled in via Requires=
 #   camera-management(-watch).service — CMP is manual since 2026-10-08 (camera widget
 #                                 replaces it); systemctl --user start camera-management
-MUST_NOT_ENABLE=( ffmpeg-srt-relay.service ardour.service virtual-sinks-loaded.target
+MUST_NOT_ENABLE=( hdmi-preview.service ffmpeg-srt-relay.service ardour.service virtual-sinks-loaded.target
                   camera-management.service camera-management-watch.service )
 
 install_file() {  # src dst mode

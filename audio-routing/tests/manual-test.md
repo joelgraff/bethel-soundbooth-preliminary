@@ -119,7 +119,7 @@ Offline regression test for synthetic-mode delay measurement accuracy
 
 ### Start
 ```bash
-~/bin/start-booth-multiview.sh
+(retired 2026-09-01 — use the dashboard preview tiles)
 # workspace 2: Super+Page_Down or Super+Alt+2
 ```
 
@@ -143,7 +143,7 @@ Offline regression test for synthetic-mode delay measurement accuracy
 
 ### Encode tile black
 - Feeder must use mid-stream probe flags (health WARN if not).
-- Restart multiview after fix: `~/bin/start-booth-multiview.sh`
+- Restart multiview after fix: `(retired 2026-09-01 — use the dashboard preview tiles)`
 - Confirm producer: `pgrep -af ffmpeg | grep 5001`
 
 ### Workspace stuck on 1
@@ -168,7 +168,7 @@ Offline regression test for synthetic-mode delay measurement accuracy
 2. Reboot; wait for graphical login + network.
 3. Run `~/bin/soundbooth-health.sh`.
 4. Confirm FFmpeg stack active, FOH graph PASS, displays 4-head.
-5. Start FreeShow if not autostarted; multiview should autostart (~18s) or `~/bin/start-booth-multiview.sh`.
+5. Start FreeShow if not autostarted; multiview should autostart (~18s) or `(retired 2026-09-01 — use the dashboard preview tiles)`.
 6. Spot-check Subsplash + sanctuary TV.
 
 ### Success
@@ -186,7 +186,7 @@ Offline regression test for synthetic-mode delay measurement accuracy
 | Default sink | `pactl set-default-sink Mixer` |
 | Program | `systemctl --user restart ffmpeg-capture ffmpeg-display` |
 | Livestream stuck / need to end it | `~/bin/stop-live-stream.sh` (end) / `~/bin/start-live-stream.sh` (resume) |
-| Multiview | `~/bin/start-booth-multiview.sh` |
+| Multiview | `(retired 2026-09-01 — use the dashboard preview tiles)` |
 | Workspace patch | `~/bin/configure-multiview-workspace.sh` |
 | Browser on wrong screen | `~/bin/start-booth-browser.sh` |
 | WirePlumber rule | copy from `audio-routing/wireplumber/` → restart wireplumber |
