@@ -18,9 +18,10 @@ Updated: 2026-11-08 (system analysis follow-through; earlier: capture audio wedg
     (GNOME), display-layout-guard (GNOME). Dashboard manifest DP-2/DP-3 preview → `hdmi-preview-grim.service`.
   - Repo: removed VLC launchers, keyring one-off, booth-multiview, display-layout-guard (+test/unit); `~/bin` copies renamed
     `*.retired-20261108`. Installer no longer enables GNOME units. STATUS pre-October → `docs/status-archive-2026.md`.
-- **Operator to run (needs sudo; review first):** `bash replicability/provision/system-cleanup-2026-11-08.sh` (dry run) then
-  `sudo bash replicability/provision/system-cleanup-2026-11-08.sh --apply` — snap refresh Mon–Fri 02–04, no Sunday upgrades,
-  remove Open WebUI + docker and Companion (operator: not used), disable libvirt/Samba/CUPS/ModemManager, disk cleanup.
+- **System cleanup APPLIED by operator (verified 2026-11-08):** snap refresh Mon–Fri 02:00–04:00 (next: Mon 02:00); package
+  upgrades Mon–Sat 03:00 only; Open WebUI + docker removed (8080 closed); Companion removed (8000 closed); libvirt/Samba/CUPS/
+  ModemManager disabled (139/445/631 closed); dragon/snap-store/kf6/lxqt snaps + old revisions removed; journald capped 300M;
+  rc configs purged. **Root fs 85% → 65% (16 GB free).** AV services all still active, no failed units.
 - **Measured FOH software-audio latency ≈ 73 ms** before the console (PW graph 21 + parec 21 + aplay/USB 31). FreeShow video
   audio lags picture noticeably (> ~45 ms). Rehearsal experiment (not live): PipeWire min-quantum 512 + `PRES_FOH_LATENCY_MS=10`
   (est. ~37 ms) — watch bridge underruns + PreSonus USB health; revert if any dropout.
