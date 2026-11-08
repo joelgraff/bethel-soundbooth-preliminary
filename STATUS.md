@@ -11,7 +11,15 @@ Updated: 2026-11-08 (live: capture audio wedge + xrun check); previously 2026-10
   gate (no false stall), widget banner red/amber/hidden on the real DP-1 widget (grim), `/api/capture-health` live.
 - Decided (see chat): **not** shrinking `thread_queue_size` (doesn't fix the mechanism; 8192 was a July fix). **Wallclock timestamps
   (`-use_wallclock_as_timestamps 1`)**: only after a reproduction + lip-sync A/B on a non-service day.
-- Next boot: check `journalctl --user -u ffmpeg-capture -b | grep -a gate` and the startup dup count.
+- **Next boot — verify the gate (operator rebooting with camera on, 2026-11-08):**
+  ```bash
+  journalctl --user -u ffmpeg-capture -b --no-pager -a -o short-precise | tr '\r' '\n' | grep -a -E "gate|Started ffmpeg"   # how long it held, why
+  journalctl --user -u ffmpeg-capture -b --no-pager -a -o cat | tr '\r' '\n' | grep -a -oE "speed= *[0-9.]+x|dup=[0-9]+" | head -14   # startup speed/dups (want dup << 480)
+  journalctl --user -u ffmpeg-capture -b --no-pager -a | tr '\r' '\n' | grep -aci "ALSA buffer xrun"   # want single digits
+  cat ~/.local/state/soundbooth/capture-watch.json; journalctl --user -u ffmpeg-capture-watch -b --no-pager -o cat | tail -5
+  ```
+  Pass = gate logged pass/timeout, startup dups well under ~480, xruns single digits, watchdog ok, widget banner hidden.
+- UI checks: Playwright 1.65.0 in `~/node_modules` (`NODE_PATH=$HOME/node_modules`), headless Chromium works.
 
 ## 2026-11-08 — Live: clicking on livestream + back TV = ffmpeg-capture ATEM audio wedge (FIXED live by restart; fixes installed after service — see above)
 - **Symptom:** clicking on Subsplash stream AND back TV (DP-4) — both fan out of `ffmpeg-capture`, so the fault is at/before capture.
