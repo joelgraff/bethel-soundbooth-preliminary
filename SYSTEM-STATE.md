@@ -326,18 +326,15 @@ GStreamer preview grid on DP-1). Its whole job — let the operator glance at
 FreeShow Primary/Stage + program without walking to the physical TVs — moved
 into the web control dashboard's own HDMI preview tiles (`dashboard/`,
 `audio-routing/scripts/hdmi-preview-capture.py` +
-`start-hdmi-preview-dp4.sh`). `booth-multiview.py`/`start-booth-multiview.sh` (files removed 2026-11-08)
-are still in the repo (not deleted, just not autostarted/health-checked) in
-case they're ever wanted again — reinstate via
-`audio-routing/scripts/install-booth-autostart.sh`'s old `FILES` entry and
-`soundbooth-health.sh`'s git history if so.
+`start-hdmi-preview-dp4.sh`). `booth-multiview.py`/`start-booth-multiview.sh` were deleted 2026-11-08 (recover from git history if ever wanted).
 
-- **Expected on session** (Sunday ops): XDG autostart `soundbooth-dashboard.desktop` → `~/bin/start-booth-dashboard-view.sh` (Vivaldi `--app=http://127.0.0.1:8420/`, own profile `~/.config/vivaldi-dashboard`)
+- **Sway (primary):** `~/.config/sway/config` `exec ~/bin/start-booth-dashboard-view.sh`; the `for_window [title="^Soundbooth Control$"]` rule puts it on workspace `dash` (DP-1). Health `session-apps` checks the sway config launches it and the window is on DP-1.
+- **GNOME fallback only:** XDG autostart `soundbooth-dashboard.desktop` → `~/bin/start-booth-dashboard-view.sh` (Vivaldi `--app=http://127.0.0.1:8420/`, own profile `~/.config/vivaldi-dashboard`)
 - Manual start: `~/bin/start-booth-dashboard-view.sh`
-- **GNOME workspace 2**, same Wayland-native mechanism multiview used (X11 `wmctrl`/xprop **cannot** move Mutter workspaces on Wayland):
+- **GNOME fallback only — workspace 2**, same Wayland-native mechanism multiview used (X11 `wmctrl`/xprop **cannot** move Mutter workspaces on Wayland):
   - Primary: `soundbooth-multiview-workspace@soundbooth` Shell extension — title-matches the dashboard's page title **"Soundbooth Control"** (Vivaldi `--app=` mode titles the window after `<title>`), moves it via `MetaWindow.change_workspace_by_index`. Repurposed in place from the old multiview extension (same UUID, new target). **ACTIVE on GNOME 50.1** (verified 2026-10-08 after reboot). **Extension code changes need a fresh GNOME Shell start to take effect** — `disable/enable` and the D-Bus calls report success but do not reliably reload already-loaded JS (confirmed on GNOME 46, 2026-09-01; assume the same on 50); metadata visibly stays stale until next login.
   - Backup: **Auto Move Windows**, `application-list` → `soundbooth-dashboard.desktop:2`, matched via `--class=SoundboothDashboard` (Vivaldi's `--class` flag sets the Wayland `app_id`) + `StartupWMClass=SoundboothDashboard`. This one **is** gsettings-data-driven (no code to reload), so it's the one actually doing the work on an already-running session.
-  - Switch: **Super+Page_Down** or **Super+Alt+2**. Re-apply after GNOME updates: `~/bin/configure-dashboard-workspace.sh`
+  - Switch: **Super+Page_Down** or **Super+Alt+2**. Re-apply after GNOME updates (fallback only): `~/bin/configure-dashboard-workspace.sh`
 - Health: no longer a `soundbooth-health.sh` check (was `check_multiview`, removed) — the dashboard has its own systemd units (`soundbooth-dashboard.service`, `hdmi-preview.service`, `hdmi-preview-dp4.service`) instead.
 - Static pages/JS are served with `Cache-Control: no-cache` (2026-10-08) — without it Chromium kept stale widget/dashboard code after deploys, even across relaunches.
 - Python deps **pinned** (`dashboard/backend/requirements.txt` + full `requirements.lock`, 2026-10-08).
@@ -365,8 +362,25 @@ Booth tiles: FreeShow width default 1800 (`BOOTH_FREESHOW_W`). Second (balcony) 
 
 ### Screenshots of a whole monitor
 
-`~/bin/capture-screen.py DP-1 out.png [--width N]` — one-shot Mutter ScreenCast grab (read-only).
-X11 tools (`import`) only see XWayland windows, not the desktop or Electron/GPU windows.
+Sway: `grim -o DP-1 out.png` (or `-g "x,y wxh"` for a region; export `SWAYSOCK=$(ls /run/user/1000/sway-ipc.*.sock)`
+first from a non-session shell). Dashboard/widget pages: Playwright headless (`NODE_PATH=$HOME/node_modules`).
+(`capture-screen.py`, the GNOME/Mutter ScreenCast grabber, was removed 2026-11-08.)
+
+### GNOME fallback session (rollback path — kept on purpose, 2026-11-08)
+
+Sway is the primary booth session. The Ubuntu/GNOME session is still installed and kept **working**
+as the rollback: at the login screen pick "Ubuntu" instead of "Sway" (auto-login uses the last choice).
+Everything GNOME-only is marked `GNOME FALLBACK ONLY` in its header and does nothing under sway:
+- Units gated by `ConditionEnvironment=XDG_CURRENT_DESKTOP=ubuntu:GNOME` (enabled, inactive under sway):
+  `display-layout-guard.service` (keeps DP-1 fixed when the ATEM drops DP-2), `hdmi-preview.service`
+  (`hdmi-preview-capture.py`, Mutter ScreenCast tiles for DP-2/DP-3), `gnome-remote-desktop` (RDP rescue).
+- App launch: XDG autostart `~/.config/autostart/soundbooth-*.desktop` (installed by `install-booth-autostart.sh`
+  from `audio-routing/autostart/`); dashboard on workspace 2 via `gnome-shell-extensions/` +
+  `configure-dashboard-workspace.sh`; display layout via `~/.config/monitors.xml`
+  (`replicability/provision/generate-monitors-xml.py`).
+- Health: under GNOME, `session-apps` reports a WARN "running the GNOME FALLBACK session" and checks the
+  autostart files instead of sway windows. Dashboard tiles for DP-2/DP-3 accept either preview service.
+- `display-env-lib.sh` (was `vlc-display-lib.sh`; compat symlink in `~/bin`) serves both sessions.
 
 ---
 

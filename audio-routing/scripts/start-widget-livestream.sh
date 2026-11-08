@@ -24,8 +24,8 @@
 set -euo pipefail
 
 # shellcheck disable=SC1091
-if [[ -f "${HOME}/bin/vlc-display-lib.sh" ]]; then
-    source "${HOME}/bin/vlc-display-lib.sh"
+if [[ -f "${HOME}/bin/display-env-lib.sh" ]]; then
+    source "${HOME}/bin/display-env-lib.sh"
     soundbooth_export_display_env || true
 fi
 export DISPLAY="${DISPLAY:-:0}"

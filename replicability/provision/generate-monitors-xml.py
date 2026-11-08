@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# GNOME FALLBACK ONLY — sway is the primary session; this file only matters if someone logs in to the Ubuntu/GNOME session (rollback path). See SYSTEM-STATE "GNOME fallback session".
 """Write ~/.config/monitors.xml with a fixed layout for every set of booth screens.
 
 Why: Mutter picks a layout per *set of connected monitors*. DP-2 is the ATEM's

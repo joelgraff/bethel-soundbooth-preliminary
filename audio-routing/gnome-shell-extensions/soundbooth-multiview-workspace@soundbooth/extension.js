@@ -1,3 +1,4 @@
+// GNOME FALLBACK ONLY — sway is the primary session; this file only matters if someone logs in to the Ubuntu/GNOME session (rollback path). See SYSTEM-STATE "GNOME fallback session".
 // SPDX-License-Identifier: MIT
 // Move the Soundbooth Control dashboard window to workspace index 1 (2nd
 // workspace) via MetaWindow.change_workspace_by_index — works on GNOME

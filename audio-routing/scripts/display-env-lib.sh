@@ -1,4 +1,7 @@
 #!/bin/bash
+# Display/session environment helpers (DISPLAY/XAUTHORITY, connector -> monitor geometry). Renamed from
+# vlc-display-lib.sh on 2026-11-08 (VLC is long gone; the function names keep their historical "vlc" spelling).
+# ~/bin/vlc-display-lib.sh stays as a compatibility symlink.
 # Shared display helpers (XAUTHORITY / connector resolve for program output).
 # Used by: start-ffmpeg-display, soundbooth-health, optional start-vlc (manual only).
 # Name is legacy ("vlc-display"); VLC is not part of the AV pipeline.

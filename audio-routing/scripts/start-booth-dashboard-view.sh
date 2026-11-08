@@ -21,8 +21,8 @@
 set -euo pipefail
 
 # shellcheck disable=SC1091
-if [[ -f "${HOME}/bin/vlc-display-lib.sh" ]]; then
-    source "${HOME}/bin/vlc-display-lib.sh"
+if [[ -f "${HOME}/bin/display-env-lib.sh" ]]; then
+    source "${HOME}/bin/display-env-lib.sh"
     soundbooth_export_display_env || true
 fi
 export DISPLAY="${DISPLAY:-:0}"
@@ -44,7 +44,7 @@ else
     echo "WARN: no LOCAL_TOKEN in ${DASHBOARD_CONF} — will show the PIN screen" >&2
 fi
 
-echo "Dashboard view -> ${BASE_URL} (app mode, workspace 2 via Shell extension)"
+echo "Dashboard view -> ${BASE_URL} (app mode; sway rule puts it on workspace dash, GNOME fallback uses the Shell extension)"
 
     # No --password-store=basic here: this profile's os_crypt key is bound to the desktop
     # secret portal (Local State os_crypt={"portal":...}, key "com.vivaldi.Vivaldi" in the login

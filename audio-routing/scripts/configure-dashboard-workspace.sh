@@ -1,4 +1,5 @@
 #!/bin/bash
+# GNOME FALLBACK ONLY — sway is the primary session; this file only matters if someone logs in to the Ubuntu/GNOME session (rollback path). See SYSTEM-STATE "GNOME fallback session".
 # Configure GNOME so the Soundbooth Control Dashboard lands on workspace 2.
 #
 # Replaces configure-multiview-workspace.sh (retired along with booth

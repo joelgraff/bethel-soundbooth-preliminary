@@ -1,3 +1,4 @@
+# GNOME FALLBACK ONLY — sway is the primary session; this file only matters if someone logs in to the Ubuntu/GNOME session (rollback path). See SYSTEM-STATE "GNOME fallback session".
 [Unit]
 Description=Dashboard HDMI preview capture (DP-2 FreeShow Primary, DP-3 FreeShow Stage)
 Documentation=file:///home/soundbooth/soundbooth-project/dashboard/README.md

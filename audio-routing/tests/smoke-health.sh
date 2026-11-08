@@ -27,9 +27,9 @@ fi
 # Display cookie for headless sessions (same as health itself)
 export DISPLAY="${DISPLAY:-:0}"
 if [[ -z "${XAUTHORITY:-}" || ! -f "${XAUTHORITY:-}" ]]; then
-    if [[ -f "${HOME}/bin/vlc-display-lib.sh" ]]; then
+    if [[ -f "${HOME}/bin/display-env-lib.sh" ]]; then
         # shellcheck disable=SC1091
-        source "${HOME}/bin/vlc-display-lib.sh"
+        source "${HOME}/bin/display-env-lib.sh"
         soundbooth_export_display_env || true
     fi
 fi

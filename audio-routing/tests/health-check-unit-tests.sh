@@ -24,8 +24,9 @@
 set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-HEALTH="${HOME}/bin/soundbooth-health.sh"
-[[ -f "$HEALTH" ]] || HEALTH="${HERE}/../scripts/soundbooth-health.sh"
+# Test the REPO copy first (catch bugs before install); fall back to the installed one.
+HEALTH="${HERE}/../scripts/soundbooth-health.sh"
+[[ -f "$HEALTH" ]] || HEALTH="${HOME}/bin/soundbooth-health.sh"
 if [[ ! -f "$HEALTH" ]]; then
     echo "FAIL: soundbooth-health.sh not found" >&2
     exit 1
@@ -284,6 +285,64 @@ export FAKE_SYSTEMCTL_ACTIVE_UNITS="${TIMER_UNIT}"
 export FAKE_SYSTEMCTL_ENABLED_UNITS="${TIMER_UNIT} ffmpeg-srt-relay.service"
 check_livestream_schedule
 check "relay boot-enabled -> WARN" assert_result WARN livestream "boot-enabled"
+
+# ---- session-apps (sway, 2026-11-08): sway config launches the apps; key windows on the right outputs ----
+SWAYCONF="${FAKEBIN}/sway-config"
+cat > "${FAKEBIN}/swaymsg" <<STUB
+#!/bin/bash
+cat "${FAKEBIN}/tree.json"
+STUB
+chmod +x "${FAKEBIN}/swaymsg"
+mk_tree() {  # args: "OUTPUT:app:title" ...  (outputs listed = connected)
+    python3 - "$@" > "${FAKEBIN}/tree.json" <<'PY'
+import json, sys
+outs = {}
+for spec in sys.argv[1:]:
+    o, app, title = spec.split(":", 2)
+    outs.setdefault(o, [])
+    if app: outs[o].append({"pid": 1, "app_id": None, "window_properties": {"class": app}, "name": title, "nodes": [], "floating_nodes": []})
+tree = {"type": "root", "nodes": [{"type": "output", "name": o, "nodes": [{"type": "workspace", "nodes": w, "floating_nodes": []}], "floating_nodes": []} for o, w in outs.items()]}
+print(json.dumps(tree))
+PY
+}
+ALL_WINDOWS=("DP-4:ffplay:Soundbooth Program" "DP-2:freeshow:Primary" "DP-3:freeshow:Stage" "DP-1:vivaldi:Soundbooth Control" "DP-1:SoundboothWidgetLivestream:Livestream" "DP-1:SoundboothWidgetCamera:Camera")
+printf 'exec ~/bin/%s\n' start-booth-dashboard-view.sh start-freeshow.sh start-booth-browser.sh start-widget-camera.sh start-widget-livestream.sh sway-booth-guard.py > "$SWAYCONF"
+echo 'exec ~/bin/wait-for-network.sh /usr/bin/spotify' >> "$SWAYCONF"
+
+reset_state; SWAY_CONFIG="$SWAYCONF"; export SWAYSOCK=/fake.sock
+mk_tree "${ALL_WINDOWS[@]}"
+check_booth_session_apps
+check "sway: all apps launched -> PASS"          assert_result PASS session-apps "launches spotify"
+check "sway: program on DP-4 -> PASS"            assert_result PASS session-apps "Program (back TVs) on DP-4"
+check "sway: widgets on DP-1 -> PASS"            assert_result PASS session-apps "Livestream widget on DP-1"
+check "sway: healthy layout -> no WARN"          refute_result WARN session-apps ""
+
+reset_state; mk_tree "DP-1:freeshow:Primary" "DP-2::" "DP-3:freeshow:Stage" "DP-4:ffplay:Soundbooth Program" "DP-1:vivaldi:Soundbooth Control"
+check_booth_session_apps
+check "sway: Primary on wrong output -> WARN"    assert_result WARN session-apps "FreeShow Primary is on DP-1, expected DP-2"
+check "sway: missing widget -> WARN"             assert_result WARN session-apps "Camera widget window not found"
+
+reset_state; mk_tree "DP-1:vivaldi:Soundbooth Control" "DP-1:SoundboothWidgetLivestream:L" "DP-1:SoundboothWidgetCamera:C"
+check_booth_session_apps
+check "sway: DP-2/3/4 disconnected -> not a WARN" refute_result WARN session-apps "FreeShow Stage"
+check "sway: disconnected output reported"        assert_result PASS session-apps "DP-4 not connected"
+
+reset_state; grep -v spotify "$SWAYCONF" > "${SWAYCONF}.2"; SWAY_CONFIG="${SWAYCONF}.2"; mk_tree "${ALL_WINDOWS[@]}"
+check_booth_session_apps
+check "sway: app not launched by config -> WARN" assert_result WARN session-apps "does not launch spotify"
+
+reset_state; SWAY_CONFIG="$SWAYCONF"; : > "${FAKEBIN}/tree.json"
+check_booth_session_apps
+check "sway: session unreachable -> WARN, no crash" assert_result WARN session-apps "not reachable"
+unset SWAYSOCK
+
+reset_state; FAKE_AUTOSTART="$(mktemp -d)"; mkdir -p "$FAKE_AUTOSTART/autostart"
+touch "$FAKE_AUTOSTART/autostart/soundbooth-"{spotify,freeshow,browser}.desktop
+SWAYSOCK="" XDG_CURRENT_DESKTOP="ubuntu:GNOME" XDG_CONFIG_HOME="$FAKE_AUTOSTART" HOME="$FAKE_AUTOSTART" check_booth_session_apps
+check "GNOME fallback: flagged as fallback"        assert_result WARN session-apps "GNOME FALLBACK"
+check "GNOME fallback: autostart present -> PASS"  assert_result PASS session-apps "soundbooth-spotify.desktop installed"
+check "GNOME fallback: missing autostart -> WARN"  assert_result WARN session-apps "missing soundbooth-dashboard.desktop"
+rm -rf "$FAKE_AUTOSTART"
 
 echo
 echo "=== ${TESTS} checks, ${FAILURES} failed ==="

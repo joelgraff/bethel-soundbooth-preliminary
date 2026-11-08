@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# GNOME FALLBACK ONLY — sway is the primary session; this file only matters if someone logs in to the Ubuntu/GNOME session (rollback path). See SYSTEM-STATE "GNOME fallback session".
 """
 Low-fps JPEG preview capture for the dashboard's HDMI output tiles — DP-2
 (FreeShow Primary) and DP-3 (FreeShow Stage) only. DP-4 (program) is a

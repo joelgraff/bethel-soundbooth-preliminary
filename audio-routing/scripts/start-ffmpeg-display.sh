@@ -16,7 +16,7 @@
 set -euo pipefail
 
 # shellcheck disable=SC1091
-source "${HOME}/bin/vlc-display-lib.sh"
+source "${HOME}/bin/display-env-lib.sh"
 soundbooth_load_vlc_conf
 
 CONF="${HOME}/.config/soundbooth/ffmpeg-srt.conf"

@@ -1,0 +1,20 @@
+# GNOME FALLBACK ONLY — sway is the primary session; this file only matters if someone logs in to the Ubuntu/GNOME session (rollback path). See SYSTEM-STATE "GNOME fallback session".
+[Unit]
+Description=Keep DP-1 fixed (3440x1440, primary, 0,0, never mirrored) and the program/FreeShow output windows on their screens as outputs come and go
+Documentation=file:///home/soundbooth/soundbooth-project/SYSTEM-STATE.md
+After=graphical-session.target
+PartOf=graphical-session.target
+# GNOME/Mutter only (Sway does placement and previews itself: see hdmi-preview-grim.service).
+ConditionEnvironment=XDG_CURRENT_DESKTOP=ubuntu:GNOME
+StartLimitIntervalSec=600
+StartLimitBurst=30
+
+[Service]
+Type=simple
+Environment=PATH=%h/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/bin/display-layout-guard.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

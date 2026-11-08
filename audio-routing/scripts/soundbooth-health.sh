@@ -16,7 +16,7 @@
 #   - Livestream auto-start schedule armed (livestream-autostart.timer), and the
 #     relay NOT boot-enabled (boot autostart removed 2026-09-13)
 #   - Key user services
-#   - Session autostart desktops (Spotify/FreeShow/browser/dashboard) + browser on DP-1
+#   - Session apps: sway config launches them; key windows on the right outputs (sway tree)
 #
 # Usage:
 #   soundbooth-health.sh           # human report; exit 0=ok, 1=warn, 2=fail
@@ -36,13 +36,13 @@ export DISPLAY="${DISPLAY:-:0}"
 
 # GNOME Wayland: xrandr/window checks need Mutter's Xwayland cookie (not just DISPLAY=:0).
 # Same helper used by start-ffmpeg-display (lib name is legacy "vlc-display"; VLC services removed).
-if [[ -f "${HOME}/bin/vlc-display-lib.sh" ]]; then
+if [[ -f "${HOME}/bin/display-env-lib.sh" ]]; then
     # shellcheck disable=SC1091
-    source "${HOME}/bin/vlc-display-lib.sh"
+    source "${HOME}/bin/display-env-lib.sh"
     soundbooth_export_display_env || true
-elif [[ -f "${HOME}/soundbooth-project/audio-routing/scripts/vlc-display-lib.sh" ]]; then
+elif [[ -f "${HOME}/soundbooth-project/audio-routing/scripts/display-env-lib.sh" ]]; then
     # shellcheck disable=SC1091
-    source "${HOME}/soundbooth-project/audio-routing/scripts/vlc-display-lib.sh"
+    source "${HOME}/soundbooth-project/audio-routing/scripts/display-env-lib.sh"
     soundbooth_export_display_env || true
 fi
 
@@ -371,7 +371,7 @@ check_displays() {
             mon_geom=$(echo "$mon" | awk '{print $3"x"$4"+"$5"+"$6}')
             log_result PASS "display" "Program resolve: connector=${PREFERRED_VLC_CONNECTOR} qt-screen=${mon_idx} geom=${mon_geom}"
         else
-            log_result WARN "display" "Could not resolve program monitor via vlc-display-lib"
+            log_result WARN "display" "Could not resolve program monitor via display-env-lib"
         fi
     fi
 
@@ -843,80 +843,84 @@ check_graphical_session_activation() {
     fi
 }
 
-# --- Session autostart + browser placement (Sunday boot apps) ---
+# --- Session apps (sway) — launched by ~/.config/sway/config, placed by sway rules ---
+# Replaced 2026-11-08: the old checks looked at GNOME autostart .desktop files (sway never reads
+# them) and X11 window positions via xwininfo (native-Wayland windows are invisible to it).
+SWAY_CONFIG="${SOUNDBOOTH_SWAY_CONFIG:-${HOME}/.config/sway/config}"
 check_booth_session_apps() {
     local section="session-apps"
-    local autostart="${XDG_CONFIG_HOME:-$HOME/.config}/autostart"
-    local f missing=0
-    local booth_x vivaldi_x
+    local sway_sock tree line want out label
 
-    for f in soundbooth-spotify.desktop soundbooth-freeshow.desktop soundbooth-browser.desktop soundbooth-dashboard.desktop; do
-        if [[ -f "${autostart}/${f}" ]]; then
-            log_result PASS "$section" "Autostart ${f} installed"
-        else
-            log_result WARN "$section" "Autostart missing ${f} — run ~/bin/install-booth-autostart.sh"
-            missing=1
-        fi
-    done
-
-    if [[ -x "${HOME}/bin/start-booth-browser.sh" ]]; then
-        log_result PASS "$section" "start-booth-browser.sh present (forces DP-1)"
-    else
-        log_result WARN "$section" "start-booth-browser.sh missing — browser may open on DP-4"
-    fi
-
-    if [[ -x "${HOME}/bin/start-freeshow.sh" ]]; then
-        log_result PASS "$section" "start-freeshow.sh present"
-    else
-        log_result WARN "$section" "start-freeshow.sh missing"
-    fi
-
-    # If Vivaldi is running, warn if its window is on program HDMI (DP-4) region
-    if have_cmd xrandr && have_cmd xwininfo; then
-        booth_x=$(xrandr --query 2>/dev/null | awk '
-            $1=="DP-1" && / connected/ {
-                for (i=1;i<=NF;i++) if ($i ~ /^[0-9]+x[0-9]+\+[0-9]+\+[0-9]+$/) {
-                    split($i, a, /[x+]/); print a[3]; exit
-                }
-            }')
-        if [[ -n "$booth_x" ]] && xwininfo -root -tree 2>/dev/null | pipe_has -qi 'vivaldi'; then
-            # Largest Vivaldi-ish window absolute X
-            vivaldi_x=$(xwininfo -root -tree 2>/dev/null | awk '
-                /[Vv]ivaldi/ && /[0-9]+x[0-9]+\+[0-9]+\+[0-9]+/ {
-                    for (i=1;i<=NF;i++) if ($i ~ /^[0-9]+x[0-9]+\+[0-9]+\+[0-9]+$/) {
-                        split($i, a, /[x+]/);
-                        w=a[1]+0; h=a[2]+0; x=a[3]+0;
-                        if (w>400 && h>300 && w*h > best) { best=w*h; bx=x }
-                    }
-                }
-                END { if (best>0) print bx }
-            ')
-            if [[ -n "$vivaldi_x" ]]; then
-                if [[ "$vivaldi_x" -ge "$booth_x" ]]; then
-                    log_result PASS "$section" "Vivaldi window on booth side (x=${vivaldi_x} ≥ DP-1 x=${booth_x})"
-                else
-                    log_result WARN "$section" "Vivaldi appears left of DP-1 (x=${vivaldi_x}; may be on DP-4) — use ~/bin/start-booth-browser.sh"
-                fi
+    # 1) sway config launches every booth app at login
+    if [[ -f "$SWAY_CONFIG" ]]; then
+        for want in start-booth-dashboard-view.sh start-freeshow.sh spotify start-booth-browser.sh \
+                    start-widget-camera.sh start-widget-livestream.sh sway-booth-guard.py; do
+            if grep -E '^\s*exec(_always)?\s' "$SWAY_CONFIG" | pipe_has -qF "$want"; then
+                log_result PASS "$section" "sway config launches ${want}"
+            else
+                log_result WARN "$section" "sway config does not launch ${want} (${SWAY_CONFIG})"
             fi
-        fi
+        done
+    else
+        log_result WARN "$section" "sway config missing: ${SWAY_CONFIG}"
     fi
 
-    # Display env readiness for headless/systemd-launched diagnostics
-    # Since 2026-11 the session is sway: window/display checks use the sway IPC socket, and
-    # XAUTHORITY is irrelevant (it warned on every clean run — a false alarm). X11 path kept as fallback.
-    local sway_sock
-    sway_sock=$(ls "/run/user/$(id -u)"/sway-ipc.*.sock 2>/dev/null | head -1)
-    if [[ -n "$sway_sock" ]]; then
-        if SWAYSOCK="$sway_sock" swaymsg -t get_version >/dev/null 2>&1; then
-            log_result PASS "$section" "sway session reachable for display checks (${sway_sock##*/})"
-        else
-            log_result WARN "$section" "sway IPC socket present but not answering (${sway_sock##*/})"
-        fi
-    elif [[ -n "${XAUTHORITY:-}" && -f "${XAUTHORITY}" ]]; then
-        log_result PASS "$section" "XAUTHORITY set for display checks (${XAUTHORITY##*/})"
-    else
-        log_result WARN "$section" "XAUTHORITY unset — display/session-app window checks may false-fail"
+    # 2) the session is reachable and key windows are on the right screens
+    sway_sock="${SWAYSOCK:-$(ls "/run/user/$(id -u)"/sway-ipc.*.sock 2>/dev/null | head -1)}"
+    if [[ "${XDG_CURRENT_DESKTOP:-}" == *GNOME* ]]; then
+        # GNOME fallback session: apps come from XDG autostart (install-booth-autostart.sh), not sway.
+        local f autostart="${XDG_CONFIG_HOME:-$HOME/.config}/autostart"
+        log_result WARN "$section" "running the GNOME FALLBACK session (sway is the primary) — checking autostart files only"
+        for f in soundbooth-spotify.desktop soundbooth-freeshow.desktop soundbooth-browser.desktop soundbooth-dashboard.desktop; do
+            if [[ -f "${autostart}/${f}" ]]; then log_result PASS "$section" "GNOME autostart ${f} installed"
+            else log_result WARN "$section" "GNOME autostart missing ${f} — run ~/bin/install-booth-autostart.sh"; fi
+        done
+        return
     fi
+    if [[ -z "$sway_sock" ]] || ! tree=$(SWAYSOCK="$sway_sock" swaymsg -t get_tree 2>/dev/null) || [[ -z "$tree" ]]; then
+        log_result WARN "$section" "sway session not reachable — window placement not checked"
+        return
+    fi
+    log_result PASS "$section" "sway session reachable (${sway_sock##*/})"
+    # One line per window: output|app_id-or-class|title ; plus connected outputs.
+    local windows outputs
+    windows=$(python3 -c '
+import json, sys
+def walk(n, out=None):
+    if n.get("type") == "output": out = n.get("name")
+    if n.get("pid"):
+        p = n.get("window_properties") or {}
+        print("|".join([str(out), n.get("app_id") or p.get("class") or "", n.get("name") or ""]))
+    for c in n.get("nodes", []) + n.get("floating_nodes", []): walk(c, out)
+walk(json.load(sys.stdin))' <<< "$tree" 2>/dev/null)
+    outputs=$(python3 -c '
+import json, sys
+def walk(n):
+    if n.get("type") == "output" and not n.get("name", "").startswith("__"): print(n["name"])
+    for c in n.get("nodes", []): walk(c)
+walk(json.load(sys.stdin))' <<< "$tree" 2>/dev/null)
+    #  label | output | regex on "app|title"
+    while IFS='|' read -r label out want; do
+        if ! pipe_has -qx "$out" <<< "$outputs"; then
+            log_result PASS "$section" "${label}: ${out} not connected (nothing to check)"
+            continue
+        fi
+        line=$(pipe_has -E "^[^|]*\|(${want})" <<< "$windows" | head -1)
+        if [[ -z "$line" ]]; then
+            log_result WARN "$section" "${label} window not found (expected on ${out})"
+        elif [[ "${line%%|*}" == "$out" ]]; then
+            log_result PASS "$section" "${label} on ${out}"
+        else
+            log_result WARN "$section" "${label} is on ${line%%|*}, expected ${out} — ~/bin/sway-booth-layout.sh"
+        fi
+    done <<'EXPECT'
+Program (back TVs)|DP-4|ffplay\|Soundbooth Program
+FreeShow Primary|DP-2|freeshow\|Primary$
+FreeShow Stage|DP-3|freeshow\|Stage$
+Dashboard|DP-1|[^|]*\|Soundbooth Control
+Livestream widget|DP-1|SoundboothWidgetLivestream\|.*
+Camera widget|DP-1|SoundboothWidgetCamera\|.*
+EXPECT
 }
 
 # --- Output ---
@@ -953,9 +957,9 @@ print_human() {
     echo "  End livestream now:                   ~/bin/stop-live-stream.sh"
     echo "  (Re)start livestream:                 ~/bin/start-live-stream.sh"
     echo "  Browser on DP-1:                      ~/bin/start-booth-browser.sh"
-    echo "  Dashboard on workspace 2:             ~/bin/start-booth-dashboard-view.sh"
-    echo "  Dashboard workspace patch:            ~/bin/configure-dashboard-workspace.sh"
-    echo "  Autostart refresh:                    ~/bin/install-booth-autostart.sh"
+    echo "  Dashboard window:                     ~/bin/start-booth-dashboard-view.sh"
+    echo "  Re-place booth windows:               ~/bin/sway-booth-layout.sh"
+    echo "  GNOME fallback autostart refresh:     ~/bin/install-booth-autostart.sh"
     echo "  Livestream verify (browser):          https://dashboard.subsplash.com/-d/#/media/live"
     echo "  Eyeball outputs: use the control dashboard's HDMI preview tiles (Super+Alt+2)"
 }

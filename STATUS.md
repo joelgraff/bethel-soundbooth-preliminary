@@ -14,10 +14,11 @@ Updated: 2026-11-08 (system analysis follow-through; earlier: capture audio wedg
   - watch-lib: junk lines no longer count as restarts; capture watchdog catches an ffmpeg that never writes progress.
   - New tests: livestream-camera-watch (8), ffmpeg-capture-watch (13), boot-gate (9), watch-lib (6); **`bash tests/run-all.sh`**
     (`--quick`, `--live`) — all pass. Run it before any `~/bin` install.
-  - User units: disabled/masked gnome-remote-desktop, spice-vdagent, ubuntu-insights timers, ubuntu-report, hdmi-preview
-    (GNOME), display-layout-guard (GNOME). Dashboard manifest DP-2/DP-3 preview → `hdmi-preview-grim.service`.
-  - Repo: removed VLC launchers, keyring one-off, booth-multiview, display-layout-guard (+test/unit); `~/bin` copies renamed
-    `*.retired-20261108`. Installer no longer enables GNOME units. STATUS pre-October → `docs/status-archive-2026.md`.
+  - User units: masked spice-vdagent, ubuntu-insights timers, ubuntu-report. Dashboard manifest DP-2/DP-3 preview →
+    `hdmi-preview-grim.service`. (gnome-remote-desktop / hdmi-preview / display-layout-guard were briefly disabled, then
+    **restored** in the GNOME-leftovers pass — they are the GNOME fallback's units, gated to GNOME.)
+  - Repo: removed VLC launchers, keyring one-off, booth-multiview; `~/bin` copies renamed `*.retired-20261108`.
+    STATUS pre-October → `docs/status-archive-2026.md`.
 - **System cleanup APPLIED by operator (verified 2026-11-08):** snap refresh Mon–Fri 02:00–04:00 (next: Mon 02:00); package
   upgrades Mon–Sat 03:00 only; Open WebUI + docker removed (8080 closed); Companion removed (8000 closed); libvirt/Samba/CUPS/
   ModemManager disabled (139/445/631 closed); dragon/snap-store/kf6/lxqt snaps + old revisions removed; journald capped 300M;
@@ -25,9 +26,13 @@ Updated: 2026-11-08 (system analysis follow-through; earlier: capture audio wedg
 - **Measured FOH software-audio latency ≈ 73 ms** before the console (PW graph 21 + parec 21 + aplay/USB 31). FreeShow video
   audio lags picture noticeably (> ~45 ms). Rehearsal experiment (not live): PipeWire min-quantum 512 + `PRES_FOH_LATENCY_MS=10`
   (est. ~37 ms) — watch bridge underruns + PreSonus USB health; revert if any dropout.
-- **Still open:** back-TV glass-to-glass measurement (phone filming a clock on camera + TV); GNOME leftovers tangled with the live
-  dashboard view (`gnome-shell-extensions/`, `configure-dashboard-workspace.sh`, `hdmi-preview-capture.py`, `capture-screen.py`,
-  `vlc-display-lib.sh` rename) — separate careful pass.
+- **GNOME leftovers pass (done):** operator chose to **keep GNOME as a working fallback**. Restored display-layout-guard (+test,
+  unit) and the GNOME preview mapping I had removed; installer enables the GNOME-gated units again; all GNOME-only files labelled
+  `GNOME FALLBACK ONLY`; SYSTEM-STATE "GNOME fallback session" documents the set. Removed `capture-screen.py` (grim/Playwright
+  replace it). `vlc-display-lib.sh` → `display-env-lib.sh` (compat symlink in `~/bin`). Health `session-apps` rewritten for sway
+  (sway config launches each app + key windows on the right outputs; GNOME branch for the fallback) — 13 new unit checks; the health
+  unit tests now test the repo copy first, not `~/bin`. Live health 59/0/0 with gear on.
+- **Still open:** back-TV glass-to-glass measurement (phone filming a clock on camera + TV).
 
 ## 2026-11-08 (after service) — Boot-settle gate + watchdog + banner INSTALLED
 - Installed to `~/bin` (backups `*.bak-20261108`): `soundbooth-health.sh`, `ffmpeg-capture-watch.sh` (restarted), `start-ffmpeg-capture.sh`

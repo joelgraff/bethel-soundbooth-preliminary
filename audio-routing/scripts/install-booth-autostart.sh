@@ -1,4 +1,5 @@
 #!/bin/bash
+# GNOME FALLBACK ONLY — sway is the primary session; this file only matters if someone logs in to the Ubuntu/GNOME session (rollback path). See SYSTEM-STATE "GNOME fallback session".
 # Install GNOME session autostart for Spotify, FreeShow, browser, and the
 # control dashboard (Vivaldi on workspace 2).
 # Source: soundbooth-project/audio-routing/autostart/

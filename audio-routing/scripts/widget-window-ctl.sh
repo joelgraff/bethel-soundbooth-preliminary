@@ -43,7 +43,7 @@ usage() { sed -n '2,20p' "$0"; exit "${1:-0}"; }
 # first success. Confirmed 2026-10-04: Mutter can re-wrap the window in a
 # decorated frame on its own during Chromium's startup settling (GPU/vsync
 # errors logged around the same time); no confirmed root cause, reasserting
-# sidesteps it. Same philosophy as vlc-display-lib.sh's same-value-twice
+# sidesteps it. Same philosophy as display-env-lib.sh's same-value-twice
 # debounce. Sticky (2026-10-08): a widget on one workspace vanished when the
 # booth switched workspaces; widgets are fixed panels, so show them on all.
 if [[ "$ACTION" == "settle" ]]; then

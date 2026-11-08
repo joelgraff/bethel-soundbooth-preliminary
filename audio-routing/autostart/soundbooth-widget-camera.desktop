@@ -1,3 +1,4 @@
+# GNOME FALLBACK ONLY — sway is the primary session; this file only matters if someone logs in to the Ubuntu/GNOME session (rollback path). See SYSTEM-STATE "GNOME fallback session".
 [Desktop Entry]
 Type=Application
 Name=Soundbooth widget: Camera control
