@@ -27,9 +27,9 @@ mkdir -p "$OUT_DIR"
 # Decode cost (2026-11-08): this tile decoded the full 1080p30 stream 24/7 (~25-40% CPU, ~1.1 GB
 # RSS from fifo_size=5000000 x 188-byte packets). Now: skip H.264 deblocking (invisible at 640x360)
 # and a 100000-packet (~19 MB) UDP fifo. HDMI_PREVIEW_KEYFRAMES_ONLY=1 decodes only keyframes
-# (GOP 2 s -> one update per 2 s, far cheaper) — off by default because 0.5 fps "felt frozen".
+# (GOP 2 s -> one update per 2 s, ~4% vs ~35% CPU) — ON by default since 2026-11-08 (operator: 2 s refresh is fine).
 DEC_OPTS=(-skip_loop_filter all)
-[[ "${HDMI_PREVIEW_KEYFRAMES_ONLY:-0}" == "1" ]] && DEC_OPTS+=(-skip_frame nokey)
+[[ "${HDMI_PREVIEW_KEYFRAMES_ONLY:-1}" == "1" ]] && DEC_OPTS+=(-skip_frame nokey)
 
 echo "hdmi-preview-dp4: capturing ${UDP_URL} -> ${OUT_FILE} @ ${FPS}fps"
 

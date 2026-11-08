@@ -5,7 +5,7 @@ Updated: 2026-11-08 (system analysis follow-through; earlier: capture audio wedg
 ## 2026-11-08 (afternoon) — System analysis follow-through (see docs/system-analysis-2026-11-08.md)
 - **Done + installed:**
   - Preview tiles: `-skip_loop_filter all`, UDP fifo 100000 → RSS **2.2 GB → 0.4 GB**, CPU 66% → 56%.
-    `HDMI_PREVIEW_KEYFRAMES_ONLY=1` measured **35% → 4%** per tile but updates only every 2 s — **operator decision pending**.
+    Keyframes-only is now the **default** (operator: 2 s refresh is fine) → **~3% CPU, ~140 MB per tile** (was ~35%/~1.1 GB).
   - `hdmi-preview-grim`: full-size PPM + ImageMagick `-scale`, every 2 s (grim's `-s` scaler was the cost; its JPEG is
     disabled in this build) → ~0.09 vs 0.30 CPU-s per grab, ~6-7x less overall.
   - **pipefail + `cmd | grep -q` race** (SIGPIPE → false "not found", 293/2000 measured): 12 scripts now use `pipe_has`.
