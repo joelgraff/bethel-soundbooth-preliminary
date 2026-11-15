@@ -12,7 +12,7 @@
 // remotely, and it's what an operator standing at the booth already sees.
 
 const HDMI_OUTPUTS = [
-  { display: "DP-4", name: "Back TVs", role: "Split that feeds the back-of-house TVs", program: true },
+  { display: "DP-4", name: "Overflow TVs", role: "Program feed to the 2 overflow TVs (chapel / fellowship area)", program: true },
   { display: "LIVESTREAM", name: "SRT relay", role: "Encode leg sent to the SRT relay (Subsplash)" },
   { display: "DP-2", name: "FreeShow Primary", role: "Front (sanctuary main screen)" },
   { display: "DP-3", name: "FreeShow Stage", role: "Stage confidence monitor" },

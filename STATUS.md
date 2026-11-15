@@ -8,8 +8,8 @@ Updated: 2026-11-15 (camera widget centred after boot; continuity-plan doc gaps)
 _Everything below this block is a dated log. Unticked `[ ]` boxes in older entries are history: many were
 done or overtaken later; check before acting on one, and move anything still real up here._
 
-- [ ] **Install after the 2026-11-15 service:** camera-widget fix (4 scripts) + `smoke-health.sh` → `~/bin`,
-      restart `sway-booth-guard.py`; confirm the camera panel at the next reboot. (2026-11-15 entry below.)
+- [ ] **Camera panel fix installed 2026-11-15 10:54** (installer: 5 files, no drift; guard restarted; widgets at
+      2512,36 / 2980,36 / 2512,796). Confirm the camera panel stays top-right after the **next reboot**.
 - [ ] **`replicability/provision/root-setup.sh` (new 2026-11-15):** `--check` passes as the user; run
       `sudo … --check` once to compare the root-only sudoers file. Never applied by it yet (the live box was set up by hand).
 - [ ] **Delete leftover accounts (operator, sudo; any weekday):** `companion` (uid 1002) is what the 2026-11-08 cleanup
@@ -23,11 +23,6 @@ done or overtaken later; check before acting on one, and move anything still rea
       (grim, 10:02 during the service) is clean at 3x: no blocking or grain, so it's added downstream. Next: on the
       TV, Reality Creation off + Sharpness down + Digital Noise Reduction Auto; then bypass the GoFanco 4-port extender
       with a short HDMI cable for a minute to see if it's compressing.
-- [ ] Dashboard tile label `dashboard/backend/static/js/hdmi-grid.js` still says DP-4 = "Back TVs ... back-of-house";
-      should be "Overflow TVs" (change outside a service: it's live UI).
-- [ ] **Shared-TV casting idea (2026-11-15):** plan in `docs/planning/shared-tv-casting-plan.md` (roadmap A8). Open questions for the
-      operator are at the end of that doc; Phase 0 = link-test each TV's Cat run at 1 Gb/s + try the TVs' built-in mirroring.
-      Don't buy HDBaseT for A1 until this is decided.
 - [ ] Overflow-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
 
 ## 2026-11-15 — Viewer reported "double audio" that cleared up by itself
@@ -56,7 +51,7 @@ done or overtaken later; check before acting on one, and move anything still rea
   faster recovery when it does break; (4) log a WAN probe (gateway + public host every 2 s) while live,
   so the next drop is timed and placed.
 
-## 2026-11-15 — Camera widget lands in the middle of DP-1 after boot (fixed in repo, NOT installed yet)
+## 2026-11-15 — Camera widget lands in the middle of DP-1 after boot (fixed; installed 2026-11-15 10:54)
 - **Cause (reproduced on a headless test sway with real Vivaldi):** under Sway an X11 move (`xdotool windowmove`, and
   Chromium's own `--window-position`) is a configure request; Sway answers it for a floating window by **re-centring it
   in the workspace** (2512,28 -> 1020,358). `widget-window-ctl.sh settle` kept doing that, and `--sync` then **hung**
