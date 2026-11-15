@@ -12,9 +12,11 @@ done or overtaken later; check before acting on one, and move anything still rea
       restart `sway-booth-guard.py`; confirm the camera panel at the next reboot. (2026-11-15 entry below.)
 - [ ] **`replicability/provision/root-setup.sh` (new 2026-11-15):** `--check` passes as the user; run
       `sudo … --check` once to compare the root-only sudoers file. Never applied by it yet (the live box was set up by hand).
-- [ ] **Undocumented on the box:** a `companion` user (uid 1002) with `/etc/sudoers.d/090-companion_sudo`
-      (password-less reboot/shutdown) and `/usr/local/src/companionpi`, all from 2026-08-16 (Bitfocus
-      Companion?). Not in `SYSTEM-STATE.md`: confirm what it is and whether it stays.
+- [ ] **Delete leftover accounts (operator, sudo; any weekday):** `companion` (uid 1002) is what the 2026-11-08 cleanup
+      left of Bitfocus Companion (app removed, user + `/etc/sudoers.d/090-companion_sudo` + dangling
+      `/usr/local/sbin/companion-sync-udev-rules` remain); `testuser` (uid 1003, 2026-10-04) was a test account
+      (operator, 2026-11-15). `sudo deluser --remove-home companion; sudo deluser --remove-home testuser;
+      sudo rm /etc/sudoers.d/090-companion_sudo /usr/local/sbin/companion-sync-udev-rules`
 - [ ] **Continuity plan** (`docs/planning/continuity-plan.md`): Phase 1 (accounts and credentials to church
       ownership) is untouched; gap 10 (photos, channel map, exported settings) needs a booth session.
 - [ ] Back-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
