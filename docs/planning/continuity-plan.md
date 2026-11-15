@@ -4,6 +4,7 @@ Joel Graff · started 2026-11-13, exported 2026-11-15
 
 > Planning document (nothing here executes). The working copy is the Claude doc
 > "Soundbooth continuity plan" in the Sound booth project; this file is an export of it.
+> Gap status updated 2026-11-15 against the booth repo at merge time (gaps 4, 8 and 11; option C list).
 > Section numbers below count the `##` headings from the top. Changes to the live
 > system still happen at the booth, per `AGENTS.md`.
 
@@ -111,7 +112,7 @@ The first two stages are invisible until something goes wrong. That is why Phase
 
 |  | Sunday helper | Maintenance agent |
 | --- | --- | --- |
-| What it is | Dashboard chat panel (`/ws/agent`) | Claude Code on the booth PC, reached from the terminal (Super+5 under Sway) or the Claude app through `claude-remote.service` |
+| What it is | Dashboard chat panel (`/ws/agent`) | Claude Code on the booth PC, reached from the terminal (Super+4 under Sway) or the Claude app through `claude-remote.service` |
 | Can do | Read health, service list and logs, HDMI output state and 4 docs; restart allowlisted services; *propose* stream start or stop, which a human must click | Anything the user it runs as can do: edit files, run scripts, commit and push |
 | Who uses it | Sunday operator | Stewards only |
 | Today | Built and tested with a mock; no API key, so it is off | Running and in regular use by Joel, under his personal Claude account |
@@ -180,17 +181,17 @@ The first two stages are invisible until something goes wrong. That is why Phase
 
 | # | Gap | Where | Effect if followed | Fix |
 | --- | --- | --- | --- | --- |
-| 1 | Provisioning script enables `vlc.service` and `qpwgraph.service` | `replicability/provision/install.sh` line 59 | Re-creates the VLC conflict over the ATEM capture that `SYSTEM-STATE.md` forbids | Delete that line; make `install.sh` call `install-soundbooth-system.sh` |
+| 1 | Provisioning script enables `vlc.service` and `qpwgraph.service` | `replicability/provision/install.sh` line 63 | Re-creates the VLC conflict over the ATEM capture that `SYSTEM-STATE.md` forbids | Delete that line; make `install.sh` call `install-soundbooth-system.sh` |
 | 2 | Rebuild guide says "match current version, e.g. 24.04" | `replicability/REBUILD.md` step 1 | Installs the wrong Ubuntu; the machine runs 26.04.1 | Update, and point to the disk image first |
 | 3 | Package list predates Sway and Tailscale: no `sway`, `waybar`, `tailscale`, `tmux`, `foot`, `grim`, `zenity`, `wayvnc`, `python3-venv`, `spotify-client`. Snap list still has `spotify` (now apt) and `docker` (out of scope) | `replicability/provision/*.txt` | A rebuilt box has no Sway session, no remote access and no agent terminal | Regenerate from the live box with `apt-mark showmanual` |
-| 4 | Which desktop runs on Sundays is not in the canonical doc. `SYSTEM-STATE.md` (last updated 2026-10-09) says GNOME is the default; every `STATUS.md` entry since 2026-10-22 is Sway work | `SYSTEM-STATE.md` | The agent troubleshoots the wrong session | Record Sway as the Sunday session (confirmed by Joel 2026-11-13); freeze GNOME (section 11) |
+| 4 | Which desktop runs on Sundays is not in the canonical doc. `SYSTEM-STATE.md` (last updated 2026-10-09) says GNOME is the default; every `STATUS.md` entry since 2026-10-22 is Sway work | `SYSTEM-STATE.md` | The agent troubleshoots the wrong session | Record Sway as the Sunday session (confirmed by Joel 2026-11-13); freeze GNOME (section 11) **Done 2026-11-08:** `SYSTEM-STATE.md` now names Sway as the primary session and GNOME as the fallback |
 | 5 | Installer does not create the dashboard's Python environment, which the dashboard service runs from | `install-soundbooth-system.sh` vs `dashboard/systemd/soundbooth-dashboard.service` | Dashboard fails to start after a rebuild | Add the venv step from `requirements.lock`, as the installer already does for the ATEM library |
 | 6 | Root-level settings live only on the machine: GDM autologin, the journald size cap (if applied), the RDP firewall rule, BIOS power-loss setting, Tailscale | `SYSTEM-STATE.md` mentions them; no script applies them | A rebuild boots to a login screen with no remote access | One root script plus a checklist in `REBUILD.md` |
 | 7 | Volunteer quick reference is stale: says qpwgraph auto-starts, Spotify is a snap at 33% (now apt at 50%), no Sway keys | `portal/content/quick-reference.md` | The dashboard agent reads this file and repeats it | Rewrite as the operator handbook (section 7) |
-| 8 | `STATUS.md` is 2,373 lines of dated log with no current-state summary at the top | `STATUS.md` | A successor can't find what is open | Add an "Open items" block at the top; archive entries older than 60 days |
+| 8 | `STATUS.md` is 2,373 lines of dated log with no current-state summary at the top | `STATUS.md` | A successor can't find what is open | Add an "Open items" block at the top; archive entries older than 60 days **Partly done 2026-11-08:** pre-October entries archived to `docs/status-archive-2026.md` (1,145 lines left); the "Open items" block is still to do |
 | 9 | Pointer doc cites `docs/planning/operator-enablement.md`, which doesn't exist | Project `repo-pointer.md` | The planning thread for handoff is lost | Create it, or point to this plan |
 | 10 | MacBook role write-up not merged; mixer channel map not created; equipment doc has many "NEEDS VERIFICATION" items | `STATUS.md` 2026-09-14; `docs/equipment-and-connections.md` | Physical knowledge stays in Joel's head | A booth session with photos (section 10) |
-| 11 | Work on the live box that isn't on GitHub: the Shutdown button entry says "Uncommitted", a commit is noted "Unpushed" | `STATUS.md` 2026-11-01, 2026-10-25 | GitHub is behind the machine; a rebuild loses it | Commit and push; add a health check for an unpushed repo |
+| 11 | Work on the live box that isn't on GitHub: the Shutdown button entry says "Uncommitted", a commit is noted "Unpushed" | `STATUS.md` 2026-11-01, 2026-10-25 | GitHub is behind the machine; a rebuild loses it | Commit and push; add a health check for an unpushed repo **Done 2026-11-15:** 15 local commits (2026-11-08 to 11-15) pushed before this plan was merged; the health check is still to do |
 | 12 | Older hardware notes outside git (`~/booth_ai/booth-context.md`) are still in the config backup | `backup-configs.sh` | Stale facts come back on restore | Retire it once the equipment doc is verified |
 
 ## Hardware, spares and physical knowledge
@@ -240,8 +241,8 @@ The first two stages are invisible until something goes wrong. That is why Phase
 **Fewer moving parts**
 
 - **First booth check:** is the ATEM's second HDMI output free, and can it carry program to the outside TVs? If so, it retires the ffplay window on DP-4, its two guard services, the DP-4 preview and the whole TV-side encode. Capture runs two encodes today, so this removes one from a CPU that averaged 430% and hit a load of 20 during the 2026-10-25 service.
-- **Sway only.** Retire GNOME's units, the workspace extension and RDP.
-- **Delete retired code still in the tree:** `start-vlc.sh`, `vlc-display-guard.sh`, `vlc-display-lib.sh`, `booth-multiview.py` and `start-booth-multiview.sh`, `sway-bar-status.py`, and the `install.sh` VLC line. Git history keeps them.
+- **Sway for Sundays; GNOME frozen as the emergency login.** GNOME stays installed and working but untouched (Joel, 2026-11-13; GNOME-only units are already labelled and gated so they do nothing under Sway, commit `d89d97c`). Retire RDP.
+- **Delete retired code still in the tree:** `sway-bar-status.py` (nothing uses it since waybar) and the `install.sh` VLC line. The VLC and multiview scripts were already removed on 2026-11-08 (commit `6878bb0`). Git history keeps them.
 - **Freeze features.** The second camera, ATEM button control, FreeShow Smart and the Subsplash panel stay parked until there is a second person who understands the system.
 
 **More margin**
@@ -299,7 +300,7 @@ At the review, the steward completes each of these with only the docs and the ag
 - [ ] **First:** check at the booth whether the ATEM's second HDMI output is free and can carry program to the outside TVs
 - [ ] Commit and push everything on the live box; add health checks for an unpushed repo and for `--check` drift
 - [ ] Fix documentation gaps 1–9 (section 9), in that order
-- [ ] Record Sway as the Sunday session in `SYSTEM-STATE.md`; freeze GNOME
+- [x] Record Sway as the Sunday session in `SYSTEM-STATE.md` (done 2026-11-08); GNOME kept working as the fallback login (`d89d97c`)
 - [ ] Add the successor rules (section 6) to `AGENTS.md`; move any Claude-only instructions there
 - [ ] Write the operator handbook and laminated fallback card (section 7)
 - [ ] Confirm DP-2 → ATEM → front TVs; photograph the ATEM bypass cable route
