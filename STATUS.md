@@ -41,7 +41,20 @@ done or overtaken later; check before acting on one, and move anything still rea
   and listen to the Subsplash recording around 10:35-10:37.
 - Also seen: stream-leg UDP "Packet corrupt" 10:08-10:16 (video only, dropped by the relay) and 7 corrupt
   ATEM MJPEG frames during the service; load average 14-17 that morning.
-- **Not known:** why the SRT link dropped (our upload or Subsplash's side); the relay only sees the I/O error.
+- **Root cause (2026-11-15 analysis): a short internet-side outage, not the PC and not Subsplash.** In the same
+  minute Tailscale's TCP connections to two unrelated hosts (control 192.200.0.106, DERP 199.38.182.118) were
+  reset by peer (10:35:35, 10:35:59, 10:36:07). The LAN stayed up: the camera (other subnet, through the router)
+  never went unreachable, so the router was routing; the WAN/NAT side or the ISP dropped. CPU, encoder speed,
+  frame drops and upload (~7 Mbps of a 25 Mbps line) were all normal. The relay has no other I/O failures in the
+  logs since October; earlier Tailscale resets were all overnight (02:00-04:00: ISP/router maintenance).
+- **Why it became an audible fault:** libsrt declares the link dead after 5 s without the peer (its default
+  peer-idle timeout), the relay exits, systemd waits 8 s, and the relay reconnects. Subsplash's player re-joining
+  the new connection is what viewers heard as doubled audio.
+- **Remediation (proposed, not applied):** (1) church IT: router/ISP logs for 10:35-10:37 to name the WAN event;
+  (2) let SRT ride through short outages instead of reconnecting: test after a service whether ffmpeg's SRT
+  `timeout` raises the peer-idle timeout, with a local listener paused for 8 s; (3) RestartSec 8 -> 2 s for
+  faster recovery when it does break; (4) log a WAN probe (gateway + public host every 2 s) while live,
+  so the next drop is timed and placed.
 
 ## 2026-11-15 — Camera widget lands in the middle of DP-1 after boot (fixed in repo, NOT installed yet)
 - **Cause (reproduced on a headless test sway with real Vivaldi):** under Sway an X11 move (`xdotool windowmove`, and
