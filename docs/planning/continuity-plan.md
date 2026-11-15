@@ -242,7 +242,7 @@ The first two stages are invisible until something goes wrong. That is why Phase
 
 - **First booth check:** is the ATEM's second HDMI output free, and can it carry program to the outside TVs? If so, it retires the ffplay window on DP-4, its two guard services, the DP-4 preview and the whole TV-side encode. Capture runs two encodes today, so this removes one from a CPU that averaged 430% and hit a load of 20 during the 2026-10-25 service.
 - **Sway for Sundays; GNOME frozen as the emergency login.** GNOME stays installed and working but untouched (Joel, 2026-11-13; GNOME-only units are already labelled and gated so they do nothing under Sway, commit `d89d97c`). Retire RDP.
-- **Delete retired code still in the tree:** `sway-bar-status.py` (nothing uses it since waybar) and the `install.sh` VLC line. The VLC and multiview scripts were already removed on 2026-11-08 (commit `6878bb0`). Git history keeps them.
+- **Retired code:** done. The VLC and multiview scripts were removed on 2026-11-08 (commit `6878bb0`); `sway-bar-status.py` (unused since waybar) and the `install.sh` VLC line on 2026-11-15. Git history keeps them.
 - **Freeze features.** The second camera, ATEM button control, FreeShow Smart and the Subsplash panel stay parked until there is a second person who understands the system.
 
 **More margin**
