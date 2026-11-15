@@ -23,6 +23,13 @@ done or overtaken later; check before acting on one, and move anything still rea
       (grim, 10:02 during the service) is clean at 3x: no blocking or grain, so it's added downstream. Next: on the
       TV, Reality Creation off + Sharpness down + Digital Noise Reduction Auto; then bypass the GoFanco 4-port extender
       with a short HDMI cable for a minute to see if it's compressing.
+- [ ] **Stream reconnect speed-up + wan-watch (installed 2026-11-15 ~16:55):** relay restarts after 2 s with back-off,
+      start-up 12.4 -> 7.9 s. `wan-watch.service` is running but **not enabled at boot yet** (enabling was held for
+      operator approval): `systemctl --user enable wan-watch.service`. Watch the next stream.
+- [ ] **Latency test ready:** `~/bin/latency-test.py measure` with `~/Videos/latency-test-1080p30.mp4` playing full screen
+      in FreeShow on DP-2 and the ATEM on that input (Camera 3); measures DP-2 -> DP-4. TV + extender part separately.
+- [ ] **GNOME fallback check (operator, at the booth, weekday):** log out of Sway, pick "Ubuntu", confirm apps + outputs,
+      log back into Sway. OBS (`obs-studio`) is already installed for the no-PC-fallback stream test.
 - [ ] Overflow-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
 
 ## 2026-11-15 — Viewer reported "double audio" that cleared up by itself

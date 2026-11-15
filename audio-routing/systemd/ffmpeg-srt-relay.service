@@ -22,7 +22,13 @@ ExecStart=%h/bin/start-ffmpeg-srt-relay.sh
 # deliberate `systemctl --user stop` (stop-live-stream.sh) does NOT trigger
 # this — that's the whole point: it's how the stream is ended on purpose.
 Restart=always
-RestartSec=8
+# Reconnect fast after a short internet blip (2026-11-15: two drops at 10:35/10:36, ~16 s each before the
+# stream was back, and each reconnect is a Subsplash player re-join that viewers heard as doubled audio).
+# First retry after 2 s, backing off to 30 s over 5 steps so a long outage doesn't hit StartLimitBurst
+# (30 starts / 600 s) and leave the stream dead. Was RestartSec=8.
+RestartSec=2
+RestartSteps=5
+RestartMaxDelaySec=30
 
 # NO [Install] SECTION ON PURPOSE (changed 2026-09-13).
 # This unit used to carry WantedBy=soundbooth.target, which meant `enable` put it

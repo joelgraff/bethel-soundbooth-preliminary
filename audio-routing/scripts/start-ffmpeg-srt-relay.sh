@@ -66,7 +66,11 @@ echo "Waiting for ffmpeg-capture.service..."
 for _ in $(seq 1 60); do
     if systemctl --user is-active --quiet ffmpeg-capture.service 2>/dev/null; then
         echo "  ffmpeg-capture active"
-        sleep 2
+        # Settle only when capture has just started (boot / capture restart): a reconnect after a
+        # network blip finds it long running, and every second here is stream downtime.
+        since=$(systemctl --user show -p ActiveEnterTimestampMonotonic --value ffmpeg-capture.service 2>/dev/null)
+        now_us=$(awk '{printf "%d", $1*1000000}' /proc/uptime)
+        if [[ -z "$since" || "$since" == 0 ]] || (( now_us - since < 15000000 )); then sleep 2; fi
         break
     fi
     sleep 1
@@ -80,6 +84,7 @@ exec /usr/bin/ffmpeg \
     -hide_banner -loglevel "$LOGLEVEL" \
     -fflags nobuffer+genpts -flags low_delay \
     -thread_queue_size 1024 \
+    -analyzeduration "${FFMPEG_SRT_RELAY_ANALYZE_US:-2500000}" \
     -i "$RELAY_INPUT" \
     -c copy \
     -muxdelay 0 -muxpreload 0 -flush_packets 1 \

@@ -152,6 +152,13 @@ keeping a live event open for up to 8 hours if not explicitly ended.
 #### Livestream relay (`ffmpeg-srt-relay.service`)
 - Start: `~/bin/start-ffmpeg-srt-relay.sh` — reads capture's `:5003` tee, stream-copies to `FFMPEG_SRT_URL` (same conf file as capture)
 - **This is the entire livestream leg.** Stopping it ends the Subsplash event immediately; capture and DP-4 display are untouched.
+- **Internet blips (2026-11-15):** libsrt drops the link after 5 s without the peer (not adjustable from this
+  FFmpeg 8 build, and Subsplash's side has its own limit), so an outage longer than that always means a
+  reconnect, which viewers may hear as doubled audio while Subsplash's player re-joins. Recovery is
+  tuned to be quick: `RestartSec=2` backing off to 30 s (`RestartSteps=5`, `RestartMaxDelaySec`), no 2 s
+  settle when capture is already running, `-analyzeduration 2.5 s` (`FFMPEG_SRT_RELAY_ANALYZE_US`).
+  Measured start-to-video 12.4 s -> 7.9 s; total reconnect ~20 s -> ~10 s.
+  `wan-watch.service` logs every router / internet outage with its length: `journalctl --user -u wan-watch`.
 - **NOT started at boot (changed 2026-09-13).** It has no `[Install]` section
   (`UnitFileState=static`), and `ffmpeg-srt-watch.service` no longer `Wants=` it.
   It starts exactly three ways, all deliberate:
