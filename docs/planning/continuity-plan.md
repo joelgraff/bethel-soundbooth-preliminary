@@ -4,7 +4,7 @@ Joel Graff · started 2026-11-13, exported 2026-11-15
 
 > Planning document (nothing here executes). The working copy is the Claude doc
 > "Soundbooth continuity plan" in the Sound booth project; this file is an export of it.
-> Gap status updated 2026-11-15 against the booth repo at merge time (gaps 4, 8 and 11; option C list).
+> Gap status updated 2026-11-15: gaps 1–9, 11 and 12 done; gap 10 needs a booth session.
 > Section numbers below count the `##` headings from the top. Changes to the live
 > system still happen at the booth, per `AGENTS.md`.
 
@@ -182,17 +182,17 @@ The first two stages are invisible until something goes wrong. That is why Phase
 | # | Gap | Where | Effect if followed | Fix |
 | --- | --- | --- | --- | --- |
 | 1 | Provisioning script enables `vlc.service` and `qpwgraph.service` | `replicability/provision/install.sh` line 63 | Re-creates the VLC conflict over the ATEM capture that `SYSTEM-STATE.md` forbids | Delete that line; make `install.sh` call `install-soundbooth-system.sh` **Done 2026-11-15:** step removed; `install.sh` now defers to `install-soundbooth-system.sh` |
-| 2 | Rebuild guide says "match current version, e.g. 24.04" | `replicability/REBUILD.md` step 1 | Installs the wrong Ubuntu; the machine runs 26.04.1 | Update, and point to the disk image first |
-| 3 | Package list predates Sway and Tailscale: no `sway`, `waybar`, `tailscale`, `tmux`, `foot`, `grim`, `zenity`, `wayvnc`, `python3-venv`, `spotify-client`. Snap list still has `spotify` (now apt) and `docker` (out of scope) | `replicability/provision/*.txt` | A rebuilt box has no Sway session, no remote access and no agent terminal | Regenerate from the live box with `apt-mark showmanual` |
+| 2 | Rebuild guide says "match current version, e.g. 24.04" | `replicability/REBUILD.md` step 1 | Installs the wrong Ubuntu; the machine runs 26.04.1 | Update, and point to the disk image first **Done 2026-11-15:** 26.04 LTS, disk image first, third-party sources, root-setup step |
+| 3 | Package list predates Sway and Tailscale: no `sway`, `waybar`, `tailscale`, `tmux`, `foot`, `grim`, `zenity`, `wayvnc`, `python3-venv`, `spotify-client`. Snap list still has `spotify` (now apt) and `docker` (out of scope) | `replicability/provision/*.txt` | A rebuilt box has no Sway session, no remote access and no agent terminal | Regenerate from the live box with `apt-mark showmanual` **Done 2026-11-15:** regenerated against the live box (106 packages, all installed there); Spotify moved to apt; `install.sh` reports failures instead of aborting |
 | 4 | Which desktop runs on Sundays is not in the canonical doc. `SYSTEM-STATE.md` (last updated 2026-10-09) says GNOME is the default; every `STATUS.md` entry since 2026-10-22 is Sway work | `SYSTEM-STATE.md` | The agent troubleshoots the wrong session | Record Sway as the Sunday session (confirmed by Joel 2026-11-13); freeze GNOME (section 11) **Done 2026-11-08:** `SYSTEM-STATE.md` now names Sway as the primary session and GNOME as the fallback |
-| 5 | Installer does not create the dashboard's Python environment, which the dashboard service runs from | `install-soundbooth-system.sh` vs `dashboard/systemd/soundbooth-dashboard.service` | Dashboard fails to start after a rebuild | Add the venv step from `requirements.lock`, as the installer already does for the ATEM library |
-| 6 | Root-level settings live only on the machine: GDM autologin, the journald size cap (if applied), the RDP firewall rule, BIOS power-loss setting, Tailscale | `SYSTEM-STATE.md` mentions them; no script applies them | A rebuild boots to a login screen with no remote access | One root script plus a checklist in `REBUILD.md` |
-| 7 | Volunteer quick reference is stale: says qpwgraph auto-starts, Spotify is a snap at 33% (now apt at 50%), no Sway keys | `portal/content/quick-reference.md` | The dashboard agent reads this file and repeats it | Rewrite as the operator handbook (section 7) |
-| 8 | `STATUS.md` is 2,373 lines of dated log with no current-state summary at the top | `STATUS.md` | A successor can't find what is open | Add an "Open items" block at the top; archive entries older than 60 days **Partly done 2026-11-08:** pre-October entries archived to `docs/status-archive-2026.md` (1,145 lines left); the "Open items" block is still to do |
-| 9 | Pointer doc cites `docs/planning/operator-enablement.md`, which doesn't exist | Project `repo-pointer.md` | The planning thread for handoff is lost | Create it, or point to this plan |
+| 5 | Installer does not create the dashboard's Python environment, which the dashboard service runs from | `install-soundbooth-system.sh` vs `dashboard/systemd/soundbooth-dashboard.service` | Dashboard fails to start after a rebuild | Add the venv step from `requirements.lock`, as the installer already does for the ATEM library **Done 2026-11-15:** installer builds/checks `dashboard/backend/.venv` from `requirements.lock` |
+| 6 | Root-level settings live only on the machine: GDM autologin, the journald size cap (if applied), the RDP firewall rule, BIOS power-loss setting, Tailscale | `SYSTEM-STATE.md` mentions them; no script applies them | A rebuild boots to a login screen with no remote access | One root script plus a checklist in `REBUILD.md` **Done 2026-11-15:** `replicability/provision/root-setup.sh` (apply + `--check`) and a root-level checklist in `REBUILD.md` (BIOS, Tailscale, firewall) |
+| 7 | Volunteer quick reference is stale: says qpwgraph auto-starts, Spotify is a snap at 33% (now apt at 50%), no Sway keys | `portal/content/quick-reference.md` | The dashboard agent reads this file and repeats it | Rewrite as the operator handbook (section 7) **Done 2026-11-15:** rewritten for Sway (Sunday flow, keys, widgets, fallback ladder, current levels); photos still to come with gap 10 |
+| 8 | `STATUS.md` is 2,373 lines of dated log with no current-state summary at the top | `STATUS.md` | A successor can't find what is open | Add an "Open items" block at the top; archive entries older than 60 days **Done 2026-11-15:** pre-October entries archived (2026-11-08) to `docs/status-archive-2026.md` (1,145 lines left); "Open items" block added at the top 2026-11-15 |
+| 9 | Pointer doc cites `docs/planning/operator-enablement.md`, which doesn't exist | Project `repo-pointer.md` | The planning thread for handoff is lost | Create it, or point to this plan **Done 2026-11-15:** `docs/planning/operator-enablement.md` now points here |
 | 10 | MacBook role write-up not merged; mixer channel map not created; equipment doc has many "NEEDS VERIFICATION" items | `STATUS.md` 2026-09-14; `docs/equipment-and-connections.md` | Physical knowledge stays in Joel's head | A booth session with photos (section 10) |
 | 11 | Work on the live box that isn't on GitHub: the Shutdown button entry says "Uncommitted", a commit is noted "Unpushed" | `STATUS.md` 2026-11-01, 2026-10-25 | GitHub is behind the machine; a rebuild loses it | Commit and push; add a health check for an unpushed repo **Done 2026-11-15:** 15 local commits (2026-11-08 to 11-15) pushed before this plan was merged; the health check is still to do |
-| 12 | Older hardware notes outside git (`~/booth_ai/booth-context.md`) are still in the config backup | `backup-configs.sh` | Stale facts come back on restore | Retire it once the equipment doc is verified |
+| 12 | Older hardware notes outside git (`~/booth_ai/booth-context.md`) are still in the config backup | `backup-configs.sh` | Stale facts come back on restore | Retire it once the equipment doc is verified **Done 2026-11-15:** dropped from `backup-configs.sh`; its hardware facts were already in the equipment doc |
 
 ## Hardware, spares and physical knowledge
 
@@ -299,7 +299,7 @@ At the review, the steward completes each of these with only the docs and the ag
 
 - [ ] **First:** check at the booth whether the ATEM's second HDMI output is free and can carry program to the outside TVs
 - [ ] Commit and push everything on the live box; add health checks for an unpushed repo and for `--check` drift
-- [ ] Fix documentation gaps 1–9 (section 9), in that order
+- [x] Fix documentation gaps 1–9 (section 9), in that order (2026-11-15; also 11 and 12)
 - [x] Record Sway as the Sunday session in `SYSTEM-STATE.md` (done 2026-11-08); GNOME kept working as the fallback login (`d89d97c`)
 - [ ] Add the successor rules (section 6) to `AGENTS.md`; move any Claude-only instructions there
 - [ ] Write the operator handbook and laminated fallback card (section 7)
@@ -310,7 +310,7 @@ At the review, the steward completes each of these with only the docs and the ag
 - [ ] Check the MacBook can run OBS; set up the option F stream fallback and test it on a weekday Subsplash test event
 - [ ] Start tagging the repo after each good Sunday
 - [ ] Start `docs/duties.md`; first rows: the podcast runbook from the stream-mix FLAC
-- [ ] Add an "Open items" summary to the top of `STATUS.md`
+- [x] Add an "Open items" summary to the top of `STATUS.md` (2026-11-15)
 
 ### Phase 3 — Simplify and practise without Joel (months 3–5)
 

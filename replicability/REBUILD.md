@@ -2,9 +2,17 @@
 
 This document (together with the `provision/` scripts) lets you recreate the soundbooth computer.
 
+> **First choice: restore the disk image, not this guide.** If a current image of the booth disk exists
+> (continuity plan, section 8), swapping or restoring it gets a Sunday back in under an hour. Rebuilding
+> from this guide takes days. Use this guide when there is no image, or to build a new machine.
+
 ## 1. Fresh OS
-- Install Ubuntu Desktop (match current version, e.g. 24.04).
+- Install **Ubuntu Desktop 26.04 LTS** (the booth runs 26.04.1; check `/etc/os-release` on the old box
+  or `SYSTEM-STATE.md` if that changes).
 - During install create user `soundbooth`.
+- Add the third-party apt sources the package list needs **before** step 3: Tailscale, Spotify,
+  Vivaldi, VS Code (each vendor's Ubuntu instructions; the old box had them in
+  `/etc/apt/sources.list.d/`). FreeShow is a downloaded `.deb` (1.6.4), installed by hand.
 - After first boot, update:
   ```
   sudo apt update && sudo apt full-upgrade -y
@@ -22,7 +30,22 @@ cd soundbooth-project/replicability/provision
 ./install.sh
 ```
 
-This installs packages, snaps, and notes the unused ollama/webui cleanup.
+This installs the apt and snap packages and lists any that failed (normally a missing third-party
+source). It does not enable any services; step 6 does.
+
+Then apply the root-level settings (GDM autologin, journald cap, PreSonus USB power rule, PreSonus
+USB reset helper + its sudo grant, apport off, lingering):
+```
+sudo replicability/provision/root-setup.sh
+replicability/provision/root-setup.sh --check     # read-only; also safe on a running booth
+```
+
+### Root-level checklist (not scripted)
+- [ ] BIOS: "Restore on AC/Power Loss" = **Power On** (`docs/ups-plan.md`).
+- [ ] Tailscale: `sudo tailscale up --ssh`, sign in to the church tailnet, then disable key expiry for
+      the booth (or tag it) in the admin console.
+- [ ] Firewall: `ufw` was active on the old box; allow nothing extra unless a doc says so.
+- [ ] Log in once to the **Sway** session at the login screen (autologin uses the last choice).
 
 ## 4. Restore user configuration
 - `~/bin` and `~/.config/systemd/user` are installed **from this repo** in step 6 —
@@ -95,13 +118,9 @@ End livestream now / resume: `~/bin/stop-live-stream.sh` / `~/bin/start-live-str
 (capture + TV keep running either way).
 Livestream verify: https://dashboard.subsplash.com/-d/#/media/live
 
-## 7. Git (recommended)
-```
-cd ~/soundbooth-project
-git init
-git add .
-git commit -m "Initial soundbooth setup from $(date)"
-```
+## 7. Git
+The project is a clone of `joelgraff/bethel-soundbooth-preliminary` (step 2). Check that
+`git status` is clean and `git push` works with the booth's credentials, so later fixes reach GitHub.
 
 ## 8. Future
 As the soundbooth-setup system matures, this REBUILD process will be driven by a single command that also performs source/sink discovery and applies the routing policy automatically.

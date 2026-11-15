@@ -206,6 +206,20 @@ if [[ ! -x "$ATEM_VENV/bin/python" ]] || ! diff -q <("$ATEM_VENV/bin/pip" freeze
         python3 -m venv "$ATEM_VENV" && "$ATEM_VENV/bin/pip" install -q -r "$ATEM_REQ" && note "atem venv ready"; fi
 fi
 
+# Dashboard backend venv: soundbooth-dashboard.service runs dashboard/backend/.venv/bin/python, and a
+# fresh clone has no .venv (gitignored), so a rebuild left the dashboard unable to start.
+# `python -m pip`, not `.venv/bin/pip`: the live venv was renamed from .venv-new and its pip script's
+# shebang still points at the old path. Never recreates an existing venv (the dashboard may be running
+# from it); a mismatch only installs the lock on top.
+echo "== dashboard venv -> dashboard/backend/.venv =="
+DASH_VENV="$REPO/dashboard/backend/.venv"
+DASH_LOCK="$REPO/dashboard/backend/requirements.lock"
+if [[ ! -x "$DASH_VENV/bin/python" ]] || ! diff -q <("$DASH_VENV/bin/python" -m pip freeze 2>/dev/null | sort -f) <(grep -v -E '^\s*(#|$)' "$DASH_LOCK" | sort -f) >/dev/null; then
+    if (( CHECK )); then drift "dashboard venv missing or differs from dashboard/backend/requirements.lock"; else
+        [[ -x "$DASH_VENV/bin/python" ]] || python3 -m venv "$DASH_VENV"
+        "$DASH_VENV/bin/python" -m pip install -q -r "$DASH_LOCK" && note "dashboard venv ready"; fi
+fi
+
 if (( ENABLE )); then
     echo "== enable =="
     (( CHECK )) || systemctl --user daemon-reload

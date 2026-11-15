@@ -1,3 +1,32 @@
+# apt packages for the booth PC (Ubuntu 26.04 LTS). Regenerated 2026-11-15 against the live box.
+# install.sh skips comments and blank lines; a package that fails is reported, the rest still install.
+
+# --- Sway booth session + its helper tools (Sway is the Sunday desktop) ---
+sway
+waybar
+foot
+grim
+slurp
+wayvnc
+python3-i3ipc
+zenity
+nautilus
+xdotool
+wmctrl
+x11-utils
+tmux
+jq
+python3-venv
+
+# --- Third-party apt sources (add the source first; see REBUILD.md step 1) ---
+tailscale
+spotify-client
+vivaldi-stable
+code
+# freeshow is a downloaded .deb (FreeShow 1.6.4), not an apt source: install it by hand.
+freeshow
+
+# --- Everything else that was installed by hand on the old box ---
 arandr
 ardour
 audacity
@@ -6,14 +35,12 @@ bridge-utils
 bsdutils
 build-essential
 ca-certificates
-code
 curl
 dash
 diffutils
 efibootmgr
 ffmpeg
 findutils
-freeshow
 gimp
 git
 gnome-shell-extension-manager
@@ -25,9 +52,9 @@ grub-efi-amd64-signed
 gzip
 helvum
 hostname
+ibus-table-cangjie-big
 ibus-table-cangjie3
 ibus-table-cangjie5
-ibus-table-cangjie-big
 imagemagick
 init
 jackd2
@@ -38,27 +65,23 @@ language-pack-gnome-en-base
 libatk-adaptor
 libavahi-client-dev
 libcanberra-gtk3-module
-libcanberra-gtk-module
 libchewing3
 libchewing3-data
 libfuse2t64
 libgail-common
-libglib2.0-dev
 libm17n-0
-libmarisa0
 libnotify-bin
-libopencc1.1
 libopencc-data
+libopencc1.1
 libotf1
-libpinyin15
 libpinyin-data
+libpinyin15
 libreoffice
 libsdl2-2.0-0
 libsndfile1-dev
-libturbojpeg
 libvirt-clients
 libvirt-daemon-system
-linux-generic-hwe-24.04
+linux-generic-hwe-26.04
 login
 m17n-db
 meson
@@ -85,7 +108,6 @@ ubuntu-standard
 ubuntu-wallpapers
 v4l-utils
 virt-manager
-vivaldi-stable
 vlc
 wbritish
 wireplumber

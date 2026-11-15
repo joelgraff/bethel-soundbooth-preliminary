@@ -23,8 +23,15 @@ echo "Working from: $(pwd)"
 if [[ -f apt-packages.txt ]]; then
     echo "Installing apt packages from list (this may take a while)..."
     sudo apt update
-    # Filter out some obvious base packages if desired; for now install the list
-    xargs -a apt-packages.txt sudo apt install -y || true
+    mapfile -t PKGS < <(grep -v -E '^\s*(#|$)' apt-packages.txt)
+    # One apt call is fastest, but a single unavailable name (a third-party source not added yet,
+    # FreeShow's hand-installed .deb) fails the whole call; then fall back to one at a time and list
+    # what didn't install.
+    if ! sudo apt install -y "${PKGS[@]}"; then
+        FAILED=()
+        for p in "${PKGS[@]}"; do sudo apt install -y "$p" >/dev/null 2>&1 || FAILED+=("$p"); done
+        (( ${#FAILED[@]} )) && echo "NOT installed (add their apt source / .deb, then re-run): ${FAILED[*]}"
+    fi
 else
     echo "No apt-packages.txt found, skipping."
 fi

@@ -10,4 +10,3 @@ gtk-common-themes
 mesa-2404
 snapd
 snapd-desktop-integration
-spotify

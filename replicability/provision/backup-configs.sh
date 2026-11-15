@@ -27,7 +27,8 @@ PATHS=(
     "bin"
     "soundbooth-project"
     "patchbay_profile"
-    "booth_ai"
+    # "booth_ai" retired 2026-11-15: May 2026 notes (VLC/qpwgraph services as boot units) that would
+    # bring stale facts back on restore; every hardware fact in it is in docs/equipment-and-connections.md.
     ".config/wireplumber"
     ".config/pipewire"
     ".config/systemd/user"

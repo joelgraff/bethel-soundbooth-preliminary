@@ -1,6 +1,23 @@
 # Soundbooth Project — Cross-Session Status
 
-Updated: 2026-11-15 (camera widget centred after boot); previously 2026-11-08 (system analysis follow-through; earlier: capture audio wedge + xrun check); previously 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
+Updated: 2026-11-15 (camera widget centred after boot; continuity-plan doc gaps); previously 2026-11-08 (system analysis follow-through; earlier: capture audio wedge + xrun check); previously 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
+
+
+## Open items (current; keep this list short and true)
+
+_Everything below this block is a dated log. Unticked `[ ]` boxes in older entries are history: many were
+done or overtaken later; check before acting on one, and move anything still real up here._
+
+- [ ] **Install after the 2026-11-15 service:** camera-widget fix (4 scripts) + `smoke-health.sh` → `~/bin`,
+      restart `sway-booth-guard.py`; confirm the camera panel at the next reboot. (2026-11-15 entry below.)
+- [ ] **`replicability/provision/root-setup.sh` (new 2026-11-15):** `--check` passes as the user; run
+      `sudo … --check` once to compare the root-only sudoers file. Never applied by it yet (the live box was set up by hand).
+- [ ] **Undocumented on the box:** a `companion` user (uid 1002) with `/etc/sudoers.d/090-companion_sudo`
+      (password-less reboot/shutdown) and `/usr/local/src/companionpi`, all from 2026-08-16 (Bitfocus
+      Companion?). Not in `SYSTEM-STATE.md`: confirm what it is and whether it stays.
+- [ ] **Continuity plan** (`docs/planning/continuity-plan.md`): Phase 1 (accounts and credentials to church
+      ownership) is untouched; gap 10 (photos, channel map, exported settings) needs a booth session.
+- [ ] Back-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
 
 ## 2026-11-15 — Camera widget lands in the middle of DP-1 after boot (fixed in repo, NOT installed yet)
 - **Cause (reproduced on a headless test sway with real Vivaldi):** under Sway an X11 move (`xdotool windowmove`, and

@@ -1,133 +1,109 @@
 # Soundbooth Quick Reference
 
-## Start here: the Control Dashboard
+Updated 2026-11-15. The booth runs the **Sway** desktop (the login-screen choice; "Ubuntu"/GNOME is only
+the emergency fallback). If this page and `SYSTEM-STATE.md` disagree, `SYSTEM-STATE.md` wins.
 
-Day-to-day operation — health at a glance, restart a stuck service, start/stop the livestream,
-HDMI previews, the Sunday auto-start schedule, board recording — is a **web dashboard**, not a
-terminal:
+## A normal Sunday
 
-- **At the booth:** already open on its own workspace — switch with **Super+Page_Down**
-  (or Super+Alt+2).
-- **From another device on the soundbooth Wi-Fi:** `http://<booth PC's address>:8420/`, then
-  the PIN.
+1. Power on the **PreSonus 32SX board first**, then the PC. The PC logs in and starts everything itself.
+2. The **livestream widget** (right edge of the booth screen) counts down to **09:23** and starts the
+   stream once the camera answers. The ATEM records to its disk while the stream is live.
+3. At the end, **power the camera off**: the stream ends by itself about a minute later, and the ATEM
+   recording stops 2 minutes after that. It never restarts on its own; to go live again use
+   **Start Livestream** on the widget.
 
-Everything below this point is the command-line fallback — for when the dashboard itself is
-down, or for something it doesn't cover yet (see `dashboard/README.md` for what it does cover).
+## Where things are on the booth screen
 
-## Golden Rule (Audio)
-**Every app that makes sound goes to the Presonus 32SX board by default** (via the **Mixer** virtual sink).
+- **Top bar:** numbered app buttons (also **Super+1 … Super+7**): 1 FreeShow, 2 Spotify, 3 Panels
+  (uncovers the widgets), 4 Claude, 5 Web, 6 Terminal, 7 Files. Then Apps, Help, Hide, Windows, Close;
+  on the right the clock, **Logout, Restart, Shutdown**.
+- **Right-hand widgets:** **Camera** (pad, zoom, presets 1–9), **Livestream** (countdown, Start/Stop
+  Livestream and Recording, the four output previews), **Ops** (Health | Services | Troubleshooting tabs).
+- **Super+8** opens the full Control Dashboard, **Super+9** the Recording/Schedule/Chat panels,
+  **Super+0** returns to the booth. **Super+H** lists every key (`docs/sway-keys.md`).
+- From a phone or laptop on the soundbooth Wi-Fi: `http://<booth PC's address>:8420/`, then the PIN.
 
-**Program path exception:** FFmpeg/ffplay (sanctuary TV + livestream) uses **HDMI TV on DP-4**, not the FOH Mixer.
+## When something is wrong
 
-Optional **VLC** as a normal media player is fine; it is **not** a boot service and must not take over ATEM capture.
+| Level | When | What to do |
+|-------|------|------------|
+| 1. Restart a part | A preview tile, the stream, sound to the board or a TV is wrong | **Ops → Health** says which part; **Ops → Services → Restart** it. Or ask the dashboard chat |
+| 2. Reboot | Several things wrong, or the widgets are gone | **Restart** on the top bar. If frozen, hold the power button. Board must be on first |
+| 3. No PC | The PC won't come back by 09:15 | Record with the ATEM's record button; house sound runs from the board alone (only computer playback is lost) |
 
-## Common Software Sources
-- Spotify (snap)
-- Web browsers (Vivaldi, Firefox, Chromium)
-- FreeShow media audio
-- Any other desktop media player
+## Golden rule (audio)
 
-They should appear automatically on the board (via the Mixer virtual sink → Presonus AUX0/1).
+**Every app that makes sound goes to the PreSonus 32SX board** (through the **Mixer** virtual sink →
+board USB return AUX 0/1). Use the board's channel **fader** for that return; preamp gain does nothing
+(it's a USB return, not an analog input).
 
-**FreeShow volume:** master level is in `~/.config/freeshow/settings.json` → `"volume": 1.0` (was **0.1** = 10%, which made it very quiet). PipeWire sets both FreeShow and Spotify to **33%** via `~/bin/ensure-audio-routes.sh` — this is loud, not quiet: the FOH path now passes at clean unity gain end-to-end (2026-08-02 fix), and modern streaming/media masters are loud enough that 33% is a comfortable working level on the board. If it's ever too quiet or too hot again, re-tune by ear with `pavucontrol` (Spotify's slider matches its PipeWire volume directly; FreeShow's own in-app volume should stay at 100% and the *PipeWire* stream level is the one to adjust) and update `FREESHOW_VOLUME_PCT`/`SOFTWARE_VOLUME_PCT` in `ensure-audio-routes.sh` to match. Board preamp/gain trim does nothing for this channel (USB return, not analog input) — use the board's channel **fader** instead.
+**Exception: program audio** (the sanctuary TV picture on DP-4) plays through the **TV's HDMI audio**,
+not the board.
 
-## How to Check Routing
-1. Open qpwgraph (or it auto-starts).
-2. Look for the app name (spotify, Chromium-..., etc.).
-3. It should be connected toward **Mixer → Presonus AUX0/1**.
-4. Run: `~/bin/ensure-audio-routes.sh`
-5. Listen / watch board meters.
-6. Full check: `~/bin/soundbooth-health.sh` (includes **FOH graph** Mixer→board).
+Levels set automatically: **Spotify** is held at or below **50%** (it resets its own slider; a guard
+service pulls it back), **FreeShow 50%**, other apps **33%**. FreeShow's own in-app volume stays at 100%.
+To retune, use `pavucontrol`, then change `FREESHOW_VOLUME_PCT` / `SOFTWARE_VOLUME_PCT` /
+`SPOTIFY_VOLUME_PCT` in `ensure-audio-routes.sh` to match.
 
-## Livestream + sanctuary TV (FFmpeg stack)
-- Capture: `systemctl --user status ffmpeg-capture` — ATEM → local UDP tees (display, multiview, livestream). Always-on; does not touch Subsplash directly.
-- Livestream: `systemctl --user status ffmpeg-srt-relay` — the only thing that talks to **SRT (Subsplash)**
-- Display: `systemctl --user status ffmpeg-display` — **ffplay** video on **DP-4**, **audio on HDMI TV** (not FOH Mixer)
-- Config: `~/.config/soundbooth/ffmpeg-srt.conf` (shared by capture + relay)
-- Restart capture + TV (does not touch livestream): `systemctl --user restart ffmpeg-capture.service ffmpeg-display.service`
-- **End the livestream now** (e.g. end of service — Subsplash otherwise stays live up to 8h): `~/bin/stop-live-stream.sh`
-- **Resume the livestream:** `~/bin/start-live-stream.sh`
-- **Auto-end on camera off:** if the camera goes unreachable on the network for 60s (e.g. powered off), the stream ends by itself (`livestream-camera-watch.service`). It never auto-resumes — always restart manually.
-- **Verify livestream in browser:** https://dashboard.subsplash.com/-d/#/media/live  
-- Subsplash “connected but no video”: re-arm the live event, then restart `ffmpeg-srt-relay` once
+## Displays
 
-## Useful Commands
+| Connector | Role |
+|-----------|------|
+| DP-1 | Booth ultrawide (this screen) |
+| DP-2 | FreeShow **Primary** → ATEM HDMI input |
+| DP-3 | FreeShow **Stage** (extender) |
+| DP-4 | Program picture (**ffplay**, window "Soundbooth Program") → sanctuary HDMI TV, with its audio |
+
+After an HDMI extender glitch or the ATEM being power-cycled, Sway puts the windows back within a few
+seconds. If the TV stays black: `systemctl --user restart ffmpeg-display.service`, then check FreeShow's
+outputs.
+
+## Command-line fallback
+
+For when the dashboard and widgets are down. Open a terminal with **Super+6**.
+
 ```bash
-# Full booth health (USB, ATEM, DP-4, SRT, FOH Mixer→Presonus, services)
+# Full booth health (USB, ATEM, DP-4, SRT, FOH Mixer→PreSonus, services)
 ~/bin/soundbooth-health.sh
 
-# Force FOH routes (apps→Mixer and Mixer→Presonus)
+# No sound from apps on the board: re-make the Mixer → PreSonus links
 ~/bin/ensure-audio-routes.sh
 
-# See current graph
-pw-link -l | grep -iE 'mixer|presonus|spotify|chromium|ffplay'
-
-# Core services
-systemctl --user status soundbooth.target ffmpeg-capture ffmpeg-srt-relay ffmpeg-display qpwgraph ensure-audio-routes
-
-# End / resume the livestream only (capture + TV keep running)
+# Livestream only (capture + TV keep running)
 ~/bin/stop-live-stream.sh
 ~/bin/start-live-stream.sh
 
-# Optional multitrack recording (off by default)
-systemctl --user start ardour.service
+# Capture + TV (does not touch the livestream)
+systemctl --user restart ffmpeg-capture.service ffmpeg-display.service
+
+# Core services
+systemctl --user status soundbooth.target ffmpeg-capture ffmpeg-srt-relay ffmpeg-display ensure-audio-routes
+
+# See the audio graph
+pw-link -l | grep -iE 'mixer|presonus|spotify|vivaldi|ffplay'
 ```
 
-## Startup Order
-1. Power on Presonus 32SX.
-2. Boot / login to the soundbooth computer.
-3. qpwgraph, ensure-audio-routes, FFmpeg SRT + ffplay come up via `soundbooth.target`.
-4. Test a software source (Spotify or browser) — it should be on the board.
-5. Optional: open Subsplash dashboard to confirm livestream.
+- **Livestream pieces:** `ffmpeg-capture` (ATEM → local copies for the TV, previews and stream; always on),
+  `ffmpeg-srt-relay` (the only part that talks to Subsplash), `ffmpeg-display` (ffplay on DP-4).
+  Config: `~/.config/soundbooth/ffmpeg-srt.conf`.
+- **Check the stream:** https://dashboard.subsplash.com/-d/#/media/live . "Connected but no video":
+  re-arm the live event, then restart `ffmpeg-srt-relay` once.
+- **No sound on the board, health all PASS:** it's usually the PC's USB link to the board. Power-cycle
+  the board, then run `ensure-audio-routes.sh` (details in `SYSTEM-STATE.md`).
+- **Manual-only tools** (not started at boot): `qpwgraph` (visual patchbay), Ardour multitrack, PTZOptics
+  CMP: `systemctl --user start qpwgraph | ardour | camera-management`.
 
-## If Audio Is Missing from Board
-- Run `~/bin/ensure-audio-routes.sh` (most common: Mixer→Presonus links missing).
-- Check qpwgraph: **Mixer monitor → Presonus AUX0/1**.
-- Restart wireplumber only if needed: `systemctl --user restart wireplumber`.
-- Verify Presonus: `pactl list short sinks | grep -i presonus`
-- Health: `~/bin/soundbooth-health.sh` — look for **foh-graph** FAIL.
+## FreeShow media (webm vs mp4)
 
-## FreeShow Media Playback (webm vs mp4)
-- **MP4 (H.264)** plays smoothly (uses hardware decode on the AMD WX 3200).
-- **WebM (VP9)** often stutters/skips (this GPU has **no VP9 hardware decode**).
-- **Convert one file**:
-  ```
-  ~/bin/convert-for-freeshow.sh "/path/to/clip.webm"
-  ```
-  Writes a sibling `.mp4` (H.264 + AAC).
-- **Convert everything under Downloads** (skips files that already have an mp4):
-  ```
-  ~/bin/convert-for-freeshow-batch.sh
-  ~/bin/convert-for-freeshow-batch.sh ~/path/to/media
-  ```
-- **Download for FreeShow** (prefer MP4/H.264):
-  ```
-  ~/bin/yt-dlp-freeshow.sh "https://..."
-  ```
-- Optional launcher: `~/bin/start-freeshow.sh`
-- **Already converted (2026-07-12):**
-  - `Downloads/Skit Guys - Being Mom [H-Kw6cOwh2c].mp4`
-  - `Downloads/yt-dlp_linux (2)/Girls Captain…2026….mp4`
-  In FreeShow, use these `.mp4` files instead of the `.webm` originals.
+- **MP4 (H.264)** plays smoothly (hardware decode). **WebM (VP9)** often stutters: this GPU has no VP9
+  hardware decode.
+- Convert one file: `~/bin/convert-for-freeshow.sh "/path/to/clip.webm"` (writes a sibling `.mp4`).
+- Convert a folder (skips ones already done): `~/bin/convert-for-freeshow-batch.sh [folder]` (default `~/Downloads`).
+- Download for FreeShow (prefers MP4): `~/bin/yt-dlp-freeshow.sh "https://..."`.
 
-## Config Backup / Restore
+## Config backup / restore
+
 ```bash
-# Snapshot bin, project, wireplumber, pipewire, systemd user units, patchbay
 ~/bin/soundbooth-backup-configs.sh
-
-# Restore from a dated archive (creates a pre-restore safety copy)
 ~/bin/soundbooth-restore-configs.sh ~/soundbooth-project/replicability/backups/soundbooth-config-….tar.gz
 ```
-
-## Displays
-| Connector | Role |
-|-----------|------|
-| DP-1 | Booth ultrawide (primary) |
-| DP-2 | FreeShow **Primary** (BMD HDMI) |
-| DP-3 | FreeShow **Stage** (extender) |
-| DP-4 | Program **ffplay** → sanctuary HDMI TV |
-
-After HDMI extender glitches: check Displays; `systemctl --user restart ffmpeg-display.service`; re-check FreeShow outputs.
-
-## Ardour
-Off by default. When you need multitrack: `systemctl --user start ardour.service`.
