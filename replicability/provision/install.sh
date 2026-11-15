@@ -58,10 +58,10 @@ if snap list 2>/dev/null | pipe_has -q open-webui || command -v ollama >/dev/nul
     fi
 fi
 
-# 4. Enable user services (assumes the .service files are already present or will be restored)
-echo "Enabling soundbooth user services (if unit files exist)..."
-systemctl --user enable --now qpwgraph.service vlc.service 2>/dev/null || true
-# ardour.service will be enabled when its unit is in place
+# 4. User services: NOT enabled here. audio-routing/scripts/install-soundbooth-system.sh owns the
+#    unit set (REBUILD.md runs it next). This step used to enable vlc.service (retired; VLC fights
+#    ffmpeg-capture for the ATEM's USB video) and qpwgraph.service (manual-only per SYSTEM-STATE).
+echo "User services are installed and enabled by audio-routing/scripts/install-soundbooth-system.sh (next REBUILD step)."
 
 echo "=== Basic provision step complete ==="
 echo "Next: restore configs from backup, run REBUILD steps, power on Presonus, test audio."
