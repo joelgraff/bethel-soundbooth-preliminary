@@ -55,6 +55,7 @@ directly, or dictate them in a session and have it written up here.
 | 85" Sony Bravia TV | 2 | **FOH displays, facing the congregation** — fed by DP-2 (FreeShow Primary) | ✅ operator, 2026-09-14 |
 | Pulpit TV / stage confidence monitor | 1 | Back of house, facing forward so whoever is speaking sees **FreeShow Stage**. Fed by DP-3 via the single extender. **The operator's "pulpit TV" and SYSTEM-STATE's "stage confidence monitor" are the same panel** — they were double-counted until 2026-09-14 | ✅ operator, 2026-09-14 (**NEEDS VERIFICATION**: make/model/size) |
 | **Overflow TVs** (Sony KD-70X690E, 70" 4K) | 2 | **In the chapel / fellowship area, outside the sanctuary**, showing the program/livestream feed from DP-4 via their own 4-port extender. These are the "outside monitors" SYSTEM-STATE mentions | ✅ operator, 2026-09-14; name, location and model (both the same) operator 2026-11-15 |
+| Nursery TV (older Vizio) | 1 | In the nursery | ✅ operator, 2026-11-15 (**NEEDS VERIFICATION**: model, what feeds it, whether it has a Cat run to the booth) |
 | HDMI-over-Cat extender — 4-port | 1 | **DP-2** → the two FOH Bravias (2 of 4 ports used) | ✅ operator, 2026-09-14 |
 | HDMI-over-Cat extender — single | 1 | **DP-3** → the pulpit / stage confidence monitor (one panel, one port) | ✅ operator, 2026-09-14 |
 | HDMI-over-Cat extender — 4-port | 1 | **DP-4** → the two outside TVs (2 of 4 ports used) — a *different* unit from the FOH one | ✅ operator, 2026-09-14 |

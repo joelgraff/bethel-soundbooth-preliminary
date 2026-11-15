@@ -25,7 +25,23 @@ done or overtaken later; check before acting on one, and move anything still rea
       with a short HDMI cable for a minute to see if it's compressing.
 - [ ] Dashboard tile label `dashboard/backend/static/js/hdmi-grid.js` still says DP-4 = "Back TVs ... back-of-house";
       should be "Overflow TVs" (change outside a service: it's live UI).
+- [ ] **Shared-TV casting idea (2026-11-15):** plan in `docs/planning/shared-tv-casting-plan.md` (roadmap A8). Open questions for the
+      operator are at the end of that doc; Phase 0 = link-test each TV's Cat run at 1 Gb/s + try the TVs' built-in mirroring.
+      Don't buy HDBaseT for A1 until this is decided.
 - [ ] Overflow-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
+
+## 2026-11-15 — Viewer reported "double audio" that cleared up by itself
+- **Our side, from the journal:** the SRT link to Subsplash broke **twice**: 10:35:20 and 10:36:51
+  (`Error submitting a packet to the muxer: Input/output error` → relay exit 251). systemd restarted
+  the relay after 8 s each time; the stream ran on from 10:37:07. The capture never stopped (no audio
+  wedge, `ffmpeg-capture-watch` silent), so nothing in our encode can double the audio: it is one ATEM
+  input, no mixing.
+- **Most likely:** Subsplash's player re-joining the reconnected stream replayed or overlapped a few
+  seconds of audio, which would sound doubled and then clear up. Not confirmed: ask the viewer for the time,
+  and listen to the Subsplash recording around 10:35-10:37.
+- Also seen: stream-leg UDP "Packet corrupt" 10:08-10:16 (video only, dropped by the relay) and 7 corrupt
+  ATEM MJPEG frames during the service; load average 14-17 that morning.
+- **Not known:** why the SRT link dropped (our upload or Subsplash's side); the relay only sees the I/O error.
 
 ## 2026-11-15 — Camera widget lands in the middle of DP-1 after boot (fixed in repo, NOT installed yet)
 - **Cause (reproduced on a headless test sway with real Vivaldi):** under Sway an X11 move (`xdotool windowmove`, and
