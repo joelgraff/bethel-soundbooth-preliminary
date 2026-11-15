@@ -54,7 +54,7 @@ directly, or dictate them in a session and have it written up here.
 | PTZOptics PT12X-SDI-xx-G2 | 1 | Program camera; SDI out → converter → ATEM Camera 2; also has a separate IP control/preview path (`~/.config/soundbooth/camera.conf`) | ✅ |
 | 85" Sony Bravia TV | 2 | **FOH displays, facing the congregation** — fed by DP-2 (FreeShow Primary) | ✅ operator, 2026-09-14 |
 | Pulpit TV / stage confidence monitor | 1 | Back of house, facing forward so whoever is speaking sees **FreeShow Stage**. Fed by DP-3 via the single extender. **The operator's "pulpit TV" and SYSTEM-STATE's "stage confidence monitor" are the same panel** — they were double-counted until 2026-09-14 | ✅ operator, 2026-09-14 (**NEEDS VERIFICATION**: make/model/size) |
-| Outside TVs | 2 | **Outside the sanctuary** (lobby/overflow), showing the program/livestream feed from DP-4 via their own 4-port extender. These are the "outside monitors" SYSTEM-STATE mentions | ✅ operator, 2026-09-14 (**NEEDS VERIFICATION**: make/model) |
+| Chapel / fellowship-area TVs | 2 | **In the chapel / fellowship area, outside the sanctuary**, showing the program/livestream feed from DP-4 via their own 4-port extender. These are the "outside monitors" SYSTEM-STATE mentions | ✅ operator, 2026-09-14; location + model **Sony KD-70X690E** (70" 4K) operator 2026-11-15 (**NEEDS VERIFICATION**: whether both are that model) |
 | HDMI-over-Cat extender — 4-port | 1 | **DP-2** → the two FOH Bravias (2 of 4 ports used) | ✅ operator, 2026-09-14 |
 | HDMI-over-Cat extender — single | 1 | **DP-3** → the pulpit / stage confidence monitor (one panel, one port) | ✅ operator, 2026-09-14 |
 | HDMI-over-Cat extender — 4-port | 1 | **DP-4** → the two outside TVs (2 of 4 ports used) — a *different* unit from the FOH one | ✅ operator, 2026-09-14 |
@@ -73,7 +73,7 @@ and the mapping accounts for all four outputs exactly (verified against
 | DP-1 | booth desktop | none (direct) | SAM S34CG50 ultrawide, 3440×1440 |
 | DP-2 | FreeShow **Primary** | 4-port | 2× 85" Bravia, facing the congregation |
 | DP-3 | FreeShow **Stage** | single | pulpit / stage confidence monitor |
-| DP-4 | program (ffplay) | 4-port | 2× outside the sanctuary (livestream) |
+| DP-4 | program (ffplay) | 4-port | 2× chapel / fellowship area (Sony KD-70X690E) |
 
 Each panel is one output of its extender. Both 4-ports are half-used (2 of 4),
 which is worth knowing before buying hardware to add a display.

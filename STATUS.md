@@ -19,7 +19,13 @@ done or overtaken later; check before acting on one, and move anything still rea
       sudo rm /etc/sudoers.d/090-companion_sudo /usr/local/sbin/companion-sync-udev-rules`
 - [ ] **Continuity plan** (`docs/planning/continuity-plan.md`): Phase 1 (accounts and credentials to church
       ownership) is untouched; gap 10 (photos, channel map, exported settings) needs a booth session.
-- [ ] Back-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
+- [ ] **Chapel/fellowship TVs (DP-4, Sony KD-70X690E) look grainy/blocky (operator, 2026-11-15).** A DP-4 screenshot
+      (grim, 10:02 during the service) is clean at 3x: no blocking or grain, so it's added downstream. Next: on the
+      TV, Reality Creation off + Sharpness down + Digital Noise Reduction Auto; then bypass the GoFanco 4-port extender
+      with a short HDMI cable for a minute to see if it's compressing.
+- [ ] Dashboard tile label `dashboard/backend/static/js/hdmi-grid.js` still says DP-4 = "Back TVs ... back-of-house";
+      should be the chapel / fellowship TVs (change outside a service: it's live UI).
+- [ ] Chapel-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
 
 ## 2026-11-15 — Camera widget lands in the middle of DP-1 after boot (fixed in repo, NOT installed yet)
 - **Cause (reproduced on a headless test sway with real Vivaldi):** under Sway an X11 move (`xdotool windowmove`, and
