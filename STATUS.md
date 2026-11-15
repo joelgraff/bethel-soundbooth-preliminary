@@ -1,6 +1,18 @@
 # Soundbooth Project — Cross-Session Status
 
-Updated: 2026-11-08 (system analysis follow-through; earlier: capture audio wedge + xrun check); previously 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
+Updated: 2026-11-15 (camera widget centred after boot); previously 2026-11-08 (system analysis follow-through; earlier: capture audio wedge + xrun check); previously 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
+
+## 2026-11-15 — Camera widget lands in the middle of DP-1 after boot (fixed in repo, NOT installed yet)
+- **Cause (reproduced on a headless test sway with real Vivaldi):** under Sway an X11 move (`xdotool windowmove`, and
+  Chromium's own `--window-position`) is a configure request; Sway answers it for a floating window by **re-centring it
+  in the workspace** (2512,28 -> 1020,358). `widget-window-ctl.sh settle` kept doing that, and `--sync` then **hung**
+  waiting for a move Sway never makes (camera's settle ran 08:10 -> 08:21 on 2026-11-15). The guard and
+  `sway-booth-layout.sh` fixed it at 08:10, then the late settle re-centred it with nothing left to fix it.
+- **Fix:** `widget-window-ctl.sh move` uses `swaymsg ... move absolute position` under Sway (xdotool kept for GNOME).
+  Also unified the Sway y to **36** (below waybar): `sway-booth-guard.py` and the camera/livestream launchers still used 28.
+  Tested: patched settle -> 2512,36 in ~9 s, no hang. `tests/run-all.sh` 13/13 pass.
+- **To install (after service):** copy `audio-routing/scripts/{widget-window-ctl.sh,sway-booth-guard.py,start-widget-camera.sh,start-widget-livestream.sh}`
+  to `~/bin`, restart the guard (`pkill -f sway-booth-guard.py; swaymsg exec ~/bin/sway-booth-guard.py`); verify at next reboot.
 
 ## 2026-11-08 (afternoon) — System analysis follow-through (see docs/system-analysis-2026-11-08.md)
 - **Done + installed:**

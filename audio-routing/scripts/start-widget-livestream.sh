@@ -65,7 +65,9 @@ WIN_H="${SOUNDBOOTH_WIDGET_H:-1408}"
 # ever changes, override via SOUNDBOOTH_WIDGET_TOP_MARGIN rather than editing
 # this default blind - re-derive it from a currently-correct window's Y, not
 # by guessing.
-TOP_PANEL_MARGIN="${SOUNDBOOTH_WIDGET_TOP_MARGIN:-28}"
+# Sway: waybar is 36 px tall (sway config / sway-booth-guard.py use y=36); GNOME top bar: 28.
+if [[ "${XDG_CURRENT_DESKTOP:-}" == sway* ]]; then _DEF_TOP=36; else _DEF_TOP=28; fi
+TOP_PANEL_MARGIN="${SOUNDBOOTH_WIDGET_TOP_MARGIN:-$_DEF_TOP}"
 
 
 geom_line=$(xrandr --query 2>/dev/null | awk -v c="$BOOTH_CONNECTOR" '

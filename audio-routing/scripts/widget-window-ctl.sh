@@ -110,7 +110,16 @@ case "$ACTION" in
     move)
         MOVE_X="${3:?usage: widget-window-ctl.sh CLASS move X Y}"
         MOVE_Y="${4:?usage: widget-window-ctl.sh CLASS move X Y}"
-        xdotool windowmove --sync "$WID" "$MOVE_X" "$MOVE_Y"
+        if [[ "${XDG_CURRENT_DESKTOP:-}" == sway* || -n "${SWAYSOCK:-}" ]]; then
+            # Under Sway an X11 move is a configure request, and Sway answers it for a floating
+            # window by RE-CENTRING it in the workspace (reproduced 2026-11-15: xdotool to
+            # 2512,28 -> 1020,358). That is what left the camera widget in the middle of DP-1
+            # after boot. Ask Sway itself instead.
+            export SWAYSOCK="${SWAYSOCK:-$(ls /run/user/"$(id -u)"/sway-ipc.*.sock 2>/dev/null | head -1)}"
+            swaymsg "[class=\"^${CLASS}\$\"] move absolute position ${MOVE_X} ${MOVE_Y}" >/dev/null
+        else
+            xdotool windowmove --sync "$WID" "$MOVE_X" "$MOVE_Y"
+        fi
         echo "moved: $CLASS (window $WID) -> ${MOVE_X},${MOVE_Y}"
         ;;
     sticky)

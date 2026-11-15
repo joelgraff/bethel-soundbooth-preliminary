@@ -24,7 +24,9 @@ WIN_W="${SOUNDBOOTH_WIDGET_CAMERA_W:-460}"
 WIN_H="${SOUNDBOOTH_WIDGET_CAMERA_H:-760}"
 # Livestream widget width + gap: this widget sits that far in from the right edge.
 RIGHT_OFFSET="${SOUNDBOOTH_WIDGET_CAMERA_RIGHT_OFFSET:-468}"
-TOP_PANEL_MARGIN="${SOUNDBOOTH_WIDGET_TOP_MARGIN:-28}"  # see start-widget-livestream.sh
+# Sway: waybar is 36 px tall (sway config / sway-booth-guard.py use y=36); GNOME top bar: 28.
+if [[ "${XDG_CURRENT_DESKTOP:-}" == sway* ]]; then _DEF_TOP=36; else _DEF_TOP=28; fi
+TOP_PANEL_MARGIN="${SOUNDBOOTH_WIDGET_TOP_MARGIN:-$_DEF_TOP}"
 export DISPLAY="${DISPLAY:-:0}"
 
 LOCAL_TOKEN=""

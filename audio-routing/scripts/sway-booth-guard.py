@@ -20,10 +20,10 @@ import threading
 
 import i3ipc
 
-# class -> (x, y) on DP-1, same coordinates as the launchers and the Sway for_window rules
+# class -> (x, y) on DP-1, same coordinates as the launchers and the Sway for_window rules (y=36: below waybar)
 WIDGETS = {
-    "SoundboothWidgetCamera": (2512, 28),
-    "SoundboothWidgetLivestream": (2980, 28),
+    "SoundboothWidgetCamera": (2512, 36),
+    "SoundboothWidgetLivestream": (2980, 36),
     "SoundboothWidgetOps": (2512, 796),
 }
 SETTLE_S = 2.0
