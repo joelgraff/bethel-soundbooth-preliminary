@@ -37,7 +37,7 @@ the emergency fallback). If this page and `SYSTEM-STATE.md` disagree, `SYSTEM-ST
 board USB return AUX 0/1). Use the board's channel **fader** for that return; preamp gain does nothing
 (it's a USB return, not an analog input).
 
-**Exception: program audio** (the program picture on DP-4, shown on the chapel / fellowship-area TVs) plays
+**Exception: program audio** (the program picture on DP-4, shown on the **overflow TVs** in the chapel / fellowship area) plays
 through those **TVs' HDMI audio**,
 not the board.
 
@@ -53,7 +53,7 @@ To retune, use `pavucontrol`, then change `FREESHOW_VOLUME_PCT` / `SOFTWARE_VOLU
 | DP-1 | Booth ultrawide (this screen) |
 | DP-2 | FreeShow **Primary** → ATEM HDMI input |
 | DP-3 | FreeShow **Stage** → the stage TV at the back of the sanctuary, facing the stage |
-| DP-4 | Program picture (**ffplay**, window "Soundbooth Program") → the 2 TVs in the chapel / fellowship area, with audio |
+| DP-4 | Program picture (**ffplay**, window "Soundbooth Program") → the 2 **overflow TVs** (chapel / fellowship area), with audio |
 
 After an HDMI extender glitch or the ATEM being power-cycled, Sway puts the windows back within a few
 seconds. If the TV stays black: `systemctl --user restart ffmpeg-display.service`, then check FreeShow's
