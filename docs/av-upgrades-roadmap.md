@@ -16,7 +16,7 @@ is a purchase decision unless it says so.
 | A5 | **Larger or cleaner root disk** **[found]** | `/` is 46 GB and was 98% full (83% after cleanup); snaps use ~5 GB | Space freed; needs root to cap the journal (`SystemMaxUse`) and remove old snaps | $0 (or a bigger SSD) |
 | A6 | **GPU: no VP9 hardware decode (Radeon Pro WX 3200)** **[found]** | webm/VP9 media stutters in FreeShow; convert to MP4/H.264 instead | Known limitation, not a request | a newer card, if ever needed |
 | A7 | **Other cameras** **[found]** | Docs list only the one PT12X; the ATEM multiview shows a "Camera 3" input | Unknown what, if anything, is connected; verify | — |
-| A8 | **Shared TVs: cast to any combination of TVs without the booth** **[you]** | Guest speakers / Bible study teachers presenting from a laptop, USB, DVD or web to one or more TVs | Plan: `docs/planning/shared-tv-casting-plan.md` (HDMI-over-IP on the existing TV runs). **If pursued, it supersedes A1's HDBaseT option.** Phase 0 (link-test the runs, try the TVs' own mirroring) is free | pilot ~$700–2,000 (verify) |
+| A8 | **Shared TVs: cast to any combination of TVs without the booth** **[you]** | Guest speakers / Bible study teachers presenting from a laptop (also files/links) to one or more TVs, incl. a conference room TV | Plan: `docs/planning/shared-tv-casting-plan.md`: HTTPS web login + browser screen share to a dedicated media server, which forwards to one identical receiver per TV (CEC input switching). Phase 0 checks first | pilot ~$400–700 new, much less with donated Pi 5s; all 7 TVs + server = 8 Pis (verify) |
 
 ## B. Firmware and maintenance
 

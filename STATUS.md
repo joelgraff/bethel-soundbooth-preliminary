@@ -8,6 +8,11 @@ Updated: 2026-11-15 (camera widget centred after boot; continuity-plan doc gaps)
 _Everything below this block is a dated log. Unticked `[ ]` boxes in older entries are history: many were
 done or overtaken later; check before acting on one, and move anything still real up here._
 
+- [ ] **Shared-TV casting idea (2026-11-15):** plan in `docs/planning/shared-tv-casting-plan.md` (roadmap A8). Dedicated
+      media server (not the booth PC) + one identical receiver per TV (Pi 5 or mini PC, one image, read-only root, CEC input
+      switching) over Wi-Fi; HTTPS login at `cast.dixonbethel.com` (Porkbun DNS → auto Let's Encrypt). Pilot = conference
+      room + both overflow TVs. Phase 0: CEC switch-back to the GoFanco input, Wi-Fi per TV, network layout.
+      Church IT suggested **UniFi Display Cast Pro** receivers (network is UniFi): open questions (web mode WebRTC? CEC?) in the doc.
 - [ ] **Camera panel fix installed 2026-11-15 10:54** (installer: 5 files, no drift; guard restarted; widgets at
       2512,36 / 2980,36 / 2512,796). Confirm the camera panel stays top-right after the **next reboot**.
 - [ ] **`replicability/provision/root-setup.sh` (new 2026-11-15):** `--check` passes as the user; run
