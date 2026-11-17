@@ -119,6 +119,7 @@ ENABLE_UNITS=(
     ffmpeg-srt-watch.service
     livestream-camera-watch.service
     wan-watch.service                # logs internet/router outages (2026-11-15 SRT drops)
+    freeshow-gpu-watch.service       # records context when FreeShow's GPU process exits (2026-11-17)
     livestream-autostart.timer
     stream-metrics-housekeeping.timer
     hdmi-preview.service             # GNOME fallback session only (ConditionEnvironment); sway uses hdmi-preview-grim

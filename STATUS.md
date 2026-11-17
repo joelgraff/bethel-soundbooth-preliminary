@@ -41,13 +41,19 @@ done or overtaken later; check before acting on one, and move anything still rea
       was parked 2026-10-25. Quit FreeShow (its quit dialog), set `ai.enabled=false` (backup
       `~/.config/freeshow/settings.json.bak-20261117-before-ai-off`), restarted via `start-freeshow.sh`; windows back
       on booth/stage/primary. Whole box 95% idle after. Ruled out first: the decode dialog (CPU unchanged when dismissed).
-      **Still open:** the personal AI key is still in `ACCESS.json` (secrets.aiProviders); remove it per the continuity plan.
-- [ ] **FreeShow's own decode probe fails every boot** (`[GPU-HEALTH] degraded: issue=video-decode ... probe=false`) ->
-      that dialog at every start, although VA-API works (`vainfo`: radeonsi H.264 decode) and Chromium reports
-      `video_decode=enabled`. FreeShow already passes VaapiVideoDecoder/AcceleratedVideoDecodeLinuxGL itself. Not urgent;
-      check whether MP4 playback in FreeShow is actually hardware-decoded before chasing it.
-- [ ] **FreeShow GPU process crashes** (`GPU process exited unexpectedly: exit_code=512`): 11-15 19:30, 11-16 15:33,
-      3x 11-16 20:14-20:15; none during a service so far. It restarts by itself; watch for it on Sundays.
+      AI key in `ACCESS.json` (secrets.aiProviders): **operator decision 2026-11-17: leave it.**
+- [ ] **FreeShow's decode probe fails every boot -> "Hardware video decoding is unavailable" dialog.** Operator: an
+      **upstream** issue (FreeShow), not a booth fix. Evidence + draft report: `docs/upstream/freeshow-hw-decode-probe.md`
+      (not filed). VA-API works (`vainfo`: radeonsi H.264 decode); Chromium says `video_decode=enabled`; only FreeShow's
+      probe says `probe=false`. The dialog is cosmetic (dismissing it changed nothing).
+- [ ] **FreeShow GPU process exits — being watched (operator, 2026-11-17).** 5 so far: 11-15 19:30, 11-16 15:33, 3x
+      11-16 20:14-20:15; none during a service. `exit_code=512` = exit status 2 (deliberate exit, no crashpad dump); the
+      GPU process logs nothing, the renderer sees "GPU state invalid"; no kernel amdgpu errors, no hotplugs. All 5 were
+      while the AI button repainted every frame (off since 11-17 10:30), so first see whether they stop.
+      **`freeshow-gpu-watch.service`** (new): samples GPU busy/VRAM/GTT/temp/clock + GPU-process RSS every 30 s to
+      `~/.local/state/soundbooth/freeshow-gpu/gpu-samples.csv`; on each exit writes `crash-<time>/` (3 min of user +
+      kernel journal, samples before, sway outputs, processes) and a line in `crashes.csv`. Running, **not enabled at
+      boot yet** (needs operator approval: `systemctl --user enable freeshow-gpu-watch.service`).
 - [ ] **FreeShow remote servers on all interfaces (review 2026-11-17):** remote (5510) has only a 4-digit PIN; stage
       (5511) and controller (5512) have none. Decide: longer PIN, disable unused servers, or firewall to the booth.
 - [ ] Overflow-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
