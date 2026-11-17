@@ -85,7 +85,9 @@ done or overtaken later; check before acting on one, and move anything still rea
   wider, 12 px gap gone, Ops 24 px taller). Widgets now only on the booth workspace (dash/panels use full width).
   Slips while doing it: the first live run missed the still-floating widgets (fixed + tested); a test `pkill -f`
   killed the caller shell (test now kills by PID; orphaned headless test sway cleaned up).
-- **Seen, not touched:** a floating "Subsplash Dashboard" window parked off-screen at x=390178 on the booth workspace.
+- **Off-screen "Subsplash Dashboard" window = the booth web browser** (Vivaldi, the Super+5 Web overlay) stranded at
+  x=390178 (cause unknown; it was already there before the reload). Re-parked with `sway-slot.sh web --park`
+  (operator chose this over closing): browser and tabs untouched; Super+5 shows it at 0,36 1640x1404 (verified).
 
 ## 2026-11-17 — Complexity analysis; PTZOptics CMP removed
 - **CMP removed (operator):** launcher, watcher, both units, the health check `camera-mgmt` + its unit tests,
