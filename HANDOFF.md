@@ -23,6 +23,9 @@ Expected "failures" while the hardware is off, **not bugs**:
   26.04, package lists, `replicability/provision/root-setup.sh`, dashboard venv step, quick reference for Sway,
   STATUS "Open items" block). Gap 10 needs a booth session.
 - DP-4 TVs are now called **"overflow TVs"** (2× Sony KD-70X690E, chapel / fellowship area) everywhere.
+- **11-17 review fixes:** `atem-record.py` socket/thread leak (follower crashed ~every 2 h with the ATEM off) and
+  health-check idle mode (board + ATEM off -> one INFO line, exit 0). See STATUS 2026-11-17. Open from the review:
+  FreeShow idle CPU (~2.2 cores) and FreeShow remote ports.
 - Dashboard venv: stale `.venv-new` shebangs fixed. `sway-bar-status.py` deleted. Casting plan committed.
 
 ## Next steps
