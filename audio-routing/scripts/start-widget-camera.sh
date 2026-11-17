@@ -24,7 +24,8 @@ WIN_W="${SOUNDBOOTH_WIDGET_CAMERA_W:-460}"
 WIN_H="${SOUNDBOOTH_WIDGET_CAMERA_H:-760}"
 # Livestream widget width + gap: this widget sits that far in from the right edge.
 RIGHT_OFFSET="${SOUNDBOOTH_WIDGET_CAMERA_RIGHT_OFFSET:-468}"
-# Sway: waybar is 36 px tall (sway config / sway-booth-guard.py use y=36); GNOME top bar: 28.
+# Sway: waybar is 36 px tall; GNOME top bar: 28. (Under Sway the widget is a tile placed by
+# sway-booth-layout.sh, so position only matters for the GNOME fallback.)
 if [[ "${XDG_CURRENT_DESKTOP:-}" == sway* ]]; then _DEF_TOP=36; else _DEF_TOP=28; fi
 TOP_PANEL_MARGIN="${SOUNDBOOTH_WIDGET_TOP_MARGIN:-$_DEF_TOP}"
 export DISPLAY="${DISPLAY:-:0}"
@@ -71,7 +72,9 @@ fi
     --password-store=basic \
     "$@" &
 BROWSER_PID=$!
-if [[ -x "$CTL" ]]; then
+# Under Sway the widget is a TILE (sway config + sway-booth-layout.sh, 2026-11-17): no undecorate/sticky/move
+# settling, which would only fight the layout. GNOME fallback keeps the floating behaviour.
+if [[ -x "$CTL" && "${XDG_CURRENT_DESKTOP:-}" != sway* ]]; then
     if [[ -n "${POS_X:-}" ]]; then
         "$CTL" "$WIDGET_CLASS" settle "$POS_X" "$POS_Y" &
     else

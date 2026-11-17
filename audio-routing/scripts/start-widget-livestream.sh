@@ -65,7 +65,8 @@ WIN_H="${SOUNDBOOTH_WIDGET_H:-1408}"
 # ever changes, override via SOUNDBOOTH_WIDGET_TOP_MARGIN rather than editing
 # this default blind - re-derive it from a currently-correct window's Y, not
 # by guessing.
-# Sway: waybar is 36 px tall (sway config / sway-booth-guard.py use y=36); GNOME top bar: 28.
+# Sway: waybar is 36 px tall; GNOME top bar: 28. (Under Sway the widget is a tile placed by
+# sway-booth-layout.sh, so position only matters for the GNOME fallback.)
 if [[ "${XDG_CURRENT_DESKTOP:-}" == sway* ]]; then _DEF_TOP=36; else _DEF_TOP=28; fi
 TOP_PANEL_MARGIN="${SOUNDBOOTH_WIDGET_TOP_MARGIN:-$_DEF_TOP}"
 
@@ -120,6 +121,6 @@ echo "Livestream widget -> ${BOOTH_CONNECTOR} target ${POS_X},${POS_Y} size ${WI
 BROWSER_PID=$!
 # Undecorate + all workspaces + position, reasserted while Chromium settles
 # (see widget-window-ctl.sh settle). Harmless no-op if $CTL is not installed.
-[[ -x "$CTL" ]] && "$CTL" "$WIDGET_CLASS" settle "$POS_X" "$POS_Y" &
+[[ -x "$CTL" && "${XDG_CURRENT_DESKTOP:-}" != sway* ]] && "$CTL" "$WIDGET_CLASS" settle "$POS_X" "$POS_Y" &   # Sway: a tile, see sway-booth-layout.sh
 disown
 wait "$BROWSER_PID"

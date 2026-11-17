@@ -12,7 +12,7 @@
 #   1. GDM autologin for `soundbooth`           /etc/gdm3/custom.conf
 #   2. journald size cap (300M)                 /etc/systemd/journald.conf.d/soundbooth.conf
 #   3. PreSonus USB autosuspend off             /etc/udev/rules.d/99-presonus-usb-power.rules
-#   4. PreSonus USB reset helper + sudo grant   /usr/local/sbin/presonus-usb-reset, /etc/sudoers.d/presonus-usb-reset
+#   4. REMOVE the retired PreSonus USB reset helper + its sudo grant (retired 2026-11-17)
 #   5. apport (crash pop-ups) off               /etc/default/apport
 #   6. user lingering for `soundbooth`          loginctl enable-linger
 #
@@ -71,23 +71,14 @@ echo "== 3. PreSonus USB autosuspend off =="
 put_file "$REPO/audio-routing/udev/99-presonus-usb-power.rules" /etc/udev/rules.d/99-presonus-usb-power.rules 0644
 (( CHECK )) || { udevadm control --reload-rules && udevadm trigger --subsystem-match=usb; } 2>/dev/null || true
 
-echo "== 4. PreSonus USB reset helper + sudo grant =="
-put_file "$REPO/audio-routing/scripts/presonus-usb-reset" /usr/local/sbin/presonus-usb-reset 0755
-SUDO_DST=/etc/sudoers.d/presonus-usb-reset
-SUDO_SRC="$REPO/audio-routing/sudoers.d/presonus-usb-reset"
-if (( CHECK )); then
-    # The installed file is root-only (0440); compare only when readable.
-    if [[ ! -e "$SUDO_DST" ]]; then drift "$SUDO_DST missing"
-    elif [[ -r "$SUDO_DST" ]]; then cmp -s "$SUDO_SRC" "$SUDO_DST" || drift "$SUDO_DST differs from repo"
-    else note "$SUDO_DST present (root-only; run --check with sudo to compare)"; fi
-elif ! cmp -s "$SUDO_SRC" "$SUDO_DST" 2>/dev/null; then
-    # A malformed sudoers.d file can lock everyone out of sudo: validate before it goes live.
-    if visudo -cf "$SUDO_SRC" >/dev/null; then
-        backup "$SUDO_DST"; install -o root -g root -m 0440 "$SUDO_SRC" "$SUDO_DST" && note "installed $SUDO_DST"
-    else
-        echo "  ERROR: $SUDO_SRC fails visudo -c; NOT installed" >&2; DRIFT=1
-    fi
-fi
+echo "== 4. retired PreSonus USB reset helper + sudo grant (should be absent) =="
+# Retired 2026-11-17 with presonus-usb-watch/presonus-recover: channel 21 (analog) is the regular app-audio
+# path, so the USB escalation layer went. Removing the grant also narrows soundbooth's sudo rights.
+for f in /etc/sudoers.d/presonus-usb-reset /usr/local/sbin/presonus-usb-reset; do
+    if [[ ! -e "$f" ]]; then note "absent: $f"
+    elif (( CHECK )); then drift "retired file still present: $f (sudo $0 removes it)"
+    else cp -a "$f" "/root/$(basename "$f").retired-$STAMP" && rm -f "$f" && note "removed $f (copy in /root)"; fi
+done
 
 echo "== 5. apport off =="
 if grep -qx "enabled=0" /etc/default/apport 2>/dev/null || [[ ! -e /etc/default/apport ]]; then

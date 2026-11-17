@@ -99,7 +99,7 @@ EXTRA_SCRIPTS=(
 )
 
 # Repo scripts NOT installed to ~/bin: run from the repo, one-time helpers.
-SKIP_SCRIPTS=( install-usb-reset-helper.sh install-soundbooth-system.sh )
+SKIP_SCRIPTS=( install-soundbooth-system.sh )
 
 # Units to enable. Each unit's own [Install] WantedBy decides where the symlink
 # lands, so this is just the list — not a target mapping.
@@ -107,7 +107,6 @@ ENABLE_UNITS=(
     soundbooth.target
     virtual-audio.service
     ensure-audio-routes.service
-    presonus-usb-watch.service
     lineout-fallback.service
     ffmpeg-capture.service
     ffmpeg-capture-watch.service

@@ -19,7 +19,7 @@ APP="${1:-}"; MODE="${2:-}"
 
 #            slot    X     Y   W     H     kind
 declare -A SLOT=( [freeshow]=left [web]=left [terminal]=left [spotify]=mid [claude]=mid [panels]=right [files]=right )
-declare -A GEOM=( [left]="0 36 1640 1404" [mid]="1640 36 860 1404" [right]="2512 36 928 1404" )
+declare -A GEOM=( [left]="0 36 1640 1404" [mid]="1640 36 860 1404" [right]="2500 36 940 1404" )
 declare -A BASE=( [freeshow]=1 [spotify]=1 [panels]=1 )
 declare -A LAUNCH=(
     [web]="vivaldi-stable"

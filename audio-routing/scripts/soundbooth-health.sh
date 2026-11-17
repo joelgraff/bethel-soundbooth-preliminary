@@ -815,7 +815,7 @@ check_booth_session_apps() {
     # 1) sway config launches every booth app at login
     if [[ -f "$SWAY_CONFIG" ]]; then
         for want in start-booth-dashboard-view.sh start-freeshow.sh spotify start-booth-browser.sh \
-                    start-widget-camera.sh start-widget-livestream.sh sway-booth-guard.py; do
+                    start-widget-camera.sh start-widget-livestream.sh sway-booth-layout.sh; do
             if grep -E '^\s*exec(_always)?\s' "$SWAY_CONFIG" | pipe_has -qF "$want"; then
                 log_result PASS "$section" "sway config launches ${want}"
             else

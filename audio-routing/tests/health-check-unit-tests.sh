@@ -276,7 +276,7 @@ print(json.dumps(tree))
 PY
 }
 ALL_WINDOWS=("DP-4:ffplay:Soundbooth Program" "DP-2:freeshow:Primary" "DP-3:freeshow:Stage" "DP-1:vivaldi:Soundbooth Control" "DP-1:SoundboothWidgetLivestream:Livestream" "DP-1:SoundboothWidgetCamera:Camera")
-printf 'exec ~/bin/%s\n' start-booth-dashboard-view.sh start-freeshow.sh start-booth-browser.sh start-widget-camera.sh start-widget-livestream.sh sway-booth-guard.py > "$SWAYCONF"
+printf 'exec ~/bin/%s\n' start-booth-dashboard-view.sh start-freeshow.sh start-booth-browser.sh start-widget-camera.sh start-widget-livestream.sh sway-booth-layout.sh > "$SWAYCONF"
 echo 'exec ~/bin/wait-for-network.sh /usr/bin/spotify' >> "$SWAYCONF"
 
 reset_state; SWAY_CONFIG="$SWAYCONF"; export SWAYSOCK=/fake.sock

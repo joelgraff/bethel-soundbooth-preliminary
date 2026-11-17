@@ -7,8 +7,8 @@
 #   start-widget-panel.sh schedule|recording|troubleshooting|chat
 #                                    # tiled side by side on DP-1's `panels` workspace (Sway)
 #
-# Pages: dashboard/backend/static/widget-<name>.html. Geometry below matches the Sway
-# for_window rules and sway-booth-guard.py (Sway places and pins them); under GNOME,
+# Pages: dashboard/backend/static/widget-<name>.html. Under Sway the ops panel is a tile placed by
+# sway-booth-layout.sh (the geometry below is only used by GNOME); under GNOME,
 # widget-window-ctl.sh settle does the same job as for the camera/livestream widgets.
 # --ozone-platform=x11 for the same reason as the other widgets (stable class, X11 tools).
 set -euo pipefail

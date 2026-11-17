@@ -73,7 +73,7 @@ The first two stages are invisible until something goes wrong. That is why Phase
 
 | What | Today | What happens without Joel | Move it to |
 | --- | --- | --- | --- |
-| `soundbooth` Linux password (admin rights) | Generic and widely known (Joel, 2026-11-13); per the repo the user is in the `sudo` group | **Top risk:** anyone who knows the password, or any session running as that user, has full control of the machine | Keep `soundbooth` as the generic autologin user. Add a separate admin account with a private password in LastPass; remove `soundbooth` from `sudo`, keeping the narrow `presonus-usb-reset` grant. Done at the booth on a weekday, testing the new admin login before the old rights go |
+| `soundbooth` Linux password (admin rights) | Generic and widely known (Joel, 2026-11-13); per the repo the user is in the `sudo` group | **Top risk:** anyone who knows the password, or any session running as that user, has full control of the machine | Keep `soundbooth` as the generic autologin user. Add a separate admin account with a private password in LastPass; remove `soundbooth` from `sudo`. Done at the booth on a weekday, testing the new admin login before the old rights go |
 | Claude account the booth agent runs under (Claude Code, Remote Control) | Joel's personal account; the remote session is running and Joel uses it | Stops when his subscription lapses; nobody else can sign in to it | A church Claude Team plan on the soundbooth Gmail, 2 seats (Joel + trainee), standard pricing (no 501(c)(3)). The mobile app can hold both accounts and switch between them |
 | Dashboard agent API key | Not set (`dashboard/README.md`) | Chat panel shows "No API key" | A key from a church Anthropic Console account on the soundbooth Gmail, with a monthly spend limit |
 | FreeShow "Smart" AI key in `~/.config/freeshow/ACCESS.json` | Joel's key; feature parked 2026-10-25; AI switched off in FreeShow 2026-11-17 (CPU) | A personal key left on a church machine | **Kept (Joel, 2026-11-17).** Revisit when accounts move to church ownership |
@@ -286,7 +286,7 @@ At the review, the steward completes each of these with only the docs and the ag
 - [ ] Soundbooth Gmail: add a second 2-step verification method; store its recovery codes in the main church admin LastPass
 - [ ] Put every booth credential in the soundbooth LastPass (section 4 table); set Emergency Access to the main church admin's LastPass
 - [ ] Ask the IT person to add Wi-Fi, router and switch credentials to the main church admin LastPass
-- [ ] At the booth, on a weekday: create a private admin account; test it; remove `soundbooth` from `sudo` (keep the `presonus-usb-reset` grant)
+- [ ] At the booth, on a weekday: create a private admin account; test it; remove `soundbooth` from `sudo` (the `presonus-usb-reset` grant was retired 2026-11-17; `root-setup.sh` removes it)
 - [ ] Retire RDP (GNOME-only): disable `gnome-remote-desktop`; record it in `SYSTEM-STATE.md`
 - [ ] Create a church GitHub organization on the soundbooth Gmail with Joel and the trainee as owners; transfer the repo; switch the booth to an organization-owned deploy key
 - [ ] Create a church Tailscale network with 2 admins; re-join the booth, tag it or disable its key expiry; confirm SSH from the trainee's device

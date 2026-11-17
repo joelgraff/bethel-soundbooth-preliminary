@@ -11,8 +11,11 @@ PartOf=soundbooth.target
 # 30 tries in 10 minutes systemd marks it failed instead of retrying forever;
 # `systemctl --user reset-failed presonus-foh-bridge.service` (or a restart)
 # clears that once the board is back.
-StartLimitIntervalSec=600
-StartLimitBurst=30
+# Never give up (StartLimitIntervalSec=0): while the board is off the bridge fails fast and retries,
+# backing off from 5 s to 60 s, so it comes back by itself within a minute of the board powering on.
+# This replaced presonus-usb-watch.service (removed 2026-11-17 with the USB reset/recovery layer:
+# channel 21's analog line-out is the regular app-audio path, the USB return is secondary).
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple
@@ -27,6 +30,8 @@ Restart=on-failure
 # the other half of this fix (USB autosuspend). 5s matches this project's
 # convention for other flaky-hardware retry loops.
 RestartSec=5
+RestartSteps=6
+RestartMaxDelaySec=60
 # Give Mixer null sink time to appear after pulse
 ExecStartPre=/bin/sleep 2
 

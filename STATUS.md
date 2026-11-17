@@ -63,6 +63,30 @@ done or overtaken later; check before acting on one, and move anything still rea
       slides), 4-digit PIN. Verified after restart: only 5510 listening, its page answers; windows back in place.
 - [ ] Overflow-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
 
+## 2026-11-17 (afternoon) — Simplifications: USB recovery layer out, widgets tiled
+- **Overflow TVs stay on the PC (operator):** ATEM HDMI 2 carries Camera 3 (FreeShow) to the FOH TVs most of the
+  time and is switched to the camera only occasionally; the overflow TVs need program. Different content, so no
+  splitter; the ffplay/DP-4 path stays. No hardware encoder either.
+- **USB audio escalation/recovery removed (operator):** deleted `presonus-usb-watch` (+unit, no-reset drop-in),
+  `presonus-recover.sh`, `presonus-usb-reset` + `install-usb-reset-helper.sh` + `sudoers.d/presonus-usb-reset`,
+  `presonus-loopback-check.py`, `tests/usb-reset-checklist.md`. Watcher stopped/disabled, installed copies removed.
+  The watcher's one useful job (restart the bridge when the board powers on) moved into the bridge unit:
+  `StartLimitIntervalSec=0`, `RestartSteps=6`, `RestartMaxDelaySec=60` (measured retries 10/14/20/28/42/62/62 s with
+  the board off). Channel 21 (analog) is the regular path; USB return secondary. SYSTEM-STATE audio policy corrected.
+  **Operator, with sudo:** `sudo replicability/provision/root-setup.sh` now REMOVES `/usr/local/sbin/presonus-usb-reset`
+  and `/etc/sudoers.d/presonus-usb-reset` (copies to /root); `--check` flags them until then.
+- **Widgets tiled, not floating (operator never wanted floating):** booth = FreeShow 1640 | Spotify 860 |
+  [Camera 470x760 / Ops] | Livestream 470, built as nested pairs (Sway's `resize set` spreads over all siblings; a
+  flat row never converged). `assign` to booth + `for_window ... exec sway-booth-layout.sh --widgets` re-places the
+  column after a widget restart; layout runs serialized with flock. Removed: `gaps right 940`, `sway-booth-guard.py`,
+  `sway-fix-widgets.sh`, the waybar fix-widgets drop-in; widget launchers skip `settle` under Sway (GNOME unchanged);
+  Files overlay geometry 2500,36 940x1404. `sway-config-test.sh` now checks exact geometry, restart re-placement,
+  floating->tiled conversion and unplug. **Applied live 12:13** (reload + layout); looks as before (widgets 10 px
+  wider, 12 px gap gone, Ops 24 px taller). Widgets now only on the booth workspace (dash/panels use full width).
+  Slips while doing it: the first live run missed the still-floating widgets (fixed + tested); a test `pkill -f`
+  killed the caller shell (test now kills by PID; orphaned headless test sway cleaned up).
+- **Seen, not touched:** a floating "Subsplash Dashboard" window parked off-screen at x=390178 on the booth workspace.
+
 ## 2026-11-17 — Complexity analysis; PTZOptics CMP removed
 - **CMP removed (operator):** launcher, watcher, both units, the health check `camera-mgmt` + its unit tests,
   the installer's must-not-enable entries, the dashboard "Camera Preview" group + "Restart Camera Preview" quick

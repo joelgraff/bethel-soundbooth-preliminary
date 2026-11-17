@@ -2,9 +2,10 @@
 # start-lineout-fallback.sh — mirror the FOH mix to the motherboard line-out.
 #
 # WHY
-# The PreSonus 32SX's USB link has failed repeatedly (see
-# audio-routing/tests/usb-reset-checklist.md and the presonus-usb-watch.sh
-# header). When it wedges, FOH goes silent and the only reliable fix is a
+# The PreSonus 32SX's USB link has failed repeatedly (USB autosuspend, bridge
+# restart loops; history in STATUS.md / docs/status-archive-2026.md). Since
+# 2026-11-17 this analog path into board channel 21 is the operator's REGULAR
+# path for app audio; the USB return is secondary, kept for occasional use. When it wedges, FOH goes silent and the only reliable fix is a
 # physical power-cycle — useless mid-service. This is the contingency path:
 # an analog feed of the SAME mix into board channel 21, over a cable that
 # shares nothing with the USB link and cannot fail the same way.

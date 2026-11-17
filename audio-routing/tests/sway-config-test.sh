@@ -11,7 +11,8 @@ FAILED=0
 check() { if eval "$2"; then echo "  ok   - $1"; else echo "  FAIL - $1"; FAILED=$((FAILED+1)); fi; }
 
 # test config: virtual outputs, no exec/bar/session plumbing, spare name for the re-created DP-2
-sed -e 's/DP-/HEADLESS-/g' -e '/^exec /d' -e '/^bar {/,/^}/d' "$CONF" > "$WORK/config"
+sed -e 's/DP-/HEADLESS-/g' -e '/^exec /d' -e '/^bar {/,/^}/d' \
+    -e "s|~/bin/sway-booth-layout.sh|$HERE/../scripts/sway-booth-layout.sh|g" "$CONF" > "$WORK/config"
 sed -i 's/^workspace primary output HEADLESS-2$/workspace primary output HEADLESS-2 HEADLESS-5/' "$WORK/config"
 # the test compositor tells us its own Wayland display (never guess: the real desktop has one too)
 echo "exec sh -c 'echo \$WAYLAND_DISPLAY > $WORK/wld'" >> "$WORK/config"
@@ -38,13 +39,18 @@ WLD=$(cat "$WORK/wld" 2>/dev/null)
 [[ -n "$WLD" ]] || { echo "could not learn the test compositor's WAYLAND_DISPLAY"; exit 1; }
 [[ "$WLD" != "${REAL_WAYLAND_DISPLAY:-wayland-0}" ]] || { echo "refusing: test display == real display"; exit 1; }
 
-start() { env -u DISPLAY WAYLAND_DISPLAY=$WLD GDK_BACKEND=wayland python3 "$WORK/win.py" "$1" "$2" >/dev/null 2>&1 & sleep 0.8; }
+declare -A WINPID
+# Stand-ins are killed by their saved PID, never `pkill -f <pattern>`: a pattern also matches any
+# shell whose command line contains this script's text (that killed the caller once, 2026-11-17).
+start() { env -u DISPLAY WAYLAND_DISPLAY=$WLD GDK_BACKEND=wayland python3 "$WORK/win.py" "$1" "$2" >/dev/null 2>&1 & WINPID[$2]=$!; sleep 0.8; }
 start freeshow  Primary
 start freeshow  Stage
 start freeshow  FreeShow
 start ffplay    "Soundbooth Program"
+start spotify    Spotify
 start SoundboothWidgetCamera     Camera
 start SoundboothWidgetLivestream Livestream
+start SoundboothWidgetOps        Operations
 sleep 1
 
 # helper: "<workspace>|<output>|<fullscreen?>" for a window title
@@ -68,10 +74,40 @@ check "Primary -> workspace primary on output 2, fullscreen" '[[ "$(where Primar
 check "Stage -> workspace stage on output 3, fullscreen"     '[[ "$(where Stage)" == "stage|HEADLESS-3|1" ]]'
 check "Soundbooth Program -> workspace program on output 4, fullscreen" '[[ "$(where "Soundbooth Program")" == "program|HEADLESS-4|1" ]]'
 check "FreeShow main -> workspace booth on output 1, not fullscreen"    '[[ "$(where FreeShow)" == "booth|HEADLESS-1|0" ]]'
-check "camera widget is floating on output 1"     '[[ "$(where Camera)" == *"|HEADLESS-1|"* ]]'
-check "livestream widget is floating on output 1" '[[ "$(where Livestream)" == *"|HEADLESS-1|"* ]]'
+check "camera widget on workspace booth, output 1"     '[[ "$(where Camera)" == "booth|HEADLESS-1|0" ]]'
+check "livestream widget on workspace booth, output 1" '[[ "$(where Livestream)" == "booth|HEADLESS-1|0" ]]'
+check "ops widget on workspace booth, output 1"        '[[ "$(where Operations)" == "booth|HEADLESS-1|0" ]]'
 check "output 1 is 3440x1440 at 0,0"  '[[ "$(outpos HEADLESS-1)" == "0 0 3440 1440" ]]'
 check "output 3 is at 5360,0"         '[[ "$(outpos HEADLESS-3)" == "5360 0 1920 1080" ]]'
+
+# helper: "x y w h tiled|floating" for a window title
+rect() { swaymsg -t get_tree -r | python3 -I -c "
+import json,sys
+t=json.load(sys.stdin); want=sys.argv[1]
+def walk(n,fl):
+    if n.get('name')==want and n.get('pid'):
+        r=n['rect']; print(r['x'],r['y'],r['width'],r['height'],'floating' if fl else 'tiled'); return True
+    for c in n.get('nodes',[]):
+        if walk(c,fl): return True
+    for c in n.get('floating_nodes',[]):
+        if walk(c,True): return True
+walk(t,False)" "$1"; }
+
+echo "== booth layout (sway-booth-layout.sh): FreeShow 1640 | Spotify 860 | Camera/Ops 470 | Livestream 470"
+# the live booth had the widgets FLOATING (sticky, possibly off-screen) before 2026-11-17: the layout must tile them
+swaymsg '[title="^Livestream$"] floating enable, sticky enable, move absolute position 5000 36' >/dev/null
+BOOTH_WAIT_SEC=5 "$HERE/../scripts/sway-booth-layout.sh" >/dev/null 2>&1; sleep 1
+check "FreeShow tile at 0, 1640 wide"            '[[ "$(rect FreeShow)" == "0 0 1640 1440 tiled" ]]'
+check "Spotify tile at 1640, 860 wide"           '[[ "$(rect Spotify)" == "1640 0 860 1440 tiled" ]]'
+check "Camera tile at 2500,0, 470x760"           '[[ "$(rect Camera)" == "2500 0 470 760 tiled" ]]'
+check "Ops tile under Camera, 470 wide"          '[[ "$(rect Operations)" == "2500 760 470 680 tiled" ]]'
+check "Livestream tile at 2970, 470 wide, full height" '[[ "$(rect Livestream)" == "2970 0 470 1440 tiled" ]]'
+echo "== a widget restarts: Sway re-places the column by itself (for_window -> --widgets)"
+kill "${WINPID[Camera]}"; sleep 1
+start SoundboothWidgetCamera Camera; sleep 4
+check "restarted Camera back at 2500,0 470x760"  '[[ "$(rect Camera)" == "2500 0 470 760 tiled" ]]'
+check "FreeShow + Spotify unchanged"             '[[ "$(rect FreeShow)" == "0 0 1640 1440 tiled" && "$(rect Spotify)" == "1640 0 860 1440 tiled" ]]'
+check "Livestream unchanged"                     '[[ "$(rect Livestream)" == "2970 0 470 1440 tiled" ]]'
 
 echo "== unplug output 2 (ATEM off)"
 swaymsg output HEADLESS-2 unplug >/dev/null; sleep 1.5
@@ -81,6 +117,7 @@ check "output 4 did NOT shift left" '[[ "$(outpos HEADLESS-4)" == "7280 0 1920 1
 check "Stage still on output 3"     '[[ "$(where Stage)" == "stage|HEADLESS-3|1" ]]'
 check "program window still on output 4" '[[ "$(where "Soundbooth Program")" == "program|HEADLESS-4|1" ]]'
 check "FreeShow main still on output 1"  '[[ "$(where FreeShow)" == "booth|HEADLESS-1|0" ]]'
+check "widget column untouched by the unplug" '[[ "$(rect Camera)" == "2500 0 470 760 tiled" && "$(rect Livestream)" == "2970 0 470 1440 tiled" ]]'
 
 echo "== re-plug output 2 (ATEM on)"
 swaymsg create_output >/dev/null; sleep 1.5

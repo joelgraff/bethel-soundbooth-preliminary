@@ -42,15 +42,13 @@ for_window [app_id="freeshow" title="^Primary$"] move container to workspace pri
 for_window [class="freeshow" title="^Stage$"]    move container to workspace stage, fullscreen enable
 for_window [app_id="freeshow" title="^Stage$"]   move container to workspace stage, fullscreen enable
 
-# ---- layout: tiles (arranged by sway-booth-layout.sh), with a reserved 940 px strip on the right so
-# the camera + livestream widgets (928 px wide) never cover a window.
+# ---- layout: all tiles, arranged by sway-booth-layout.sh (2026-11-17: the cockpit widgets are TILED
+# in a 940 px right-hand column instead of floating sticky windows over a reserved gap):
+#   FreeShow 1640 | Spotify 860 | [Camera 760 tall / Ops] 470 | Livestream 470 (full height)
+# Tiles cannot drift, so the old placement guard (sway-booth-guard.py) and fixer (sway-fix-widgets.sh)
+# are gone. Overlays (web/terminal/claude/files, sway-slot.sh) still float over their column.
 # tiling; sway-booth-layout.sh arranges DP-1 (`tabbed` would wrap the first window in a tab container)
 workspace_layout default
-# Sway 1.11 applies config-file gaps only to workspaces created later (and ignores `workspace <n>
-# gaps`), so also set it at runtime on every start/reload. Fullscreen windows - Primary, Stage,
-# Program - ignore gaps, so only DP-1's workspaces are affected.
-gaps right 940
-exec_always swaymsg 'gaps right all set 940'
 
 # ---- booth monitor (DP-1) ---------------------------------------------------------------------
 assign [class="freeshow" title="^FreeShow$"]  workspace booth
@@ -65,16 +63,19 @@ for_window [title="^Soundbooth Control$"] move container to workspace dash
 for_window [app_id="^vivaldi-stable$"] floating enable, resize set 1400 900, move position center
 assign [class="SoundboothDashboard"]  workspace dash
 
-# Cockpit widgets: always-on-top, on every workspace, no decorations, fixed spots at the top right
-# of DP-1 (same coordinates the GNOME launchers use: camera 2512,36 460x760; livestream 2980,36 460x1404 (full column)).
-for_window [app_id="SoundboothWidgetCamera"]     floating enable, sticky enable, resize set 460 760, move absolute position 2512 36
-for_window [class="SoundboothWidgetCamera"]      floating enable, sticky enable, resize set 460 760, move absolute position 2512 36
-for_window [app_id="SoundboothWidgetLivestream"] floating enable, sticky enable, resize set 460 1404, move absolute position 2980 36
-for_window [class="SoundboothWidgetLivestream"]  floating enable, sticky enable, resize set 460 1404, move absolute position 2980 36
-# Left column under the camera: Health|Services|Troubleshooting tabs (start-widget-panel.sh ops; same geometry there).
-for_window [class="SoundboothWidgetOps"]      floating enable, sticky enable, resize set 460 620, move absolute position 2512 796
-for_window [class="SoundboothWidgetHealth"]   floating enable, sticky enable, resize set 460 620, move absolute position 2512 796
-for_window [class="SoundboothWidgetServices"] floating enable, sticky enable, resize set 460 480, move absolute position 2980 936
+# Cockpit widgets: tiled on the booth workspace; sway-booth-layout.sh puts them in the right-hand column
+# (and re-places just that column when a widget window appears later, e.g. after a widget restart).
+assign [class="SoundboothWidgetCamera"]      workspace booth
+assign [app_id="SoundboothWidgetCamera"]     workspace booth
+assign [class="SoundboothWidgetLivestream"]  workspace booth
+assign [app_id="SoundboothWidgetLivestream"] workspace booth
+assign [class="SoundboothWidgetOps"]         workspace booth
+assign [app_id="SoundboothWidgetOps"]        workspace booth
+for_window [class="^SoundboothWidget(Camera|Livestream|Ops)$"]  exec ~/bin/sway-booth-layout.sh --widgets
+for_window [app_id="^SoundboothWidget(Camera|Livestream|Ops)$"] exec ~/bin/sway-booth-layout.sh --widgets
+# Standalone Health / Services panels (normally tabs of Ops) go with the other panels.
+assign [class="SoundboothWidgetHealth"]   workspace panels
+assign [class="SoundboothWidgetServices"] workspace panels
 # The other dashboard cards as panels, tiled side by side on their own DP-1 workspace.
 assign [class="SoundboothWidgetSchedule"]        workspace panels
 assign [class="SoundboothWidgetRecording"]       workspace panels
@@ -92,8 +93,6 @@ for_window [class="Zenity"] floating enable
 # waybar.service (user unit) already starts it with the session; restarting via systemd (not a bare
 # 'exec waybar') avoids a second copy. exec_always so a reload picks up the new config.
 exec_always systemctl --user restart waybar.service
-# Sway drags the sticky floating widgets when the bar changes the usable area: put them back.
-exec_always ~/bin/sway-fix-widgets.sh 4
 
 # ---- keys: minimal; the booth is mouse-driven --------------------------------------------------
 bindsym $mod+Return exec ~/bin/sway-slot.sh terminal
@@ -149,7 +148,5 @@ exec ~/bin/start-widget-panel.sh recording
 exec ~/bin/start-widget-panel.sh chat
 # A Claude Code session in a terminal (the project's SessionStart hook loads HANDOFF.md if present).
 exec gnome-terminal --title=Claude -- bash -lc 'cd ~/soundbooth-project && exec claude'
-# Keep the floating widgets on DP-1 when outputs come and go (ATEM off/on removes DP-2).
-exec ~/bin/sway-booth-guard.py
 # Arrange DP-1 into tiles once the apps above have appeared (waits up to 2 min; Super+Shift+L re-runs).
 exec ~/bin/sway-booth-layout.sh
