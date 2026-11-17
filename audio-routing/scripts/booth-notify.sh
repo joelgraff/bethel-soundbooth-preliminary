@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Send a phone alert through ntfy (operator's ntfy app subscribes to the topic in notify.conf).
+# Send a phone alert through Pushover and/or ntfy (whichever are configured in notify.conf).
+# Pushover is the dependable one on the operator's iPhone (ntfy.sh pushes did not show as banners there,
+# 2026-11-17); ntfy stays as a second channel and a browsable history.
 #
 #   booth-notify.sh [--key KEY] [--gap SEC] [--priority auto|1..5] [--tags a,b] "Title" "Message"
 #   booth-notify.sh --flush        resend spooled alerts (booth-alert-watch runs this every minute)
@@ -12,6 +14,8 @@
 # Config: ~/.config/soundbooth/notify.conf (NOT in git; the topic name is the password)
 #   NTFY_SERVER=https://ntfy.sh
 #   NTFY_TOPIC=booth-<random>
+#   PUSHOVER_TOKEN=<application API token>   PUSHOVER_USER=<user key>
+# Priority map ntfy -> Pushover: 1,2 -> -1 (quiet) · 3 -> 0 · 4,5 -> 1 (high: bypasses quiet hours).
 # Messages carry booth events only (no names, no stream keys). Never fails the caller: always exit 0.
 # If sending fails (internet down — often the very thing being reported), the alert is spooled to
 # ~/.local/state/soundbooth/notify-spool and resent by --flush, marked "(delayed, HH:MM)".
@@ -38,14 +42,27 @@ KEY="${KEY:-$TITLE}"
 # shellcheck disable=SC1090
 [[ -f "$CONF" ]] && source "$CONF"
 NTFY_SERVER="${NTFY_SERVER:-https://ntfy.sh}"
-if [[ -z "${NTFY_TOPIC:-}" ]]; then echo "booth-notify: no NTFY_TOPIC in $CONF — not sent: $TITLE" >&2; exit 0; fi
+if [[ -z "${NTFY_TOPIC:-}" && -z "${PUSHOVER_TOKEN:-}" ]]; then echo "booth-notify: no NTFY_TOPIC / PUSHOVER_TOKEN in $CONF — not sent: $TITLE" >&2; exit 0; fi
 
-send() {  # prio tags title msg -> 0 if ntfy accepted it
+send() {  # prio tags title msg -> 0 if at least one configured service accepted it
     if [[ "${BOOTH_NOTIFY_DRY_RUN:-0}" == 1 ]]; then
         echo "DRY-RUN priority=$1 tags=$2 title=$3 message=$4"; return "${BOOTH_NOTIFY_DRY_FAIL:-0}"
     fi
-    curl -s -m 10 -o /dev/null -w '%{http_code}' -H "Title: $3" -H "Priority: $1" ${2:+-H "Tags: $2"} \
-        --data-binary "$4" "$NTFY_SERVER/$NTFY_TOPIC" 2>/dev/null | grep -q '^200$'
+    local ok=1 code po
+    if [[ -n "${PUSHOVER_TOKEN:-}" && -n "${PUSHOVER_USER:-}" ]]; then
+        case "$1" in 1|2) po=-1 ;; 3) po=0 ;; *) po=1 ;; esac
+        code=$(curl -s -m 10 -o /dev/null -w '%{http_code}' \
+            --form-string "token=$PUSHOVER_TOKEN" --form-string "user=$PUSHOVER_USER" \
+            --form-string "title=$3" --form-string "message=${4:-$3}" --form-string "priority=$po" \
+            https://api.pushover.net/1/messages.json 2>/dev/null)
+        [[ "$code" == 200 ]] && ok=0
+    fi
+    if [[ -n "${NTFY_TOPIC:-}" ]]; then
+        code=$(curl -s -m 10 -o /dev/null -w '%{http_code}' -H "Title: $3" -H "Priority: $1" ${2:+-H "Tags: $2"} \
+            --data-binary "$4" "$NTFY_SERVER/$NTFY_TOPIC" 2>/dev/null)
+        [[ "$code" == 200 ]] && ok=0
+    fi
+    return $ok
 }
 
 if (( FLUSH )); then

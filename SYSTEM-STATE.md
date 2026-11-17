@@ -351,9 +351,12 @@ into the web control dashboard's own HDMI preview tiles (`dashboard/`,
 
 ### Phone alerts (ntfy, 2026-11-17)
 
-The operator's ntfy phone app subscribes to the topic in `~/.config/soundbooth/notify.conf` (**not in git**;
-the topic name is the password; template `audio-routing/notify.conf.example`). Server: public ntfy.sh. Messages
-carry booth events only.
+Alerts go to **Pushover** (primary: the operator's iPhone shows them as banners) **and ntfy** (second channel +
+history; on the iPhone ntfy.sh messages arrived in the app but never as banners). Keys and topic live in
+`~/.config/soundbooth/notify.conf` (**not in git**, mode 600; template `audio-routing/notify.conf.example`):
+`PUSHOVER_TOKEN` (app "Soundbooth"), `PUSHOVER_USER`, `NTFY_TOPIC`. Messages carry booth events only.
+Priority map: quiet-week alerts -> Pushover -1 (no sound); normal 0; Sunday/live/urgent -> 1 (high, bypasses
+Pushover quiet hours).
 - `booth-notify.sh "Title" "Message"`: sender. Dedupe per key (default 10 min), priority auto = loud while live
   or Sunday 08:30-11:59, quiet otherwise. Failed sends (internet down) are spooled
   (`~/.local/state/soundbooth/notify-spool`) and resent marked "(delayed, HH:MM)".

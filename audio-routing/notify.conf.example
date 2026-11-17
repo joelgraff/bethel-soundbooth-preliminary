@@ -4,3 +4,7 @@
 # Subscribe in the ntfy phone app: + -> topic name (server ntfy.sh).
 NTFY_SERVER=https://ntfy.sh
 NTFY_TOPIC=booth-CHANGE-ME
+# Pushover (dependable banners on iPhone): https://pushover.net -> "Your User Key"; Create an Application
+# (name "Soundbooth") -> "API Token". Both go here; alerts are sent to every configured service.
+#PUSHOVER_TOKEN=a...
+#PUSHOVER_USER=u...

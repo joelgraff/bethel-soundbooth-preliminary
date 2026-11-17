@@ -74,6 +74,12 @@ done or overtaken later; check before acting on one, and move anything still rea
   readiness check ("NOT ready": board + ATEM off) — both accepted by ntfy (HTTP 200). **Operator to confirm they
   arrived.** First real use: Sunday 11-22 (readiness ~09:08, live, ended).
 - Slip: the first test used `cmd | grep -q` under pipefail (the known race); fixed to capture-then-match.
+- **iPhone: ntfy messages arrived in the app but never as banners** (resubscribed; Focus allowed; banners on;
+  all 4 messages confirmed on the ntfy.sh server). **Switched primary delivery to Pushover** (operator already had
+  it): app "Soundbooth", keys in notify.conf; validate OK (device "iphone"); **banner confirmed by the operator**.
+  booth-notify sends to every configured service; an alert counts as sent if either accepts it.
+  Slip: the first Pushover test went out through the old ~/bin copy (repo edited, not installed) — always run the
+  installer after editing a script.
 
 ## 2026-11-17 (afternoon) — Simplifications: USB recovery layer out, widgets tiled
 - **Overflow TVs stay on the PC (operator):** ATEM HDMI 2 carries Camera 3 (FreeShow) to the FOH TVs most of the
