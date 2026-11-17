@@ -24,6 +24,7 @@ so it keeps working if the Ethernet drops. Library: pyatem (OpenSwitcher), in a 
 """
 import ipaddress
 import json
+import logging
 import os
 import signal
 import subprocess
@@ -94,6 +95,49 @@ def candidates():
     return [ip for ip in (os.environ.get("ATEM_IP") or conf_ip(), usb_link_ip()) if ip]
 
 
+_CLOSE_MSG = "closed by atem-record"
+
+
+class _DropCloseNoise(logging.Filter):
+    def filter(self, record):
+        return _CLOSE_MSG not in record.getMessage()
+
+
+logging.getLogger("UdpTransport").addFilter(_DropCloseNoise())
+
+
+def close_atem(a):
+    """Release everything an AtemProtocol holds. pyatem has no close(): each UdpProtocol opens a UDP
+    socket, a socketpair (its wake-up queue) and an "atem-udp" thread that never exits. Nothing released
+    them: with the ATEM off every connect() attempt leaked 3 sockets + 1 thread, and the follower died
+    with "Too many open files" every ~2 h (2026-11-08..17, 10-13x/day).
+    Stop the thread via pyatem's own exit path (a send that raises OSError makes _udp_thread return),
+    wake it through its queue, then close the three sockets. This also ends a Reader blocked on it."""
+    if a is None:
+        return
+    t = getattr(a, "transport", None)
+    if t is None:
+        return
+    th = getattr(t, "thread", None)
+    q = getattr(t, "thread_queue", None)
+    if th is not None and th.is_alive() and q is not None:
+        def _stop(_packet):
+            raise OSError(_CLOSE_MSG)
+        t._send_packet_low = _stop
+        try:
+            q.put(None)
+        except OSError:
+            pass
+        th.join(timeout=2)
+    for sk in (getattr(t, "sock", None), getattr(q, "_putsocket", None), getattr(q, "_getsocket", None)):
+        if sk is not None:
+            try:
+                sk.close()
+            except OSError:
+                pass
+    # A Reader blocked in a.loop() waits on thread_recv_queue: pyatem's exit path queued a None for it.
+
+
 def connect(timeout=8):
     """Connect to the first reachable ATEM address; return the protocol with state loaded."""
     for ip in candidates():
@@ -115,6 +159,7 @@ def connect(timeout=8):
             pass
         finally:
             signal.alarm(0)
+        close_atem(a)
         log(f"no answer from {ip}")
     return None
 
@@ -189,13 +234,15 @@ class Reader(threading.Thread):
         super().__init__(daemon=True)
         self.atem = atem
         self.alive = True
+        self.closing = False  # set before close_atem() so the expected socket error isn't logged
 
     def run(self):
         try:
             while self.atem.connected:
                 self.atem.loop()
         except Exception as exc:  # protocol corruption etc.: drop the link, main loop reconnects
-            log(f"reader error: {exc!r}")
+            if not self.closing:
+                log(f"reader error: {exc!r}")
         self.alive = False
 
 
@@ -212,6 +259,12 @@ def follow():
     log(f"following {RELAY_UNIT}; stop {STOP_GRACE}s after it ends")
     while True:
         if a is None or reader is None or not reader.alive or not a.connected:
+            # Close the previous session first (deliberate refresh, failed starts, dropped link): it used to
+            # be abandoned with its socket open and its Reader thread still running on it.
+            if reader is not None:
+                reader.closing = True
+            close_atem(a)
+            a, reader = None, None
             a = connect()
             if a is None:
                 state.update({"atem": "unreachable", "updated": time.time()})

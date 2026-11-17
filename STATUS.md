@@ -34,7 +34,27 @@ done or overtaken later; check before acting on one, and move anything still rea
       in FreeShow on DP-2 and the ATEM on that input (Camera 3); measures DP-2 -> DP-4. TV + extender part separately.
 - [ ] **GNOME fallback check (operator, at the booth, weekday):** log out of Sway, pick "Ubuntu", confirm apps + outputs,
       log back into Sway. OBS (`obs-studio`) is already installed for the no-PC-fallback stream test.
+- [ ] **FreeShow burns ~2.2 cores with nothing showing (review 2026-11-17):** renderer ~117% + another process ~106%
+      continuously; during services the box is at load 14-17. Find out why (animated background? hidden output
+      still rendering?) when someone can look at FreeShow; it is the biggest idle CPU cost.
+- [ ] **FreeShow remote servers on all interfaces (review 2026-11-17):** remote (5510) has only a 4-digit PIN; stage
+      (5511) and controller (5512) have none. Decide: longer PIN, disable unused servers, or firewall to the booth.
 - [ ] Overflow-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
+
+## 2026-11-17 — System review: two bugs fixed (follower socket leak, health check noise when idle)
+- **`atem-record-follow` socket/thread leak (fixed, installed, follower restarted 08:4x):** pyatem has no close(); each
+  `AtemProtocol` opens a UDP socket + a socketpair + an "atem-udp" thread that never ends. `connect()` dropped failed
+  attempts without releasing them, and the follow loop abandoned the old session on every reconnect (incl. the
+  deliberate idle refresh, so it leaked with the ATEM on too). With the ATEM off it hit 1024 fds and died with
+  "Too many open files" every ~1 h 54 min (10-13x/day since 2026-11-08). New `close_atem()` stops the thread via
+  pyatem's own OSError exit path and closes all three sockets. Test: 4 failed connects left 12 sockets + 4 threads
+  before, 0 + 0 after; live follower steady at 2-5 sockets over 3 min (was +9/min).
+- **Health check idle mode (fixed, installed):** board + ATEM both off and no stream live -> one INFO line
+  ("Booth hardware off ... N results hidden") instead of ~9 FAIL / ~7 WARN; exit 0. One device missing or a live
+  stream still reports in full. Also hides capture "inactive" (it restart-loops without /dev/video0).
+  `SOUNDBOOTH_HEALTH_IDLE_MODE=0` restores the old output. JSON gains `idle`, `idle_skipped`; the Health widget
+  shows "Booth Hardware Off" + the INFO line. 12 new unit checks (health-check-unit: 52/52); all 13 suites pass.
+- **Review findings still open** (see Open items): FreeShow idle CPU, FreeShow remote ports.
 
 ## 2026-11-15 — Viewer reported "double audio" that cleared up by itself
 - **Our side, from the journal:** the SRT link to Subsplash broke **twice**: 10:35:20 and 10:36:51

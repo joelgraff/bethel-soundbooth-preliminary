@@ -313,7 +313,7 @@ reset_state; SWAY_CONFIG="$SWAYCONF"; export SWAYSOCK=/fake.sock
 mk_tree "${ALL_WINDOWS[@]}"
 check_booth_session_apps
 check "sway: all apps launched -> PASS"          assert_result PASS session-apps "launches spotify"
-check "sway: program on DP-4 -> PASS"            assert_result PASS session-apps "Program (back TVs) on DP-4"
+check "sway: program on DP-4 -> PASS"            assert_result PASS session-apps "Program (overflow TVs) on DP-4"
 check "sway: widgets on DP-1 -> PASS"            assert_result PASS session-apps "Livestream widget on DP-1"
 check "sway: healthy layout -> no WARN"          refute_result WARN session-apps ""
 
@@ -343,6 +343,37 @@ check "GNOME fallback: flagged as fallback"        assert_result WARN session-ap
 check "GNOME fallback: autostart present -> PASS"  assert_result PASS session-apps "soundbooth-spotify.desktop installed"
 check "GNOME fallback: missing autostart -> WARN"  assert_result WARN session-apps "missing soundbooth-dashboard.desktop"
 rm -rf "$FAKE_AUTOSTART"
+
+# --- apply_idle_mode (2026-11-17): board + ATEM both off and no stream = one INFO line, not ~16 alarms ---
+idle_results() {
+    RESULTS=(); PASS=0; WARN=0; FAIL=0; HW_IDLE=false; IDLE_SKIPPED=0
+    log_result FAIL usb "PreSonus StudioLive 32SX not found on USB"
+    log_result FAIL program-audio "FFmpeg cmdline has no audio encoder"
+    log_result FAIL service "ffmpeg-capture.service: inactive (expected active)"
+    log_result WARN display "Connector DP-2 not connected"
+    log_result FAIL service "ffmpeg-display.service: unit file not found"
+    log_result FAIL service "spotify-volume-guard.service: failed (expected active)"
+    log_result PASS audio "Mixer is the default sink"
+}
+reset_state; idle_results; FAKE_LSUSB_OUTPUT="" apply_idle_mode
+check "idle: both devices off -> idle mode"            test "$HW_IDLE" = true
+check "idle: one INFO line first"                      assert_result INFO booth "Booth hardware off"
+check "idle: hardware-only FAIL hidden"                refute_result FAIL program-audio "no audio encoder"
+check "idle: capture inactive hidden"                  refute_result FAIL service "ffmpeg-capture.service: inactive"
+check "idle: DP-2 (ATEM input) hidden"                 refute_result WARN display "DP-2"
+check "idle: missing unit file still reported"         assert_result FAIL service "unit file not found"
+check "idle: unrelated failure still reported"         assert_result FAIL service "spotify-volume-guard"
+check "idle: counts recomputed (2 fail, 0 warn)"       test "$FAIL/$WARN" = "2/0"
+
+reset_state; idle_results; FAKE_LSUSB_OUTPUT="Bus 001 Device 002: ID 194f:0809 PreSonus StudioLive 32SX" apply_idle_mode
+check "idle: board on, ATEM off -> NOT idle"          test "$HW_IDLE" = false
+check "idle: board on -> everything still reported"    test "$FAIL" = 5
+
+reset_state; idle_results; FAKE_LSUSB_OUTPUT="" FAKE_SYSTEMCTL_ACTIVE_UNITS="ffmpeg-srt-relay.service" apply_idle_mode
+check "idle: stream live -> NOT idle"                  test "$HW_IDLE" = false
+
+reset_state; idle_results; FAKE_LSUSB_OUTPUT="" SOUNDBOOTH_HEALTH_IDLE_MODE=0 apply_idle_mode
+check "idle: SOUNDBOOTH_HEALTH_IDLE_MODE=0 disables"   test "$HW_IDLE" = false
 
 echo
 echo "=== ${TESTS} checks, ${FAILURES} failed ==="

@@ -30,6 +30,7 @@ function renderHealth(data) {
   let cls = "good", text = "All Systems Normal", color = "var(--good)";
   if (data.fail > 0) { cls = "fail"; text = "Attention Needed"; color = "var(--fail)"; }
   else if (data.warn > 0) { cls = "warn"; text = "Running With Warnings"; color = "var(--warn)"; }
+  else if (data.idle) { text = "Booth Hardware Off"; }  // board + ATEM off, no stream: see the INFO line
   banner.classList.add(cls);
   document.getElementById("health-headline").textContent = text;
   document.getElementById("health-icon").innerHTML = data.fail > 0 || data.warn > 0
@@ -43,11 +44,11 @@ function renderHealth(data) {
     </div>
     <div style="margin-top:6px;">updated ${timeAgo(healthLoadedAt)}</div>`;
 
-  const issues = (data.checks || []).filter((c) => c.level === "WARN" || c.level === "FAIL");
+  const issues = (data.checks || []).filter((c) => c.level === "WARN" || c.level === "FAIL" || c.level === "INFO");
   const issuesEl = document.getElementById("health-issues");
   issuesEl.innerHTML = issues.map((issue, i) => {
-    const iconColor = issue.level === "FAIL" ? "var(--fail)" : "var(--warn)";
-    const fix = SECTION_QUICK_FIX[issue.section];
+    const iconColor = issue.level === "FAIL" ? "var(--fail)" : issue.level === "INFO" ? "var(--text-faint)" : "var(--warn)";
+    const fix = issue.level === "INFO" ? null : SECTION_QUICK_FIX[issue.section];
     return `
       <div class="health-issue">
         <div style="display:flex; align-items:flex-start; gap:10px;">

@@ -914,13 +914,54 @@ walk(json.load(sys.stdin))' <<< "$tree" 2>/dev/null)
             log_result WARN "$section" "${label} is on ${line%%|*}, expected ${out} — ~/bin/sway-booth-layout.sh"
         fi
     done <<'EXPECT'
-Program (back TVs)|DP-4|ffplay\|Soundbooth Program
+Program (overflow TVs)|DP-4|ffplay\|Soundbooth Program
 FreeShow Primary|DP-2|freeshow\|Primary$
 FreeShow Stage|DP-3|freeshow\|Stage$
 Dashboard|DP-1|[^|]*\|Soundbooth Control
 Livestream widget|DP-1|SoundboothWidgetLivestream\|.*
 Camera widget|DP-1|SoundboothWidgetCamera\|.*
 EXPECT
+}
+
+# --- Booth idle (hardware off) ---
+# With the PreSonus board AND the ATEM both off (normal between services), ~9 FAIL + ~7 WARN used to
+# cascade from those two facts alone (one missing ATEM alone gave six, incl. "stream will be silent"),
+# which teaches people to ignore red. If both are absent from USB and no stream is live, drop the
+# non-PASS results that only follow from that, and say it once. One device missing, or a live stream,
+# is still reported in full: that is a real fault. SOUNDBOOTH_HEALTH_IDLE_MODE=0 disables this.
+HW_IDLE=false
+IDLE_SKIPPED=0
+IDLE_SECTIONS=" usb atem-net atem-record video program-display audio foh-graph stream program-audio "
+apply_idle_mode() {
+    [[ "${SOUNDBOOTH_HEALTH_IDLE_MODE:-1}" == 1 ]] || return 0
+    local lsusb_out
+    lsusb_out=$(lsusb 2>/dev/null || true)
+    echo "$lsusb_out" | pipe_has -qi 'PreSonus.*StudioLive\|StudioLive.*32SX\|194f:0809' && return 0
+    echo "$lsusb_out" | pipe_has -qi 'Blackmagic\|1edb:' && return 0
+    systemctl --user is-active --quiet ffmpeg-srt-relay.service 2>/dev/null && return 0
+    HW_IDLE=true
+    local -a kept=()
+    local r level rest section msg
+    PASS=0; WARN=0; FAIL=0
+    for r in "${RESULTS[@]}"; do
+        level="${r%%|*}"; rest="${r#*|}"; section="${rest%%|*}"; msg="${rest#*|}"
+        if [[ "$level" != PASS ]] && { [[ "$IDLE_SECTIONS" == *" $section "* ]] \
+                || [[ "$section" == display && "$msg" == *DP-2* ]] \
+                || [[ "$section" == session-apps && "$msg" == Program* ]] \
+                || [[ "$section" == ffmpeg-capture ]] \
+                || [[ "$section" == service && "$msg" =~ ^ffmpeg-(capture|display)\.service: && "$msg" != *"not found"* ]]; }; then
+            # (capture restart-loops while /dev/video0 is missing; a run in the ~8 s gap saw it "inactive")
+            IDLE_SKIPPED=$((IDLE_SKIPPED + 1))
+            continue
+        fi
+        kept+=("$r")
+        case "$level" in
+            PASS) PASS=$((PASS + 1)) ;;
+            WARN) WARN=$((WARN + 1)) ;;
+            FAIL) FAIL=$((FAIL + 1)) ;;
+        esac
+    done
+    RESULTS=("INFO|booth|Booth hardware off: PreSonus board and ATEM not on USB, no stream live. ${IDLE_SKIPPED} results that only follow from that are hidden. Power on the board first, then the ATEM." "${kept[@]}")
 }
 
 # --- Output ---
@@ -944,6 +985,7 @@ print_human() {
             PASS) printf '  [\033[32mPASS\033[0m] %s\n' "$msg" ;;
             WARN) printf '  [\033[33mWARN\033[0m] %s\n' "$msg" ;;
             FAIL) printf '  [\033[31mFAIL\033[0m] %s\n' "$msg" ;;
+            INFO) printf '  [\033[36mINFO\033[0m] %s\n' "$msg" ;;
             *)    printf '  [%s] %s\n' "$level" "$msg" ;;
         esac
     done
@@ -966,7 +1008,7 @@ print_human() {
 
 print_json() {
     # Minimal JSON without jq dependency
-    echo -n '{"pass":'"$PASS"',"warn":'"$WARN"',"fail":'"$FAIL"',"checks":['
+    echo -n '{"pass":'"$PASS"',"warn":'"$WARN"',"fail":'"$FAIL"',"idle":'"$HW_IDLE"',"idle_skipped":'"$IDLE_SKIPPED"',"checks":['
     local first=1 r level section msg
     for r in "${RESULTS[@]}"; do
         level="${r%%|*}"
@@ -984,7 +1026,7 @@ print_json() {
 }
 
 print_quiet_summary() {
-    echo "soundbooth-health: pass=${PASS} warn=${WARN} fail=${FAIL}"
+    echo "soundbooth-health: pass=${PASS} warn=${WARN} fail=${FAIL}$($HW_IDLE && echo " idle=hardware-off")"
 }
 
 # --- run ---
@@ -1011,6 +1053,7 @@ check_vlc_journal
 check_ffmpeg_program_audio
 check_booth_session_apps
 check_graphical_session_activation
+apply_idle_mode
 
 if $JSON; then
     print_json
