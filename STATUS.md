@@ -34,16 +34,14 @@ done or overtaken later; check before acting on one, and move anything still rea
       in FreeShow on DP-2 and the ATEM on that input (Camera 3); measures DP-2 -> DP-4. TV + extender part separately.
 - [ ] **GNOME fallback check (operator, at the booth, weekday):** log out of Sway, pick "Ubuntu", confirm apps + outputs,
       log back into Sway. OBS (`obs-studio`) is already installed for the no-PC-fallback stream test.
-- [ ] **FreeShow burns ~2.2 cores idle — cause found 2026-11-17, fix needs operator OK:** the floating **AI assistant
-      button** (bottom right of the main window, muted-mic icon with a rotating purple/cyan ring). Its CSS animates
-      `background-position` forever (`rotateGradient 10s infinite`) with a large box-shadow, so the main window repaints
-      every frame: renderer ~117% (main + compositor + raster) and the GPU process's VizCompositor ~100%. Evidence: a
-      burst of screenshots differs only in that 62x62 px box; the output windows are idle (<1%). FreeShow shows it only
-      when `settings.json` `ai.enabled` is true (`{#if $ai.enabled} <AiFloating />`); it is still true (provider
-      anthropic, key in `ACCESS.json` secrets.aiProviders) although Smart AI was "parked" 2026-10-25.
-      **Fix:** FreeShow Settings -> turn AI off (or quit FreeShow, set `ai.enabled=false`, restart). Then remove the
-      personal key (continuity plan). Expected: ~2 cores back during services.
-      Ruled out: the "Hardware video decoding is unavailable" dialog (dismissed it: CPU unchanged 228% -> 227%).
+- [x] **FreeShow idle CPU fixed 2026-11-17 10:30 (operator OK): ~228% -> 5%.** Cause: the AI assistant's floating
+      button (bottom right, muted mic, rotating purple/cyan ring); its CSS animates `background-position` forever with a
+      big box-shadow, so the main window repainted every frame (renderer ~117%, GPU-process VizCompositor ~100%; output
+      windows idle). Shown only while FreeShow `settings.json` `ai.enabled` is true, and it still was although Smart AI
+      was parked 2026-10-25. Quit FreeShow (its quit dialog), set `ai.enabled=false` (backup
+      `~/.config/freeshow/settings.json.bak-20261117-before-ai-off`), restarted via `start-freeshow.sh`; windows back
+      on booth/stage/primary. Whole box 95% idle after. Ruled out first: the decode dialog (CPU unchanged when dismissed).
+      **Still open:** the personal AI key is still in `ACCESS.json` (secrets.aiProviders); remove it per the continuity plan.
 - [ ] **FreeShow's own decode probe fails every boot** (`[GPU-HEALTH] degraded: issue=video-decode ... probe=false`) ->
       that dialog at every start, although VA-API works (`vainfo`: radeonsi H.264 decode) and Chromium reports
       `video_decode=enabled`. FreeShow already passes VaapiVideoDecoder/AcceleratedVideoDecodeLinuxGL itself. Not urgent;
