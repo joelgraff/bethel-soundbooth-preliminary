@@ -56,8 +56,11 @@ done or overtaken later; check before acting on one, and move anything still rea
       boot** (operator approved 2026-11-17). **Size cap 100 MB** for its whole state dir (operator): oldest crash bundles
       deleted first (crashes.csv line kept, marked pruned), then the oldest half of the samples; journal files in a
       bundle capped at 5 MB each. Samples alone are ~2 MB (7 days at 30 s).
-- [ ] **FreeShow remote servers on all interfaces (review 2026-11-17):** remote (5510) has only a 4-digit PIN; stage
-      (5511) and controller (5512) have none. Decide: longer PIN, disable unused servers, or firewall to the booth.
+- [x] **FreeShow network servers (2026-11-17, operator):** **StageShow (5511) and ControlShow (5512) disabled**
+      (`settings.json` `disabledServers.stage/controller=true`; backup `settings.json.bak-20261117-before-servers-off`).
+      ControlShow could operate FreeShow with no password; StageShow is a view-only stage page the booth doesn't use
+      (the stage TV is FreeShow's own Stage output on DP-3). **RemoteShow (5510) kept** (operator uses it to drive
+      slides), 4-digit PIN. Verified after restart: only 5510 listening, its page answers; windows back in place.
 - [ ] Overflow-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
 
 ## 2026-11-17 — System review: two bugs fixed (follower socket leak, health check noise when idle)
