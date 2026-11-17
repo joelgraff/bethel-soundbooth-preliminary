@@ -15,13 +15,20 @@
 #     3 min, the last 20 samples, sway outputs, FreeShow processes, and a line in crashes.csv
 #   - logs one line to its own journal per crash: journalctl --user -u freeshow-gpu-watch
 #
-# Env: FSGPU_SAMPLE_SEC (30), FSGPU_STATE_DIR, FSGPU_MAX_SAMPLES (20160 = 7 days at 30 s)
+# Size cap (operator, 2026-11-17): everything under the state dir stays <= FSGPU_MAX_MB (100). Checked every
+# 10 min and after each bundle: oldest crash bundles go first (their crashes.csv line stays, marked pruned),
+# then the oldest half of gpu-samples.csv. Each journal file in a bundle is capped at FSGPU_BUNDLE_LOG_MB (5).
+#
+# Env: FSGPU_SAMPLE_SEC (30), FSGPU_STATE_DIR, FSGPU_MAX_SAMPLES (20160 = 7 days at 30 s), FSGPU_MAX_MB (100),
+#      FSGPU_BUNDLE_LOG_MB (5)
 
 set -uo pipefail
 
 SAMPLE_SEC="${FSGPU_SAMPLE_SEC:-30}"
 DIR="${FSGPU_STATE_DIR:-${HOME}/.local/state/soundbooth/freeshow-gpu}"
 MAX_SAMPLES="${FSGPU_MAX_SAMPLES:-20160}"
+MAX_MB="${FSGPU_MAX_MB:-100}"
+BUNDLE_LOG_BYTES=$(( ${FSGPU_BUNDLE_LOG_MB:-5} * 1048576 ))
 SAMPLES="$DIR/gpu-samples.csv"
 CRASHES="$DIR/crashes.csv"
 mkdir -p "$DIR"
@@ -63,13 +70,31 @@ sample() {
     fi
 }
 
+dir_kb() { du -sk "$DIR" 2>/dev/null | cut -f1; }
+
+prune() {
+    local cap_kb=$(( MAX_MB * 1024 )) oldest
+    while (( $(dir_kb) > cap_kb )); do
+        oldest="$(ls -d "$DIR"/crash-* 2>/dev/null | sort | head -1)"
+        [[ -n "$oldest" ]] || break
+        rm -rf -- "$oldest"
+        [[ -f "$CRASHES" ]] && sed -i "s|,${oldest}\$|,${oldest} (pruned: size cap)|" "$CRASHES"
+        log "size cap ${MAX_MB} MB: removed $(basename "$oldest")"
+    done
+    if (( $(dir_kb) > cap_kb )) && [[ -s "$SAMPLES" ]]; then
+        local n; n=$(( $(wc -l < "$SAMPLES") / 2 ))
+        { head -1 "$SAMPLES"; tail -n "$n" "$SAMPLES"; } > "$SAMPLES.tmp" && mv "$SAMPLES.tmp" "$SAMPLES"
+        log "size cap ${MAX_MB} MB: dropped the oldest half of gpu-samples.csv"
+    fi
+}
+
 bundle() {
     local line="$1" ts out live
     ts="$(date +%Y%m%d-%H%M%S)"; out="$DIR/crash-$ts"; mkdir -p "$out"
     sample
     echo "$line" > "$out/trigger.txt"
-    journalctl --user --since "-3min" --no-pager -o short-precise > "$out/journal-user.txt" 2>&1
-    journalctl -k --since "-3min" --no-pager -o short-precise > "$out/journal-kernel.txt" 2>&1
+    journalctl --user --since "-3min" --no-pager -o short-precise 2>&1 | tail -c "$BUNDLE_LOG_BYTES" > "$out/journal-user.txt"
+    journalctl -k --since "-3min" --no-pager -o short-precise 2>&1 | tail -c "$BUNDLE_LOG_BYTES" > "$out/journal-kernel.txt"
     { head -1 "$SAMPLES"; tail -n 20 "$SAMPLES"; } > "$out/gpu-samples-before.csv"
     SWAYSOCK="${SWAYSOCK:-$(ls /run/user/"$(id -u)"/sway-ipc.*.sock 2>/dev/null | head -1)}" \
         swaymsg -t get_outputs -r > "$out/sway-outputs.json" 2>&1
@@ -78,11 +103,13 @@ bundle() {
     [[ -s "$CRASHES" ]] || echo "time,stream_live,bundle" > "$CRASHES"
     echo "$(date +%FT%T),$live,$out" >> "$CRASHES"
     log "FreeShow GPU process exited (stream live: $live) -> $out"
+    prune
 }
 
 log "sampling ${GPU:-no amdgpu found} every ${SAMPLE_SEC}s; following FreeShow's log for GPU process exits"
 
-( while true; do sample; sleep "$SAMPLE_SEC"; done ) &
+prune
+( n=0; while true; do sample; n=$((n + 1)); (( n % (600 / SAMPLE_SEC > 0 ? 600 / SAMPLE_SEC : 1) == 0 )) && prune; sleep "$SAMPLE_SEC"; done ) &
 SAMPLER=$!
 trap 'kill $SAMPLER 2>/dev/null' EXIT
 

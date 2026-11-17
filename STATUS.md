@@ -52,8 +52,10 @@ done or overtaken later; check before acting on one, and move anything still rea
       while the AI button repainted every frame (off since 11-17 10:30), so first see whether they stop.
       **`freeshow-gpu-watch.service`** (new): samples GPU busy/VRAM/GTT/temp/clock + GPU-process RSS every 30 s to
       `~/.local/state/soundbooth/freeshow-gpu/gpu-samples.csv`; on each exit writes `crash-<time>/` (3 min of user +
-      kernel journal, samples before, sway outputs, processes) and a line in `crashes.csv`. Running, **not enabled at
-      boot yet** (needs operator approval: `systemctl --user enable freeshow-gpu-watch.service`).
+      kernel journal, samples before, sway outputs, processes) and a line in `crashes.csv`. Running and **enabled at
+      boot** (operator approved 2026-11-17). **Size cap 100 MB** for its whole state dir (operator): oldest crash bundles
+      deleted first (crashes.csv line kept, marked pruned), then the oldest half of the samples; journal files in a
+      bundle capped at 5 MB each. Samples alone are ~2 MB (7 days at 30 s).
 - [ ] **FreeShow remote servers on all interfaces (review 2026-11-17):** remote (5510) has only a 4-digit PIN; stage
       (5511) and controller (5512) have none. Decide: longer PIN, disable unused servers, or firewall to the booth.
 - [ ] Overflow-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
