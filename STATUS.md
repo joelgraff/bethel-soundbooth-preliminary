@@ -23,9 +23,10 @@ done or overtaken later; check before acting on one, and move anything still rea
 - [ ] **Continuity plan** (`docs/planning/continuity-plan.md`): Phase 1 (accounts and credentials to church
       ownership) is untouched; gap 10 (photos, channel map, exported settings) needs a booth session.
 - [ ] **Overflow TVs (DP-4, chapel / fellowship area, 2× Sony KD-70X690E) look grainy/blocky (operator, 2026-11-15).** A DP-4 screenshot
-      (grim, 10:02 during the service) is clean at 3x: no blocking or grain, so it's added downstream. Next: on the
-      TV, Reality Creation off + Sharpness down + Digital Noise Reduction Auto; then bypass the GoFanco 4-port extender
-      with a short HDMI cable for a minute to see if it's compressing.
+      (grim, 10:02 during the service) is clean at 3x: no blocking or grain, so it's added downstream. Were: Reality
+      Creation Auto, Random NR On, Digital NR On, Motionflow Standard, CineMotion Auto. Advised Reality Creation Off,
+      Motionflow Off, Sharpness down; operator changed settings 2026-11-15/16, **not yet observed**. If still blocky:
+      bypass the GoFanco 4-port extender with a short HDMI cable for a minute.
 - [ ] **Stream reconnect speed-up + wan-watch (installed 2026-11-15 ~16:55):** relay restarts after 2 s with back-off,
       start-up 12.4 -> 7.9 s. `wan-watch.service` running and enabled at boot (operator approved 2026-11-17; no outages logged
       since). Watch the next stream.
@@ -55,7 +56,8 @@ done or overtaken later; check before acting on one, and move anything still rea
 - **Why it became an audible fault:** libsrt declares the link dead after 5 s without the peer (its default
   peer-idle timeout), the relay exits, systemd waits 8 s, and the relay reconnects. Subsplash's player re-joining
   the new connection is what viewers heard as doubled audio.
-- **Remediation (proposed, not applied):** (1) church IT: router/ISP logs for 10:35-10:37 to name the WAN event;
+- **Internet outage confirmed by church IT (operator, 2026-11-15).** Remediation (2)-(4) superseded by the
+  2026-11-15 ~16:55 reconnect speed-up + wan-watch (open items). Original proposal: (1) church IT: router/ISP logs for 10:35-10:37 to name the WAN event;
   (2) let SRT ride through short outages instead of reconnecting: test after a service whether ffmpeg's SRT
   `timeout` raises the peer-idle timeout, with a local listener paused for 8 s; (3) RestartSec 8 -> 2 s for
   faster recovery when it does break; (4) log a WAN probe (gateway + public host every 2 s) while live,
