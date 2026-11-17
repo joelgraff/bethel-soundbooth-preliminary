@@ -7,9 +7,6 @@
 #   - ATEM capture device + USB
 #   - ATEM network control (ping ATEM_NETWORK_IP, default 192.0.2.252)
 #   - Camera network (ping CAMERA_NETWORK_IP, default 192.0.2.202)
-#   - Camera management (CMP): camera-management.service active + RTSP-MPEG
-#     websocket actually bound on :9999 (service "active" alone does not
-#     guarantee the transcode pipeline is up — see STATUS.md 2026-08-16)
 #   - Program livestream audio path (ALSA capture + AAC in pipeline + journal xruns)
 #   - FOH graph: Mixer monitor → Presonus AUX0/1 (not only app → Mixer)
 #   - VLC must not run as a systemd service (manual media player only)
@@ -159,42 +156,6 @@ check_atem_network() {
 
 check_camera_network() {
     check_host_ping "camera-net" "Camera" "${CAMERA_NETWORK_IP}"
-}
-
-# CMP (PTZOptics preview/control) — optional, not the program path (SDI → ATEM is).
-# "active" unit alone does not prove the RTSP→MPEG1 transcode is up; the packed-AppImage
-# bug (2026-08-16) left the unit "active" while the pipeline never started ffmpeg/:9999.
-CMP_WS_PORT="${CMP_WS_PORT:-9999}"
-check_camera_management() {
-    local section="camera-mgmt"
-    if ! systemctl --user cat camera-management.service &>/dev/null; then
-        return
-    fi
-    local state
-    state=$(systemctl --user is-active camera-management.service 2>/dev/null) || true
-    state=${state:-unknown}
-    if [[ "$state" != "active" ]]; then
-        # Manual-only since 2026-10-08 (not started at boot; the camera widget does
-        # day-to-day control), so not running is the normal state.
-        log_result PASS "$section" "camera-management.service: not running (manual only — systemctl --user start camera-management)"
-        return
-    fi
-    log_result PASS "$section" "camera-management.service: active"
-
-    if ! have_cmd ss; then
-        log_result WARN "$section" "ss not available; skip CMP :${CMP_WS_PORT} bind check"
-        return
-    fi
-    if ss -tln 2>/dev/null | pipe_has -qE ":${CMP_WS_PORT}([[:space:]]|\$)"; then
-        log_result PASS "$section" "CMP RTSP-MPEG websocket bound on :${CMP_WS_PORT}"
-    elif journalctl --user -u camera-management.service -n 3 --no-pager -o cat 2>/dev/null \
-            | tail -1 | pipe_has -qE 'has no stream — waiting|still waiting on camera'; then
-        # start-camera-management.sh holds off launching CMP until the camera serves a
-        # real RTSP frame — expected whenever the camera is off/standby (e.g. after service).
-        log_result PASS "$section" "CMP waiting for the camera's RTSP stream (camera off/standby — expected; preview starts by itself when it streams)"
-    else
-        log_result WARN "$section" "camera-management.service active but :${CMP_WS_PORT} not listening (CMP preview likely blank — camera-management-watch.service will restart it automatically after its grace period; manual: systemctl --user restart camera-management, then allow a few minutes)"
-    fi
 }
 
 # Livestream auto-start schedule (added 2026-09-13). ffmpeg-srt-relay.service is
@@ -1039,7 +1000,6 @@ if [[ "${SOUNDBOOTH_HEALTH_SELFTEST:-0}" != "1" ]]; then
 check_usb
 check_atem_network
 check_camera_network
-check_camera_management
 check_livestream_schedule
 check_atem_recording
 check_stream_audio

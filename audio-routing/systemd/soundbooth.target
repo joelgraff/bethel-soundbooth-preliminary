@@ -7,9 +7,6 @@ Description=Church Presentation Rig - All Services
 # unit's own comment). The stream starts only via start-live-stream.sh, the
 # livestream-autostart.timer schedule, or the dashboard button. Do not add it.
 #
-# camera-management-watch.service is deliberately NOT listed (removed 2026-10-08): its
-# Wants= starts CMP, which no longer runs at boot (camera widget replaces it day to day);
-# start CMP by hand: systemctl --user start camera-management
 # qpwgraph.service is deliberately NOT listed (removed 2026-10-04): not on the FOH path
 # (the ALSA bridge is), manual-only now — `systemctl --user start qpwgraph`.
 # ffmpeg-srt.service (the pre-2026-08-23 combined capture+SRT unit) was listed here

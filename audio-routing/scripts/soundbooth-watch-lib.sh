@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # soundbooth-watch-lib.sh — shared helpers for this project's *-watch.sh
-# restart-rate-limiting watchdogs (camera-management-watch.sh,
-# ffmpeg-capture-watch.sh, ffmpeg-srt-watch.sh, presonus-usb-watch.sh).
+# restart-rate-limiting watchdogs
+# (ffmpeg-capture-watch.sh, ffmpeg-srt-watch.sh, presonus-usb-watch.sh).
 #
 # Extracted because count_restarts_last_hour()/record_restart() were
 # byte-identical, independently copy-pasted into all four scripts — a real

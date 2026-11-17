@@ -39,7 +39,7 @@ The booth is one Ubuntu 26.04 PC running bespoke software around off-the-shelf a
 | Docs (`*.md`, `docs/`) | about 4,600 lines | `STATUS.md` alone is 2,373 lines of dated log |
 | Desktop sessions | 2 | Sway with waybar runs Sundays; GNOME kept as a backup login |
 
-**Off-the-shelf parts it depends on:** FreeShow 1.6.4 (.deb), Vivaldi, Spotify, PipeWire 1.6.2 and WirePlumber 0.5.13, FFmpeg, PTZOptics CMP (unpacked AppImage), pyatem, Tailscale and Claude Code.
+**Off-the-shelf parts it depends on:** FreeShow 1.6.4 (.deb), Vivaldi, Spotify, PipeWire 1.6.2 and WirePlumber 0.5.13, FFmpeg, pyatem, Tailscale and Claude Code.
 
 **Already in place that will help a successor:**
 

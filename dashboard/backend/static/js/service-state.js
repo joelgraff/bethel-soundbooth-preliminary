@@ -9,7 +9,7 @@
 // network — restarting a service won't fix an unplugged cable or a
 // powered-off camera. Two of these keys were silently dead until this
 // review (never matched a real section name, so their buttons never
-// rendered): "camera-management" should have been "camera-mgmt", and
+// rendered): one for the CMP camera preview (CMP removed 2026-11-17), and
 // "displays" — meant for xrandr/monitor-connectivity checks, which are
 // hardware-only (no monitor detected, connector down, XAUTHORITY unset) —
 // was removed rather than renamed, since restarting ffmpeg-display.service
@@ -17,7 +17,6 @@
 const SECTION_QUICK_FIX = {
   "audio": { unit: "ensure-audio-routes.service", action: "restart" },
   "foh-graph": { unit: "ensure-audio-routes.service", action: "restart" },
-  "camera-mgmt": { unit: "camera-management.service", action: "restart" },
   "video": { unit: "ffmpeg-display.service", action: "restart" },
 };
 

@@ -91,8 +91,8 @@ pw-link -l | grep -iE 'mixer|presonus|spotify|vivaldi|ffplay'
   re-arm the live event, then restart `ffmpeg-srt-relay` once.
 - **No sound on the board, health all PASS:** it's usually the PC's USB link to the board. Power-cycle
   the board, then run `ensure-audio-routes.sh` (details in `SYSTEM-STATE.md`).
-- **Manual-only tools** (not started at boot): `qpwgraph` (visual patchbay), Ardour multitrack, PTZOptics
-  CMP: `systemctl --user start qpwgraph | ardour | camera-management`.
+- **Manual-only tools** (not started at boot): `qpwgraph` (visual patchbay), Ardour multitrack:
+  `systemctl --user start qpwgraph | ardour`. Camera control is the camera widget (CMP was removed 2026-11-17).
 
 ## FreeShow media (webm vs mp4)
 

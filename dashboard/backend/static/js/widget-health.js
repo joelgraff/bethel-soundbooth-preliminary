@@ -4,7 +4,7 @@
 // authority path. The Start/Stop Livestream action lives in the livestream widget, and
 // "Restart Camera Preview" (CMP) is left out because CMP is manual-only now.
 
-const PANEL_SKIP_ACTIONS = new Set(["livestream_start", "camera_restart"]);
+const PANEL_SKIP_ACTIONS = new Set(["livestream_start"]);
 let healthLoadedAt = null;
 
 async function loadHealth() {

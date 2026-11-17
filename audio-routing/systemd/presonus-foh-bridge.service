@@ -25,8 +25,7 @@ Restart=on-failure
 # MacBook (single clean open, left alone) with zero failures over an
 # extended period — see audio-routing/udev/99-presonus-usb-power.rules for
 # the other half of this fix (USB autosuspend). 5s matches this project's
-# convention for other flaky-hardware retry loops (e.g.
-# camera-management.service).
+# convention for other flaky-hardware retry loops.
 RestartSec=5
 # Give Mixer null sink time to appear after pulse
 ExecStartPre=/bin/sleep 2

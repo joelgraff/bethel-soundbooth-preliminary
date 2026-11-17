@@ -1,5 +1,5 @@
 {
-  "_comment": "Single source of truth for every systemd --user unit the dashboard (and the agent bridge) may touch. Both the REST endpoints and agent_tools.py read this file \u2014 never add a unit name anywhere else. Groups match the mockup at dashboard/docs (and the published design canvas).",
+  "_comment": "Single source of truth for every systemd --user unit the dashboard (and the agent bridge) may touch. Both the REST endpoints and agent_tools.py read this file — never add a unit name anywhere else. Groups match the mockup at dashboard/docs (and the published design canvas).",
   "groups": [
     {
       "id": "audio",
@@ -109,26 +109,6 @@
       ]
     },
     {
-      "id": "camera",
-      "label": "Camera Preview",
-      "units": [
-        {
-          "unit": "camera-management.service",
-          "display_name": "PTZ Camera Preview",
-          "actions": [
-            "restart"
-          ]
-        },
-        {
-          "unit": "camera-management-watch.service",
-          "display_name": "Preview Watchdog",
-          "actions": [
-            "restart"
-          ]
-        }
-      ]
-    },
-    {
       "id": "preview",
       "label": "HDMI Preview",
       "units": [
@@ -177,13 +157,6 @@
       "unit": "ffmpeg-display.service",
       "action": "restart",
       "caption": "Fixes frozen TV feed"
-    },
-    {
-      "id": "camera_restart",
-      "label": "Restart Camera Preview",
-      "unit": "camera-management.service",
-      "action": "restart",
-      "caption": "Fixes blank PTZ view"
     }
   ]
 }

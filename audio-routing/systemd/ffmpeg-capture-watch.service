@@ -5,7 +5,7 @@ After=ffmpeg-capture.service
 Wants=ffmpeg-capture.service
 PartOf=soundbooth.target
 # Same 3-way ordering cycle already documented and fixed in
-# ffmpeg-srt-watch.service and camera-management-watch.service, but never
+# ffmpeg-srt-watch.service (and the since-removed CMP watcher), but never
 # applied here: this unit's own After=ffmpeg-capture.service, combined with
 # ffmpeg-capture.service's own After=graphical-session.target and this unit's
 # WantedBy=graphical-session.target (implicit Before=), formed a cycle that

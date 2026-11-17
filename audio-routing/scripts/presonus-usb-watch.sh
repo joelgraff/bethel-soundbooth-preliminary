@@ -2,7 +2,7 @@
 # presonus-usb-watch.sh — Watch the PreSonus 32SX for FOH-silencing failures
 # that don't show up as a simple "service crashed" — restart the bridge to
 # force recovery, same debounce/cap pattern as the other *-watch.sh scripts
-# in this repo (camera-management-watch.sh, ffmpeg-capture-watch.sh).
+# in this repo (ffmpeg-capture-watch.sh).
 #
 # Built 2026-09-04 after a night of recurring FOH silence with every
 # individual signal looking healthy in isolation. Three real failure modes

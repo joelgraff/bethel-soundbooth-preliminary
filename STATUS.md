@@ -63,6 +63,31 @@ done or overtaken later; check before acting on one, and move anything still rea
       slides), 4-digit PIN. Verified after restart: only 5510 listening, its page answers; windows back in place.
 - [ ] Overflow-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
 
+## 2026-11-17 — Complexity analysis; PTZOptics CMP removed
+- **CMP removed (operator):** launcher, watcher, both units, the health check `camera-mgmt` + its unit tests,
+  the installer's must-not-enable entries, the dashboard "Camera Preview" group + "Restart Camera Preview" quick
+  action, and the app on disk (`~/AppImage/Camera-Management-Platform-1.9.7*`, ~375 MB) + `~/.cmp_config`.
+  Config kept as `~/.local/share/soundbooth/cmp-config-20261117.tar.gz` (24 KB; may hold preset names). Camera
+  control = the camera widget (`ptz.py`); presets live on the camera. Dashboard restarted to drop the cached list.
+- **Complexity analysis (scripts ~10.1k lines, 38 units):** about half is accidental, from design choices rather
+  than needs. By area: PC as video path (ATEM USB capture, ffplay on DP-4, SRT encode) ~2.6k; app audio over the
+  PreSonus USB link ~1.9k; floating widget windows + placement ~1.4k; GNOME fallback ~0.9k; livestream automation
+  ~0.9k; health/installer ~1.6k. Commits and STATUS mentions concentrate in capture, Sway/widgets and PreSonus.
+  Agent-hard parts are not the code volume but physical-layer faults, interactions between guards, and faults that
+  only reproduce live.
+- **Operator answers (2026-11-17), shaping what is worth doing:**
+  - ATEM outputs: USB 1/2 = recording SSD + PC; HDMI 1 = multiview monitor; HDMI 2 = probably the **FOH TVs**
+    (camera/program on them). **To verify at the booth** — the equipment doc says DP-2 drives the FOH extender
+    directly. If the FOH TVs show ATEM program, a 1x2 HDMI splitter on that output could also feed the overflow
+    extender and retire the ffplay/DP-4 path.
+  - **Channel 21 (analog line-out) is used regularly** for app audio; the USB return is "nice to have", kept
+    working for occasional use. SYSTEM-STATE still calls USB the default FOH path: correct it after confirming.
+    Note: the stream mix **is** recorded over USB every service (`stream-audio-follow`, ~700 MB/week since 10-25).
+  - Floating widgets were chosen for modular columns; a single tiled page is fine if it looks the same.
+  - No hardware encoder for now (ATEM SRT unreliable; one PC keeps flexibility and automation).
+- **Candidate simplifications left:** splitter for the overflow TVs (after verifying HDMI 2); demote the PreSonus
+  USB bridge's self-healing layer if ch 21 is primary; widgets as tiled containers or one page; GNOME after a disk image.
+
 ## 2026-11-17 — System review: two bugs fixed (follower socket leak, health check noise when idle)
 - **`atem-record-follow` socket/thread leak (fixed, installed, follower restarted 08:4x):** pyatem has no close(); each
   `AtemProtocol` opens a UDP socket + a socketpair + an "atem-udp" thread that never ends. `connect()` dropped failed

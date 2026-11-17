@@ -10,9 +10,6 @@
 #   - check_usb              (lsusb parsing)
 #   - check_services          (EXPECTED_SERVICES active/inactive/missing)
 #   - check_no_vlc_service    (multi-branch active/enabled/leftover/absent)
-#   - check_camera_management (2026-08-23: "active" service with a silently
-#                               dead RTSP pipeline — the exact failure mode
-#                               that motivated this check's existence)
 #
 # How: sources soundbooth-health.sh with SOUNDBOOTH_HEALTH_SELFTEST=1, which
 # skips the script's own top-level run-and-exit (see bottom of that file),
@@ -208,33 +205,6 @@ reset_state
 export FAKE_SYSTEMCTL_KNOWN_UNITS="vlc.service"
 check_no_vlc_service
 check "vlc.service present/inactive/disabled -> WARN leftover" assert_result WARN service "leftover"
-
-echo "=== check_camera_management ==="
-reset_state
-export FAKE_SYSTEMCTL_KNOWN_UNITS=""
-check_camera_management
-check "unit not installed -> no result logged (optional check)" no_results
-
-reset_state
-export FAKE_SYSTEMCTL_KNOWN_UNITS="camera-management.service"
-check_camera_management
-check "unit installed but inactive -> PASS manual only" assert_result PASS camera-mgmt "manual only"
-
-reset_state
-export FAKE_SYSTEMCTL_KNOWN_UNITS="camera-management.service"
-export FAKE_SYSTEMCTL_ACTIVE_UNITS="camera-management.service"
-export FAKE_SS_PORT_BOUND=0
-check_camera_management
-check "active, :9999 NOT bound -> PASS active"        assert_result PASS camera-mgmt "active"
-check "active, :9999 NOT bound -> WARN not listening" assert_result WARN camera-mgmt "not listening"
-
-reset_state
-export FAKE_SYSTEMCTL_KNOWN_UNITS="camera-management.service"
-export FAKE_SYSTEMCTL_ACTIVE_UNITS="camera-management.service"
-export FAKE_SS_PORT_BOUND=1
-export FAKE_SS_PORT=9999
-check_camera_management
-check "active, :9999 bound -> PASS bound" assert_result PASS camera-mgmt "bound"
 
 echo "=== check_atem_recording ==="
 ATEM_RECORD_STATE=$(mktemp)
