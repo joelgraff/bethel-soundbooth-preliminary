@@ -1,0 +1,18 @@
+[Unit]
+Description=Phone alerts (ntfy) for booth events: stream live/dropped/ended, internet, capture, recording (booth-alert-watch.sh)
+Documentation=file:///home/soundbooth/soundbooth-project/SYSTEM-STATE.md
+After=graphical-session.target
+PartOf=soundbooth.target
+StartLimitIntervalSec=600
+StartLimitBurst=30
+
+[Service]
+Type=simple
+Environment=PATH=%h/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/bin/booth-alert-watch.sh
+Restart=always
+RestartSec=10
+Nice=10
+
+[Install]
+WantedBy=soundbooth.target

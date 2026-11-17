@@ -63,6 +63,18 @@ done or overtaken later; check before acting on one, and move anything still rea
       slides), 4-digit PIN. Verified after restart: only 5510 listening, its page answers; windows back in place.
 - [ ] Overflow-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
 
+## 2026-11-17 — Phone alerts (ntfy) built and live
+- Operator's choice from the "one thing with significant benefit" discussion (runner-up to a standby boot SSD,
+  which is still recommended: spare 1 TB SSD + weekly bootable copy). Public ntfy.sh, random topic in
+  `~/.config/soundbooth/notify.conf` (not in git); operator has the app.
+- New: `booth-notify.sh` (send, dedupe, auto priority, spool + resend when offline), `booth-alert-watch.service`
+  (journal -> alerts; no existing service changed), `booth-preflight.timer/.service` (ready/not ready 15 min
+  before each scheduled start; "not live yet" 12 min after). Installed, enabled, running 12:51.
+- Tested: `booth-alerts-test.sh` 18 checks (dry run); real sends 12:51: "Booth alerts: test" and a live
+  readiness check ("NOT ready": board + ATEM off) — both accepted by ntfy (HTTP 200). **Operator to confirm they
+  arrived.** First real use: Sunday 11-22 (readiness ~09:08, live, ended).
+- Slip: the first test used `cmd | grep -q` under pipefail (the known race); fixed to capture-then-match.
+
 ## 2026-11-17 (afternoon) — Simplifications: USB recovery layer out, widgets tiled
 - **Overflow TVs stay on the PC (operator):** ATEM HDMI 2 carries Camera 3 (FreeShow) to the FOH TVs most of the
   time and is switched to the camera only occasionally; the overflow TVs need program. Different content, so no

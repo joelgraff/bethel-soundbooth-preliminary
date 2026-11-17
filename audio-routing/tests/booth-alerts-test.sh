@@ -1,0 +1,65 @@
+#!/bin/bash
+# Tests for the phone-alert layer: booth-alert-watch.sh (journal line -> alert), booth-preflight.sh
+# (schedule-keyed timing) and booth-notify.sh (dedupe). Everything runs in DRY-RUN: nothing is sent.
+# exit 0 = pass.
+set -uo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"; S="$HERE/../scripts"
+W="$(mktemp -d)"; trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$W"' EXIT
+FAILED=0
+# No `cmd | grep -q` under pipefail: grep exits at the first match, cmd gets SIGPIPE and the check
+# fails at random (project memory: pipefail_grep_q_race). Capture output, then match.
+check() { if eval "$2"; then echo "  ok   - $1"; else echo "  FAIL - $1"; FAILED=$((FAILED+1)); fi; }
+export BOOTH_NOTIFY_DRY_RUN=1 BOOTH_NOTIFY_STATE="$W/state" BOOTH_NOTIFY_SPOOL="$W/spool" BOOTH_NOTIFY_CONF="$W/notify.conf"
+echo "NTFY_TOPIC=booth-test" > "$W/notify.conf"
+export BOOTH_NOTIFY="$S/booth-notify.sh"
+
+echo "== booth-alert-watch: journal lines -> alerts"
+cat > "$W/feed.log" <<'EOF'
+[livestream-autostart 09:23:01] livestream started OK
+ffmpeg-srt-relay.service: Main process exited, code=exited, status=251/n/a
+ffmpeg-srt-relay.service: Failed with result 'exit-code'.
+ffmpeg-srt-relay.service: Scheduled restart job, restart counter is at 1.
+Started ffmpeg-srt-relay.service - FFmpeg SRT relay (local capture → Subsplash livestream).
+[wan-watch 10:35:20] internet DOWN (router 192.168.2.1 OK): ISP / router WAN side
+[wan-watch 10:35:40] internet back after 20 s
+[ffmpeg-capture-watch 10:40:00] ffmpeg-capture unhealthy (audio: xrun loop) — restarting [hour count 1/6]
+atem-record: WARNING: stream is live but the ATEM has no recording disk
+[freeshow-gpu-watch 10:45:00] FreeShow GPU process exited (stream live: 1) -> /x
+[livestream-camera-watch 10:48:00] camera unreachable for 60s — ending livestream
+Stopping ffmpeg-srt-relay.service - FFmpeg SRT relay (local capture → Subsplash livestream)...
+Stopped ffmpeg-srt-relay.service - FFmpeg SRT relay (local capture → Subsplash livestream).
+[livestream-autostart 09:43:00] WARNING: no camera frame within 1200s — livestream NOT started.
+unrelated line that must not alert
+EOF
+BOOTH_ALERT_LOG_CMD="cat $W/feed.log" timeout 10 "$S/booth-alert-watch.sh" > "$W/out.log" 2>&1
+A="$W/out.log"
+has() { grep -q -- "$1" "$A"; }
+check "stream live alert"                       'has "title=Stream is live"'
+check "drop alert (once, not per systemd line)"  '[[ $(grep -c "title=Stream connection dropped" "$A") == 1 ]]'
+check "reconnected alert with seconds"           'grep -q "title=Stream reconnected message=Back after [0-9]* s" "$A"'
+check "internet down + back"                     'has "title=Internet down" && has "title=Network back"'
+check "capture restart with reason"              'has "title=Capture restarted message=The capture watchdog restarted video capture: audio: xrun loop"'
+check "ATEM no disk"                             'has "title=ATEM not recording"'
+check "FreeShow GPU exit"                        'has "title=FreeShow graphics restarted"'
+check "deliberate stop -> ended, with reason"    'grep -q "title=Stream ended message=Livestream ended .*(camera switched off)" "$A"'
+check "deliberate stop is NOT a drop"            '[[ $(grep -c "title=Stream connection dropped" "$A") == 1 ]]'
+check "camera never answered -> urgent"          'has "priority=5 tags=rotating_light title=Stream NOT started"'
+check "unrelated line ignored"                   '! grep -q "unrelated" "$A"'
+
+echo "== booth-notify: dedupe"
+rm -rf "$W/state"
+"$S/booth-notify.sh" --key k "T" "one" > "$W/n.log" 2>&1; "$S/booth-notify.sh" --key k "T" "two" >> "$W/n.log" 2>&1
+check "second identical alert suppressed" '[[ $(grep -c "^DRY-RUN" "$W/n.log") == 1 ]] && grep -q suppressed "$W/n.log"'
+
+echo "== booth-preflight: timing (checks skipped)"
+export BOOTH_PREFLIGHT_SKIP_CHECKS=1 BOOTH_PREFLIGHT_STATE="$W/pf"
+T=1800000000   # a scheduled start
+pf() { rm -rf "$W/state"; BOOTH_PREFLIGHT_NOW=$1 BOOTH_PREFLIGHT_NEXT=$2 BOOTH_PREFLIGHT_LAST=$3 "$S/booth-preflight.sh" 2>&1; }
+check "30 min before: nothing"                '[[ -z "$(pf $((T-1800)) $T 0)" ]]'
+check "15 min before: readiness sent"         '[[ "$(pf $((T-900)) $T 0)" == *"title=Ready for the stream"* ]]'
+check "...only once per start"                '[[ -z "$(pf $((T-780)) $T 0 | grep DRY-RUN)" ]]'
+check "12 min after, not live: alert"         '[[ "$(pf $((T+780)) 0 $T)" == *"title=Stream not live yet"* ]]'
+check "...only once per start"                '[[ -z "$(pf $((T+900)) 0 $T | grep DRY-RUN)" ]]'
+check "no schedule at all: nothing"           '[[ -z "$(pf $T 0 0)" ]]'
+
+echo; if (( FAILED )); then echo "=== $FAILED failed ==="; exit 1; else echo "=== all passed ==="; fi

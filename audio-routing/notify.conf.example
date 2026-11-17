@@ -1,0 +1,6 @@
+# ~/.config/soundbooth/notify.conf — phone alerts via ntfy (booth-notify.sh). NOT in git.
+# The topic name is the password: anyone who knows it can read (and send) the booth's alerts.
+# Generate one:  echo "booth-$(head -c 18 /dev/urandom | base64 | tr -dc a-zA-Z0-9 | head -c 22)"
+# Subscribe in the ntfy phone app: + -> topic name (server ntfy.sh).
+NTFY_SERVER=https://ntfy.sh
+NTFY_TOPIC=booth-CHANGE-ME

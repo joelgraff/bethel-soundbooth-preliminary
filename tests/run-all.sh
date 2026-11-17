@@ -34,6 +34,7 @@ run watch-lib             0 "$R" bash audio-routing/tests/watch-lib-test.sh
 run display-layout-guard  0 "$R" python3 -I audio-routing/tests/display-layout-guard-test.py
 run av-sync-calibrate     0 "$R" bash audio-routing/tests/av-sync-calibrate-test.sh
 run sway-config           0 "$R" bash audio-routing/tests/sway-config-test.sh
+run booth-alerts          0 "$R" bash audio-routing/tests/booth-alerts-test.sh
 run output-status         0 "$R/dashboard/backend" "$R/$PY" tests/output-status-test.py
 run ptz-visca             0 "$R/dashboard/backend" "$R/$PY" tests/ptz-visca-test.py
 run signal-chain-layout   0 "$R/dashboard/backend" "$R/$PY" tests/signal-chain-layout-check.py

@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Pre-service phone check, keyed to the livestream schedule (livestream-autostart.timer), so it follows
+# any schedule change by itself. Run every 5 min by booth-preflight.timer; acts at most once per start:
+#   ~15 min before a scheduled start   one "Ready" / "NOT ready" alert listing board, ATEM, capture,
+#                                      camera, internet, disk and any health FAILs
+#   ~12 min after a scheduled start    "Stream not live yet" if the relay is not running
+#                                      (livestream-autostart waits up to 20 min for the camera;
+#                                      booth-alert-watch reports when it gives up)
+#
+#   booth-preflight.sh            timer mode (does nothing outside those windows)
+#   booth-preflight.sh --now      run the readiness check now and send it (manual test)
+#
+# Test hooks: BOOTH_PREFLIGHT_NOW / _NEXT / _LAST (epoch seconds), BOOTH_PREFLIGHT_STATE (stamp dir),
+# BOOTH_PREFLIGHT_SKIP_CHECKS=1 (timing only).
+
+set -uo pipefail
+NOTIFY="${BOOTH_NOTIFY:-${HOME}/bin/booth-notify.sh}"
+STATE="${BOOTH_PREFLIGHT_STATE:-${HOME}/.local/state/soundbooth/preflight}"
+mkdir -p "$STATE"
+now="${BOOTH_PREFLIGHT_NOW:-$(date +%s)}"
+
+to_epoch() { [[ -n "$1" && "$1" != n/a && "$1" != 0 ]] && date -d "$1" +%s 2>/dev/null || echo 0; }
+next="${BOOTH_PREFLIGHT_NEXT:-$(to_epoch "$(systemctl --user show livestream-autostart.timer -p NextElapseUSecRealtime --value 2>/dev/null)")}"
+last="${BOOTH_PREFLIGHT_LAST:-$(to_epoch "$(systemctl --user show livestream-autostart.timer -p LastTriggerUSec --value 2>/dev/null)")}"
+
+readiness() {  # prints "<ok 0/1>\n<lines>"
+    local ok=1 out="" cam_ip="" lsusb_out
+    if [[ "${BOOTH_PREFLIGHT_SKIP_CHECKS:-0}" == 1 ]]; then printf '1\n(checks skipped)\n'; return; fi
+    lsusb_out=$(lsusb 2>/dev/null || true)
+    if grep -qi '194f:0809' <<< "$lsusb_out"; then out+="✓ Board (PreSonus) on"$'\n'; else out+="✗ Board (PreSonus) not on USB — power it on"$'\n'; ok=0; fi
+    if grep -qi '1edb:' <<< "$lsusb_out" && [[ -e /dev/video0 ]]; then out+="✓ ATEM on"$'\n'; else out+="✗ ATEM not on USB — power it on"$'\n'; ok=0; fi
+    if systemctl --user is-active --quiet ffmpeg-capture.service && pgrep -f 'ffmpeg .*-f v4l2' >/dev/null; then out+="✓ Capture running"$'\n'; else out+="✗ Capture not running"$'\n'; ok=0; fi
+    # shellcheck disable=SC1090
+    [[ -f "$HOME/.config/soundbooth/camera.conf" ]] && cam_ip=$(source "$HOME/.config/soundbooth/camera.conf"; echo "${CAMERA_NETWORK_IP:-}")
+    if [[ -n "$cam_ip" ]] && ping -c 2 -W 1 "$cam_ip" >/dev/null 2>&1; then out+="✓ Camera on the network"$'\n'; else out+="✗ Camera not answering — power it on (the stream waits for it)"$'\n'; ok=0; fi
+    if ping -c 2 -W 2 1.1.1.1 >/dev/null 2>&1 || ping -c 2 -W 2 8.8.8.8 >/dev/null 2>&1; then out+="✓ Internet"$'\n'; else out+="✗ No internet"$'\n'; ok=0; fi
+    local free_root free_home
+    free_root=$(df -BG --output=avail / | tail -1 | tr -dc 0-9); free_home=$(df -BG --output=avail /home | tail -1 | tr -dc 0-9)
+    if (( free_root >= 3 && free_home >= 20 )); then out+="✓ Disk space"$'\n'; else out+="✗ Low disk space (/ ${free_root} GB, /home ${free_home} GB free)"$'\n'; ok=0; fi
+    local fails
+    fails=$("$HOME/bin/soundbooth-health.sh" --json 2>/dev/null | python3 -I -c '
+import json,sys
+try: d=json.load(sys.stdin)
+except Exception: sys.exit()
+for c in d.get("checks",[]):
+    if c.get("level")=="FAIL": print("✗ "+c["message"][:90])' | head -3)
+    [[ -n "$fails" ]] && { out+="$fails"$'\n'; ok=0; }
+    printf '%s\n%s' "$ok" "$out"
+}
+
+send_readiness() {
+    local when="$1" r ok lines
+    r=$(readiness); ok=$(head -1 <<< "$r"); lines=$(tail -n +2 <<< "$r")
+    if (( ok )); then
+        "$NOTIFY" --key preflight --gap 0 --priority 3 --tags white_check_mark "Ready for the stream" "Stream starts ${when}."$'\n'"$lines"
+    else
+        "$NOTIFY" --key preflight --gap 0 --priority 4 --tags warning "NOT ready for the stream" "Stream starts ${when}."$'\n'"$lines"
+    fi
+}
+
+if [[ "${1:-}" == --now ]]; then
+    send_readiness "$( (( next )) && date -d "@$next" '+%a %H:%M' || echo 'when scheduled' )"; exit 0
+fi
+
+# 15 min before (window 12..18 min, so a 5-min timer always lands in it once)
+if (( next > now )); then
+    left=$(( next - now ))
+    if (( left >= 12*60 && left < 18*60 )) && [[ "$(cat "$STATE/before" 2>/dev/null)" != "$next" ]]; then
+        echo "$next" > "$STATE/before"
+        send_readiness "at $(date -d "@$next" +%H:%M)"
+        echo "preflight: readiness sent for $(date -d "@$next" '+%F %H:%M')"
+    fi
+fi
+# 12 min after (window 12..18 min)
+if (( last > 0 && now > last )); then
+    since=$(( now - last ))
+    if (( since >= 12*60 && since < 18*60 )) && [[ "$(cat "$STATE/after" 2>/dev/null)" != "$last" ]]; then
+        echo "$last" > "$STATE/after"
+        if ! systemctl --user is-active --quiet ffmpeg-srt-relay.service; then
+            "$NOTIFY" --key preflight-notlive --gap 0 --priority 4 --tags warning "Stream not live yet" \
+                "Scheduled for $(date -d "@$last" +%H:%M) but not streaming. It waits up to 20 min for the camera; is the camera on?"
+            echo "preflight: not-live alert sent"
+        fi
+    fi
+fi
+exit 0

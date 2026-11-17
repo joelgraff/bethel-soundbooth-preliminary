@@ -1,0 +1,9 @@
+[Unit]
+Description=Pre-service phone check: ready/not ready 15 min before each scheduled livestream (booth-preflight.sh)
+Documentation=file:///home/soundbooth/soundbooth-project/SYSTEM-STATE.md
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/bin/booth-preflight.sh
+Nice=10

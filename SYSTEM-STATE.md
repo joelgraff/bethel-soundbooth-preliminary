@@ -349,6 +349,23 @@ into the web control dashboard's own HDMI preview tiles (`dashboard/`,
 - Static pages/JS are served with `Cache-Control: no-cache` (2026-10-08) — without it Chromium kept stale widget/dashboard code after deploys, even across relaunches.
 - Python deps **pinned** (`dashboard/backend/requirements.txt` + full `requirements.lock`, 2026-10-08).
 
+### Phone alerts (ntfy, 2026-11-17)
+
+The operator's ntfy phone app subscribes to the topic in `~/.config/soundbooth/notify.conf` (**not in git**;
+the topic name is the password; template `audio-routing/notify.conf.example`). Server: public ntfy.sh. Messages
+carry booth events only.
+- `booth-notify.sh "Title" "Message"`: sender. Dedupe per key (default 10 min), priority auto = loud while live
+  or Sunday 08:30-11:59, quiet otherwise. Failed sends (internet down) are spooled
+  (`~/.local/state/soundbooth/notify-spool`) and resent marked "(delayed, HH:MM)".
+- `booth-alert-watch.service`: follows the user journal; alerts on stream live / NOT started / dropped ->
+  reconnected (seconds) / ended (duration, why) / relay gave up; internet or router down/back (wan-watch);
+  capture watchdog restarts; ATEM not recording while live; FreeShow GPU exits. Flushes the spool every minute.
+- `booth-preflight.timer` (every 5 min) -> `booth-preflight.sh`: keyed to `livestream-autostart.timer`, so it
+  follows schedule changes. ~15 min before a start: "Ready" / "NOT ready" with board, ATEM, capture, camera,
+  internet, disk, health FAILs. ~12 min after a start with no stream: "Stream not live yet".
+  `booth-preflight.sh --now` sends a readiness check immediately (manual test).
+- Tests: `audio-routing/tests/booth-alerts-test.sh` (dry-run; nothing sent).
+
 ### Cockpit widgets (DP-1; TILED since 2026-11-17)
 
 Small Vivaldi `--app=` pages served by the dashboard backend, autostarted, **tiled** in the right-hand
