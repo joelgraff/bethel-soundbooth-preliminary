@@ -13,8 +13,6 @@ done or overtaken later; check before acting on one, and move anything still rea
       switching) over Wi-Fi; HTTPS login at `cast.dixonbethel.com` (Porkbun DNS → auto Let's Encrypt). Pilot = conference
       room + both overflow TVs. Phase 0: CEC switch-back to the GoFanco input, Wi-Fi per TV, network layout.
       Church IT suggested **UniFi Display Cast Pro** receivers (network is UniFi): open questions (web mode WebRTC? CEC?) in the doc.
-- [ ] **Camera panel fix installed 2026-11-15 10:54** (installer: 5 files, no drift; guard restarted; widgets at
-      2512,36 / 2980,36 / 2512,796). Confirm the camera panel stays top-right after the **next reboot**.
 - [ ] **`replicability/provision/root-setup.sh` (new 2026-11-15):** `--check` passes as the user; run
       `sudo … --check` once to compare the root-only sudoers file. Never applied by it yet (the live box was set up by hand).
 - [ ] **Delete leftover accounts (operator, sudo; any weekday):** `companion` (uid 1002) is what the 2026-11-08 cleanup
@@ -63,7 +61,7 @@ done or overtaken later; check before acting on one, and move anything still rea
   faster recovery when it does break; (4) log a WAN probe (gateway + public host every 2 s) while live,
   so the next drop is timed and placed.
 
-## 2026-11-15 — Camera widget lands in the middle of DP-1 after boot (fixed; installed 2026-11-15 10:54)
+## 2026-11-15 — Camera widget lands in the middle of DP-1 after boot (fixed; installed 2026-11-15 10:54; verified after the 11:09 reboot: settled at 2512,36 in 10 s)
 - **Cause (reproduced on a headless test sway with real Vivaldi):** under Sway an X11 move (`xdotool windowmove`, and
   Chromium's own `--window-position`) is a configure request; Sway answers it for a floating window by **re-centring it
   in the workspace** (2512,28 -> 1020,358). `widget-window-ctl.sh settle` kept doing that, and `--sync` then **hung**
