@@ -79,7 +79,18 @@ done or overtaken later; check before acting on one, and move anything still rea
       for the day. Options: (a) keep; (b) inside the service window (e.g. until 10:50 Sun) require the camera gone
       for much longer (5–10 min) or don't auto-stop at all; (c) stop only when the camera is gone *and* the ATEM
       program picture is black/static. Also: reword the widget's Stop confirmation ("ends today's Subsplash event;
-      it can't be restarted"). Not live-changed; needs operator decision + weekday install.
+      it can't be restarted"). Not live-changed.
+      **Operator decision 2026-11-18: option (b) + alert.** For the first **2 h** of a live session, camera loss
+      must NOT stop the stream (audio + slides/placard beats ending the event); instead a **camera-lost alert**
+      (phone + livestream-widget banner; "camera back" too). After 2 h, camera loss still ends it as a backstop
+      (operators normally press Stop Livestream). Session = relay first seen active; reconnect gaps (< 5 min)
+      don't restart the window. Plus the Stop-confirmation rewording. **To build in a feature session** (the
+      tutorial session is docs only). Untested draft of the watcher part (state file + log lines; no tests,
+      alert pattern or widget banner): `~/.local/share/soundbooth/drafts/camera-watch-protected-window.patch`.
+- [ ] **Idea: PC-only audio(+still image) fallback stream (operator 2026-11-18, "worth developing at some point"):**
+      if the ATEM or its capture dies, stream a still placard image + the board's stereo USB feed (33/34) straight
+      from the PC to Subsplash, bypassing the ATEM. Watch A/V sync. Separately (docs, no code): a ready-made
+      FreeShow **placard** slide ("camera problem, audio continues") for the ATEM's Camera 3 when only the camera dies.
 - [ ] **Event audio recording control (operator, 2026-11-18; feature, not started):** a way to start/stop a local
       recording of the board's USB 33/34 stereo capture on its own (dashboard/widget control), for events without
       a stream and for photographers who want the board's audio. Today `stream-audio-follow` records it only while
