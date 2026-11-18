@@ -1,0 +1,74 @@
+# Documentation index
+
+Every document in this repo, with one line on what it's for. Start at the top. When you add or retire a
+document, update this list. Plan for the whole documentation effort: `docs/planning/documentation-plan.md`.
+
+## Start here
+
+| File | What it's for |
+|------|---------------|
+| `portal/field-guide.html` | **Entry point for newcomers:** the illustrated Field Guide (also published as a Claude artifact); embeds the intro video |
+| `docs/video/README.md` | How the Field Guide and the intro video are built, published and rebuilt |
+| `SYSTEM-STATE.md` | **The truth** about how the booth works now: hardware, audio policy, video, services, displays |
+| `STATUS.md` | Open items at the top, then a dated log of work |
+| `AGENTS.md` | Rules for AI agent sessions on this machine |
+
+## Volunteers (portal/content/)
+
+| File | What it's for |
+|------|---------------|
+| `portal/content/quick-reference.md` | A normal Sunday, the booth screen, the fix-it ladder, key commands |
+| `portal/content/fix-livestream.md` | Livestream problems: symptom → what to press (draft, docs-only) |
+| `portal/content/events.md` | Weddings, funerals and other events: request, plan, run, reset for Sunday (draft) |
+| `portal/content/_template.md` | Template for new volunteer pages |
+| `docs/sway-keys.md` | Sway key commands (the booth desktop) |
+
+## Hardware and wiring
+
+| File | What it's for |
+|------|---------------|
+| `docs/equipment-and-connections.md` | Equipment inventory and physical signal chain; items marked NEEDS VERIFICATION |
+| `docs/display-investigation-2026-07-12.md` | Display/output investigation notes |
+| `docs/second-camera-plan.md` | Plan for a second camera |
+| `docs/av-upgrades-roadmap.md` | Upgrade roadmap (extenders, displays, …) |
+| `docs/ups-plan.md`, `docs/church-power-backup-plan.md` | Power protection plans |
+
+## Software, the PC and the dashboard
+
+| File | What it's for |
+|------|---------------|
+| `dashboard/README.md` | The control dashboard and cockpit widgets |
+| `dashboard/docs/agent-tools.md` | History: the retired dashboard chat panel's tool list |
+| `docs/sway-booth-plan.md`, `docs/dp1-desktop-cockpit-plan.md` | Desktop layout design |
+| `docs/spotify-frontend-plan.md` | Spotify front-end plan |
+| `docs/upstream/freeshow-hw-decode-probe.md` | Draft upstream report (FreeShow decode probe) |
+| `docs/ubuntu-26.04-upgrade-login-incident.md` | What broke in the last Ubuntu upgrade, and how to upgrade safely |
+| `docs/system-analysis-2026-11-08.md` | System analysis and follow-ups |
+
+## Maintenance, recovery and continuity
+
+| File | What it's for |
+|------|---------------|
+| `docs/planning/continuity-plan.md` | Running and maintaining the booth without the current operator: people, accounts, fallbacks |
+| `docs/planning/documentation-plan.md` | The documentation and tutorial plan (modules, videos, booth-visit worklist, questions) |
+| `replicability/README.md`, `replicability/REBUILD.md` | Rebuilding the PC; provisioning scripts |
+| `docs/church-backup-plan.md` | Backups |
+| `docs/claude-remote-continuity.md` | Reaching the booth's Claude session remotely |
+| `docs/MULTI-SESSION.md` | How several agent sessions share this repo |
+| `docs/handoffs/` | Archived session handoffs |
+| `docs/status-archive-2026.md` | Older STATUS log entries |
+
+## Planning (future work)
+
+| File | What it's for |
+|------|---------------|
+| `docs/planning/shared-tv-casting-plan.md` | Casting to TVs around the building |
+| `docs/planning/subsplash-notifications-api.md` | Subsplash push notifications for volunteer alerts |
+| `docs/planning/operator-enablement.md` | Pointer (moved into the continuity plan) |
+
+## Tutorial build files
+
+| File | What it's for |
+|------|---------------|
+| `docs/video/build-video.py`, `scenes.html`, `render.js`, `clone-tts.py` | Intro video pipeline |
+| `docs/video/voice-calibration-script.md`, `voice-compare.py`, `voice-pack.py`, `atem-score.py` | Narration voice tuning (AI vs operator reading) |

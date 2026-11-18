@@ -5,6 +5,11 @@
     voice-compare.py --name lexicon --lexicon             # with the pronunciation list below
     voice-compare.py --name lex-ex03 --lexicon --exaggeration 0.3 --cfg 0.3
     voice-compare.py --spell-test                         # one sentence, several spellings of "ATEM"
+    voice-compare.py --name r2-p7 --ref ~/.local/share/soundbooth/voice-ref/cand-p07.wav --cfg 0.3 \
+                     --paras 2,7,9,11,12 --sentences      # one sentence at a time, operator-like pauses
+
+The model takes pacing/intonation only from the first 6 s of the reference (voice timbre from the first 10 s),
+so a reference clip should start with natural, expressive speech.
 
 Writes ~/Videos/voice-compare/<name>/NN.wav (one per paragraph) and <name>.mp3 (all paragraphs, 1.5 s apart).
 Cached by text + settings + reference, like build-video.py. CPU only, ~30 s per paragraph: weekdays only,
@@ -44,6 +49,15 @@ def apply_lexicon(s):
     return s
 
 
+def sentences(par):
+    """Split a paragraph into sentences; each keeps its end mark (. ? !)."""
+    return [x.strip() for x in re.split(r"(?<=[.?!])\s+", par) if x.strip()]
+
+
+def pause_after(sentence, comma_style=False):
+    return 0.85 if sentence.endswith("?") else 0.7
+
+
 def speak(texts, outdir, ref, ex, cfg):
     refkey = hashlib.sha1(Path(ref).read_bytes()).hexdigest()[:10]
     cached = []
@@ -65,15 +79,19 @@ def speak(texts, outdir, ref, ex, cfg):
     return outs
 
 
-def join(wavs, mp3, gap=1.5):
-    """Concatenate with silence between, to one mp3 (easy to play on a phone)."""
+def join(wavs, out, gap=1.5):
+    """Concatenate with silence after each part (gap = seconds, or a list per part). .mp3 or .wav by suffix.
+    Leading/trailing silence of each part is trimmed first, so the gaps are the real pauses."""
+    gaps = gap if isinstance(gap, list) else [gap] * len(wavs)
     inputs, filt = [], []
+    trim = "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse"
     for i, w in enumerate(wavs):
         inputs += ["-i", str(w)]
-        filt.append(f"[{i}:a]aresample=24000,apad=pad_dur={gap}[a{i}]")
+        filt.append(f"[{i}:a]aresample=24000,{trim},apad=pad_dur={gaps[i]}[a{i}]")
     filt.append("".join(f"[a{i}]" for i in range(len(wavs))) + f"concat=n={len(wavs)}:v=0:a=1[out]")
+    codec = ["-c:a", "libmp3lame", "-q:a", "3"] if str(out).endswith(".mp3") else []
     subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(filt),
-                    "-map", "[out]", "-c:a", "libmp3lame", "-q:a", "3", str(mp3)], check=True)
+                    "-map", "[out]", *codec, str(out)], check=True)
 
 
 def main():
@@ -84,17 +102,34 @@ def main():
     ap.add_argument("--cfg", type=float, default=0.5)
     ap.add_argument("--ref", default=str(REF))
     ap.add_argument("--spell-test", action="store_true")
+    ap.add_argument("--paras", default="", help="comma list of paragraph numbers (default: all)")
+    ap.add_argument("--sentences", action="store_true", help="speak sentence by sentence with set pauses")
+    ap.add_argument("--atem", default="", help="spelling of ATEM sent to the voice (overrides the lexicon's)")
     a = ap.parse_args()
     if a.spell_test:
         texts = [f"Number {n}. The {s} is the video switcher." for n, s in
                  zip(["one", "two", "three", "four", "five"], ATEM_SPELLINGS)]
         name = "atem-spellings"
     else:
-        texts = paragraphs()
+        nums = [int(x) for x in a.paras.split(",")] if a.paras else list(range(1, len(paragraphs()) + 1))
+        texts = [paragraphs()[n - 1] for n in nums]
         if a.lexicon:
             texts = [apply_lexicon(t) for t in texts]
+        if a.atem:
+            texts = [re.sub(r"\bATEM\b", a.atem, t) for t in texts]
         name = a.name
-    wavs = speak(texts, OUT / name, a.ref, a.exaggeration, a.cfg)
+    if a.sentences and not a.spell_test:
+        groups = [sentences(t) for t in texts]
+        flat = [x for g in groups for x in g]
+        parts = speak(flat, OUT / name / "sentences", a.ref, a.exaggeration, a.cfg)
+        wavs, k = [], 0
+        for i, g in enumerate(groups):
+            seg = parts[k:k + len(g)]; k += len(g)
+            w = OUT / name / f"{nums[i]:02d}.wav"
+            join(seg, w, [pause_after(x) for x in g[:-1]] + [0.0])
+            wavs.append(w)
+    else:
+        wavs = speak(texts, OUT / name, a.ref, a.exaggeration, a.cfg)
     mp3 = OUT / f"{name}.mp3"
     join(wavs, mp3)
     print(f"wrote {mp3} ({len(wavs)} parts)")

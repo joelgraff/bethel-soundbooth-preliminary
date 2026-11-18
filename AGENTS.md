@@ -9,6 +9,8 @@ At the start of any non-trivial task in this tree:
 1. Read **`SYSTEM-STATE.md`** (canonical architecture, routing policy, displays, services).
 2. Read **`STATUS.md`** (what is done / next).
 3. For volunteer-facing text, align with **`portal/content/`** and do not contradict SYSTEM-STATE.
+4. To find any other document, use **`docs/INDEX.md`** (one line per doc). Volunteer pages follow
+   `portal/content/_template.md`; the documentation plan is `docs/planning/documentation-plan.md`.
 
 Do **not** invent alternate audio policies or display assignments. If reality differs from SYSTEM-STATE, **update SYSTEM-STATE.md** (and STATUS) after verifying.
 

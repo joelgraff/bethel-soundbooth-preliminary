@@ -317,6 +317,24 @@ speaks it in the cloned voice with different settings. The operator's reading gi
 pacing, pauses and pronunciation, judged paragraph by paragraph, and (b) better reference clips. First
 renders (2026-11-18): `~/Videos/voice-compare/` — ATEM spelling test, baseline, lexicon.
 
+**Round 1 findings (2026-11-18).** Operator's notes on the AI reading: a bit nasal, flat, little emotion; a
+rising tone at the end of statements (the operator doesn't do that) but no rise on the question in paragraph 7;
+"ATEM" spelled out letter by letter once, said right once. ATEM spellings: "Eight-em" was closest but came out
+"ate 'em"; "Aytem"/"Ay-tem" came out with a long I. The operator's description: long A as in "hay", and on
+reflection perhaps stressed "a-TEM"; **the operator's own recording is the reference** for it.
+Measured against the operator's reading (2 min 48 s, `~/.local/share/soundbooth/voice-ref/`, not in git):
+- The AI speaks **15–40 % faster** (e.g. paragraph 1: 6.2 s vs 10.7 s; paragraph 11: 10.9 s vs 15.7 s).
+- **Pauses:** operator 0.6–0.9 s between sentences, 0.45–0.65 s at commas, ~0.5–0.6 s between list items;
+  AI 0.2–0.5 s.
+- Operator pace varies with content: 1.4 words/s for the word list, 1.7 for the welcome, 2.5–2.9 for
+  instructions.
+- **The model takes pacing and intonation from only the first 6 s of the reference clip** (timbre from the
+  first 10 s; Chatterbox `ENC_COND_LEN`/`DEC_COND_LEN`), so the opening of the clip matters most.
+Round 2 (rendering): sentence-by-sentence with operator-length pauses; reference clips = first 10 s of the
+operator's paragraphs 2, 7 and 9; cfg 0.3 (steadier, slower); one livelier variant (exaggeration 0.7).
+ATEM spellings are scored against the operator's own "ATEM" by `docs/video/atem-score.py` (MFCC + DTW),
+as a guide for the ear.
+
 Experiments, cheapest first (weekdays only; each one judged by the operator on a short sample page):
 
 1. **Pronunciation lexicon** — spell words for the voice only ("ATEM" → "Ay-tem", "FlexMix" → "Flex Mix",
