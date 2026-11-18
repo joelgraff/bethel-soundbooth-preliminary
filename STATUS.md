@@ -61,6 +61,9 @@ done or overtaken later; check before acting on one, and move anything still rea
       ControlShow could operate FreeShow with no password; StageShow is a view-only stage page the booth doesn't use
       (the stage TV is FreeShow's own Stage output on DP-3). **RemoteShow (5510) kept** (operator uses it to drive
       slides), 4-digit PIN. Verified after restart: only 5510 listening, its page answers; windows back in place.
+- [ ] **Subsplash push notifications for volunteer alerts (future):** needs API access via the Client Success Manager +
+      developer docs (https://developer.subsplash.com/form/). Plan, Subsplash's answers and open questions:
+      `docs/planning/subsplash-notifications-api.md`. Interim free channel: Telegram group (bot token pending).
 - [ ] Overflow-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
 
 ## 2026-11-18 — Newcomer intro video (synthetic narration)
