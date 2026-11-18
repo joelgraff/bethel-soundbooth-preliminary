@@ -191,6 +191,7 @@ Sources: the 32SX owner's manual (R12), the board's own scene export (R3), and f
 |---|--------|--------|--------|
 | F0 | The fix-it ladder (restart a part → reboot → no-PC mode → record only) | Laminated card + 3 min video | ◐ (continuity plan, guide) |
 | F1 | Symptom index: **livestream problems first** (not live, dropped, frozen, no sound, clicking), then "overflow TVs quiet", "no PC sound in the room", "overflow TV black", "slides frozen", "camera won't move", … | One page per symptom + 30–90 s clip each | ◐ (scattered in STATUS / memory notes) |
+| F6 | Camera lost mid-service: put up the **placard** (a ready-made FreeShow slide, "camera problem — audio continues") on the ATEM's Camera 3. Rewrite the camera parts of `fix-livestream.md` once the 2 h protected window is built (STATUS) | Page + 1 min clip | ○ (placard slide to make; wording: operator) |
 | F5 | The livestream, end to end, for troubleshooting: every link from the stream mix to Subsplash, and how to test each one | Page + 8 min | ◐ |
 | F2 | Talking to the agent: how to describe a problem, what it can and can't see, approving its actions | Page + 4 min video | ○ |
 | F3 | No-PC mode (laptop OBS stream, laptop slides, ATEM record, HDMI bypass) | Page + 6 min real footage | ○ 📍 (fallback not built yet) |
