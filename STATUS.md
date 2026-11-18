@@ -72,6 +72,10 @@ done or overtaken later; check before acting on one, and move anything still rea
       (operator; code removed, dashboard restarted, chat window closed, sway reloaded; deployed by hand, not the
       installer, to avoid shipping the Telegram session's uncommitted booth-notify.sh). Voice A/B:
       `docs/video/voice-calibration-script.md` + `voice-compare.py`, renders in `~/Videos/voice-compare/`.
+- [ ] **Event audio recording control (operator, 2026-11-18; feature, not started):** a way to start/stop a local
+      recording of the board's USB 33/34 stereo capture on its own (dashboard/widget control), for events without
+      a stream and for photographers who want the board's audio. Today `stream-audio-follow` records it only while
+      the stream is live.
 - [ ] Overflow-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
 
 ## 2026-11-18 — Stream mix confirmed: FlexMixes 1 & 2 -> ATEM

@@ -26,6 +26,7 @@ filmed and recorded**, in what order, and how it is kept true.
 | Computer operator extras | Handles incidental requests (slideshows / movies on the overflow TVs) and gets ready for the service, including **arranging the stage and microphones** (ideally in the days before). Arrive **30 min** early with little or no setup, **1 hour** in most cases. |
 | Board scenes | **Not used today.** Events between Thursday rehearsal and Sunday need re-wiring, moved mics and changed board settings, and that **regularly causes problems on Sunday.** A Sunday baseline (scene + stage layout + reset checklist) is a priority (section 4.2). |
 | Round 3 (2026-11-18) | **Stage layout is the same every week** (one stage plot = the baseline). **Sunday baseline board scene: approved** (test on a weekday). Subsplash forms: operator believes the plan has them, **to verify**. **Recordings to organizers:** MP4 on a USB stick or file sharing today; could become an unlisted Subsplash upload with a link. **Events: all booth staff should be able to run one** (the operator runs most today). **Weddings:** the operator wears a **headset to talk to the coordinators** through the parts of the ceremony. **Photographers** sometimes want to record straight off the board; the operator would rather give them the board's **stereo USB capture** instead. **AWANA week:** unique presentations and music each night; a production that needs **one dedicated operator**. **Capture day:** schedules vary; the operator often takes time off work for booth days; a retired volunteer is occasionally available. |
+| Round 4 (2026-11-18) | **Overflow-TV slideshows/movies:** played in **FreeShow full screen on Camera 3** (through the ATEM program). **Wedding headset:** inexpensive wireless headsets (brand not recorded), **not connected to the board**; tying them into talkback is a possible later idea, not a need. **Events without a stream are recorded on the ATEM.** A separately startable local recording of USB 33/34 (for events) is wanted but is **a separate feature, outside this plan** (STATUS open item). |
 | Booth Wi-Fi | A password-protected booth Wi-Fi exists. Its name and password are **kept out of the docs and repo** (LastPass); the docs say "the booth Wi-Fi". |
 | Undocumented duties | Many and hard to list: cable management, budgeting, planning expansions, troubleshooting, rethinking the architecture. These become the **Steward craft** modules (S1–S6) and are gathered by interviews over time. |
 
@@ -130,7 +131,7 @@ Status key: ✅ exists and current · ◐ partial or stale · ○ missing · �
 | O8 | End of service: stop stream, recording, power-off order | Checklist card | 2 min | ◐ 📍 | |
 | O9 | Sound operator's Sunday: board on, scene recall, line check, soundcheck, during the service, after | Page + checklist | 5 min real footage | ○ 📍 | Channel map, scenes |
 | O10 | Running solo: one person doing both roles | Page | 3 min | ○ | What can be set and left |
-| O11 | Overflow TVs: what they show, the soundbar volume quirk; incidental requests (a slideshow or movie on the overflow TVs) | Page + fix clip | 1 + 3 min | ◐ 📍 | Klipsch soundbar fix; how a slideshow/movie gets to those TVs |
+| O11 | Overflow TVs: what they show, the soundbar volume quirk; incidental requests (a slideshow or movie: FreeShow full screen on Camera 3, ATEM program switched to it — check what the front TVs and stream show meanwhile) | Page + fix clip | 1 + 3 min | ◐ 📍 | Klipsch soundbar fix |
 | O12 | Getting the stage ready: the Sunday stage layout (photo + plot), mic placement, cable runs, line check; arrive 30–60 min early | Page + stage plot | 4 min real footage | ○ 📍 | Baseline photos (4.2) |
 
 **MIX** (sound operator; live mixing deep dive on the PreSonus StudioLive 32SX)
@@ -158,12 +159,12 @@ Sources: the 32SX owner's manual (R12), the board's own scene export (R3), and f
 |---|--------|--------|--------|
 | E0 | Event protocol: from request to tear-down — booking, who runs it, planning meeting, setup, run, reset the booth for Sunday | Page + checklist | ○ |
 | E1 | **Event request form with media upload/links**: date/time, type, stream or not (with organizer consent), recording delivery, slides/video/music, mics needed (officiant, readers, musicians, lapel/handheld), screens used, media files or links and deadline, fee acknowledgement | Online form + printable copy | ○ (host to choose, see 4.3) |
-| E2 | Weddings: processional/recessional music cues, officiant lapel mic, vows audibility, unity candle/photo slideshow, recording for the couple, streaming consent; **headset comms with the coordinators** (what, where it plugs in, cue words); **photographer audio**: offer the stereo USB capture file instead of a feed off the board | Page + 4 min | ○ 📍 (headset kit) |
+| E2 | Weddings: processional/recessional music cues, officiant lapel mic, vows audibility, unity candle/photo slideshow, recording for the couple, streaming consent; **headset comms with the coordinators** (inexpensive wireless headsets, stand-alone, not on the board: charging, pairing, cue words); **photographer audio**: offer the stereo USB capture file instead of a feed off the board | Page + 4 min | ○ 📍 (headset kit) |
 | E3 | Funerals / memorials: slideshow/tribute video from the family (formats, deadlines, test playback), music, streaming for absent family, recording handover, extra care with timing | Page + 4 min | ○ |
 | E4 | Other public events (recitals, graduations, concerts, guest speakers, the congregational meeting): stage plot, input list, monitor needs, stream or not | Page | ○ |
 | E4a | **AWANA week**: a nightly production with unique presentations and music; one dedicated operator; prep schedule with the AWANA leaders, building each night's show in FreeShow | Page + 4 min | ○ |
-| E4b | **Audio for others** (photographers, videographers, families): give them the board's stereo USB capture (the stream-mix FLAC, or a manual recording for events without a stream) rather than a cable off the board; how to start it and hand it over | Page + 2 min | ◐ (stream-audio recording exists; starts only with the stream) |
-| E5 | Off-schedule livestream and recording: the event's **unlisted Subsplash landing page** and unlisted live stream, starting the stream outside the Sunday schedule, ending it; local recording by default; **handing the recording over** (MP4 on a USB stick / file share today; proposed standard: an unlisted Subsplash upload and its link) | Page + 3 min | ○ |
+| E4b | **Audio for others** (photographers, videographers, families): give them the board's stereo USB capture rather than a cable off the board; how to start it and hand it over | Page + 2 min | ◐ (automatic only with a stream; the event start control is a separate feature) |
+| E5 | Off-schedule livestream and recording: the event's **unlisted Subsplash landing page** and unlisted live stream, starting the stream outside the Sunday schedule, ending it; local recording by default (**the ATEM's recording** for events without a stream); **handing the recording over** (MP4 on a USB stick / file share today; proposed standard: an unlisted Subsplash upload and its link) | Page + 3 min | ○ |
 | E6 | Resetting the booth for Sunday after an event: scene recall, mic batteries, cables back, displays, schedule | Checklist card | ○ |
 | E7 | Guest media: accepted file types, converting for FreeShow (`convert-for-freeshow.sh`), checking audio levels, a test run | Page + 2 min | ◐ |
 | E8 | Event policy page (current practice, for leadership to confirm): fees, recording by default, streaming on request with organizer consent, Subsplash-only streaming and the licensing reason, who may run events | Page | ◐ (practice known 2026-11-18) |
@@ -566,7 +567,7 @@ Round 2 is at the end of this section.
 45. The AWANA week: what does it use from the booth (sound only, slides, video, stream)?
 46. When could someone be at the booth on a weekday for the capture day (photos, labels, exports, footage)?
 
-### Round 4 (asked 2026-11-18)
+### Round 4 (asked and answered 2026-11-18; answers in section 1a)
 
 47. A slideshow or movie for the overflow TVs: where do you play it so it reaches the program feed: FreeShow on
     the ATEM's Camera 3 input with the ATEM switched to it, or something else? Does that also put it on the
