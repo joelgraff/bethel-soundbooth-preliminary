@@ -15,10 +15,17 @@ filmed and recorded**, in what order, and how it is kept true.
 | Audience size | 3–4 volunteers; all comfortable with computers, at different levels. |
 | Where docs live | **Local first:** served by the booth PC as a local web site, reachable from any Wi-Fi device on the booth subnet. **Subsplash second**, only if its access control is good enough. |
 | Where videos live | Local copies on the booth PC (served with the docs); Subsplash too, ideally. |
-| Narration | **The operator's cloned voice** for production efficiency; live voice-over only once a script is fixed. Current quality issues (pacing, inflection, inconsistent "ATEM") need a voice workstream (section 5a). **"ATEM" is always "AY-tem"** (long A, stress on the first syllable). |
+| Narration | **Compare first:** the AI and the operator read the same calibration script (`docs/video/voice-calibration-script.md`), judged side by side. The operator is willing to record. Speech: Midwestern, nothing strongly regional. **The operator's cloned voice** for production efficiency; live voice-over only once a script is fixed. Current quality issues (pacing, inflection, inconsistent "ATEM") need a voice workstream (section 5a). **"ATEM" is always "AY-tem"** (long A, stress on the first syllable). |
 | AI agent | **Retire the dashboard chat** (proposed). One Claude session on the booth PC, reachable from the phone app and visible on the desktop, serves Sunday help and maintenance alike. |
 | ATEM + camera | Run by the **computer operator**. Camera PTZ through the booth's own camera widget; ATEM switched by hand, recording by the widgets. |
 | Most common fault | **Livestream failures.** Also: **overflow TVs very quiet** — the Sony doesn't keep its volume in step with its Klipsch soundbar; fix is TV volume to 0, then back up. |
+| Events (typical year) | **5 funerals, 2 weddings, 2 recitals, 2 graduations, 1 week-long AWANA event, the annual congregational meeting.** Notice: funerals ~1 week, weddings ~1 month, others 1 week to 2 months. The operator talks to the organizer about their needs today. |
+| Event policy (current practice) | **Fees** for funerals, weddings and other third-party uses. **Everything recorded locally by default**; recordings given to the organizer however they like. **Streaming on request**, with consent from the designated event organizer; usually an **unlisted Subsplash landing page** per event (information, media, unlisted live stream). |
+| Music licensing | The church has streaming licences, but YouTube/Facebook didn't honour them (DMCA takedowns anyway), so the **digital CCLI licence was discontinued** and streams go to **Subsplash** only. |
+| Event request form | A long-standing idea: a web form where organizers submit needs and upload media or links. In scope here (E1). |
+| Computer operator extras | Handles incidental requests (slideshows / movies on the overflow TVs) and gets ready for the service, including **arranging the stage and microphones** (ideally in the days before). Arrive **30 min** early with little or no setup, **1 hour** in most cases. |
+| Board scenes | **Not used today.** Events between Thursday rehearsal and Sunday need re-wiring, moved mics and changed board settings, and that **regularly causes problems on Sunday.** A Sunday baseline (scene + stage layout + reset checklist) is a priority (section 4.2). |
+| Booth Wi-Fi | A password-protected booth Wi-Fi exists. Its name and password are **kept out of the docs and repo** (LastPass); the docs say "the booth Wi-Fi". |
 | Undocumented duties | Many and hard to list: cable management, budgeting, planning expansions, troubleshooting, rethinking the architecture. These become the **Steward craft** modules (S1–S6) and are gathered by interviews over time. |
 
 ---
@@ -122,7 +129,8 @@ Status key: ✅ exists and current · ◐ partial or stale · ○ missing · �
 | O8 | End of service: stop stream, recording, power-off order | Checklist card | 2 min | ◐ 📍 | |
 | O9 | Sound operator's Sunday: board on, scene recall, line check, soundcheck, during the service, after | Page + checklist | 5 min real footage | ○ 📍 | Channel map, scenes |
 | O10 | Running solo: one person doing both roles | Page | 3 min | ○ | What can be set and left |
-| O11 | Overflow TVs: what they show, the soundbar volume quirk | Page + fix clip | 1 min | ◐ 📍 | Klipsch soundbar fix (decisions table) |
+| O11 | Overflow TVs: what they show, the soundbar volume quirk; incidental requests (a slideshow or movie on the overflow TVs) | Page + fix clip | 1 + 3 min | ◐ 📍 | Klipsch soundbar fix; how a slideshow/movie gets to those TVs |
+| O12 | Getting the stage ready: the Sunday stage layout (photo + plot), mic placement, cable runs, line check; arrive 30–60 min early | Page + stage plot | 4 min real footage | ○ 📍 | Baseline photos (4.2) |
 
 **MIX** (sound operator; live mixing deep dive on the PreSonus StudioLive 32SX)
 
@@ -137,7 +145,7 @@ Status key: ✅ exists and current · ◐ partial or stale · ○ missing · �
 | X7 | Buses and outputs: main bus, FlexMixes (stream mix on 1–2, house matrix on 3), matrix mixes, subgroups, which output feeds what | 8 min animated + real | ◐ (facts recorded 2026-11-18) |
 | X8 | The stream mix vs the house mix: audience/choir mics stream-only, reverb house-only; checking the stream mix on headphones | 5 min | ◐ |
 | X9 | Monitors: EarMix 16M for musicians, monitor mixes, talkback | 6 min + musician handout | ○ 📍 |
-| X10 | Scenes and presets: saving, recalling, what "safe" channels mean; the board's settings backup | 5 min | ○ 📍 |
+| X10 | Scenes and presets: saving, recalling, what "safe" channels mean; the board's settings backup; **the Sunday baseline scene** (4.2) | 5 min | ○ 📍 |
 | X11 | Mixing a worship set: priorities, balance, riding vocals, feedback hunting | 10–15 min | ○ |
 | X12 | Board reference: every screen and menu, by section (written, with photos) | Reference pages | ○ 📍 |
 
@@ -148,14 +156,15 @@ Sources: the 32SX owner's manual (R12), the board's own scene export (R3), and f
 | # | Module | Format | Status |
 |---|--------|--------|--------|
 | E0 | Event protocol: from request to tear-down — booking, who runs it, planning meeting, setup, run, reset the booth for Sunday | Page + checklist | ○ |
-| E1 | Event intake form: date/time, type, stream or not, recording, slides/video/music, mics needed (officiant, readers, musicians, lapel/handheld), screens used, family's media, contact (role only in the docs) | Form (printable + online) | ○ |
+| E1 | **Event request form with media upload/links**: date/time, type, stream or not (with organizer consent), recording delivery, slides/video/music, mics needed (officiant, readers, musicians, lapel/handheld), screens used, media files or links and deadline, fee acknowledgement | Online form + printable copy | ○ (host to choose, see 4.3) |
 | E2 | Weddings: processional/recessional music cues, officiant lapel mic, vows audibility, unity candle/photo slideshow, recording for the couple, streaming consent | Page + 4 min | ○ |
 | E3 | Funerals / memorials: slideshow/tribute video from the family (formats, deadlines, test playback), music, streaming for absent family, recording handover, extra care with timing | Page + 4 min | ○ |
 | E4 | Other public events (concerts, guest speakers, community meetings): stage plot, input list, monitor needs, stream or not | Page | ○ |
-| E5 | Off-schedule livestream and recording: starting the stream outside the Sunday schedule, Subsplash event setup, ending it, handing over the recording | Page + 3 min | ○ |
+| E5 | Off-schedule livestream and recording: the event's **unlisted Subsplash landing page** and unlisted live stream, starting the stream outside the Sunday schedule, ending it; local recording by default and **handing the recording to the organizer** | Page + 3 min | ○ |
 | E6 | Resetting the booth for Sunday after an event: scene recall, mic batteries, cables back, displays, schedule | Checklist card | ○ |
 | E7 | Guest media: accepted file types, converting for FreeShow (`convert-for-freeshow.sh`), checking audio levels, a test run | Page + 2 min | ◐ |
-| E8 | Policy questions to settle with church leadership: fees/donations for operators, who may run events, privacy (streaming funerals and weddings), copyright for music in streams and recordings | Page | ○ |
+| E8 | Event policy page (current practice, for leadership to confirm): fees, recording by default, streaming on request with organizer consent, Subsplash-only streaming and the licensing reason, who may run events | Page | ◐ (practice known 2026-11-18) |
+| E9 | Event calendar view: the typical year (funerals, weddings, recitals, graduations, AWANA week, congregational meeting) with lead times and what each usually needs | Page | ○ |
 
 **UNDERSTAND** (concepts; no commands)
 
@@ -238,6 +247,31 @@ one topic at a time; the agent writes the page, the operator corrects it.
 | R12 | Manuals library (PDFs: 32SX, ATEM Mini Extreme, PT12X, NSB, EarMix, amps, extenders) | ○ |
 | R13 | Decision log: why things are the way they are (from STATUS history) | ○ |
 
+### 4.2 The Sunday baseline (priority)
+
+Events between Thursday rehearsal and Sunday move mics, re-wire and change board settings, and Sunday
+suffers. The fix is a known-good **baseline** that anyone can restore, documented once:
+
+1. **Board scene "Sunday baseline"** saved on the 32SX (and exported with Universal Control as a backup),
+   plus scenes per event type later (wedding, funeral, recital).
+2. **Stage plot**: a photo from the booth and from the stage of the Sunday layout, every mic and DI labelled,
+   matching the input patch (R4).
+3. **Event reset checklist** (E6): recall the scene, put mics/stands/cables back to the plot, check
+   batteries, line check every Sunday input, confirm the stream mix (FlexMix 1–2) and house matrix
+   (FlexMix 3).
+4. Rule: **whoever runs an event resets the booth afterwards**, or hands the checklist to the next operator.
+
+Needs: a booth session to save and export the scene and take the photos (section 10). Board scenes are new
+to this booth, so the first scene save is a step to test on a weekday with someone at the board.
+
+### 4.3 The event request form
+
+A form organizers fill in themselves, with media upload or links. The booth PC is local only, so the form
+**must not be hosted on it** (public uploads to the booth PC would expose it to the internet). Options to
+compare: a Subsplash form (if the church's Subsplash plan has forms with file upload), Google Forms (file
+upload needs the organizer to sign in to Google), or a form service such as Jotform or Tally. Files land in a
+church-owned folder; the operator downloads them to the booth PC. To decide with the operator.
+
 ---
 
 ## 5. Video catalogue: kinds and lengths
@@ -272,6 +306,12 @@ different ways. Today the pipeline uses **one 18.6 s reference clip, one take pe
 (exaggeration 0.5, cfg 0.5) and no pronunciation control, so there is a lot of room to improve before
 deciding on live voice-over. The model doesn't learn from more samples; it copies the voice of one clip, so
 **better samples help by giving a better clip to copy**, not by training.
+
+**Method (operator's idea, 2026-11-18): AI and operator read the same script.** `docs/video/voice-calibration-script.md`
+(13 short paragraphs, ~3 min, booth vocabulary, a question, numbers, instructions). `docs/video/voice-compare.py`
+speaks it in the cloned voice with different settings. The operator's reading gives (a) the target for
+pacing, pauses and pronunciation, judged paragraph by paragraph, and (b) better reference clips. First
+renders (2026-11-18): `~/Videos/voice-compare/` — ATEM spelling test, baseline, lexicon.
 
 Experiments, cheapest first (weekdays only; each one judged by the operator on a short sample page):
 
@@ -485,7 +525,7 @@ Round 2 is at the end of this section.
 
 ---
 
-### Round 2 (asked 2026-11-18)
+### Round 2 (asked and answered 2026-11-18; answers in section 1a)
 
 **Events**
 27. Roughly how many non-Sunday events a year, and of which kinds? Which use streaming, recording, slides?
@@ -509,9 +549,23 @@ Round 2 is at the end of this section.
 **Agent**
 38. OK to retire the dashboard chat panel now (code stays in git history), or keep it until the church Claude account exists?
 
+### Round 3 (asked 2026-11-18)
+
+39. Slideshows and movies on the overflow TVs: how do you do it today (FreeShow → ATEM → program, a USB stick
+    in the TV, something else)? Does the sound go through the board?
+40. Is the Sunday stage layout the same every week (same mics, same places), so one stage plot can be the baseline?
+41. OK to introduce a saved **"Sunday baseline" board scene**? It's a change to how the board is used, so it
+    needs a weekday at the board and someone to test-recall it before a Sunday.
+42. Event form: does the church's Subsplash plan include forms with file upload? If not, which do you prefer:
+    Google Forms, or a form service (Jotform, Tally)? Where should submitted files land (church Google Drive?)
+43. How do organizers usually receive their recording (USB stick, a download link, the Subsplash page)?
+44. Who besides you runs events today, and who should be able to in future?
+45. The AWANA week: what does it use from the booth (sound only, slides, video, stream)?
+46. When could someone be at the booth on a weekday for the capture day (photos, labels, exports, footage)?
+
 ## 13. Immediate next steps (no booth needed)
 
-1. Operator answers round 2; voice experiments 1–4 (no new recording needed) with a sample page.
+1. Operator listens to the first voice samples and records the calibration script; answers round 3.
 2. Create `docs/INDEX.md` and the page template; start the shared glossary.
 3. Add `.srt` captions to the intro video (from the narration lines).
 4. Draft F0 (fix-it ladder) and the symptom index from STATUS history and the memory notes.
