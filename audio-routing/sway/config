@@ -80,7 +80,6 @@ assign [class="SoundboothWidgetServices"] workspace panels
 assign [class="SoundboothWidgetSchedule"]        workspace panels
 assign [class="SoundboothWidgetRecording"]       workspace panels
 assign [class="SoundboothWidgetTroubleshooting"] workspace panels
-assign [class="SoundboothWidgetChat"]            workspace panels
 
 # Plain terminals / menus opened from the bar float in the middle instead of joining the tiles.
 for_window [app_id="foot"] floating enable, resize set 1000 650, move position center
@@ -121,7 +120,7 @@ bindsym $mod+4 exec ~/bin/sway-slot.sh claude
 bindsym $mod+5 exec ~/bin/sway-slot.sh web
 bindsym $mod+6 exec ~/bin/sway-slot.sh terminal
 bindsym $mod+7 exec ~/bin/sway-slot.sh files
-# Other workspaces: Super+8 dashboard, Super+9 the Recording/Schedule/Chat panels, Super+0 back to the booth.
+# Other workspaces: Super+8 dashboard, Super+9 the Recording/Schedule panels, Super+0 back to the booth.
 bindsym $mod+8 workspace dash
 bindsym $mod+9 workspace panels
 bindsym $mod+0 workspace booth
@@ -145,7 +144,6 @@ exec ~/bin/start-widget-livestream.sh
 exec ~/bin/start-widget-panel.sh ops
 exec ~/bin/start-widget-panel.sh schedule
 exec ~/bin/start-widget-panel.sh recording
-exec ~/bin/start-widget-panel.sh chat
 # A Claude Code session in a terminal (the project's SessionStart hook loads HANDOFF.md if present).
 exec gnome-terminal --title=Claude -- bash -lc 'cd ~/soundbooth-project && exec claude'
 # Arrange DP-1 into tiles once the apps above have appeared (waits up to 2 min; Super+Shift+L re-runs).

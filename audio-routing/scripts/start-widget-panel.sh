@@ -4,7 +4,7 @@
 #   start-widget-panel.sh health     # health banner + quick actions, under the camera widget
 #   start-widget-panel.sh services   # service list (standalone; normally a tab of `ops`)
 #   start-widget-panel.sh ops        # Health | Services | Troubleshooting tabs, under the camera widget
-#   start-widget-panel.sh schedule|recording|troubleshooting|chat
+#   start-widget-panel.sh schedule|recording|troubleshooting
 #                                    # tiled side by side on DP-1's `panels` workspace (Sway)
 #
 # Pages: dashboard/backend/static/widget-<name>.html. Under Sway the ops panel is a tile placed by
@@ -13,7 +13,7 @@
 # --ozone-platform=x11 for the same reason as the other widgets (stable class, X11 tools).
 set -euo pipefail
 
-NAME="${1:?usage: start-widget-panel.sh health|services|ops|schedule|recording|troubleshooting|chat}"
+NAME="${1:?usage: start-widget-panel.sh health|services|ops|schedule|recording|troubleshooting}"
 TILED=0
 case "$NAME" in
     health)   CLASS=SoundboothWidgetHealth;   W=460; H=620; X=2512; Y=796 ;;
@@ -25,7 +25,6 @@ case "$NAME" in
     schedule)        CLASS=SoundboothWidgetSchedule;        TILED=1 ;;
     recording)       CLASS=SoundboothWidgetRecording;       TILED=1 ;;
     troubleshooting) CLASS=SoundboothWidgetTroubleshooting; TILED=1 ;;
-    chat)            CLASS=SoundboothWidgetChat;            TILED=1 ;;
     *) echo "unknown panel: $NAME" >&2; exit 2 ;;
 esac
 if (( TILED )); then W=620; H=1404; X=0; Y=36; fi

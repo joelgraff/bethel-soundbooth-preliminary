@@ -19,7 +19,7 @@ the emergency fallback). If this page and `SYSTEM-STATE.md` disagree, `SYSTEM-ST
   on the right the clock, **Logout, Restart, Shutdown**.
 - **Right-hand widgets:** **Camera** (pad, zoom, presets 1–9), **Livestream** (countdown, Start/Stop
   Livestream and Recording, the four output previews), **Ops** (Health | Services | Troubleshooting tabs).
-- **Super+8** opens the full Control Dashboard, **Super+9** the Recording/Schedule/Chat panels,
+- **Super+8** opens the full Control Dashboard, **Super+9** the Recording/Schedule panels,
   **Super+0** returns to the booth. **Super+H** lists every key (`docs/sway-keys.md`).
 - From a phone or laptop on the soundbooth Wi-Fi: `http://<booth PC's address>:8420/`, then the PIN.
 
@@ -27,7 +27,7 @@ the emergency fallback). If this page and `SYSTEM-STATE.md` disagree, `SYSTEM-ST
 
 | Level | When | What to do |
 |-------|------|------------|
-| 1. Restart a part | A preview tile, the stream, sound to the board or a TV is wrong | **Ops → Health** says which part; **Ops → Services → Restart** it. Or ask the dashboard chat |
+| 1. Restart a part | A preview tile, the stream, sound to the board or a TV is wrong | **Ops → Health** says which part; **Ops → Services → Restart** it. Or ask Claude (**Super+4** on the booth, or the Claude app on a phone) |
 | 2. Reboot | Several things wrong, or the widgets are gone | **Restart** on the top bar. If frozen, hold the power button. Board must be on first |
 | 3. No PC | The PC won't come back by 09:15 | Record with the ATEM's record button; house sound runs from the board alone (only computer playback is lost) |
 

@@ -9,7 +9,7 @@ BOOTH APPS (Super+number = the bar's numbered buttons, top left)
   Super+4  Claude         Super+5  Web           Super+6  Terminal      Super+7  Files
   Super+Return            Terminal (same as 6)
   Super+D                 Apps menu (everything else installed)
-  Super+8 / Super+9       Dashboard workspace / Recording-Schedule-Chat panels workspace;  Super+0 back to the booth
+  Super+8 / Super+9       Dashboard workspace / Recording-Schedule panels workspace;  Super+0 back to the booth
   Super+H                 This help sheet
   Super+Shift+E           Log out
 

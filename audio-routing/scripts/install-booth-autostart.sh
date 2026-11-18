@@ -58,13 +58,13 @@ if [[ -f "$HOME/soundbooth-project/audio-routing/desktop/soundbooth-dashboard.de
 fi
 
 # Cockpit widget launchers (livestream + camera autostart via the .desktop
-# files above; chat + subsplash are manual), installed from the repo like
+# files above; subsplash is manual), installed from the repo like
 # every other live script so they can't silently drift.
 if [[ -f "$HOME/soundbooth-project/audio-routing/scripts/start-widget-livestream.sh" ]]; then
     install -m 0755 "$HOME/soundbooth-project/audio-routing/scripts/start-widget-livestream.sh" \
         "$HOME/bin/start-widget-livestream.sh"
 fi
-for w in camera chat subsplash; do
+for w in camera subsplash; do
     if [[ -f "$HOME/soundbooth-project/audio-routing/scripts/start-widget-${w}.sh" ]]; then
         install -m 0755 "$HOME/soundbooth-project/audio-routing/scripts/start-widget-${w}.sh" \
             "$HOME/bin/start-widget-${w}.sh"
@@ -79,5 +79,4 @@ echo "  ~/bin/start-booth-browser.sh &        # Vivaldi on DP-1 (not program DP-
 echo "  ~/bin/start-booth-dashboard-view.sh & # dashboard on GNOME workspace 2"
 echo "  ~/bin/start-widget-livestream.sh &    # livestream cockpit widget (autostarts)"
 echo "  ~/bin/start-widget-camera.sh &        # PTZ camera control widget (autostarts)"
-echo "  ~/bin/start-widget-chat.sh &          # AI agent chat widget (manual for now)"
 echo "  ~/bin/start-widget-subsplash.sh &     # Subsplash live-status window (needs a one-time login)"

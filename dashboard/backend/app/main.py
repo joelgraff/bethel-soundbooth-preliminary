@@ -4,17 +4,15 @@ Run with: uvicorn app.main:app --host <host> --port <port>
 (the soundbooth-dashboard.service unit in dashboard/systemd/ does this).
 
 Scope: PIN auth, health/services/logs (read), restart/start/stop (write,
-allowlisted + confirm-gated), board recording, livestream schedule, and the
-/ws/agent chat bridge (agent.py) — a real AsyncAnthropic streaming session,
-not a stub. See dashboard/docs/agent-tools.md for the agent's tool surface
-and security model.
+allowlisted + confirm-gated), board recording, livestream schedule. (The AI
+chat panel and its /ws/agent bridge were retired 2026-11-18.)
 """
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Optional
 
-from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -29,7 +27,6 @@ from . import atem_record as atem_record_mod
 from . import stream_audio as stream_audio_mod
 from . import capture_watch as capture_watch_mod
 from . import recording as recording_mod
-from .agent import AgentBridge
 from .auth import check_local_token, check_pin, require_session
 from .calibrate import CalibrationError
 from .config import load_settings
@@ -41,10 +38,6 @@ settings = load_settings()
 
 app = FastAPI(title="Soundbooth Dashboard")
 app.add_middleware(SessionMiddleware, secret_key=settings.session_secret or "dev-only-insecure-secret")
-
-# One agent session for the whole dashboard — every chat panel shares it (see
-# dashboard/docs/agent-tools.md).
-agent_bridge = AgentBridge(settings)
 
 
 class LoginBody(BaseModel):
@@ -458,36 +451,6 @@ def api_signal_chain_svg(sheet_id: str, rankdir: str | None = None,
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return Response(content=svg, media_type="image/svg+xml",
                     headers={"Cache-Control": "no-store"})
-
-
-@app.websocket("/ws/agent")
-async def ws_agent(websocket: WebSocket):
-    if not websocket.session.get("authenticated"):
-        await websocket.close(code=4401)
-        return
-    await websocket.accept()
-    await agent_bridge.connect(websocket)
-    try:
-        while True:
-            msg = await websocket.receive_json()
-            kind = msg.get("type")
-            if kind == "user_message":
-                await agent_bridge.handle_user_message(websocket, msg.get("text", ""))
-            elif kind == "confirm_result":
-                await agent_bridge.operator_confirmed(
-                    unit=msg.get("unit", ""),
-                    action=msg.get("action", ""),
-                    ok=bool(msg.get("ok")),
-                    detail=msg.get("detail", ""),
-                )
-            elif kind == "reset":
-                await agent_bridge.reset()
-            # Anything else is ignored — the frontend and this handler are the
-            # only speakers on this socket.
-    except WebSocketDisconnect:
-        pass
-    finally:
-        agent_bridge.disconnect(websocket)
 
 
 # Mounted last and at "/" so it never shadows the /api or /ws routes above —

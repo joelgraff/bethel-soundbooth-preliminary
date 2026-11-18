@@ -390,7 +390,7 @@ guard and fixers and still drifted). Booth workspace, built as nested pairs so w
   now use the full 3440 px width.
 - Under the **GNOME fallback** they still float (`widget-window-ctl.sh settle`, skipped under Sway).
 - To reload a widget after editing its JS/CSS: `widget-window-ctl.sh <CLASS> close`, then re-run its
-  `start-widget-*.sh`. `start-widget-chat.sh` / `start-widget-subsplash.sh` exist but are manual.
+  `start-widget-*.sh`. `start-widget-subsplash.sh` exists but is manual. (The AI chat panel was retired 2026-11-18; the agent is the booth Claude Code session: Super+4, or the Claude app via `claude-remote`.)
 - Tested headless by `audio-routing/tests/sway-config-test.sh` (exact geometry, restart, floating->tiled, unplug).
 
 ### Screenshots of a whole monitor

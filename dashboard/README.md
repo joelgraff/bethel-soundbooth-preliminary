@@ -2,7 +2,7 @@
 
 Web dashboard for the church soundbooth: system health at a glance, start/
 stop/restart controls for the systemd `--user` services, HDMI output
-previews, an AI agent chat panel, and troubleshooting/logs — for a
+previews, and troubleshooting/logs — for a
 non-technical Sunday volunteer operator, from the booth PC or the
 soundbooth LAN subnet.
 
@@ -48,15 +48,9 @@ Working:
   suggested delay, never writes it to the live config or restarts the
   program encode — applying a fix stays a manual step for now.
 
-- AI agent chat panel — `/ws/agent` runs a real Claude session (one shared
-  session for every connected panel) with the fixed toolset in
-  `backend/app/agent.py` / `agent_tools.py`: health, service list/logs, HDMI
-  output status, a few reference docs, `restart`, and *staging* (not
-  completing) the livestream `start`/`stop`. Confirm-gated actions surface a
-  Yes/No dialog and execute via the same REST endpoint a button uses — the
-  model never holds the confirm token. Needs `ANTHROPIC_API_KEY` in
-  `dashboard.conf` (see "Getting an API key" below); without it the panel
-  loads but stays disabled with a notice.
+- (The AI agent chat panel, `/ws/agent`, was **retired 2026-11-18** by the operator: never switched on, no
+  API key. The booth's Claude Code session — Super+4 on the booth, or the Claude app via `claude-remote` — is the
+  agent. The code is in git history before that date.)
 
 ## HDMI preview capture
 
@@ -188,13 +182,8 @@ stays small enough to pin on DP-1 (replaces CMP for day-to-day moves; see
   rendered page against the fake camera. **Not verified**: movement, preset save/recall and the on-screen
   look on the real camera — it was in standby and nobody was at the booth.
 
-## Chat and Subsplash widgets
+## Subsplash widget
 
-- **AI agent chat widget** — `static/widget-chat.html` (+ `js/widget-chat.js`), launcher `~/bin/start-widget-chat.sh &`.
-  The chat client moved out of `dashboard.js` into `js/agent-chat.js`, shared by the dashboard and this page
-  (same `/ws/agent` bridge). Needs `ANTHROPIC_API_KEY` in `dashboard.conf` — **not set on this box**, so both
-  show "No API key" until it is (rendered and confirmed on both pages 2026-10-04; the live chat path itself is
-  still untested).
 - **Subsplash live-status window** — `~/bin/start-widget-subsplash.sh &` opens
   `dashboard.subsplash.com/-d/#/media/live` in its own Vivaldi profile. **Needs a one-time Subsplash login at
   the booth** (nothing is stored in the repo); the profile then keeps it. No dashboard code involved.
@@ -304,7 +293,7 @@ mode renders it as **diagrams**, edit mode is the same raw-text textarea.
 dashboard/
   README.md
   docs/
-    agent-tools.md       — AI agent bridge design: tool list, security model
+    agent-tools.md       — retired chat panel's tool list (history)
   backend/
     app/
       main.py             — FastAPI app / routes
@@ -317,10 +306,8 @@ dashboard/
       confirm.py           — confirm-token flow for destructive actions
       calibrate.py          — orchestrates av-sync-calibrate.py around the
                                shared :5002 port (see "A/V sync calibration")
-      agent_tools.py       — the agent's tool functions + Anthropic tool
-                              specs (same allowlist/confirm gates as the REST API)
-      agent.py             — AgentBridge: the one shared Claude session behind
-                              /ws/agent (streaming loop, tool dispatch, staging)
+      agent_tools.py       — service/health/output actions behind the REST API
+                              (name is historical; allowlist + confirm gates)
       auth.py               — PIN check + session dependency
       docs_editor.py        — read/write for the Reference Docs page's
                                allowlisted physical-reference docs
@@ -369,32 +356,9 @@ yet, run them directly to try it:
 ~/bin/start-hdmi-preview-dp4.sh &
 ```
 
-## Getting an API key
-
-The agent chat panel calls the Anthropic API, which is billed pay-as-you-go
-and separate from any Claude.ai subscription.
-
-1. Sign in at <https://console.anthropic.com/> and create (or join) an
-   organization.
-2. **Billing → ** add a payment method and a small amount of prepaid credit.
-   Set a low monthly spend limit as a backstop — a booth troubleshooting
-   chat is a few thousand tokens, cents per session on `claude-sonnet-5`
-   ($3 / $15 per million in / out).
-3. **API keys → Create key.** Give it a name like `soundbooth-dashboard`.
-   Copy the `sk-ant-...` value now — it's shown once. A workspace-scoped key
-   lets you track and cap this dashboard's usage on its own and revoke it
-   without touching anything else.
-4. Put it in `~/.config/soundbooth/dashboard.conf`:
-   ```
-   ANTHROPIC_API_KEY=sk-ant-...
-   ```
-   then restart the dashboard (`systemctl --user restart soundbooth-dashboard`
-   once it's installed, or just re-run `run.py`). Until a real key is set the
-   chat panel loads but stays disabled with an "add a key" notice.
-
 ## Security model
 
-Everything the dashboard (and later, the agent) can do to the live system
+Everything the dashboard can do to the live system
 routes through `units_manifest.json`: only listed units, only listed
 actions per unit. Anything the manifest marks `"confirm"` requires a staged
 token plus a second, explicit call — no single request (from a browser click

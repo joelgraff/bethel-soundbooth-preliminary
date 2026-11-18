@@ -385,6 +385,5 @@ async function runCalibration() {
 (async function init() {
   await bootstrapLocalToken();
   await Promise.all([loadHealth(), loadServices(), loadHdmiGrid(), initRecording(), initSchedule()]);
-  connectAgentChat();
   setInterval(() => { loadHealth(); loadServices(); }, 8000);
 })();

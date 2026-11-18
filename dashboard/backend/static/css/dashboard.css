@@ -299,30 +299,6 @@ button { font-family: inherit; cursor: pointer; }
 .panel-page-tall .panel-scroll-card { overflow-y: auto; gap: 12px; }
 .panel-page-tall .trbl-card { gap: 12px; }
 
-/* ---- AI agent chat ---- */
-.chat-card { padding: 20px; display: flex; flex-direction: column; gap: 14px; height: 520px; }
-.chat-header { display: flex; align-items: center; justify-content: space-between; }
-.chat-header-left { display: flex; align-items: center; gap: 10px; }
-.chat-avatar {
-  width: 32px; height: 32px; border-radius: 9px; background: var(--accent-bg);
-  border: 1px solid var(--accent-border); display: flex; align-items: center; justify-content: center; color: var(--accent);
-}
-.chat-status { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-muted); }
-.chat-status .dot { width: 6px; height: 6px; border-radius: 50%; }
-.chat-status .dot.online { background: var(--good); }
-.chat-status .dot.offline { background: var(--text-faint); }
-.chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding-right: 2px; }
-.chat-bubble { max-width: 88%; border-radius: 4px 14px 14px 14px; padding: 11px 14px; font-size: 13px; line-height: 1.5; background: var(--surface-2); }
-.chat-bubble.mine { align-self: flex-end; border-radius: 14px 4px 14px 14px; background: var(--accent); color: var(--accent-text); }
-.chat-bubble.system { background: transparent; border: 1px dashed var(--border); color: var(--text-muted); max-width: 100%; }
-.chat-input-row { display: flex; align-items: center; gap: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 24px; padding: 6px 8px 6px 16px; }
-.chat-input-row input { flex: 1; background: transparent; border: none; outline: none; color: var(--text); font-size: 13px; font-family: inherit; }
-.chat-send {
-  width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: var(--accent-text);
-  display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: none;
-}
-.chat-send:disabled { opacity: .4; cursor: not-allowed; }
-
 /* ---- troubleshooting ---- */
 .trbl-card { padding: 20px; display: flex; flex-direction: column; gap: 16px; height: 460px; }
 /* Compact index into the Attention Needed banner, not a second full copy of
@@ -625,7 +601,6 @@ button:active:not(:disabled),
 .ptz-add input, .ptz-add select { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: inherit; font-size: 14px; padding: 10px 12px; }
 .ptz-add input { flex: 1; min-width: 140px; }
 .ptz-speed input { accent-color: var(--accent); }
-.widget-chat-card { height: calc(100vh - 40px); }
 
 /* ---- ops widget: Health / Services / Troubleshooting tabs (widget-ops.html) ---- */
 .ops-body { margin: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }

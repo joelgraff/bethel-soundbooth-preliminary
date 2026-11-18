@@ -1,3 +1,6 @@
+> **Retired 2026-11-18 (operator).** The dashboard chat panel and its `/ws/agent` bridge were removed; it was
+> never switched on. The booth's Claude Code session is the agent. Kept as history.
+
 # AI agent bridge — tool list
 
 Status: **wired.** `dashboard/backend/app/agent.py` (`AgentBridge`) runs one
