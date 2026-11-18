@@ -22,6 +22,7 @@ document, update this list. Plan for the whole documentation effort: `docs/plann
 | `portal/content/glossary.md` | Shared glossary: every word the pages and videos use |
 | `portal/content/booth-screen.md` | The booth screen: layout diagram, what each part does, keys, what to do if it looks wrong (draft) |
 | `portal/content/fix-it-ladder.md` | The fix-it ladder: restart a part → restart the PC → carry on without it → record only (draft) |
+| `portal/content/thursday-prep.md` | Thursday: building Sunday's FreeShow project (songs, sermon, media, announcements) (draft) |
 | `portal/content/fix-livestream.md` | Livestream problems: symptom → what to press (draft, docs-only) |
 | `portal/content/events.md` | Weddings, funerals and other events: request, plan, run, reset for Sunday (draft) |
 | `portal/content/_template.md` | Template for new volunteer pages |
@@ -54,6 +55,7 @@ document, update this list. Plan for the whole documentation effort: `docs/plann
 
 | File | What it's for |
 |------|---------------|
+| `docs/duties.md` | Duty register: every recurring task, who, how often; budget, accounts, people the booth works with |
 | `docs/planning/continuity-plan.md` | Running and maintaining the booth without the current operator: people, accounts, fallbacks |
 | `docs/planning/documentation-plan.md` | The documentation and tutorial plan (modules, videos, booth-visit worklist, questions) |
 | `replicability/README.md`, `replicability/REBUILD.md` | Rebuilding the PC; provisioning scripts |

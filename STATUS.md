@@ -91,6 +91,7 @@ done or overtaken later; check before acting on one, and move anything still rea
       if the ATEM or its capture dies, stream a still placard image + the board's stereo USB feed (33/34) straight
       from the PC to Subsplash, bypassing the ATEM. Watch A/V sync. Separately (docs, no code): a ready-made
       FreeShow **placard** slide ("camera problem, audio continues") for the ATEM's Camera 3 when only the camera dies.
+- [ ] **Cancel Restream (operator, 2026-11-18):** unused paid subscription; the operator keeps forgetting. Listed in `docs/duties.md`.
 - [ ] **Event audio recording control (operator, 2026-11-18; feature, not started):** a way to start/stop a local
       recording of the board's USB 33/34 stereo capture on its own (dashboard/widget control), for events without
       a stream and for photographers who want the board's audio. Today `stream-audio-follow` records it only while
