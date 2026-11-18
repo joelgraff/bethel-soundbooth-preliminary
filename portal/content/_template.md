@@ -1,7 +1,7 @@
 # <Page title: what you can do with this page>
 
-> **Who this is for:** <sound operator / computer operator / steward / anyone>
-> **Before you start:** <links to pages or videos this one assumes>
+> **Who this is for:** <sound operator / computer operator / steward / anyone>  
+> **Before you start:** <links to pages or videos this one assumes>  
 > **Last verified:** <YYYY-MM-DD>, <how: at the booth / against the live system / from the docs only>
 
 <One or two sentences: what this is and why it matters.>

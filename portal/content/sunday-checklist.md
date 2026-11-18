@@ -1,10 +1,8 @@
 # Sunday checklist
 
-> **Who this is for:** the **sound operator** and the **computer operator** (one person can do both, but not
-> well; see "Running solo" at the end)
-> **Before you start:** the intro video; the glossary
-> **Last verified:** 2026-11-18, from the docs and the operator's description. Items marked *(confirm)* need
-> the operator's check. Print the two boxes as a card for the booth.
+> **Who this is for:** the **sound operator** and the **computer operator** (one person can do both, but not well; see "Running solo" at the end)  
+> **Before you start:** the intro video; the glossary  
+> **Last verified:** 2026-11-18, from the docs and the operator's description. Items marked *(confirm)* need the operator's check. Print the two boxes as a card for the booth.
 
 **Arrive at least 30 minutes before the service if there's little or no setup, an hour in most cases.**
 The livestream starts by itself at **9:23**.
@@ -44,7 +42,7 @@ The livestream starts by itself at **9:23**.
 ## During the service
 
 - **9:23:** the widget shows the stream **live**, and the recording line says **Recording to disk**.
-  Not live by 9:25 → `fix-livestream.md`.
+  Not live by 9:25 → the **Fix the livestream** page.
 - **Computer operator:** slides, ATEM switching between camera and slides, camera presets.
 - **Sound operator:** the mix. During the sermon and the worship set you are the one free to chase problems;
   phone alerts say what broke.

@@ -1,11 +1,8 @@
 # Fix the livestream
 
-> **Who this is for:** the computer operator (and the sound operator, who is free to chase problems during the
-> sermon and the worship set)
-> **Before you start:** the Field Guide's "big picture" and the intro video; know where the **livestream widget**
-> (right edge of the booth screen) and the **Ops** panel (Health | Services | Troubleshooting) are
-> **Last verified:** 2026-11-18, from the docs only (SYSTEM-STATE.md, STATUS.md history). Not yet walked
-> through at the booth.
+> **Who this is for:** the computer operator (and the sound operator, who is free to chase problems during the sermon and the worship set)  
+> **Before you start:** the Field Guide's "big picture" and the intro video; know where the **livestream widget** (right edge of the booth screen) and the **Ops** panel (Health | Services | Troubleshooting) are  
+> **Last verified:** 2026-11-18, from the docs only (SYSTEM-STATE.md, STATUS.md history). Not yet walked through at the booth.
 
 The livestream is the problem you are most likely to meet: usually it **drops mid-service** (most often an
 internet failure). Most faults fix themselves within a minute; this page tells you which ones, and what to press
@@ -15,6 +12,7 @@ when they don't.
 
 Each Sunday's livestream is an event **scheduled on Subsplash**. If our stream stops, Subsplash keeps the event
 open for about **90 seconds**, then ends it, and **an ended event can't be restarted** that day. So:
+
 - **Never press Stop Livestream during the service.** Fix the broken part instead (it blinks the stream for a
   few seconds; that's fine).
 - If the stream does stop, **start it again straight away**, within the 90 seconds.
@@ -34,6 +32,7 @@ Board stream mix (FlexMix 1–2) ─► ATEM (rear stereo mic input) ◄─ came
 
 **The best clue: look at the overflow TVs** (or the DP-4 tile in the livestream widget). They come from the
 same Camera Capture as the stream.
+
 - **TVs wrong too** → the problem is at or before Camera Capture (board, ATEM, cables, capture).
 - **TVs fine, stream wrong** → the problem is after it (Livestream Relay, internet, Subsplash).
 
@@ -51,6 +50,7 @@ same Camera Capture as the stream.
 ### The stream didn't start at 9:23 (countdown says "Starting…", or still "Off air")
 
 The automatic start **waits for the camera** (up to 20 minutes) so it never streams a black picture.
+
 1. Is the **camera** on? Turn it on; the stream starts by itself once the camera answers (about a minute).
 2. Camera on and still not live after 2 minutes: press **Start Livestream** in the widget and confirm.
 3. Still nothing: **Ops → Health** and read the red line; then *Ask Claude* (below).
@@ -76,6 +76,7 @@ recording can be posted afterwards.
 
 That's the capture's audio input getting stuck. The watchdog notices and **restarts Camera Capture by
 itself** within about a minute (amber banner).
+
 - Still clicking after 2 minutes: **Ops → Services → Camera Capture → Restart**. The stream and the overflow
   TVs blink for about 5 seconds; the Subsplash event stays live.
 

@@ -1,9 +1,8 @@
 # Running an event (weddings, funerals and other public events)
 
-> **Who this is for:** any booth staff member running an event; whoever takes the request
-> **Before you start:** the Operate pages for a normal Sunday (power on, slides, sound, livestream)
-> **Last verified:** 2026-11-18, from the operator's description of current practice. Draft: not yet used
-> for a real event.
+> **Who this is for:** any booth staff member running an event; whoever takes the request  
+> **Before you start:** the Operate pages for a normal Sunday (power on, slides, sound, livestream)  
+> **Last verified:** 2026-11-18, from the operator's description of current practice. Draft: not yet used for a real event.
 
 Events happen about **a dozen times a year**: typically 5 funerals, 2 weddings, 2 recitals, 2 graduations,
 a week of AWANA evenings and the annual congregational meeting. Any booth staff member should be able to run
@@ -49,7 +48,7 @@ organizer (or have them fill in the event request form, when it exists) and get 
 
 - **Record everything** on the **ATEM** (its record button, or **Start Recording** in the widget). Events are
   recorded by default, streamed or not.
-- If streaming: watch the livestream widget; problems → `fix-livestream.md`.
+- If streaming: watch the livestream widget; problems → the **Fix the livestream** page.
 - Weddings: follow the coordinator's cues on the headset.
 
 ## 5. After: hand over, then reset the booth for Sunday
@@ -61,6 +60,7 @@ Subsplash page with its link.
 
 **Reset for Sunday** (do this the same day; events between Thursday rehearsal and Sunday are what most
 often break a Sunday):
+
 - [ ] Mics, stands, DI boxes and cables back to the **Sunday stage plot**
 - [ ] Board back to the **Sunday baseline** scene (once it exists; until then, undo every change you made and note it)
 - [ ] Wireless mic and headset batteries: out, on the charger

@@ -1,8 +1,7 @@
 # Glossary
 
-> **Who this is for:** everyone. Every booth page and video uses these words the way they're defined here.
-> **Last verified:** 2026-11-18, against SYSTEM-STATE.md and the equipment doc (not yet at the booth).
-> Entries marked *(to verify)* need a check at the board or the booth.
+> **Who this is for:** everyone. Every booth page and video uses these words the way they're defined here.  
+> **Last verified:** 2026-11-18, against SYSTEM-STATE.md and the equipment doc (not yet at the booth). Entries marked *(to verify)* need a check at the board or the booth.
 
 When a page uses a word that isn't here yet, add it here first. Plain meaning first, then where you'll meet it.
 

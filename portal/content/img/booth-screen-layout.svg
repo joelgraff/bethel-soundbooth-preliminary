@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1720 760" font-family="Inter, Helvetica, Arial, sans-serif">
+  <title>The booth screen (DP-1): layout</title>
+  <rect width="1720" height="760" fill="#14110f"/>
+  <!-- top bar -->
+  <rect x="0" y="0" width="1720" height="34" fill="#000"/>
+  <g font-size="15" fill="#e8e2da">
+    <text x="10" y="23">1 FreeShow  2 Spotify  3 Panels  4 Claude  5 Web  6 Terminal  7 Files  Apps</text>
+    <text x="770" y="23">Help  Hide  Windows  Close</text>
+    <text x="1410" y="23">clock   Logout  Restart  Shutdown</text>
+  </g>
+  <!-- regions -->
+  <g stroke="#3a332d" stroke-width="2">
+    <rect x="4" y="40" width="812" height="716" rx="8" fill="#1f1a24"/>
+    <rect x="822" y="40" width="424" height="716" rx="8" fill="#14261a"/>
+    <rect x="1252" y="40" width="230" height="360" rx="8" fill="#1e1d17"/>
+    <rect x="1252" y="406" width="230" height="350" rx="8" fill="#1e1d17"/>
+    <rect x="1488" y="40" width="228" height="716" rx="8" fill="#1e1d17"/>
+  </g>
+  <!-- labels -->
+  <g fill="#f4efe9">
+    <text x="410" y="300" font-size="34" font-weight="700" text-anchor="middle">FreeShow</text>
+    <text x="410" y="335" font-size="18" text-anchor="middle" fill="#cfc6bb">slides, lyrics, videos</text>
+    <text x="410" y="360" font-size="16" text-anchor="middle" fill="#a99f94">shows list · Primary + Stage previews · media</text>
+    <text x="1034" y="300" font-size="30" font-weight="700" text-anchor="middle">Spotify</text>
+    <text x="1034" y="332" font-size="17" text-anchor="middle" fill="#cfc6bb">music before / after the service</text>
+    <text x="1367" y="190" font-size="24" font-weight="700" text-anchor="middle">Camera</text>
+    <text x="1367" y="218" font-size="14" text-anchor="middle" fill="#cfc6bb">move · zoom · Home</text>
+    <text x="1367" y="238" font-size="14" text-anchor="middle" fill="#cfc6bb">presets: Pulpit, Worship, …</text>
+    <text x="1367" y="560" font-size="24" font-weight="700" text-anchor="middle">Ops</text>
+    <text x="1367" y="588" font-size="14" text-anchor="middle" fill="#cfc6bb">Health · Services ·</text>
+    <text x="1367" y="606" font-size="14" text-anchor="middle" fill="#cfc6bb">Troubleshooting</text>
+    <text x="1602" y="140" font-size="24" font-weight="700" text-anchor="middle">Livestream</text>
+    <text x="1602" y="168" font-size="14" text-anchor="middle" fill="#cfc6bb">countdown · Start/Stop</text>
+    <text x="1602" y="186" font-size="14" text-anchor="middle" fill="#cfc6bb">Livestream · Recording</text>
+    <text x="1602" y="400" font-size="14" text-anchor="middle" fill="#cfc6bb">previews of the outputs:</text>
+    <text x="1602" y="418" font-size="14" text-anchor="middle" fill="#cfc6bb">overflow TVs, stream,</text>
+    <text x="1602" y="436" font-size="14" text-anchor="middle" fill="#cfc6bb">front TVs, pulpit</text>
+  </g>
+  <!-- callout numbers -->
+  <g font-size="18" font-weight="800" text-anchor="middle">
+    <circle cx="22" cy="60" r="14" fill="#e8a33a"/><text x="22" y="66" fill="#000">2</text>
+    <circle cx="840" cy="60" r="14" fill="#e8a33a"/><text x="840" y="66" fill="#000">3</text>
+    <circle cx="1270" cy="60" r="14" fill="#e8a33a"/><text x="1270" y="66" fill="#000">4</text>
+    <circle cx="1270" cy="426" r="14" fill="#e8a33a"/><text x="1270" y="432" fill="#000">5</text>
+    <circle cx="1506" cy="60" r="14" fill="#e8a33a"/><text x="1506" y="66" fill="#000">6</text>
+  </g>
+  <g font-size="14" font-weight="800" text-anchor="middle">
+    <circle cx="742" cy="17" r="13" fill="#e8a33a"/><text x="742" y="22" fill="#000">1</text>
+  </g>
+</svg>
