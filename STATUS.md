@@ -72,8 +72,13 @@ done or overtaken later; check before acting on one, and move anything still rea
   `~/.cache/soundbooth-video/tts`). Never build during a service.
 - Unconfirmed claim in the narration (same as the guide's dashed line): "the board sends a separate stream mix
   to the ATEM". Confirm the cable, then fix the line if wrong.
-- Next (operator): a version in the operator's own voice from his old recordings (local voice cloning, e.g.
-  XTTS-v2 / F5-TTS on CPU; needs ~1-5 min of clean speech).
+- **Narration now in the operator's own voice** (operator approved the samples): Chatterbox voice clone (MIT, CPU,
+  `~/.local/share/soundbooth/clone-venv`, Python 3.11 via uv; needed `setuptools<81` for the Perth watermarker,
+  which stays on). Reference: 18.6 s of the operator's own recording, in `~/.local/share/soundbooth/voice-ref/`
+  (mode 700, not in git). `build-video.py --engine clone` -> 5.0 min video; 48 lines in ~25 min of CPU, cached.
+  Stock-voice version kept as `~/Videos/soundbooth-intro-stock.mp4`. Guide's player now plays the cloned version
+  (old asset deleted) and says it is AI-generated from the steward's recordings.
+- Voice test page (private): https://claude.ai/artifact/RemU5LwRsEFeXEt87veiET
 
 ## 2026-11-18 — Soundbooth Field Guide (illustrated) + portal refresh
 - **Field Guide** published as a private Claude artifact (operator's account; share from its Share menu):
