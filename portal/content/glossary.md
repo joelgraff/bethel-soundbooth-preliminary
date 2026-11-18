@@ -59,6 +59,7 @@ When a page uses a word that isn't here yet, add it here first. Plain meaning fi
 | **Multiview** | The booth monitor that shows every ATEM input at once. |
 | **FreeShow** | The program that shows slides, lyrics and videos. **Primary** output = the big front TVs (and the ATEM's Camera 3); **Stage** output = the pulpit monitor. |
 | **RemoteShow** | FreeShow's phone page for advancing slides (needs a PIN). |
+| **House TVs** | The TVs in the room, switched off after the service. *(to verify: the front TVs and the pulpit monitor?)* |
 | **Front TVs** | The two big TVs facing the congregation. |
 | **Pulpit monitor** (stage monitor) | The TV the speaker sees, showing FreeShow's Stage output. |
 | **Overflow TVs** | The two TVs in the chapel / fellowship area that show the service (picture and sound), through a soundbar. |

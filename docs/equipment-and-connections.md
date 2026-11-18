@@ -112,6 +112,13 @@ STATUS.md: with no USB path at all, it can't contend with `ffmpeg-capture`.
 > letting them fork. Links marked `needs-verification` there are the same gaps
 > flagged below.
 
+### Power (operator, 2026-11-18)
+
+The **board (32SX) and the ATEM share one power strip**, switched on before the service and off after it.
+The booth PC is normally shut down between Sundays (sometimes left on for remote work); its order against
+the strip doesn't matter at shutdown, but at start-up the board must be on before or with the PC. Rest of
+the power map: see `docs/booth-capture-day.md`.
+
 ### Stream audio path
 
 **Confirmed (operator, 2026-11-18):** the board sends a **stereo stream mix to the ATEM on FlexMixes 1 & 2**
