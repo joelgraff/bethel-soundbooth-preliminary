@@ -116,7 +116,17 @@ STATUS.md: with no USB path at all, it can't contend with `ffmpeg-capture`.
 
 **Confirmed (operator, 2026-11-18):** the board sends a **stereo stream mix to the ATEM on FlexMixes 1 & 2**
 of the PreSonus 32SX. The livestream and the overflow TVs (DP-4) get their sound from it, through the ATEM's
-USB capture into the booth PC. (Physical connector and ATEM input not yet recorded.)
+USB capture into the booth PC. **Physical input (operator, 2026-11-18):** the stereo mic input on the
+**left side of the ATEM's rear panel** (connector/cable type not yet recorded).
+
+**How the two mixes differ (operator, 2026-11-18):** both the house mix and the stream mix are driven from the
+**main bus**. The **house** feed is a **matrix mix on FlexMix 3**. Differences: the **audience / choir mics** go
+to the **stream** mix only (not the house), and **vocal reverb (FX bus A)** goes to the **house** only (not the
+stream).
+
+**Overflow TV sound quirk (operator, 2026-11-18):** the overflow TVs' sound plays through a **Klipsch soundbar**.
+If it is very quiet, turn the **TV volume all the way to 0, then back up**: the Sony doesn't keep its volume in
+step with the soundbar otherwise.
 
 ### Video path
 

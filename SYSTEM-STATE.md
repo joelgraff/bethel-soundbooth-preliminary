@@ -220,7 +220,7 @@ left / stale state). Manual: `atem-record.py status|start [NAME]|stop`; the live
 pyusb in `~/.local/share/soundbooth/atem-venv` (`audio-routing/atem/requirements.txt`, created by the
 installer). ATEM: Mini Extreme fw 2.31, video mode 1080p24, recording disk "T9".
 
-- **Stream audio source (operator, 2026-11-18):** the board's stereo stream mix reaches the ATEM on **FlexMixes 1 & 2**; the ATEM's USB capture carries it into `ffmpeg-capture` (livestream + DP-4). Detail: `docs/equipment-and-connections.md`.
+- **Stream audio source (operator, 2026-11-18):** the board's stereo stream mix reaches the ATEM on **FlexMixes 1 & 2** (into the ATEM's rear-left stereo mic input); the ATEM's USB capture carries it into `ffmpeg-capture` (livestream + DP-4). House = matrix mix on FlexMix 3; both from the main bus; audience/choir mics stream-only, FX A vocal reverb house-only. Overflow TVs play through a Klipsch soundbar (quiet → TV volume to 0 and back up). Detail: `docs/equipment-and-connections.md`.
 
 #### Livestream audio recording (`stream-audio-follow.service`, 2026-10-25)
 - Records the stream mix (PreSonus **USB return channels 33/34**) as **stereo 24-bit FLAC**, one file per service, to

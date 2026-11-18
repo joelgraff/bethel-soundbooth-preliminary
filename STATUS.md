@@ -66,7 +66,8 @@ done or overtaken later; check before acting on one, and move anything still rea
       `docs/planning/subsplash-notifications-api.md`. Interim free channel: Telegram group (bot token pending).
 - [ ] **Documentation + tutorial programme (2026-11-18, draft):** `docs/planning/documentation-plan.md` — module list
       (Operate/Understand/Fix/Maintain/Change/Reference), video kinds and lengths, agent's part, booth-visit worklist,
-      phases, and questions for the operator (★ round 1 pending).
+      phases, and questions for the operator (round 1 answered 2026-11-18: two-person crew, MIX deep dive, local-first site,
+      cloned voice + voice workstream, retire dashboard chat (proposed), EVENTS track; round 2 pending).
 - [ ] Overflow-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
 
 ## 2026-11-18 — Stream mix confirmed: FlexMixes 1 & 2 -> ATEM

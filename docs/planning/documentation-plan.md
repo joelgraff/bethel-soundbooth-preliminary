@@ -1,8 +1,25 @@
 # Soundbooth documentation and tutorial plan
 
-Status: **draft for the operator's review**, 2026-11-18. Companion to `continuity-plan.md`. That plan
-covers people, accounts and fallbacks; this one covers **what gets written, filmed and recorded**, in what
-order, and how it is kept true.
+Status: **draft**, 2026-11-18; round 1 questions answered the same day (section 1a). Companion to
+`continuity-plan.md`. That plan covers people, accounts and fallbacks; this one covers **what gets written,
+filmed and recorded**, in what order, and how it is kept true.
+
+---
+
+## 1a. Decisions so far (operator, 2026-11-18)
+
+| Topic | Decision |
+|-------|----------|
+| Sunday crew | **Two roles**: **sound operator** (the board) and **computer operator** (PC, FreeShow, ATEM, camera). One person can do both, but not well. The sound operator is hands-off during the sermon and can step out during the worship set (3–4 songs in a row), so they are the one who chases problems. |
+| Live mixing | **Must be covered** as a deep-dive track (MIX): operating the 32SX, EQ, compression, FX, buses. Doesn't need to be exhaustive, but every part of the board gets documented. |
+| Audience size | 3–4 volunteers; all comfortable with computers, at different levels. |
+| Where docs live | **Local first:** served by the booth PC as a local web site, reachable from any Wi-Fi device on the booth subnet. **Subsplash second**, only if its access control is good enough. |
+| Where videos live | Local copies on the booth PC (served with the docs); Subsplash too, ideally. |
+| Narration | **The operator's cloned voice** for production efficiency; live voice-over only once a script is fixed. Current quality issues (pacing, inflection, inconsistent "ATEM") need a voice workstream (section 5a). **"ATEM" is always "AY-tem"** (long A, stress on the first syllable). |
+| AI agent | **Retire the dashboard chat** (proposed). One Claude session on the booth PC, reachable from the phone app and visible on the desktop, serves Sunday help and maintenance alike. |
+| ATEM + camera | Run by the **computer operator**. Camera PTZ through the booth's own camera widget; ATEM switched by hand, recording by the widgets. |
+| Most common fault | **Livestream failures.** Also: **overflow TVs very quiet** — the Sony doesn't keep its volume in step with its Klipsch soundbar; fix is TV volume to 0, then back up. |
+| Undocumented duties | Many and hard to list: cable management, budgeting, planning expansions, troubleshooting, rethinking the architecture. These become the **Steward craft** modules (S1–S6) and are gathered by interviews over time. |
 
 ---
 
@@ -57,8 +74,9 @@ These are the drills in `continuity-plan.md` section 12, made measurable. Each f
 | Audience | Needs | Path (in order) |
 |----------|-------|-----------------|
 | **Newcomer / visitor** | What the booth is for, who to ask | Intro video → Field Guide "big picture" |
-| **Sunday operator** | Run a normal service, recover from common faults | Intro → Operate track (O1–O8) → Fix-it ladder → drill T1/T2 |
-| **Assistant / slides-only volunteer** | FreeShow only | Intro → O3 Slides → FreeShow fix clips |
+| **Sound operator** | Run the board for a service; chase problems during the sermon and worship set | Intro → O1, O8, O9 → MIX track (X1–X10) → Fix-it ladder → drill T1/T2 |
+| **Computer operator** | PC, FreeShow, ATEM switching, camera, stream, recording | Intro → Operate track (O1–O8) → Fix-it ladder → drill T1/T2 |
+| **One person alone** (fallback) | Both roles at once, with the minimum done well | "Running solo" page: what to drop, what to automate, what to set before the service |
 | **Musicians** | Their in-ear mix (EarMix 16M) | One handout + one 3-minute video |
 | **Steward (maintainer)** | Weekly/monthly/quarterly care; work with the agent; change control | Operate track → Understand track (U1–U9) → Maintain track (M1–M10) → Change track (C1–C4) → drills T3/T4 |
 | **Account owner** | Where the keys are, who to appoint | One page: accounts, vault, succession (from the continuity plan) |
@@ -73,6 +91,8 @@ These are the drills in `continuity-plan.md` section 12, made measurable. Each f
 Field Guide + intro video  (entry point: what, who, where everything is)
 │
 ├─ OPERATE    — a Sunday, step by step                     (volunteers)
+├─ MIX        — live mixing on the 32SX                    (sound operators; deep dive)
+├─ EVENTS     — weddings, funerals, other public events   (operators + whoever books events)
 ├─ UNDERSTAND — how sound, picture and the stream flow    (curious volunteers, stewards)
 ├─ FIX        — symptom → cause → fix, plus "ask the agent" (everyone)
 ├─ MAINTAIN   — calendar, procedures, backups, updates    (stewards)
@@ -100,8 +120,42 @@ Status key: ✅ exists and current · ◐ partial or stale · ○ missing · �
 | O6 | Camera: presets, moving it, when not to | Page | 3 min | ○ 📍 | Preset list 1–9, who moves the camera |
 | O7 | Recording: ATEM recording, stream-audio FLAC, where files go | Page | 2 min | ◐ | SYSTEM-STATE ATEM record + stream-audio |
 | O8 | End of service: stop stream, recording, power-off order | Checklist card | 2 min | ◐ 📍 | |
-| O9 | The board for PC operators: the faders a PC operator touches | Page | 4 min real footage | ○ 📍 | Channel map; is the PC operator also the sound mixer? |
-| O10 | Live mixing basics (if the same person mixes the band) | Separate series | 3–5 clips | ○ 📍 | Scope decision (Q-section) |
+| O9 | Sound operator's Sunday: board on, scene recall, line check, soundcheck, during the service, after | Page + checklist | 5 min real footage | ○ 📍 | Channel map, scenes |
+| O10 | Running solo: one person doing both roles | Page | 3 min | ○ | What can be set and left |
+| O11 | Overflow TVs: what they show, the soundbar volume quirk | Page + fix clip | 1 min | ◐ 📍 | Klipsch soundbar fix (decisions table) |
+
+**MIX** (sound operator; live mixing deep dive on the PreSonus StudioLive 32SX)
+
+| # | Module | Video | Status |
+|---|--------|-------|--------|
+| X1 | Tour of the 32SX surface: channel strip, selected-channel area, fader banks/layers, mute groups, the screen | 8 min real footage | ○ 📍 |
+| X2 | How sound gets in: stageboxes over AVB, the input patch, phantom power, DI boxes | 6 min | ○ 📍 |
+| X3 | Gain staging: setting input gain, meters, headroom (and why USB returns have no preamp) | 6 min | ○ |
+| X4 | EQ: high-pass, the four bands, cutting before boosting, common fixes for vocals and guitars | 8 min | ○ |
+| X5 | Dynamics: gate, compressor (threshold, ratio, attack, release, makeup), limiter | 8 min | ○ |
+| X6 | FX: FX buses A–D, the vocal reverb on FX A, sends, returns, why the stream doesn't get reverb | 6 min | ○ |
+| X7 | Buses and outputs: main bus, FlexMixes (stream mix on 1–2, house matrix on 3), matrix mixes, subgroups, which output feeds what | 8 min animated + real | ◐ (facts recorded 2026-11-18) |
+| X8 | The stream mix vs the house mix: audience/choir mics stream-only, reverb house-only; checking the stream mix on headphones | 5 min | ◐ |
+| X9 | Monitors: EarMix 16M for musicians, monitor mixes, talkback | 6 min + musician handout | ○ 📍 |
+| X10 | Scenes and presets: saving, recalling, what "safe" channels mean; the board's settings backup | 5 min | ○ 📍 |
+| X11 | Mixing a worship set: priorities, balance, riding vocals, feedback hunting | 10–15 min | ○ |
+| X12 | Board reference: every screen and menu, by section (written, with photos) | Reference pages | ○ 📍 |
+
+Sources: the 32SX owner's manual (R12), the board's own scene export (R3), and footage at the board.
+
+**EVENTS** (non-Sunday functions: weddings, funerals, other public events; operator, 2026-11-18)
+
+| # | Module | Format | Status |
+|---|--------|--------|--------|
+| E0 | Event protocol: from request to tear-down — booking, who runs it, planning meeting, setup, run, reset the booth for Sunday | Page + checklist | ○ |
+| E1 | Event intake form: date/time, type, stream or not, recording, slides/video/music, mics needed (officiant, readers, musicians, lapel/handheld), screens used, family's media, contact (role only in the docs) | Form (printable + online) | ○ |
+| E2 | Weddings: processional/recessional music cues, officiant lapel mic, vows audibility, unity candle/photo slideshow, recording for the couple, streaming consent | Page + 4 min | ○ |
+| E3 | Funerals / memorials: slideshow/tribute video from the family (formats, deadlines, test playback), music, streaming for absent family, recording handover, extra care with timing | Page + 4 min | ○ |
+| E4 | Other public events (concerts, guest speakers, community meetings): stage plot, input list, monitor needs, stream or not | Page | ○ |
+| E5 | Off-schedule livestream and recording: starting the stream outside the Sunday schedule, Subsplash event setup, ending it, handing over the recording | Page + 3 min | ○ |
+| E6 | Resetting the booth for Sunday after an event: scene recall, mic batteries, cables back, displays, schedule | Checklist card | ○ |
+| E7 | Guest media: accepted file types, converting for FreeShow (`convert-for-freeshow.sh`), checking audio levels, a test run | Page + 2 min | ◐ |
+| E8 | Policy questions to settle with church leadership: fees/donations for operators, who may run events, privacy (streaming funerals and weddings), copyright for music in streams and recordings | Page | ○ |
 
 **UNDERSTAND** (concepts; no commands)
 
@@ -115,14 +169,15 @@ Status key: ✅ exists and current · ◐ partial or stale · ○ missing · �
 | U6 | The booth PC: what runs automatically, services, health, the dashboard | 6 min | ○ |
 | U7 | Network: booth network, ATEM/camera control, internet, Wi-Fi | 4 min | ○ 📍 |
 | U8 | Power: what's on which circuit/strip, UPS (when bought), safe order | 3 min | ○ 📍 |
-| U9 | The AI agents: dashboard chat vs maintenance agent, what each can do | 4 min | ○ |
+| U9 | The AI agent: the one booth session (phone app + desktop), what it can and can't do | 4 min | ○ |
 
 **FIX** (everyone)
 
 | # | Module | Format | Status |
 |---|--------|--------|--------|
 | F0 | The fix-it ladder (restart a part → reboot → no-PC mode → record only) | Laminated card + 3 min video | ◐ (continuity plan, guide) |
-| F1 | Symptom index: "no PC sound in the room", "stream not live", "overflow TV black", "slides frozen", "camera won't move", "clicking on stream", … | One page per symptom + 30–90 s clip each | ◐ (scattered in STATUS / memory notes) |
+| F1 | Symptom index: **livestream problems first** (not live, dropped, frozen, no sound, clicking), then "overflow TVs quiet", "no PC sound in the room", "overflow TV black", "slides frozen", "camera won't move", … | One page per symptom + 30–90 s clip each | ◐ (scattered in STATUS / memory notes) |
+| F5 | The livestream, end to end, for troubleshooting: every link from the stream mix to Subsplash, and how to test each one | Page + 8 min | ◐ |
 | F2 | Talking to the agent: how to describe a problem, what it can and can't see, approving its actions | Page + 4 min video | ○ |
 | F3 | No-PC mode (laptop OBS stream, laptop slides, ATEM record, HDMI bypass) | Page + 6 min real footage | ○ 📍 (fallback not built yet) |
 | F4 | Known hardware quirks: PreSonus USB port, power-on order, ATEM single opener, extender resets | Page | ◐ |
@@ -150,6 +205,20 @@ Status key: ✅ exists and current · ◐ partial or stale · ○ missing · �
 | C2 | Planning a change with the agent: write the goal, agent drafts a plan, review, test, update docs | ○ |
 | C3 | Keeping the docs true: the "update SYSTEM-STATE first" rule, doc checks (section 9) | ○ |
 | C4 | Worked examples (filmed): adding a display; replacing a cable run; a new FreeShow version | ○ |
+
+**STEWARD CRAFT** (the judgement work nobody has written down)
+
+| # | Module | Status |
+|---|--------|--------|
+| S1 | Troubleshooting method: split the chain in half, change one thing, write down what you saw; when to stop and fall back | ○ |
+| S2 | Cable management: labelling scheme, dressing cables, replacing a run, what not to unplug | ○ 📍 |
+| S3 | Budgeting: yearly costs (subscriptions, accounts, consumables like batteries), replacement cycles, how to ask for money | ○ |
+| S4 | Planning expansions: needs → options → cost → impact on the booth; using the roadmap (`docs/av-upgrades-roadmap.md`) | ◐ |
+| S5 | Architecture reviews: when to rethink (pain points, end-of-life parts), how past decisions were made (R13) | ○ |
+| S6 | Duty register (`docs/duties.md`): every recurring task, how often, how-to; filled by short interviews | ○ |
+
+These are filled the way the continuity plan proposes for duties: **15-minute interviews** with the operator,
+one topic at a time; the agent writes the page, the operator corrects it.
 
 **REFERENCE**
 
@@ -196,6 +265,34 @@ on" in the description so stale videos are easy to find.
   speech-to-text for live-voice videos, then checked.
 - Re-rendering: cached per line, so a fact change re-speaks only that line (as done 2026-11-18).
 
+### 5a. Narration quality (voice workstream)
+
+The intro's cloned narration has awkward pacing and inflection in places, and "ATEM" is said several
+different ways. Today the pipeline uses **one 18.6 s reference clip, one take per line, default settings**
+(exaggeration 0.5, cfg 0.5) and no pronunciation control, so there is a lot of room to improve before
+deciding on live voice-over. The model doesn't learn from more samples; it copies the voice of one clip, so
+**better samples help by giving a better clip to copy**, not by training.
+
+Experiments, cheapest first (weekdays only; each one judged by the operator on a short sample page):
+
+1. **Pronunciation lexicon** — spell words for the voice only ("ATEM" → "Ay-tem", "FlexMix" → "Flex Mix",
+   "DP-4" → "D P four"); captions keep the real spelling. Fixes the ATEM problem everywhere at once.
+2. **Write for speaking** — shorter sentences, commas where a breath belongs, one idea per line; numbers
+   spelled out. Many pacing problems come from long lines.
+3. **Several takes per line, best one kept** — e.g. 4 takes; a speech-to-text check throws out takes with
+   wrong or dropped words and odd speed (words per second outside a range); the operator picks by ear
+   only where takes disagree. A review page shows the takes side by side.
+4. **Settings sweep** — try lower exaggeration and cfg for calmer, steadier delivery on a 6-line sample.
+5. **Better reference clip** — the operator records **2–3 minutes** of natural, relaxed reading (quiet
+   room, phone is fine, same distance from the mic throughout). We cut several 10–20 s candidates and
+   compare them on the same sample lines; the best one becomes the reference.
+6. **Paced pauses** — explicit silences between sentences and before key words, set in the script.
+7. **Other voice models** — if the above isn't good enough, compare another open voice-clone model on the same
+   sample lines.
+8. **Live voice-over** — for the intro and any video whose script has stopped changing.
+
+Keep the AI watermark and the on-page disclosure whatever the method.
+
 ---
 
 ## 6. Writing standard
@@ -218,8 +315,12 @@ The goal says the agent carries much of the expertise. That only works if the ag
 
 1. **Agent-readable docs.** Fault tables in a fixed shape (symptom → checks → likely cause → fix → risk →
    needs a human at the booth?). The agent quotes the matching entry instead of improvising.
-2. **Dashboard chat (Sunday helper) gets the volunteer docs.** Today its `read_doc` allowlist is four files
-   (`dashboard/docs/agent-tools.md`). Extend it to the OPERATE and FIX pages, still a fixed allowlist.
+2. **One agent, not two (operator direction 2026-11-18).** Retire the dashboard chat panel (it was never
+   switched on: no API key). The Sunday helper is the same Claude session on the booth PC, reachable from the
+   phone app (`claude-remote.service`) and visible on the desktop (Super+4), maybe later the desktop GUI.
+   Consequences to document and settle: who signs in on Sunday (church account, continuity plan), what the
+   agent may do without asking during a service (restart parts: yes; redesign: no), and that a volunteer
+   must approve each action. Retiring the panel is its own change (dashboard + guide + videos mention it).
 3. **Maintenance agent gets a map.** One index file (`docs/INDEX.md`) listing every doc with a one-line
    purpose, so a fresh session finds the right file fast. AGENTS.md points to it.
 4. **Agent tells people what it can't see.** Every physical check in a fault entry says "ask the person to
@@ -240,13 +341,24 @@ The goal says the agent carries much of the expertise. That only works if the ag
 | What | Where people read it | Notes |
 |------|----------------------|-------|
 | All source | This repo | Truth; reviewed with each change |
-| Volunteer pages + Field Guide | Booth PC portal (works offline) **and** an online copy reachable from a phone | Online host to decide (Q-section) |
-| Videos | Unlisted/private host that plays on phones (Subsplash media or YouTube unlisted) + local copies on the booth PC | The guide's built-in player failed on some phones |
+| Volunteer pages + Field Guide | **Local web site on the booth PC** (decided): any Wi-Fi device on the booth subnet; works with the internet down | Second: Subsplash, if its access control fits (to investigate) |
+| Videos | **Served locally with the docs** (decided), plus Subsplash media if possible | Plays on phones from the local site; the artifact player failed on some phones |
+| Field Guide artifact | Stays as a preview until the local site exists | Then point people to the local site |
 | Printed cards | At the booth, laminated, with QR codes | Reprint when changed |
 | Steward docs | Repo (GitHub) + booth PC | Repo moves to church ownership (continuity plan Phase 1) |
 
 Offline copies matter: the guide must work at the booth when the internet is down, which is also when it is
 most needed.
+
+**Local site, proposed shape** (to design in Phase 1): a static site built from Markdown in `portal/content/`
+(plus the Field Guide page and videos), served read-only on the booth PC. Options to weigh: the existing
+dashboard backend serving a `/guide/` path, or a separate tiny web server. Requirements: no login to read on
+the booth subnet (or a simple shared PIN), nothing secret in it, videos stream to phones (HTTP range
+requests), a search box, works from the booth PC itself with the internet down. Open: which subnet the
+volunteers' phones join, and whether the booth PC is reachable from it (round 2 questions).
+
+**Subsplash (second):** find out what its website/app offers for restricted content (groups, private
+pages, private media), whether media can be unlisted, and whether a page can embed or link the local site.
 
 ---
 
@@ -312,10 +424,13 @@ most needed.
 | **0. Agree the plan** | 1 | Answers to section 12; scope decided; video host chosen; module list frozen for v1 | Operator, remote |
 | **1. Foundations** | 1–3 | Page template, glossary, `docs/INDEX.md`, doc-check script, captions for the intro, guide links to a phone-friendly video copy | Remote |
 | **2. Booth capture day(s)** | 2–4 | Section 10 done: photos, labels, exports, raw footage; R1–R9 filled | **On site**, ~1 day, plus the MacBook |
-| **3. Operate + Fix (volunteer core)** | 3–8 | O1–O9, F0–F2, F4 pages; procedure videos and fix clips; printed cards; dashboard chat reads them | Weekdays only for recordings |
+| **1b. Local site + voice** | 1–4 | Local docs site on the booth PC (videos included); voice experiments 1–5 (section 5a) and a decision | Operator listens to samples; records 2–3 min of reading |
+| **3. Operate + Fix (volunteer core)** | 3–8 | O1–O11, F0–F5 (livestream first); procedure videos and fix clips; printed cards | Weekdays only for recordings |
+| **3b. MIX track** | 5–14 | X1–X12; board footage; scene export | Board footage on site; 32SX manual |
+| **3c. EVENTS track** | 6–10 | E0–E8; intake form; policy questions to leadership | Operator interview on how events run today |
 | **4. Test with a newcomer** | 8–9 | T1 and T2 run with someone new; fixes from what went wrong | A volunteer who hasn't been trained |
 | **5. Understand track** | 6–12 | U1–U9 explainers (animated + real shots) | Remote mostly |
-| **6. Maintain + Change** | 9–16 | M1–M10, C1–C4, deep dives; disk image and fallback documented as they are built | Steward trainee; ties to continuity Phases 2–3 |
+| **6. Maintain + Change + Steward craft** | 9–16 | M1–M10, C1–C4, S1–S6 (interviews), deep dives; disk image and fallback documented as they are built | Steward trainee; operator interviews; ties to continuity Phases 2–3 |
 | **7. Steward handover test** | 16–20 | T3 and T4 with the trainee; agent tested on drills; gaps fixed | Trainee, operator absent |
 | **8. Ongoing** | — | Quarterly review, doc check weekly, re-renders on change | Steward + agent |
 
@@ -326,8 +441,11 @@ first need, and the booth capture early, because almost every module depends on 
 
 ## 12. Questions for the operator
 
-Answer by number; "don't know" is a useful answer (it becomes a booth-visit item). Round 1 (★) shapes the
-plan; the rest can come as the work reaches them.
+Answer by number; "don't know" is a useful answer (it becomes a booth-visit item). **Round 1 (★) answered
+2026-11-18** (section 1a), plus Q14 (FlexMix 1–2 → ATEM rear-left stereo mic input), Q15 (both mixes from the
+main bus; house = matrix on FlexMix 3; audience/choir mics stream-only; FX A reverb house-only), Q18–19
+(computer operator runs the ATEM and camera), Q21–22 (livestream failures most common; TV soundbar quirk).
+Round 2 is at the end of this section.
 
 ### Scope and people
 1. ★ Who runs a Sunday today: one person doing PC + sound mixing, or separate people (sound board, PC/slides, camera)?
@@ -367,9 +485,33 @@ plan; the rest can come as the work reaches them.
 
 ---
 
+### Round 2 (asked 2026-11-18)
+
+**Events**
+27. Roughly how many non-Sunday events a year, and of which kinds? Which use streaming, recording, slides?
+28. Who books an event and tells the booth today, and how much notice do you usually get?
+29. Who runs the booth for events — the same volunteers, you, or someone hired? Is there a fee or honorarium?
+30. Are funerals/weddings streamed by default, on request, or never? Who gives consent?
+31. Is there a CCLI / streaming licence for music, and does it cover events?
+
+**The Sunday crew**
+32. Does the sound operator have a fixed routine before the service (line check, soundcheck with the band)? How long before the start?
+33. Are there board scenes for different service types (normal Sunday, special music, events)?
+34. Is anything about the board set once and never touched (e.g. FlexMix 3 matrix, stream-mix sends), which a volunteer should be told not to change?
+
+**Local site and access**
+35. Which network do volunteers' phones join at the booth (church staff Wi-Fi, guest Wi-Fi, a booth-only network)? Is the booth PC reachable from it today (the dashboard on :8420 works from a phone)?
+36. Should the local docs site need a PIN, or be open to anyone on that network?
+
+**Voice**
+37. Can you record 2–3 minutes of relaxed reading (a script I'll write: a mix of instructions and explanation) in a quiet room on your phone? Any other words besides "ATEM" that you say a particular way (Subsplash, FreeShow, PreSonus, EarMix, FlexMix…)?
+
+**Agent**
+38. OK to retire the dashboard chat panel now (code stays in git history), or keep it until the church Claude account exists?
+
 ## 13. Immediate next steps (no booth needed)
 
-1. Operator answers the ★ questions.
+1. Operator answers round 2; voice experiments 1–4 (no new recording needed) with a sample page.
 2. Create `docs/INDEX.md` and the page template; start the shared glossary.
 3. Add `.srt` captions to the intro video (from the narration lines).
 4. Draft F0 (fix-it ladder) and the symptom index from STATUS history and the memory notes.
