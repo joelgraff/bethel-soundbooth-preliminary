@@ -17,6 +17,7 @@ is a purchase decision unless it says so.
 | A6 | **GPU: no VP9 hardware decode (Radeon Pro WX 3200)** **[found]** | webm/VP9 media stutters in FreeShow; convert to MP4/H.264 instead | Known limitation, not a request | a newer card, if ever needed |
 | A7 | **Other cameras** **[found]** | Docs list only the one PT12X; the ATEM multiview shows a "Camera 3" input | Unknown what, if anything, is connected; verify | — |
 | A8 | **Shared TVs: cast to any combination of TVs without the booth** **[you]** | Guest speakers / Bible study teachers presenting from a laptop (also files/links) to one or more TVs, incl. a conference room TV | Plan: `docs/planning/shared-tv-casting-plan.md`: HTTPS web login + browser screen share to a dedicated media server, which forwards to one identical receiver per TV (CEC input switching). Phase 0 checks first | pilot ~$400–700 new, much less with donated Pi 5s; all 7 TVs + server = 8 Pis (verify) |
+| A9 | **Rack-mount 32SX-class mixer on stage right as the stage I/O** **[you]** (2026-11-18) | Replaces the two NSB 16.8 stageboxes and maybe the two SW5E AVB switches; all stage cables run to stage right; fewer devices and failure points | Idea; not decided. More mixer than needed at that position. Retired stageboxes: sell, keep as backup, or reuse at a camp chapel. See `docs/steward/cable-management.md` | ~$1,200 (operator's figure) |
 
 ## B. Firmware and maintenance
 

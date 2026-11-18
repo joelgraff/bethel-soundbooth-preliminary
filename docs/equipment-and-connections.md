@@ -112,6 +112,16 @@ STATUS.md: with no USB path at all, it can't contend with `ffmpeg-capture`.
 > letting them fork. Links marked `needs-verification` there are the same gaps
 > flagged below.
 
+### Stage details (operator interview, 2026-11-18)
+
+- **Bass aux = Mix 11/12** on the board (must be unmuted and up for the bass player's monitor).
+- **Drums:** the Roland TD-27 sends **four channels** (its maximum, used in a slightly unusual way) on
+  **1/4" TRS** cables to the DI box.
+- **DI rack:** each channel has **three** input sockets and a **pad** switch; wrong socket or wrong pad is a
+  common fault. Wireless instrument receivers feed the DI box.
+- **Board channel gain** should always be set to **analog**; digital means something is wrong.
+- Cables mostly carry length labels only (no purpose labels).
+
 ### Power (operator, 2026-11-18)
 
 The **board (32SX) and the ATEM share one power strip**, switched on before the service and off after it.
