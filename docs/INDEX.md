@@ -29,6 +29,7 @@ document, update this list. Plan for the whole documentation effort: `docs/plann
 
 | File | What it's for |
 |------|---------------|
+| `docs/booth-capture-day.md` | Printable worklist for a booth day: photos, labels, exports, footage |
 | `docs/equipment-and-connections.md` | Equipment inventory and physical signal chain; items marked NEEDS VERIFICATION |
 | `docs/display-investigation-2026-07-12.md` | Display/output investigation notes |
 | `docs/second-camera-plan.md` | Plan for a second camera |
