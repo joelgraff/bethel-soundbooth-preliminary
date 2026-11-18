@@ -1,64 +1,54 @@
-# Handoff — 2026-11-17 13:55 CST
+# Handoff — 2026-11-18: tutorial development (Field Guide + intro video)
 
 ## Why
-Session switch. Everything committed and pushed (`git status` clean), `install-soundbooth-system.sh --check`
-clean, no failed units. Operator is **remote**. Booth **idle**: PreSonus board and ATEM off.
-Health: `pass=43 warn=0 fail=0 idle=hardware-off` (expected while off).
+The operator is moving **tutorial development** to a new session (on the booth PC — the voices, caches and
+`~/Videos` live here, so not a cloud session). Another session continues in parallel on **Telegram volunteer
+alerts**: it owns the uncommitted changes in `audio-routing/scripts/booth-notify.sh` and
+`audio-routing/notify.conf.example` — **do not commit, revert or edit those two files.**
 
-## In progress right now
-Nothing half-applied. Running and enabled: `booth-alert-watch`, `booth-preflight.timer`, `wan-watch`,
-`freeshow-gpu-watch`. `presonus-foh-bridge` retries ~once a minute while the board is off (by design).
+Operator is remote. Booth idle (board + ATEM off; health "Booth hardware off" is normal). Not live until Sunday 11-22.
 
-## Done since the last handoff (13:55; details in STATUS 2026-11-17 entries)
-- **Phone alerts** (new): `booth-notify.sh` -> **Pushover** (primary; operator's iPhone shows banners, confirmed)
-  **and ntfy** (second channel/history; on the iPhone ntfy never showed banners). Keys/topic only in
-  `~/.config/soundbooth/notify.conf` (mode 600, NOT in git; never print them).
-  - `booth-alert-watch.service`: journal -> alerts (stream live / NOT started / dropped -> reconnected / ended,
-    internet down/back, capture restarts, ATEM not recording, FreeShow GPU exits). Spooled + resent if offline.
-  - `booth-preflight.timer` (5 min): "Ready / NOT ready" ~15 min before each scheduled start (keyed to
-    `livestream-autostart.timer`), "Stream not live yet" ~12 min after. `booth-preflight.sh --now` = manual test.
-  - Tests: `audio-routing/tests/booth-alerts-test.sh` (dry run, in run-all; 14/14 suites pass).
-- Earlier today (in the previous handoff, still true): CMP removed; PreSonus USB recovery layer removed
-  (ch 21 analog = regular path); widgets tiled; FreeShow AI + StageShow/ControlShow off; follower leak fixed;
-  health idle mode; GPU + WAN watchers.
+## Read first
+`docs/video/README.md` — how both tutorials are built, published and rebuilt (paths, commands, caches, rules).
 
-## Next steps
-1. **Sunday 11-22, first real run of the alerts + today's changes.** Expect on the phone: readiness ~09:08,
-   "Stream is live", "Stream ended". Afterwards check: alerts arrived and made sense (ask the operator);
-   tiled layout survived boot; bridge reconnected after board power-on (`journalctl --user -u presonus-foh-bridge`);
-   `journalctl --user -u booth-alert-watch -u wan-watch`; `.../freeshow-gpu/crashes.csv`; FreeShow CPU in
-   `~/.local/state/soundbooth/cpu-sample-20261122.csv` (was ~200% during streams); RemoteShow on the phone;
-   overflow-TV picture. Record in STATUS; tune noisy/missing alerts.
-2. Recommended purchase still open (operator's call): **1 TB SATA SSD as a standby boot copy** (weekly
-   automated bootable clone; B450M Pro4 has a free M.2 + SATA). Code can be written/tested before it arrives.
-3. Ask what the two USB flash drives are (29 GB "USB DISK 3.2", 58.6 GB "Flash Disk").
+## State right now
+- **Field Guide** published (private, operator's account): https://claude.ai/artifact/QBqCgCXdSXsFWmjT56ZKXf
+  (version 6). Source = `portal/field-guide.html` (in sync). Embeds the intro video from its asset store.
+- **Intro video** done in the operator's **cloned voice** (operator approved the samples): 5.0 min, 1080p,
+  `~/Videos/soundbooth-intro.mp4`; stock-voice copy `~/Videos/soundbooth-intro-stock.mp4`.
+- Voice test page: https://claude.ai/artifact/RemU5LwRsEFeXEt87veiET.
+- Everything else is committed and pushed.
 
-## Waiting on the operator
-- sudo at the booth: `sudo replicability/provision/root-setup.sh` (also removes the retired presonus-usb-reset
-  helper + sudo grant); delete leftover `companion` + `testuser` accounts (commands in STATUS "Open items").
-- At the booth: GNOME fallback check, latency test, OBS no-PC test.
-- Decisions recorded (don't re-ask): keep FreeShow AI key; decode warning is upstream; no UPS; no hardware
-  encoder; overflow TVs stay on the PC; ch 21 primary; Pushover primary for alerts.
+## Open items (tutorials)
+1. **Video doesn't play for people the guide was shared with** (likely the artifact asset store not streaming
+   video to some players, esp. iPhone). The operator has the MP4 (Gmail draft to self) and will upload it to
+   **Subsplash** (private/unlisted media) or YouTube/Drive. **When the operator sends that link:** replace the
+   guide's `<video>` with a "Watch the intro video" link/button to it (keep the AI-voice disclosure), republish,
+   copy back to `portal/field-guide.html`, and delete the then-unused video asset (`457c3d6d…`) only after the
+   link works.
+2. **Unconfirmed fact in both tutorials:** "the board sends a separate stream mix to the ATEM" (dashed line in
+   the guide; narration line in chapter "The livestream"). Ask the operator which cable carries the stream's
+   sound into the ATEM; fix the guide and that one `LINES` entry, rebuild with `--engine clone` (one line, ~1 min).
+3. Ideas the operator may want (ask before doing): real photos of the board/ATEM/cabling (gap 10 of the continuity
+   plan) in the guide and video; short per-chapter clips; an `.srt` caption file next to the MP4.
+4. Keep tutorials in step with `SYSTEM-STATE.md` (e.g. the dashboard label is now "Overflow TV Display").
 
 ## Cautions
-- **No UI/AV changes while a service or stream is live** (Sundays ~09:00–11:00; stream autostarts 09:23).
-- **After editing a script, run the installer** (`audio-routing/scripts/install-soundbooth-system.sh`) — a
-  test against the old `~/bin` copy wasted a round today.
-- **`pkill -f <pattern>` kills the calling shell** if its command line contains the pattern. Kill by PID.
-- **No `cmd | grep -q` under pipefail** (random false negatives); capture, then match.
-- Enabling boot units: the installer does it for units in `ENABLE_UNITS`; ad-hoc `systemctl enable` needs
-  operator approval in chat.
-- After `swaymsg reload`, run `~/bin/sway-booth-layout.sh`. Test layout changes with `audio-routing/tests/sway-config-test.sh`.
-- Another Claude session sometimes edits this repo; check `git status` before committing.
+- No builds or UI changes while a service/stream is live (Sundays ~09:00–11:00).
+- Artifact updates from a new session: read the artifact first, publish with `url`; asset uploads need the page
+  to declare `assets` (it does). Allowed asset types are limited (mp4 ok, m4a not).
+- Keep the AI watermark on and the AI-voice disclosure on the page; no secrets/addresses/names; neutral pronouns
+  for the operator.
+- `pkill -f <pattern>` can kill your own shell; kill by PID. No `cmd | grep -q` under pipefail.
+- Another session works in this repo (Telegram alerts): check `git status`, commit only your own files.
 
 ## Pointers
-- `STATUS.md` "Open items" + 2026-11-17 entries ("Phone alerts", "Simplifications", "Complexity analysis",
-  "System review"); `SYSTEM-STATE.md` → "Phone alerts", audio policy, cockpit widgets.
+- `docs/video/README.md`, `docs/video/build-video.py` (narration `LINES`), `docs/video/scenes.html`,
+  `portal/field-guide.html`, `STATUS.md` 2026-11-18 entries, `SYSTEM-STATE.md`.
 - Recent commits:
   ```
-  6479910 Phone alerts: Pushover as primary delivery (iPhone banners), ntfy kept as second channel
-  da159b5 Phone alerts via ntfy: stream live/dropped/ended, internet, capture, recording; pre-service readiness check
-  f091739 Simplify: drop the PreSonus USB recovery layer; tile the cockpit widgets instead of floating them
-  ff4a032 Remove PTZOptics CMP (operator): units, launcher, watcher, health check, dashboard entries
-  9f1cf76 FreeShow: StageShow + ControlShow servers off (operator); only RemoteShow :5510 stays
+  8cf8ebe Plan: Subsplash push notifications (Topics API) as a free volunteer alert channel; STATUS open item
+  61589dd Intro video narrated in the operator's cloned voice; guide plays it (labelled AI-generated); STATUS
+  95ce84f Intro video: --engine clone (Chatterbox, CPU) for narration in the operator's own voice
+  a5527d8 Newcomer intro video: script + scenes + build pipeline (Piper TTS, Chromium frames, ffmpeg); guide embeds it
   ```
