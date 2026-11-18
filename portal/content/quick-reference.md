@@ -8,9 +8,10 @@ the emergency fallback). If this page and `SYSTEM-STATE.md` disagree, `SYSTEM-ST
 1. Power on the **PreSonus 32SX board first**, then the PC. The PC logs in and starts everything itself.
 2. The **livestream widget** (right edge of the booth screen) counts down to **09:23** and starts the
    stream once the camera answers. The ATEM records to its disk while the stream is live.
-3. At the end, **power the camera off**: the stream ends by itself about a minute later, and the ATEM
-   recording stops 2 minutes after that. It never restarts on its own; to go live again use
-   **Start Livestream** on the widget.
+3. At the end of the service, press **Stop Livestream** on the widget and confirm; the ATEM recording stops
+   2 minutes later. Then power the camera off. (Turning the camera off also ends the stream about a minute
+   later; that's the backstop, not the usual way.) **Never stop the stream during the service:** Subsplash
+   ends the event ~90 s later and it can't be restarted.
 
 ## Where things are on the booth screen
 

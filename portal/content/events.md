@@ -65,7 +65,7 @@ often break a Sunday):
 - [ ] Board back to the **Sunday baseline** scene (once it exists; until then, undo every change you made and note it)
 - [ ] Wireless mic and headset batteries: out, on the charger
 - [ ] FreeShow: the event show closed; Sunday's show ready (if known)
-- [ ] Stream ended (camera off, or **Stop Livestream**); the one-time start cleared
+- [ ] Stream ended (**Stop Livestream**); the one-time start cleared
 - [ ] ATEM recording stopped; the event's file copied off
 - [ ] Screens and overflow TVs back to normal; TV volume sensible
 - [ ] Power off: camera, then the rest as on a Sunday

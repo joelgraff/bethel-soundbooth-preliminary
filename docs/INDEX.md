@@ -18,6 +18,8 @@ document, update this list. Plan for the whole documentation effort: `docs/plann
 | File | What it's for |
 |------|---------------|
 | `portal/content/quick-reference.md` | A normal Sunday, the booth screen, the fix-it ladder, key commands |
+| `portal/content/sunday-checklist.md` | Before / during / after the service, for the sound operator and the computer operator (draft) |
+| `portal/content/glossary.md` | Shared glossary: every word the pages and videos use |
 | `portal/content/fix-livestream.md` | Livestream problems: symptom → what to press (draft, docs-only) |
 | `portal/content/events.md` | Weddings, funerals and other events: request, plan, run, reset for Sunday (draft) |
 | `portal/content/_template.md` | Template for new volunteer pages |

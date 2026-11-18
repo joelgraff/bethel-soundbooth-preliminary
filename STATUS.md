@@ -70,7 +70,7 @@ done or overtaken later; check before acting on one, and move anything still rea
       cloned voice + voice workstream, EVENTS track; round 2 answered: event mix/notice/policy, Sunday-baseline
       scene priority, event request form; round 3 pending). **Dashboard AI chat panel retired 2026-11-18**
       (operator; code removed, dashboard restarted, chat window closed, sway reloaded; deployed by hand, not the
-      installer, to avoid shipping the Telegram session's uncommitted booth-notify.sh). Voice A/B:
+      installer, to avoid shipping the Telegram session's uncommitted booth-notify.sh). End-of-service wording fixed everywhere to **Stop Livestream** (operator's routine; camera-off is the backstop) — the intro video's narration line still says "switch the camera off": fix when the video is re-voiced. New drafts: `portal/content/glossary.md`, `sunday-checklist.md`. Voice A/B:
       `docs/video/voice-calibration-script.md` + `voice-compare.py`, renders in `~/Videos/voice-compare/`.
 - [ ] **RISK — camera-loss auto-stop can end a Sunday event for good (found 2026-11-18, decision pending, nothing
       changed):** `livestream-camera-watch` stops the relay after 60 s without an RTSP frame from the PTZ camera's

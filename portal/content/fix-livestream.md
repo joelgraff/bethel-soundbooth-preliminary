@@ -18,7 +18,7 @@ open for about **90 seconds**, then ends it, and **an ended event can't be resta
 - **Never press Stop Livestream during the service.** Fix the broken part instead (it blinks the stream for a
   few seconds; that's fine).
 - If the stream does stop, **start it again straight away**, within the 90 seconds.
-- Leave the **camera on** until the service is over (turning it off ends the stream, see below).
+- Leave the **camera on** until the service is over (losing the camera for a minute ends the stream, see below).
 
 ## How the stream gets out (one minute)
 
@@ -103,8 +103,8 @@ record button.
 
 ### The service is over but the stream is still live
 
-Turn the camera off: the stream ends about a minute later. Or press **Stop Livestream**. Don't leave it:
-Subsplash keeps an open event running for hours.
+Press **Stop Livestream** and confirm (the usual way to end it). Turning the camera off also ends it about a
+minute later. Don't leave it running: Subsplash keeps an event open for hours while the stream keeps coming.
 
 ### Nothing works / the computer is frozen
 
