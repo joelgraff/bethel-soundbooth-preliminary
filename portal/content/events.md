@@ -16,7 +16,8 @@ Typical notice: **funerals about a week, weddings about a month**, others a week
 organizer (or have them fill in the event request form, when it exists) and get answers to everything in
 **section 6**. Two things need a clear yes or no in writing:
 - **Streaming:** only on request, and only with consent from the **designated event organizer**.
-- **The fee:** funerals, weddings and other third-party uses are charged (amount and billing: church office).
+- **The fee:** funerals, weddings and other third-party uses are charged. The **office coordinator or the
+  pastor**, whoever meets the third party, sets out the facility fees; the booth doesn't handle money.
 
 ## 2. Plan
 
@@ -53,7 +54,8 @@ organizer (or have them fill in the event request form, when it exists) and get 
 
 ## 5. After: hand over, then reset the booth for Sunday
 
-**Hand over the recording.** Copy the event's recording off the ATEM's disk, and give the organizer an MP4 the
+**Hand over the recording.** Copy the event's recording off the ATEM over the booth network (the ATEM is
+reachable from the booth subnet; step-by-step how-to still to be written), and give the organizer an MP4 the
 way they prefer: a USB stick, a file-sharing link, or (proposed standard) an unlisted upload on the event's
 Subsplash page with its link.
 
@@ -82,5 +84,5 @@ wanted and how to receive it (USB stick, link, Subsplash page)?
 communion, a choir); fee acknowledged.
 
 <!-- Open (2026-11-18): where the online form lives (Subsplash forms, to verify; else Google Forms or a form
-service; never on the booth PC); how ATEM recordings are copied off the disk and converted (needs a how-to page);
+service; never on the booth PC); the step-by-step for copying a recording off the ATEM over the network (operator demo needed);
 the Sunday baseline scene doesn't exist yet (approved 2026-11-18, needs a weekday at the board). -->

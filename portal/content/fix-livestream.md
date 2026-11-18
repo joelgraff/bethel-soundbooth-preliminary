@@ -7,8 +7,18 @@
 > **Last verified:** 2026-11-18, from the docs only (SYSTEM-STATE.md, STATUS.md history). Not yet walked
 > through at the booth.
 
-The livestream is the problem you are most likely to meet. Most faults fix themselves within a minute; this
-page tells you which ones, and what to press when they don't.
+The livestream is the problem you are most likely to meet: usually it **drops mid-service** (most often an
+internet failure). Most faults fix themselves within a minute; this page tells you which ones, and what to press
+when they don't.
+
+## The one rule: keep the stream open
+
+Each Sunday's livestream is an event **scheduled on Subsplash**. If our stream stops, Subsplash keeps the event
+open for about **90 seconds**, then ends it, and **an ended event can't be restarted** that day. So:
+- **Never press Stop Livestream during the service.** Fix the broken part instead (it blinks the stream for a
+  few seconds; that's fine).
+- If the stream does stop, **start it again straight away**, within the 90 seconds.
+- Leave the **camera on** until the service is over (turning it off ends the stream, see below).
 
 ## How the stream gets out (one minute)
 
@@ -47,11 +57,20 @@ The automatic start **waits for the camera** (up to 20 minutes) so it never stre
 
 ### The stream stopped by itself during the service
 
-- **Camera turned off or lost** for a minute → the stream **ends on purpose** (that's how it ends after the
-  service). It does **not** restart by itself: turn the camera back on, then press **Start Livestream**.
-- **Internet blip** → the stream reconnects **by itself** in about 10 seconds. Viewers may hear a few seconds
-  of doubled sound while their player catches up; it clears up. A phone alert says how long it was down.
-- Still off after a minute and the camera is on: press **Start Livestream**.
+- **Internet failure** (the most common case) → the stream reconnects **by itself** about 10 seconds after the
+  internet comes back. Viewers may hear the sound **twice** for a few seconds while their player catches up
+  (this happened when the internet provider failed during a service); it clears up. A phone alert says how
+  long it was down. An outage longer than about 90 seconds ends the Subsplash event; then see "The event has
+  ended" below.
+- **Camera turned off or lost** for a minute → the stream **stops on purpose** (that's how it ends after the
+  service). It does **not** restart by itself: turn the camera on and press **Start Livestream at once**,
+  inside the 90 seconds.
+- Stopped, the camera is on and the internet is up: press **Start Livestream** now.
+
+### The event has ended on Subsplash
+
+It can't be restarted. Keep the ATEM **recording** (it doesn't need the internet), tell the steward, and the
+recording can be posted afterwards.
 
 ### Clicking or crackling on the stream (and on the overflow TVs)
 
@@ -94,8 +113,9 @@ Without the computer there is no stream, but the ATEM can still record: press it
 
 ## Things not to do
 
-- Don't press **Stop Livestream** to "reset" the stream: it ends the event for viewers. Use **Restart** on the
-  broken part instead.
+- Don't press **Stop Livestream** during the service, not even to "reset" it: Subsplash ends the event about 90
+  seconds later and it can't be restarted. Use **Restart** on the broken part instead.
+- Don't turn the camera off before the service ends.
 - Don't restart parts that are working. Each Camera Capture restart blinks the stream and the overflow TVs.
 - Don't unplug the ATEM's USB cable or power it off during the service: the stream and the overflow TVs come
   from it.
@@ -114,7 +134,8 @@ Claude can read the health check, the service logs and the alert history; it can
 cables or the TVs, so it will ask you to look.
 
 <!-- To verify at the booth / with the operator (2026-11-18):
- - After Stop then Start Livestream, does Subsplash resume the same event or start a new one? Do viewers need to refresh?
+ - Answered 2026-11-18 (operator): Subsplash keeps the event open ~90 s after our stream stops, then ends it; an
+   ended event can't be restarted. Unknown: whether a clean SRT close makes Subsplash end it sooner.
  - Exact widget wording for "Off air" / "Starting…" and the banner text.
  - The ATEM audio settings for the mic input (should be on; level) and how to check them from the booth.
  - Most common real-world failures (operator: "most often a failure in the livestream") — collect examples. -->

@@ -72,6 +72,14 @@ done or overtaken later; check before acting on one, and move anything still rea
       (operator; code removed, dashboard restarted, chat window closed, sway reloaded; deployed by hand, not the
       installer, to avoid shipping the Telegram session's uncommitted booth-notify.sh). Voice A/B:
       `docs/video/voice-calibration-script.md` + `voice-compare.py`, renders in `~/Videos/voice-compare/`.
+- [ ] **RISK — camera-loss auto-stop can end a Sunday event for good (found 2026-11-18, decision pending, nothing
+      changed):** `livestream-camera-watch` stops the relay after 60 s without an RTSP frame from the PTZ camera's
+      *network* side (not the SDI feed the ATEM uses). Operator 2026-11-18: Subsplash ends an event ~90 s after the
+      stream stops and an ended event can't be restarted. So a camera network/encoder glitch mid-service = stream over
+      for the day. Options: (a) keep; (b) inside the service window (e.g. until 10:50 Sun) require the camera gone
+      for much longer (5–10 min) or don't auto-stop at all; (c) stop only when the camera is gone *and* the ATEM
+      program picture is black/static. Also: reword the widget's Stop confirmation ("ends today's Subsplash event;
+      it can't be restarted"). Not live-changed; needs operator decision + weekday install.
 - [ ] **Event audio recording control (operator, 2026-11-18; feature, not started):** a way to start/stop a local
       recording of the board's USB 33/34 stereo capture on its own (dashboard/widget control), for events without
       a stream and for photographers who want the board's audio. Today `stream-audio-follow` records it only while

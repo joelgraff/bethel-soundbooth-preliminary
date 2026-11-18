@@ -122,6 +122,10 @@ the *only* process that talks to Subsplash; it stream-copies (no re-encode,
 (stops just the relay — capture and the TV keep running). Resume:
 `~/bin/start-live-stream.sh`. This is the fix for Subsplash otherwise
 keeping a live event open for up to 8 hours if not explicitly ended.
+**Subsplash event lifetime (operator, 2026-11-18):** once our stream stops, Subsplash keeps the live event open
+~90 s, then ends it; **an ended event cannot be restarted** (live events are scheduled on Subsplash; a new
+push after it ended does not start a new one). So during a service the stream must not stay stopped for
+more than ~90 s: never stop it to "reset"; a relay restart (seconds) is fine.
 
 #### FFmpeg capture (`ffmpeg-capture.service`)
 - Start: `~/bin/start-ffmpeg-capture.sh`
