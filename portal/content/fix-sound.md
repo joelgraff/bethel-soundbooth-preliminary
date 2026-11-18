@@ -19,6 +19,7 @@ use a workaround (another DI input, another mic) and come back to it after the s
 ## A wireless instrument (transmitter on the instrument → receiver → DI box)
 
 The most frequent offender.
+
 1. **Charge:** both the transmitter and the receiver have charge / power.
 2. **Same channel:** transmitter and receiver are set to the same channel.
 3. **Not reversed:** transmitter on the instrument, receiver at the DI box, not swapped.
@@ -41,14 +42,19 @@ The most frequent offender.
 
 The kit sends four channels (its maximum, used in a slightly unusual way to get four), on **1/4" TRS** cables
 to the DI box.
+
 1. Every **1/4" TRS** connection between the kit and the box is pushed in fully and solid.
 2. Then "Line instruments through the DI rack".
 
 ## Line instruments through the DI rack (bass, acoustic guitar, keyboard, drums, "slaptop")
 
-1. The **1/4" cable is in the right socket** on the DI box: each channel has **three** sockets; it's easy to use
-   the wrong one.
-2. The DI's **pad** switch: a pad in the wrong position makes it too quiet or distorted.
+The DI box is a **Behringer DI800** (rack mount, eight channels).
+
+1. The **1/4" cable is in the right socket**: each channel has three; use the one in the **bottom-left corner**
+   of the channel's front.
+2. The two lit buttons are **pad** and **ground lift**. **Ground lift** is set once and left alone. **Pad** is a
+   bandage: use it only when an untested instrument is overloading the channel, and treat it as a clue that
+   something else is wrong (the instrument's own output, a wrong socket). Don't leave channels padded.
 3. The **XLR** from the DI box to the stagebox is in the right stagebox socket.
 4. Then "Everything at the board".
 
@@ -85,6 +91,5 @@ it can still walk you through these steps:
 
 > "The bass has no sound in the room. Walk me through the checks one at a time."
 
-<!-- To verify / photograph at the booth: the DI box's three sockets per channel and what each is for; pad
-switches; how the board shows analog vs digital gain; the AVB mapping screen; the bass aux = Mix 11/12;
+<!-- To verify / photograph at the booth: the DI800's other two sockets per channel; pad and ground-lift buttons; how the board shows analog vs digital gain; the AVB mapping screen; the bass aux = Mix 11/12;
 the TD-27's four outputs and their channels; where the wireless receivers sit. -->

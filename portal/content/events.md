@@ -14,6 +14,7 @@ re-wired for Sunday.
 Typical notice: **funerals about a week, weddings about a month**, others a week to two months. Talk to the
 organizer (or have them fill in the event request form, when it exists) and get answers to everything in
 **section 6**. Two things need a clear yes or no in writing:
+
 - **Streaming:** only on request, and only with consent from the **designated event organizer**.
 - **The fee:** funerals, weddings and other third-party uses are charged. The **office coordinator or the
   pastor**, whoever meets the third party, sets out the facility fees; the booth doesn't handle money.

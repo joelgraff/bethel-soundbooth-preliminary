@@ -117,8 +117,10 @@ STATUS.md: with no USB path at all, it can't contend with `ffmpeg-capture`.
 - **Bass aux = Mix 11/12** on the board (must be unmuted and up for the bass player's monitor).
 - **Drums:** the Roland TD-27 sends **four channels** (its maximum, used in a slightly unusual way) on
   **1/4" TRS** cables to the DI box.
-- **DI rack:** each channel has **three** input sockets and a **pad** switch; wrong socket or wrong pad is a
-  common fault. Wireless instrument receivers feed the DI box.
+- **DI rack = Behringer DI800** (8 channels). Each channel has three sockets: use the **bottom-left** one.
+  Two lit buttons per channel: **pad** (avoid; only a bandage for an overloading untested instrument) and
+  **ground lift** (set once). Wrong socket or a leftover pad is a common fault. Wireless instrument receivers
+  feed it.
 - **Board channel gain** should always be set to **analog**; digital means something is wrong.
 - Cables mostly carry length labels only (no purpose labels).
 

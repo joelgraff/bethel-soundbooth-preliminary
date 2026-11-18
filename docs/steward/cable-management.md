@@ -37,11 +37,17 @@ Wrap-around labels (label maker, or coloured tape and a marker), the **same text
 | Kind | Label text example | Notes |
 |------|--------------------|-------|
 | Mic / XLR on stage | `SB-L 07 · VOX 2` | stagebox (L/R) + socket + what it's normally for |
-| DI / instrument | `DI 3 · BASS` | DI channel + instrument |
+| DI / instrument | `DI 3 · BASS` | DI800 channel + instrument |
 | Drum kit | `TD27 OUT 1–4` | one per output |
 | Booth / rack | `PC LINE OUT → CH21`, `FLEX 1-2 → ATEM MIC` | from → to |
 | Network / AVB | `AVB SW-R → SB-R` | switch → device |
 | Spares | `XLR 25 ft` | length only (no fixed job) |
+
+**Labels that stay on** (the problem today: printed labels peel off cables). Options, cheapest first:
+coloured **Velcro cable ties** with a written tag (move with the cable, reusable); a label maker's
+**flexible / self-laminating cable tape**, wrapped all the way round so it sticks to itself (check what tapes
+the label maker takes); **heat-shrink sleeves** with a printed label inside (most durable; needs a heat gun).
+Try one of each on a few stage cables for a month and keep what survives.
 
 A spreadsheet or a section of `docs/equipment-and-connections.md` lists every label, so Claude and a newcomer
 can look one up. Decide the scheme once, then label during the capture day.
