@@ -3,6 +3,9 @@
 
     python3 docs/video/build-video.py            -> ~/Videos/soundbooth-intro.mp4
     python3 docs/video/build-video.py --voice X  -> use another Piper voice model (.onnx)
+    python3 docs/video/build-video.py --engine clone [--ref clip.wav] [--out file.mp4]
+                                                  -> narrate in a cloned voice (Chatterbox, clone-tts.py);
+                                                     default reference: the operator's clip (with consent)
 
 Pipeline: each narration line below is one visual step (what appears, what is highlighted, the caption).
   1. Piper speaks every line (cached by text, so only changed lines are re-spoken).
@@ -21,6 +24,8 @@ VENV = HOME / ".local/share/soundbooth/tts-venv/bin/piper"
 VOICE = HOME / ".local/share/soundbooth/tts-voices/en_US-lessac-high.onnx"
 WORK = HOME / ".cache/soundbooth-video"
 OUT = HOME / "Videos/soundbooth-intro.mp4"
+CLONE_PY = HOME / ".local/share/soundbooth/clone-venv/bin/python"
+CLONE_REF = HOME / ".local/share/soundbooth/voice-ref/operator-ref.wav"
 FPS = 30
 TRANS = 0.6            # seconds of animation at the start of each line
 GAP, CH_GAP, LEAD = 0.45, 1.1, 0.8
@@ -100,16 +105,42 @@ def speak(text, voice, length_scale):
         return wav, w.getnframes() / w.getframerate(), w.getframerate(), w.getsampwidth(), w.getnchannels()
 
 
+def speak_clone(lines, ref, exaggeration, cfg):
+    """All lines in one Chatterbox run (the model loads once); cached by text + reference."""
+    refkey = hashlib.sha1(Path(ref).read_bytes()).hexdigest()[:10]
+    outs = []
+    for text in lines:
+        key = hashlib.sha1(f"clone|{refkey}|{exaggeration}|{cfg}|{text}".encode()).hexdigest()[:16]
+        outs.append(WORK / "tts-clone" / f"{key}.wav")
+    jobs = [{"text": t, "out": str(o)} for t, o in zip(lines, outs) if not o.exists()]
+    if jobs:
+        spec = WORK / "clone-jobs.json"
+        spec.write_text(json.dumps({"ref": str(ref), "exaggeration": exaggeration, "cfg": cfg, "jobs": jobs}))
+        subprocess.run([str(CLONE_PY), str(HERE / "clone-tts.py"), str(spec)], check=True)
+    res = []
+    for o in outs:
+        with wave.open(str(o)) as w:
+            res.append((o, w.getnframes() / w.getframerate(), w.getframerate(), w.getsampwidth(), w.getnchannels()))
+    return res
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--voice", default=str(VOICE))
     ap.add_argument("--length-scale", type=float, default=1.08, help=">1 speaks slower")
     ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--engine", choices=["piper", "clone"], default="piper")
+    ap.add_argument("--ref", default=str(CLONE_REF), help="reference clip for --engine clone")
+    ap.add_argument("--exaggeration", type=float, default=0.5)
+    ap.add_argument("--cfg", type=float, default=0.5)
     a = ap.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
 
     # 1. voice
-    clips = [speak(l[4], a.voice, a.length_scale) for l in LINES]
+    if a.engine == "clone":
+        clips = speak_clone([l[4] for l in LINES], a.ref, a.exaggeration, a.cfg)
+    else:
+        clips = [speak(l[4], a.voice, a.length_scale) for l in LINES]
     rate, width, chans = clips[0][2], clips[0][3], clips[0][4]
     print(f"narration: {len(LINES)} lines, {sum(c[1] for c in clips):.1f} s of speech")
 
