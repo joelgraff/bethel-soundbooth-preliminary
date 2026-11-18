@@ -56,7 +56,7 @@ LINES = [
  (C, "sc-flow", ["ssd", "w-ssd"], ["atem", "w-ssd", "ssd"], "While the stream is live, the ATEM also records the service to its own disk."),
 
  ("The livestream", "sc-flow", [], [], "Part four. The livestream."),
- (C, "sc-flow", ["w-mix"], ["board", "w-mix", "atem"], "The board sends a separate stream mix to the ATEM, so online viewers hear a mix made for them."),
+ (C, "sc-flow", ["w-mix"], ["board", "w-mix", "atem"], "The board sends its own stereo stream mix to the ATEM, on FlexMixes one and two, so online viewers hear a mix made for them."),
  (C, "sc-flow", ["w-usb"], ["atem", "w-usb", "pc"], "The ATEM passes its program picture and sound to the computer over USB."),
  (C, "sc-flow", ["subsplash", "w-net"], ["pc", "w-net", "subsplash"], "The computer sends that to Subsplash over the internet. That's what online viewers watch."),
  (C, "sc-flow", [], ["pc", "w-net", "subsplash"], "If the internet hiccups, it reconnects by itself, usually within about ten seconds."),

@@ -201,13 +201,13 @@ footer { padding-block: 30px 50px; color: var(--muted); font-size: .85rem; }
       <h2>The big picture</h2>
       <p>Three boxes do the real work: the <b>mixing board</b> (sound), the <b>ATEM</b> video switcher (camera and slides, plus the recording) and the <b>booth PC</b> (slides, the livestream, and the TVs outside the sanctuary). Follow a colour to follow a signal.</p>
     </div>
-    <div class="diagram" role="img" aria-label="Signal flow: mics into the board, board to speakers; camera and FreeShow into the ATEM; ATEM to multiview, front TVs and recording disk; ATEM into the PC by USB; PC to booth monitor, stage TV, overflow TVs and the Subsplash livestream; PC app sound back into board channel 21.">
+    <div class="diagram" role="img" aria-label="Signal flow: mics into the board, board to speakers; camera and FreeShow into the ATEM; board stream mix (FlexMix 1–2) into the ATEM; ATEM to multiview, front TVs and recording disk; ATEM into the PC by USB; PC to booth monitor, stage TV, overflow TVs and the Subsplash livestream; PC app sound back into board channel 21.">
       <svg viewBox="0 0 1000 610" xmlns="http://www.w3.org/2000/svg">
         <!-- wires (drawn first, under boxes) -->
         <path class="wire a" d="M190 62 H280"/>
         <path class="wire a" d="M470 50 H800"/>
         <path class="wire a" d="M470 90 H700 V92 H800"/>
-        <path class="wire a dash" d="M455 116 V228 H540"/>
+        <path class="wire a" d="M455 116 V228 H540"/>
         <path class="wire v" d="M190 252 H540"/>
         <path class="bridge" d="M330 244 V260"/>
         <path class="wire a" d="M330 360 V116"/>
@@ -225,7 +225,7 @@ footer { padding-block: 30px 50px; color: var(--muted); font-size: .85rem; }
         <text class="lbl" x="200" y="54">AVB</text>
         <text class="lbl" x="200" y="244">SDI → HDMI</text>
         <text class="lbl" x="462" y="150">stream mix</text>
-        <text class="lbl" x="462" y="164">(cable to confirm)</text>
+        <text class="lbl" x="462" y="164">FlexMix 1–2 (stereo)</text>
         <text class="lbl" x="440" y="286">DP-2 → Cam 3</text>
         <text class="lbl" x="322" y="196" text-anchor="end">line-out</text>
         <text class="lbl" x="322" y="210" text-anchor="end">→ ch 21</text>
@@ -311,7 +311,7 @@ footer { padding-block: 30px 50px; color: var(--muted); font-size: .85rem; }
         <text class="lbl" x="830" y="579">online viewers</text>
       </svg>
     </div>
-    <p class="note">The dashed amber line is the board’s stream mix reaching the ATEM; the stream’s sound comes through the ATEM, but that cable isn’t documented yet. Front TVs: the ATEM’s second HDMI output usually shows Cam 3 (FreeShow) and is switched to the camera when wanted.</p>
+    <p class="note">The amber line into the ATEM is the board’s own stereo <b>stream mix</b>, sent on FlexMixes 1 and 2; the livestream and the overflow TVs get their sound from it, through the ATEM. Front TVs: the ATEM’s second HDMI output usually shows Cam 3 (FreeShow) and is switched to the camera when wanted.</p>
   </div>
 </section>
 
@@ -427,7 +427,7 @@ footer { padding-block: 30px 50px; color: var(--muted); font-size: .85rem; }
       </div>
       <div class="flowcard">
         <span class="k" style="color:var(--stream)">Livestream + overflow</span>
-        <div class="flow"><span class="node">Board stream mix</span><span class="arrow" style="color:var(--audio)">→</span><span class="node">ATEM</span><span class="arrow" style="color:var(--video)">→</span><span class="node">PC</span><span class="arrow" style="color:var(--stream)">→</span><span class="node">Subsplash<small>+ overflow TVs</small></span></div>
+        <div class="flow"><span class="node">Board stream mix<small>FlexMix 1–2</small></span><span class="arrow" style="color:var(--audio)">→</span><span class="node">ATEM</span><span class="arrow" style="color:var(--video)">→</span><span class="node">PC</span><span class="arrow" style="color:var(--stream)">→</span><span class="node">Subsplash<small>+ overflow TVs</small></span></div>
         <p class="note">Spotify is held at or below half volume automatically; FreeShow at 50%, other apps 33%.</p>
       </div>
     </div>

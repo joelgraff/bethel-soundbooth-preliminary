@@ -112,6 +112,12 @@ STATUS.md: with no USB path at all, it can't contend with `ffmpeg-capture`.
 > letting them fork. Links marked `needs-verification` there are the same gaps
 > flagged below.
 
+### Stream audio path
+
+**Confirmed (operator, 2026-11-18):** the board sends a **stereo stream mix to the ATEM on FlexMixes 1 & 2**
+of the PreSonus 32SX. The livestream and the overflow TVs (DP-4) get their sound from it, through the ATEM's
+USB capture into the booth PC. (Physical connector and ATEM input not yet recorded.)
+
 ### Video path
 
 ```

@@ -66,6 +66,14 @@ done or overtaken later; check before acting on one, and move anything still rea
       `docs/planning/subsplash-notifications-api.md`. Interim free channel: Telegram group (bot token pending).
 - [ ] Overflow-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
 
+## 2026-11-18 — Stream mix confirmed: FlexMixes 1 & 2 -> ATEM
+- Operator: the board sends a **stereo stream mix to the ATEM via the 32SX's FlexMixes 1 & 2**. Guide
+  (`portal/field-guide.html`: wire now solid, labelled "FlexMix 1–2 (stereo)", note + sound-paths card) and the
+  video (`scenes.html` wire + label, narration line in "The livestream") updated; video rebuilt `--engine clone`
+  (previous copy `~/Videos/soundbooth-intro.prev.mp4`). Recorded in `docs/equipment-and-connections.md` and
+  SYSTEM-STATE. **Artifact not yet republished** (this session has no artifact tool): publish
+  `portal/field-guide.html` to the guide URL and upload the new MP4, or fold into the video-link change.
+
 ## 2026-11-18 — Newcomer intro video (synthetic narration)
 - `~/Videos/soundbooth-intro.mp4` (4.5 min, 1080p, 9 MB; not in git). Embedded at the top of the Field Guide
   artifact (asset store; guide now declares the `assets` capability). Built by `docs/video/build-video.py`:
