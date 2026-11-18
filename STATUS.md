@@ -63,6 +63,18 @@ done or overtaken later; check before acting on one, and move anything still rea
       slides), 4-digit PIN. Verified after restart: only 5510 listening, its page answers; windows back in place.
 - [ ] Overflow-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
 
+## 2026-11-18 — Newcomer intro video (synthetic narration)
+- `~/Videos/soundbooth-intro.mp4` (4.5 min, 1080p, 9 MB; not in git). Embedded at the top of the Field Guide
+  artifact (asset store; guide now declares the `assets` capability). Built by `docs/video/build-video.py`:
+  48 narration lines (each = one visual step in `scenes.html`), Piper TTS (`~/.local/share/soundbooth/tts-venv`,
+  voice `en_US-lessac-high` in `~/.local/share/soundbooth/tts-voices/`), `render.js` renders transition frames,
+  ffmpeg holds + muxes (loudnorm, peak -1.2 dB). Rebuild after editing lines: ~1.5 min (voice cached in
+  `~/.cache/soundbooth-video/tts`). Never build during a service.
+- Unconfirmed claim in the narration (same as the guide's dashed line): "the board sends a separate stream mix
+  to the ATEM". Confirm the cable, then fix the line if wrong.
+- Next (operator): a version in the operator's own voice from his old recordings (local voice cloning, e.g.
+  XTTS-v2 / F5-TTS on CPU; needs ~1-5 min of clean speech).
+
 ## 2026-11-18 — Soundbooth Field Guide (illustrated) + portal refresh
 - **Field Guide** published as a private Claude artifact (operator's account; share from its Share menu):
   https://claude.ai/artifact/QBqCgCXdSXsFWmjT56ZKXf . Source kept in the repo as `portal/field-guide.html`

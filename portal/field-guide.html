@@ -72,6 +72,10 @@ svg .dot-a { fill: var(--audio); } svg .dot-v { fill: var(--video); } svg .dot-s
 svg .chip { fill: var(--surface); stroke: var(--line); }
 svg .bridge { fill: none; stroke: var(--surface); stroke-width: 8; }
 
+/* intro video */
+.video { background: #000; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; max-width: 100%; }
+.video video { display: block; width: 100%; height: 100%; }
+
 /* timeline */
 .timeline { display: grid; gap: 0; border-left: 3px solid var(--line); margin-left: 8px; }
 .tl { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 14px; padding: 0 0 22px 18px; position: relative; }
@@ -162,6 +166,7 @@ footer { padding-block: 30px 50px; color: var(--muted); font-size: .85rem; }
 
 <nav class="toc" aria-label="Sections">
   <div class="wrap">
+    <a href="#intro-video">Intro video</a>
     <a href="#big-picture">Big picture</a>
     <a href="#sunday">A normal Sunday</a>
     <a href="#screens">Four screens</a>
@@ -175,6 +180,20 @@ footer { padding-block: 30px 50px; color: var(--muted); font-size: .85rem; }
 </nav>
 
 <main>
+<section id="intro-video">
+  <div class="wrap">
+    <div class="sechead">
+      <span class="eyebrow">Start here · 4½ minutes</span>
+      <h2>Watch first: the booth in four and a half minutes</h2>
+      <p>A narrated walk-through for someone who has never been in the booth: the three main boxes, where sound and picture go, the livestream, the screens, a normal Sunday, phone alerts, and what to do when something’s wrong. Captions are built in, so it also works muted. The rest of this page covers the same ground in more detail.</p>
+    </div>
+    <div class="video">
+      <video controls preload="metadata" playsinline poster="/_blob/d49b570da82ea8781a3764cb272a9727" src="/_blob/66386b8dea4ff616fb97050c35694c4a">Your browser can’t play this video here.</video>
+    </div>
+    <p class="note">Synthetic narration. The script lives in the repo (<code>docs/video/build-video.py</code>), so the video can be rebuilt whenever the booth changes.</p>
+  </div>
+</section>
+
 <section id="big-picture">
   <div class="wrap">
     <div class="sechead">
