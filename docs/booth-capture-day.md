@@ -53,6 +53,7 @@ where it sits. Say what each photo is (a file name or a note), e.g. `pc-back-pan
 - [ ] **FreeShow**: make the **placard** slide ("camera problem — audio continues"; wording: operator) in a "Booth" show
 - [ ] Show (or describe) **copying a recording off the ATEM over the network**; Claude writes the step-by-step
 - [ ] Firmware versions: board, ATEM, camera (from their apps or menus)
+- [ ] **Speaker wiring tests** at the amp outputs (the tests suggested in an earlier session; operator to look them up): which speakers are on which amp channel
 
 ## C. Film (operator + helper holding the phone, ~2 h)
 

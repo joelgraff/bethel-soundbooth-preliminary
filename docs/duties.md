@@ -44,13 +44,13 @@ These need a fixed calendar; today they happen only when remembered. Proposed sc
   The **office coordinator** tracks it and makes purchases. Going over is possible (it usually is); the
   operator then talks to the **finance lead** directly. The operator doesn't receive spending records.
 - **Subscriptions are separate line items**, not part of the equipment budget. Known (approximate, operator's
-  recollection 2026-11-18): **Subsplash** about $200/month; **Claude** about $20 (per month? to confirm);
-  **Spotify** about $15/month; **OnSong** (paid; purpose to confirm); **Restream** (unused; cancel).
+  recollection 2026-11-18): **Subsplash** about $200/month; **Claude** about $20/month per seat, today on the operator's **private** account; plan: **two seats paid by the church** (operator + one more operator);
+  **Spotify** about $15/month; **Restream** (unused; cancel). (**OnSong**, the worship team's chord charts on their iPads, is independent of the booth and not in its budget.)
 
 ## Accounts the booth depends on (names only; credentials live in LastPass)
 
 Subsplash · Spotify · Claude · GitHub (this repo) · LastPass · Gmail (soundbooth account) · Google Drive
-(probably) · OnSong · Restream (to cancel). Who owns each and how to hand them over: continuity plan, Phase 1.
+(probably) · Restream (to cancel). Who owns each and how to hand them over: continuity plan, Phase 1.
 
 ## People the booth works with (roles)
 
@@ -58,16 +58,21 @@ Subsplash · Spotify · Claude · GitHub (this repo) · LastPass · Gmail (sound
 |------|----------------------------------------|
 | **Worship leader** | Songs for Sunday (by text), mixing issues, stage changes, worship-team questions |
 | **Pastor** | Slides and presentations, special guests |
-| **Office coordinator** | Purchases and the budget; event bookings with third parties (fees) |
+| **Office coordinator** | Purchases and the budget; event bookings with third parties (fees); **makes the announcements slideshow** |
 | **Finance lead** | Spending over the budget |
 | **Church IT** | Livestream failures, network changes for new equipment, network problems |
 
 ## Open questions (round 2 of this interview)
 
-- Claude at "$20 / year": per month or per year? Which account pays?
-- OnSong: what it's used for (worship team chord charts?), and does the booth depend on it?
-- The announcements slideshow: who makes it, where on the network drive, and how it gets into FreeShow?
-- The church speakers' wiring: what test is planned (continuity / impedance at the amp outputs?), and should it go
-  on the booth capture-day list?
-- Bringing the newest member on: which role first (computer or sound operator), and when could they shadow a
-  Thursday and a Sunday?
+- The church speakers' wiring: the operator will look up the tests another session suggested; done at the church
+  (on the capture-day list).
+- Answered 2026-11-18: Claude $20/month/seat (private account now; church to pay, two seats); OnSong is the worship
+  team's, not the booth's; announcements are made by the office coordinator (network drive, probably the
+  "Sermons" folder; copy to the local drive before importing); the newest member is learning the board first.
+
+## Knowledge transfer (operator, 2026-11-18)
+
+The newest member is learning the board first. The goal is for them to handle the higher-level work the
+operator does, which means **the specific technical tricks must be handled by Claude, or designed out**, not
+memorised. Every duty above should end up with either a how-to page a newcomer can follow, a Claude prompt
+that does the expert part, or a change that removes the trick.

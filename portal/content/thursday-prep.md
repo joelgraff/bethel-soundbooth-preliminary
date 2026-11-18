@@ -13,8 +13,9 @@ Every Thursday, Sunday's show is built in FreeShow so Sunday morning is only che
       match what the band will sing.
 - [ ] **Sermon:** add the sermon slides or notes from the pastor.
 - [ ] **Other media:** videos, readings, special items. Play each once **with sound**.
-- [ ] **Announcements slideshow** — the one most often forgotten. It's on the **network drive**; add it to the
-      show. *(location and steps to be added)*
+- [ ] **Announcements slideshow** — the one most often forgotten. The **office coordinator** makes it and puts it
+      on the **network drive** (probably in the "Sermons" folder *(confirm)*). **Copy it to the booth PC's own
+      drive first**, then add it to the show: importing straight from the network drive causes problems.
 - [ ] Run through the whole show once on the front TVs and the pulpit monitor.
 - [ ] Anything missing (a song not in the library, a file that won't play): note it and tell the worship leader or
       pastor before Saturday.
