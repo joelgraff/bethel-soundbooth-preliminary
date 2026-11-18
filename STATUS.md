@@ -63,6 +63,17 @@ done or overtaken later; check before acting on one, and move anything still rea
       slides), 4-digit PIN. Verified after restart: only 5510 listening, its page answers; windows back in place.
 - [ ] Overflow-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
 
+## 2026-11-18 — Soundbooth Field Guide (illustrated) + portal refresh
+- **Field Guide** published as a private Claude artifact (operator's account; share from its Share menu):
+  https://claude.ai/artifact/QBqCgCXdSXsFWmjT56ZKXf . Source kept in the repo as `portal/field-guide.html`
+  (the artifact's publish source: no <!doctype>, the publisher wraps it; opens fine from file:// too).
+  Sections: signal flow, a normal Sunday, four screens, booth screen, sound paths, phone alerts, fixes, helpers,
+  glossary. No addresses/keys/names. **To confirm:** the cable carrying the board's stream mix into the ATEM
+  (drawn dashed) — not documented anywhere. Keep the guide in step with SYSTEM-STATE when the booth changes.
+- `portal/index.html` rewritten: points to the guide; stale GNOME keys, USB-as-FOH, VLC and qpwgraph removed.
+- Dashboard Services label "Sanctuary TV Display" -> **"Overflow TV Display"** (+ the stop-confirm text);
+  dashboard restarted to reload its cached list; verified through the API.
+
 ## 2026-11-17 — Phone alerts (ntfy) built and live
 - Operator's choice from the "one thing with significant benefit" discussion (runner-up to a standby boot SSD,
   which is still recommended: spare 1 TB SSD + weekly bootable copy). Public ntfy.sh, random topic in

@@ -1,0 +1,563 @@
+<title>Soundbooth Field Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (max 1080px); full-width signal diagrams scroll sideways inside their own
+   frame on phones. Colour = signal type, the way patch cables are colour-coded in a booth. */
+:root {
+  --bg: #eef1f4; --surface: #ffffff; --ink: #15202a; --muted: #56636f; --line: #cfd7de; --raise: #f7f9fa;
+  --audio: #b86e00; --video: #087d8a; --stream: #a8326f; --control: #3563c9;
+  --ok: #2c8a4b; --warn: #a77400; --bad: #b8352a;
+  --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e141a; --surface: #151d25; --ink: #e5ecf2; --muted: #93a1ae; --line: #2a3742; --raise: #1a242d;
+  --audio: #f2a53a; --video: #38c3d1; --stream: #e66aa9; --control: #7ea3f3;
+  --ok: #5cc27e; --warn: #e3b341; --bad: #f07466; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e141a; --surface: #151d25; --ink: #e5ecf2; --muted: #93a1ae; --line: #2a3742; --raise: #1a242d;
+  --audio: #f2a53a; --video: #38c3d1; --stream: #e66aa9; --control: #7ea3f3;
+  --ok: #5cc27e; --warn: #e3b341; --bad: #f07466; color-scheme: dark }
+
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); line-height: 1.05; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.6rem, 7vw, 4.4rem); font-weight: 700; letter-spacing: .01em; }
+h2 { font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; }
+h3 { font-size: 1.3rem; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 500 .72rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.mono, code, kbd { font-family: var(--mono); font-size: .86em; }
+code { background: var(--raise); border: 1px solid var(--line); border-radius: 4px; padding: 0 .3em; }
+kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 .35em; background: var(--surface); white-space: nowrap; }
+a { color: var(--control); }
+:focus-visible { outline: 2px solid var(--control); outline-offset: 2px; }
+
+/* header + section nav */
+header.hero { padding-block: 44px 28px; border-bottom: 1px solid var(--line); background: var(--surface); }
+header.hero .wrap { display: grid; gap: 14px; }
+header.hero p.lede { font-size: 1.08rem; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; font: 500 .8rem var(--mono); }
+.legend i { width: 26px; height: 4px; border-radius: 2px; display: inline-block; }
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+nav.toc .wrap { display: flex; gap: 6px; overflow-x: auto; padding-block: 10px; scrollbar-width: none; }
+nav.toc a { flex: none; text-decoration: none; color: var(--ink); font: 500 .8rem var(--mono); padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+nav.toc a:hover { border-color: var(--control); }
+
+section { padding-block: 44px; border-bottom: 1px solid var(--line); }
+section > .wrap { display: grid; gap: 18px; }
+.sechead { display: grid; gap: 8px; }
+.sechead p { color: var(--muted); }
+
+/* diagrams */
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.diagram svg { display: block; width: 100%; min-width: 860px; height: auto; }
+.diagram.narrow svg { min-width: 640px; }
+.note { font-size: .86rem; color: var(--muted); }
+svg text { font-family: var(--body); fill: var(--ink); }
+svg .lbl { font: 500 11px var(--mono); fill: var(--muted); }
+svg .ttl { font: 700 17px var(--display); fill: var(--ink); letter-spacing: .02em; }
+svg .sub { font-size: 11.5px; fill: var(--muted); }
+svg .box { fill: var(--raise); stroke: var(--line); stroke-width: 1.2; }
+svg .hub { fill: var(--surface); stroke: var(--ink); stroke-width: 1.4; }
+svg .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+svg .a { stroke: var(--audio); } svg .v { stroke: var(--video); } svg .s { stroke: var(--stream); } svg .c { stroke: var(--control); }
+svg .dash { stroke-dasharray: 6 5; }
+svg .dot-a { fill: var(--audio); } svg .dot-v { fill: var(--video); } svg .dot-s { fill: var(--stream); } svg .dot-c { fill: var(--control); }
+svg .chip { fill: var(--surface); stroke: var(--line); }
+svg .bridge { fill: none; stroke: var(--surface); stroke-width: 8; }
+
+/* timeline */
+.timeline { display: grid; gap: 0; border-left: 3px solid var(--line); margin-left: 8px; }
+.tl { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 14px; padding: 0 0 22px 18px; position: relative; }
+.tl::before { content: ""; position: absolute; left: -9px; top: 4px; width: 15px; height: 15px; border-radius: 50%; background: var(--surface); border: 3px solid var(--muted); }
+.tl.auto::before { border-color: var(--control); }
+.tl.you::before { border-color: var(--audio); background: var(--audio); }
+.tl.alert::before { border-color: var(--stream); }
+.tl time { font: 700 1.15rem var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.tl h3 { font-size: 1.1rem; }
+.tl p { color: var(--muted); font-size: .94rem; }
+.tag { display: inline-block; font: 500 .66rem var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 1px 6px; border-radius: 3px; vertical-align: 2px; margin-left: 6px; border: 1px solid currentColor; }
+.tag.you { color: var(--audio); } .tag.auto { color: var(--control); } .tag.phone { color: var(--stream); }
+
+/* card grids */
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.card .port { font: 600 .8rem var(--mono); color: var(--video); }
+.card p { font-size: .93rem; color: var(--muted); }
+.card .where { font: 500 .78rem var(--mono); color: var(--ink); }
+
+/* keys table + symptoms */
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 .72rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); background: var(--raise); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 600; }
+
+/* ladder */
+.ladder { display: grid; gap: 10px; }
+.rung { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.rung b.n { font: 700 2rem/1 var(--display); color: var(--muted); }
+.rung p { color: var(--muted); font-size: .93rem; }
+
+/* phone */
+.phone-row { display: grid; gap: 22px; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); align-items: start; }
+.phone { background: var(--ink); border-radius: 30px; padding: 16px 12px 22px; display: grid; gap: 8px; max-width: 300px; }
+.notif { background: var(--surface); color: var(--ink); border-radius: 14px; padding: 9px 11px; display: grid; gap: 2px; }
+.notif .app { font: 500 .66rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; }
+.notif b { font-size: .9rem; }
+.notif span { font-size: .8rem; color: var(--muted); line-height: 1.35; }
+.notif.hi { box-shadow: inset 4px 0 0 var(--bad); }
+.notif.ok { box-shadow: inset 4px 0 0 var(--ok); }
+.notif.mid { box-shadow: inset 4px 0 0 var(--warn); }
+ul.plain { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; }
+ul.plain li { padding-left: 2px; }
+
+/* sound paths */
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.node { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; font-size: .9rem; }
+.node small { display: block; font: 500 .7rem var(--mono); color: var(--muted); }
+.arrow { font: 700 1.2rem var(--mono); }
+.flowcard { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; min-width: 0; }
+.flowcard .k { font: 600 .75rem var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+
+/* commands */
+.cmd { display: flex; gap: 8px; align-items: center; background: var(--raise); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.cmd code { background: none; border: 0; padding: 0; overflow-x: auto; white-space: nowrap; flex: 1; min-width: 0; }
+.cmd button { flex: none; font: 500 .72rem var(--mono); border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+.cmd button:hover { border-color: var(--control); }
+.cmds { display: grid; gap: 8px; }
+dl.gloss { display: grid; grid-template-columns: minmax(110px, 180px) minmax(0, 1fr); gap: 8px 18px; margin: 0; }
+dl.gloss dt { font: 600 1.02rem var(--display); letter-spacing: .02em; }
+dl.gloss dd { margin: 0; color: var(--muted); font-size: .93rem; }
+footer { padding-block: 30px 50px; color: var(--muted); font-size: .85rem; }
+@media (max-width: 640px) {
+  .phone-row { grid-template-columns: minmax(0, 1fr); }
+  .tl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  dl.gloss { grid-template-columns: minmax(0, 1fr); gap: 2px 0; }
+  dl.gloss dd { margin-bottom: 10px; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Soundbooth · how it works</span>
+    <h1>Soundbooth Field Guide</h1>
+    <p class="lede">One page that shows how sound, slides, camera and the livestream move through the booth, what happens by itself on a Sunday, and what to do when something looks wrong. Volunteers can stop after “When something’s wrong”; the last two sections are for whoever looks after the system.</p>
+    <div class="legend" aria-label="Colour key">
+      <span><i style="background:var(--audio)"></i>Sound</span>
+      <span><i style="background:var(--video)"></i>Picture</span>
+      <span><i style="background:var(--stream)"></i>Livestream</span>
+      <span><i style="background:var(--control)"></i>Automatic / control</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap">
+    <a href="#big-picture">Big picture</a>
+    <a href="#sunday">A normal Sunday</a>
+    <a href="#screens">Four screens</a>
+    <a href="#booth-screen">The booth screen</a>
+    <a href="#sound">Where sound goes</a>
+    <a href="#alerts">Phone alerts</a>
+    <a href="#trouble">When something’s wrong</a>
+    <a href="#helpers">Behind the scenes</a>
+    <a href="#glossary">Glossary</a>
+  </div>
+</nav>
+
+<main>
+<section id="big-picture">
+  <div class="wrap">
+    <div class="sechead">
+      <span class="eyebrow">01 · Signal flow</span>
+      <h2>The big picture</h2>
+      <p>Three boxes do the real work: the <b>mixing board</b> (sound), the <b>ATEM</b> video switcher (camera and slides, plus the recording) and the <b>booth PC</b> (slides, the livestream, and the TVs outside the sanctuary). Follow a colour to follow a signal.</p>
+    </div>
+    <div class="diagram" role="img" aria-label="Signal flow: mics into the board, board to speakers; camera and FreeShow into the ATEM; ATEM to multiview, front TVs and recording disk; ATEM into the PC by USB; PC to booth monitor, stage TV, overflow TVs and the Subsplash livestream; PC app sound back into board channel 21.">
+      <svg viewBox="0 0 1000 610" xmlns="http://www.w3.org/2000/svg">
+        <!-- wires (drawn first, under boxes) -->
+        <path class="wire a" d="M190 62 H280"/>
+        <path class="wire a" d="M470 50 H800"/>
+        <path class="wire a" d="M470 90 H700 V92 H800"/>
+        <path class="wire a dash" d="M455 116 V228 H540"/>
+        <path class="wire v" d="M190 252 H540"/>
+        <path class="bridge" d="M330 244 V260"/>
+        <path class="wire a" d="M330 360 V116"/>
+        <path class="wire v" d="M430 360 V292 H540"/>
+        <path class="wire v" d="M730 215 H800"/>
+        <path class="wire v" d="M730 260 H800"/>
+        <path class="wire c" d="M730 305 H800"/>
+        <path class="wire v" d="M610 330 V378 H470"/>
+        <path class="wire v" d="M470 405 H800"/>
+        <path class="wire v" d="M470 455 H800"/>
+        <path class="wire v" d="M470 505 H800"/>
+        <path class="wire a dash" d="M470 515 H790"/>
+        <path class="wire s" d="M470 565 H800"/>
+        <!-- wire labels -->
+        <text class="lbl" x="200" y="54">AVB</text>
+        <text class="lbl" x="200" y="244">SDI → HDMI</text>
+        <text class="lbl" x="462" y="150">stream mix</text>
+        <text class="lbl" x="462" y="164">(cable to confirm)</text>
+        <text class="lbl" x="440" y="286">DP-2 → Cam 3</text>
+        <text class="lbl" x="322" y="196" text-anchor="end">line-out</text>
+        <text class="lbl" x="322" y="210" text-anchor="end">→ ch 21</text>
+        <text class="lbl" x="740" y="208">HDMI 1</text>
+        <text class="lbl" x="740" y="253">HDMI 2</text>
+        <text class="lbl" x="740" y="298">USB 1</text>
+        <text class="lbl" x="620" y="350">USB 2: program</text>
+        <text class="lbl" x="620" y="364">picture + sound</text>
+        <text class="lbl" x="500" y="398">DP-1</text>
+        <text class="lbl" x="500" y="448">DP-3</text>
+        <text class="lbl" x="500" y="498">DP-4 · picture + sound</text>
+        <text class="lbl" x="500" y="558">internet · SRT</text>
+
+        <!-- sources -->
+        <rect class="box" x="20" y="34" width="170" height="56" rx="8"/>
+        <text class="ttl" x="32" y="58">Mics &amp; instruments</text>
+        <text class="sub" x="32" y="76">2 stage boxes on the AVB network</text>
+        <rect class="box" x="20" y="224" width="170" height="56" rx="8"/>
+        <text class="ttl" x="32" y="248">PTZ camera</text>
+        <text class="sub" x="32" y="266">remote-controlled, SDI to the booth</text>
+
+        <!-- board -->
+        <rect class="hub" x="280" y="30" width="190" height="86" rx="10"/>
+        <circle class="dot-a" cx="298" cy="52" r="5"/>
+        <text class="ttl" x="310" y="58">Mixing board</text>
+        <text class="sub" x="294" y="78">PreSonus StudioLive 32SX</text>
+        <text class="sub" x="294" y="96">house mix · in-ear mixes</text>
+
+        <!-- ATEM -->
+        <rect class="hub" x="540" y="200" width="190" height="130" rx="10"/>
+        <circle class="dot-v" cx="558" cy="222" r="5"/>
+        <text class="ttl" x="570" y="228">ATEM Mini Extreme</text>
+        <text class="sub" x="554" y="248">switcher · picks what's on air</text>
+        <text class="lbl" x="554" y="272">IN  Cam 2 = camera</text>
+        <text class="lbl" x="554" y="288">IN  Cam 3 = slides</text>
+        <text class="lbl" x="554" y="310">records to its own SSD</text>
+
+        <!-- PC -->
+        <rect class="hub" x="280" y="360" width="190" height="230" rx="10"/>
+        <circle class="dot-c" cx="298" cy="382" r="5"/>
+        <text class="ttl" x="310" y="388">Booth PC</text>
+        <rect class="chip" x="292" y="400" width="166" height="38" rx="6"/>
+        <text x="302" y="416" font-size="12.5" font-weight="600">FreeShow</text>
+        <text class="lbl" x="302" y="431">slides, lyrics, media</text>
+        <rect class="chip" x="292" y="444" width="166" height="38" rx="6"/>
+        <text x="302" y="460" font-size="12.5" font-weight="600">Capture + encode</text>
+        <text class="lbl" x="302" y="475">two copies of program</text>
+        <rect class="chip" x="292" y="488" width="166" height="38" rx="6"/>
+        <text x="302" y="504" font-size="12.5" font-weight="600">Apps</text>
+        <text class="lbl" x="302" y="519">Spotify · browser</text>
+        <rect class="chip" x="292" y="532" width="166" height="44" rx="6"/>
+        <text x="302" y="549" font-size="12.5" font-weight="600">Dashboard + helpers</text>
+        <text class="lbl" x="302" y="565">schedule · alerts</text>
+
+        <!-- destinations -->
+        <rect class="box" x="800" y="28" width="180" height="44" rx="8"/>
+        <text x="812" y="48" font-size="13" font-weight="600">House speakers</text>
+        <text class="lbl" x="812" y="63">sanctuary</text>
+        <rect class="box" x="800" y="76" width="180" height="44" rx="8"/>
+        <text x="812" y="96" font-size="13" font-weight="600">In-ear mixers ×7</text>
+        <text class="lbl" x="812" y="111">EarMix, on AVB</text>
+        <rect class="box" x="800" y="194" width="180" height="42" rx="8"/>
+        <text x="812" y="213" font-size="13" font-weight="600">Multiview monitor</text>
+        <text class="lbl" x="812" y="228">booth, all ATEM inputs</text>
+        <rect class="box" x="800" y="240" width="180" height="42" rx="8"/>
+        <text x="812" y="259" font-size="13" font-weight="600">Front TVs · 2× 85"</text>
+        <text class="lbl" x="812" y="274">slides; camera on request</text>
+        <rect class="box" x="800" y="286" width="180" height="40" rx="8"/>
+        <text x="812" y="304" font-size="13" font-weight="600">Recording SSD</text>
+        <text class="lbl" x="812" y="318">ATEM records while live</text>
+        <rect class="box" x="800" y="384" width="180" height="42" rx="8"/>
+        <text x="812" y="403" font-size="13" font-weight="600">Booth monitor</text>
+        <text class="lbl" x="812" y="418">ultrawide, the control desk</text>
+        <rect class="box" x="800" y="434" width="180" height="42" rx="8"/>
+        <text x="812" y="453" font-size="13" font-weight="600">Stage TV</text>
+        <text class="lbl" x="812" y="468">back wall, faces the stage</text>
+        <rect class="box" x="800" y="484" width="180" height="42" rx="8"/>
+        <text x="812" y="503" font-size="13" font-weight="600">Overflow TVs · 2× 70"</text>
+        <text class="lbl" x="812" y="518">chapel / fellowship area</text>
+        <rect class="box" x="800" y="544" width="180" height="44" rx="8"/>
+        <circle class="dot-s" cx="818" cy="566" r="5"/>
+        <text x="830" y="564" font-size="13" font-weight="600">Subsplash</text>
+        <text class="lbl" x="830" y="579">online viewers</text>
+      </svg>
+    </div>
+    <p class="note">The dashed amber line is the board’s stream mix reaching the ATEM; the stream’s sound comes through the ATEM, but that cable isn’t documented yet. Front TVs: the ATEM’s second HDMI output usually shows Cam 3 (FreeShow) and is switched to the camera when wanted.</p>
+  </div>
+</section>
+
+<section id="sunday">
+  <div class="wrap">
+    <div class="sechead">
+      <span class="eyebrow">02 · Timeline</span>
+      <h2>A normal Sunday</h2>
+      <p>Most of the morning runs by itself. The two things that need a person are the power-on order and switching the camera off at the end.</p>
+    </div>
+    <div class="timeline">
+      <div class="tl you"><time>Arrive</time><div><h3>Board first, then the PC <span class="tag you">you</span></h3><p>Power the mixing board on before (or with) the PC. Then the ATEM and the camera. The PC logs in and opens everything by itself.</p></div></div>
+      <div class="tl auto"><time>Boot</time><div><h3>Apps open, screens arrange themselves <span class="tag auto">automatic</span></h3><p>FreeShow, Spotify, the camera, livestream and Ops panels take their places on the booth monitor; the overflow TVs start showing the program picture once the ATEM is on.</p></div></div>
+      <div class="tl alert"><time>09:08</time><div><h3>“Ready for the stream” on your phone <span class="tag phone">phone</span></h3><p>About 15 minutes before the scheduled start, the PC checks the board, ATEM, capture, camera, internet and disk, and sends “Ready” or “NOT ready” with exactly what’s missing.</p></div></div>
+      <div class="tl auto"><time>09:23</time><div><h3>Livestream starts <span class="tag auto">automatic</span></h3><p>As soon as the camera answers, the stream goes to Subsplash and the ATEM starts recording. If the camera is still off it waits up to 20 minutes. Change the time with <b>Change</b> on the livestream panel.</p></div></div>
+      <div class="tl"><time>Service</time><div><h3>Run slides, mix, move the camera</h3><p>Slides in FreeShow (or from a phone with RemoteShow), camera moves and presets on the camera panel, sound at the board. A short internet blip reconnects the stream within about 10 seconds.</p></div></div>
+      <div class="tl you"><time>End</time><div><h3>Switch the camera off <span class="tag you">you</span></h3><p>That is the “stop” button: about a minute later the stream ends by itself. The ATEM recording stops 2 minutes after that, and your phone gets “Stream ended … after 1h 25m”.</p></div></div>
+      <div class="tl"><time>After</time><div><h3>Board, ATEM off</h3><p>The PC can stay on. While the board and ATEM are off, the Health tab simply says “Booth hardware off”, which is normal.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="screens">
+  <div class="wrap">
+    <div class="sechead">
+      <span class="eyebrow">03 · Outputs</span>
+      <h2>Four screens out of one PC</h2>
+      <p>The PC has four video outputs. Each one always does the same job, so if a TV looks wrong you know which output to look at.</p>
+    </div>
+    <div class="grid">
+      <div class="card"><span class="port">DP-1</span><h3>Booth monitor</h3><p>The ultrawide in front of you: FreeShow, Spotify and the control panels.</p><span class="where">booth</span></div>
+      <div class="card"><span class="port">DP-2</span><h3>FreeShow main output</h3><p>Slides and lyrics into the ATEM as Cam 3, which normally feeds the front TVs.</p><span class="where">→ ATEM → front TVs</span></div>
+      <div class="card"><span class="port">DP-3</span><h3>Stage TV</h3><p>FreeShow’s stage view (current and next slide, clock) for whoever is speaking or singing.</p><span class="where">back wall of the sanctuary</span></div>
+      <div class="card"><span class="port">DP-4</span><h3>Overflow TVs</h3><p>The program picture with its own sound, for the people outside the sanctuary.</p><span class="where">chapel / fellowship area</span></div>
+    </div>
+    <p class="note">If the ATEM is switched off, DP-2 disappears (the ATEM is what it plugs into) and comes back by itself when the ATEM is on again.</p>
+  </div>
+</section>
+
+<section id="booth-screen">
+  <div class="wrap">
+    <div class="sechead">
+      <span class="eyebrow">04 · Your desk</span>
+      <h2>The booth screen</h2>
+      <p>Everything has a fixed column. The numbered buttons on the top bar (or <kbd>Super</kbd>+number) swap a tool into its column and back.</p>
+    </div>
+    <div class="diagram narrow" role="img" aria-label="Booth monitor layout: top bar with numbered buttons; FreeShow on the left half, Spotify next, then camera over Ops, then the livestream panel on the right edge.">
+      <svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="1000" height="420" rx="8" class="box"/>
+        <rect x="0" y="0" width="1000" height="28" rx="8" fill="var(--ink)"/>
+        <text x="10" y="19" font-size="11.5" fill="var(--bg)" font-family="var(--mono)">1 FreeShow  2 Spotify  3 Panels  4 Claude  5 Web  6 Terminal  7 Files  Apps</text>
+        <text x="990" y="19" font-size="11.5" fill="var(--bg)" font-family="var(--mono)" text-anchor="end">Help Hide Windows Close · clock · Logout Restart Shutdown</text>
+        <rect x="4" y="32" width="469" height="384" rx="4" fill="var(--surface)" stroke="var(--line)"/>
+        <text class="ttl" x="20" y="64">FreeShow</text>
+        <text class="sub" x="20" y="84">shows, slides, media · the main tool</text>
+        <text class="lbl" x="20" y="396">overlays here: 5 Web · 6 Terminal</text>
+        <rect x="477" y="32" width="246" height="384" rx="4" fill="var(--surface)" stroke="var(--line)"/>
+        <text class="ttl" x="490" y="64">Spotify</text>
+        <text class="sub" x="490" y="84">walk-in music</text>
+        <text class="lbl" x="490" y="396">overlay here: 4 Claude</text>
+        <rect x="727" y="32" width="133" height="206" rx="4" fill="var(--surface)" stroke="var(--video)" stroke-width="1.5"/>
+        <text class="ttl" x="738" y="60">Camera</text>
+        <text class="sub" x="738" y="78">move · zoom</text>
+        <text class="sub" x="738" y="94">presets 1–9</text>
+        <rect x="727" y="242" width="133" height="174" rx="4" fill="var(--surface)" stroke="var(--control)" stroke-width="1.5"/>
+        <text class="ttl" x="738" y="270">Ops</text>
+        <text class="sub" x="738" y="288">Health</text>
+        <text class="sub" x="738" y="304">Services</text>
+        <text class="sub" x="738" y="320">Troubleshooting</text>
+        <rect x="864" y="32" width="132" height="384" rx="4" fill="var(--surface)" stroke="var(--stream)" stroke-width="1.5"/>
+        <text class="ttl" x="875" y="60">Livestream</text>
+        <text class="sub" x="875" y="78">countdown</text>
+        <text class="sub" x="875" y="94">Start / Stop</text>
+        <text class="sub" x="875" y="110">Recording</text>
+        <text class="sub" x="875" y="126">4 output previews</text>
+        <text class="lbl" x="738" y="396">7 Files covers both</text>
+      </svg>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Press</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Super</kbd>+<kbd>1</kbd>…<kbd>7</kbd></td><td>Same as the numbered bar buttons: bring that tool into its column. Press 1, 2 or 3 to uncover the normal layout again.</td></tr>
+          <tr><td><kbd>Super</kbd>+<kbd>8</kbd></td><td>The full control dashboard.</td></tr>
+          <tr><td><kbd>Super</kbd>+<kbd>9</kbd></td><td>Schedule, Recording and Chat panels.</td></tr>
+          <tr><td><kbd>Super</kbd>+<kbd>0</kbd></td><td>Back to the booth layout.</td></tr>
+          <tr><td><kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd></td><td>Re-arrange the booth layout if anything looks out of place.</td></tr>
+          <tr><td><kbd>Super</kbd>+<kbd>H</kbd></td><td>Show the full key list.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">From a phone or laptop on the church Wi-Fi, the dashboard is also at <span class="mono">http://&lt;booth PC address&gt;:8420/</span> (with the PIN).</p>
+  </div>
+</section>
+
+<section id="sound">
+  <div class="wrap">
+    <div class="sechead">
+      <span class="eyebrow">05 · Audio</span>
+      <h2>Where the sound goes</h2>
+      <p>Live sound never passes through the PC. The PC only adds its own playback (music, video sound), and it sends the program sound to the overflow TVs.</p>
+    </div>
+    <div class="grid">
+      <div class="flowcard">
+        <span class="k" style="color:var(--audio)">Live sound</span>
+        <div class="flow"><span class="node">Mics, instruments<small>stage boxes</small></span><span class="arrow" style="color:var(--audio)">→</span><span class="node">Board<small>house mix</small></span><span class="arrow" style="color:var(--audio)">→</span><span class="node">Speakers</span></div>
+        <p class="note">Musicians set their own in-ear mixes on the EarMix units.</p>
+      </div>
+      <div class="flowcard">
+        <span class="k" style="color:var(--audio)">PC playback</span>
+        <div class="flow"><span class="node">Spotify · FreeShow · browser</span><span class="arrow" style="color:var(--audio)">→</span><span class="node">“Mixer”<small>on the PC</small></span><span class="arrow" style="color:var(--audio)">→</span><span class="node"><b>Channel 21</b><small>line-out cable</small></span></div>
+        <p class="note">Channel 21 is the regular fader for PC sound. The same sound also reaches the board over USB (return 1–2) as a spare; use one or the other, not both.</p>
+      </div>
+      <div class="flowcard">
+        <span class="k" style="color:var(--stream)">Livestream + overflow</span>
+        <div class="flow"><span class="node">Board stream mix</span><span class="arrow" style="color:var(--audio)">→</span><span class="node">ATEM</span><span class="arrow" style="color:var(--video)">→</span><span class="node">PC</span><span class="arrow" style="color:var(--stream)">→</span><span class="node">Subsplash<small>+ overflow TVs</small></span></div>
+        <p class="note">Spotify is held at or below half volume automatically; FreeShow at 50%, other apps 33%.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="alerts">
+  <div class="wrap">
+    <div class="sechead">
+      <span class="eyebrow">06 · Notifications</span>
+      <h2>Your phone tells you</h2>
+      <p>The PC sends alerts to the Pushover app. They’re loud on Sunday mornings and while the stream is live, and quiet the rest of the week. If the internet is down, alerts wait and arrive marked “delayed” once it’s back.</p>
+    </div>
+    <div class="phone-row">
+      <div class="phone" aria-label="Example notifications">
+        <div class="notif ok"><span class="app"><span>Pushover</span><span>09:08</span></span><b>Ready for the stream</b><span>Stream starts at 09:23. ✓ Board ✓ ATEM ✓ Camera ✓ Internet</span></div>
+        <div class="notif ok"><span class="app"><span>Pushover</span><span>09:23</span></span><b>Stream is live</b><span>Livestream started 09:23.</span></div>
+        <div class="notif mid"><span class="app"><span>Pushover</span><span>10:35</span></span><b>Stream connection dropped</b><span>Reconnecting automatically. Viewers may see a pause.</span></div>
+        <div class="notif ok"><span class="app"><span>Pushover</span><span>10:35</span></span><b>Stream reconnected</b><span>Back after 9 s.</span></div>
+        <div class="notif ok"><span class="app"><span>Pushover</span><span>10:48</span></span><b>Stream ended</b><span>Livestream ended 10:48 after 1h 25m (camera switched off).</span></div>
+      </div>
+      <div class="card">
+        <h3>What you might see</h3>
+        <ul class="plain">
+          <li><b>Ready / NOT ready</b>: 15 min before each scheduled start, with what’s missing.</li>
+          <li><b>Stream NOT started</b>: the camera never answered. Switch it on, then press Start Livestream.</li>
+          <li><b>Stream not live yet</b>: 12 min after the start time.</li>
+          <li><b>Connection dropped → reconnected</b>: an internet blip; it fixes itself.</li>
+          <li><b>Internet down / back</b>: whether it’s the router or the internet provider.</li>
+          <li><b>Capture restarted</b>, <b>ATEM not recording</b>, <b>FreeShow graphics restarted</b>.</li>
+          <li><b>Stream relay gave up</b> / <b>Capture keeps failing</b>: these need a person.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="trouble">
+  <div class="wrap">
+    <div class="sechead">
+      <span class="eyebrow">07 · Fixes</span>
+      <h2>When something’s wrong</h2>
+      <p>Start at step 1 and only go down a step if the one above didn’t help.</p>
+    </div>
+    <div class="ladder">
+      <div class="rung"><b class="n">1</b><div><h3>Restart the one part</h3><p>On the Ops panel, <b>Health</b> names the problem; <b>Services</b> has a restart button next to each part. The dashboard chat can help too.</p></div></div>
+      <div class="rung"><b class="n">2</b><div><h3>Restart the PC</h3><p><b>Restart</b> on the top bar (if frozen, hold the power button). The board must be on first.</p></div></div>
+      <div class="rung"><b class="n">3</b><div><h3>Carry on without the PC</h3><p>House sound runs from the board alone. Press record on the ATEM. Only computer playback, slides and the stream are lost.</p></div></div>
+      <div class="rung"><b class="n">4</b><div><h3>Record only</h3><p>If the internet or Subsplash is down, the ATEM recording still runs; the service can be posted afterwards.</p></div></div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>You notice</th><th>Most likely</th><th>Do this</th></tr></thead>
+        <tbody>
+          <tr><td>No music / video sound in the room</td><td>Channel 21 fader down, or the app is muted</td><td>Raise channel 21. Still nothing: Ops → Services → restart “Audio Routes”.</td></tr>
+          <tr><td>Overflow TVs black</td><td>ATEM off, or the TV player stopped</td><td>Check the ATEM is on. Then Ops → Services → restart “Overflow TV Display”.</td></tr>
+          <tr><td>Front TVs show the wrong thing</td><td>ATEM output 2 routing</td><td>On the ATEM, set output 2 back to Cam 3 (slides) or to the camera.</td></tr>
+          <tr><td>Stream didn’t start at 09:23</td><td>Camera off or still waking</td><td>Switch the camera on; it starts by itself. Or press <b>Start Livestream</b>.</td></tr>
+          <tr><td>“Stream connection dropped”</td><td>Internet blip</td><td>Nothing; it reconnects. Only act on “relay gave up”: press Start Livestream.</td></tr>
+          <tr><td>Panels out of place on the booth screen</td><td>A window moved</td><td><kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>.</td></tr>
+          <tr><td>Browser or another window vanished</td><td>It’s hidden, not closed</td><td>Top bar <b>Windows</b> (or its number button) brings it back.</td></tr>
+          <tr><td>Health says “Booth hardware off”</td><td>Board and ATEM are off</td><td>Normal between services.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="helpers">
+  <div class="wrap">
+    <div class="sechead">
+      <span class="eyebrow">08 · For stewards</span>
+      <h2>Behind the scenes</h2>
+      <p>Small helper programs on the PC watch for known problems and fix them, so a volunteer rarely has to. Each one does a single job.</p>
+    </div>
+    <div class="grid">
+      <div class="card"><h3>Stream start</h3><p>Starts the stream on schedule once the camera answers (waits up to 20 min).</p><span class="where">livestream-autostart</span></div>
+      <div class="card"><h3>Camera-off ends it</h3><p>Ends the stream 60 s after the camera stops answering.</p><span class="where">livestream-camera-watch</span></div>
+      <div class="card"><h3>Reconnect</h3><p>Restarts the stream relay 2 s after a drop, backing off during long outages.</p><span class="where">ffmpeg-srt-relay + srt-watch</span></div>
+      <div class="card"><h3>Capture watchdog</h3><p>Restarts capture if its sound stalls or the picture freezes.</p><span class="where">ffmpeg-capture-watch</span></div>
+      <div class="card"><h3>Recording follows the stream</h3><p>ATEM recording and the stream-mix recording start with the stream and stop 2 min after.</p><span class="where">atem-record · stream-audio</span></div>
+      <div class="card"><h3>Overflow-TV guards</h3><p>Keep the program window on DP-4 and its sound off the house speakers.</p><span class="where">ffmpeg-display · ffplay-audio-guard</span></div>
+      <div class="card"><h3>Board USB link</h3><p>Reconnects the board’s USB return within a minute of the board powering on.</p><span class="where">presonus-foh-bridge</span></div>
+      <div class="card"><h3>Watchers + alerts</h3><p>Log internet outages and FreeShow graphics restarts; send phone alerts; pre-service check.</p><span class="where">wan-watch · booth-alert-watch</span></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>Where things live</h3>
+        <ul class="plain">
+          <li><code>~/soundbooth-project</code>: the git repo; everything is changed here first.</li>
+          <li><code>SYSTEM-STATE.md</code>: how the system is meant to be (the truth).</li>
+          <li><code>STATUS.md</code>: open items at the top, then a dated log.</li>
+          <li>The installer copies scripts to <code>~/bin</code> and services into place.</li>
+          <li>Private settings (keys, addresses) live in <code>~/.config/soundbooth/</code>, never in git.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Useful commands</h3>
+        <div class="cmds">
+          <div class="cmd"><code>~/bin/soundbooth-health.sh</code><button type="button" data-copy="~/bin/soundbooth-health.sh">Copy</button></div>
+          <div class="cmd"><code>audio-routing/scripts/install-soundbooth-system.sh --check</code><button type="button" data-copy="audio-routing/scripts/install-soundbooth-system.sh --check">Copy</button></div>
+          <div class="cmd"><code>bash tests/run-all.sh</code><button type="button" data-copy="bash tests/run-all.sh">Copy</button></div>
+          <div class="cmd"><code>~/bin/booth-preflight.sh --now</code><button type="button" data-copy="~/bin/booth-preflight.sh --now">Copy</button></div>
+        </div>
+        <p class="note">Rules: no changes while a service is live; edit in the repo, then run the installer; check <code>--check</code> before and after.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="glossary">
+  <div class="wrap">
+    <div class="sechead">
+      <span class="eyebrow">09 · Words</span>
+      <h2>Glossary</h2>
+    </div>
+    <dl class="gloss">
+      <dt>ATEM</dt><dd>The Blackmagic ATEM Mini Extreme video switcher. Chooses what’s “on air”, records to its SSD, and feeds the PC over USB.</dd>
+      <dt>Cam 2 / Cam 3</dt><dd>ATEM inputs: Cam 2 is the PTZ camera, Cam 3 is FreeShow’s main output from the PC.</dd>
+      <dt>Channel 21</dt><dd>The board channel that carries the PC’s playback (music, video sound) over a plain cable.</dd>
+      <dt>DP-1…DP-4</dt><dd>The PC’s four video outputs; see “Four screens”.</dd>
+      <dt>FreeShow</dt><dd>The slide and lyrics program. RemoteShow lets a phone advance slides.</dd>
+      <dt>Multiview</dt><dd>The booth monitor that shows all ATEM inputs at once.</dd>
+      <dt>Overflow TVs</dt><dd>The two TVs in the chapel / fellowship area that show the service.</dd>
+      <dt>PTZ camera</dt><dd>Pan-tilt-zoom camera, controlled from the camera panel; its presets are stored in the camera.</dd>
+      <dt>SRT</dt><dd>The connection method the PC uses to send the stream to Subsplash; it reconnects after drops.</dd>
+      <dt>Subsplash</dt><dd>The service that hosts the church’s livestream for online viewers.</dd>
+      <dt>Sway</dt><dd>The desktop on the booth PC that keeps every window in its fixed place. (“Ubuntu” at the login screen is the emergency backup desktop.)</dd>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">Written from the booth’s own records (SYSTEM-STATE and STATUS), November 2026. If the booth changes, the repo is updated first; this guide follows.</div>
+</footer>
+
+<script>
+document.querySelectorAll('[data-copy]').forEach((b) => {
+  b.addEventListener('click', async () => {
+    const text = b.getAttribute('data-copy');
+    try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
+    catch (e) {
+      const code = b.parentElement.querySelector('code');
+      const r = document.createRange(); r.selectNodeContents(code);
+      const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      b.textContent = 'Selected';
+    }
+    setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+  });
+});
+</script>

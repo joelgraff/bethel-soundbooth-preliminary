@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Soundbooth Portal</title>
 <style>
   body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; padding: 1rem; line-height: 1.5; }
@@ -11,54 +12,59 @@
 </style>
 </head>
 <body>
-<h1>🎚️ Soundbooth Operator Portal</h1>
+<h1>Soundbooth Operator Portal</h1>
 <p><strong>Local only</strong> — for church sound &amp; presentation volunteers.</p>
 
 <div class="card">
-<h2>Start here: the Control Dashboard</h2>
-<p>For day-to-day operation (health at a glance, restart a stuck service, start/stop the
-livestream, check HDMI previews, set the Sunday auto-start time, record the board), use the
-<strong>web dashboard</strong> — it's built for this and needs no terminal.</p>
-<ul>
-  <li><strong>At the booth:</strong> already open — switch to it with <strong>Super+Page_Down</strong>
-  (or Super+Alt+2).</li>
-  <li><strong>From another device on the soundbooth Wi-Fi:</strong> open
-  <code>http://&lt;booth PC's address&gt;:8420/</code> and enter the PIN.</li>
-</ul>
-<p>The rest of this page and <code>content/quick-reference.md</code> are the terminal/command
-fallback — for when the dashboard itself is down, or for anything it doesn't cover yet.</p>
+<h2>Start here: the Field Guide</h2>
+<p>An illustrated guide to the whole booth: how sound, slides, camera and the livestream flow,
+what happens by itself on a Sunday, the booth screen, phone alerts, and what to do when something
+looks wrong. Open <a href="field-guide.html"><strong>field-guide.html</strong></a> (it is also published
+as a shareable page from the steward's Claude account).</p>
 </div>
 
 <div class="card">
-<h2>Golden Rule</h2>
-<p><strong>Any app that produces audio goes to the Presonus 32SX board.</strong></p>
-<p><strong>Exception:</strong> the program feed (sanctuary TV + livestream) goes to the HDMI TV
-instead of the board (deliberate). Manual VLC playback is fine but is not part of that path.</p>
+<h2>Day to day: the panels and the Control Dashboard</h2>
+<ul>
+  <li><strong>At the booth:</strong> the camera, livestream and Ops (Health | Services | Troubleshooting)
+  panels sit in the right-hand column of the booth monitor. <strong>Super+8</strong> opens the full
+  dashboard, <strong>Super+0</strong> returns to the booth layout, <strong>Super+H</strong> lists every key.</li>
+  <li><strong>From another device on the soundbooth Wi-Fi:</strong> open
+  <code>http://&lt;booth PC's address&gt;:8420/</code> and enter the PIN.</li>
+</ul>
+<p><code>content/quick-reference.md</code> is the terminal/command fallback for when the dashboard
+itself is down.</p>
+</div>
+
+<div class="card">
+<h2>Golden Rule (sound)</h2>
+<p><strong>Live sound never goes through the PC.</strong> The PC's own playback (Spotify, FreeShow
+media, browser) reaches the board on <strong>channel 21</strong> (analog line-out); the board's USB
+return carries the same sound as a spare — use one or the other.</p>
+<p><strong>Exception:</strong> the program picture and its sound go to the two
+<strong>overflow TVs</strong> (chapel / fellowship area) over HDMI, not to the board.</p>
 </div>
 
 <div class="card">
 <h2>Quick Checks</h2>
 <ul>
-  <li>Health banner red or yellow on the dashboard? Read the message there first — most issues
-  say exactly what to do.</li>
-  <li>Spotify or browser playing? It should be audible on FOH / visible on the board.</li>
-  <li>Use <code>~/bin/ensure-audio-routes.sh</code> if something is missing (or the dashboard's
-  "Restart Audio Routing" quick action).</li>
-  <li>Open qpwgraph to see the graph.</li>
+  <li>Ops → <strong>Health</strong> red or yellow? Read the message first — most say exactly what to do.
+  “Booth hardware off” just means the board and ATEM are switched off.</li>
+  <li>No music in the room? Raise channel 21 on the board. Still nothing: Ops → Services →
+  restart “Audio Routes”.</li>
+  <li>Panels out of place? <strong>Super+Shift+L</strong> re-arranges the booth screen.</li>
 </ul>
 </div>
 
 <div class="card">
 <h2>Key Files (in soundbooth-project/)</h2>
 <ul>
-  <li><code>dashboard/</code> — the web control dashboard (start here — see above)</li>
-  <li><code>audio-routing/</code> — rules and scripts for automatic routing</li>
+  <li><code>SYSTEM-STATE.md</code> — how the system is meant to be; <code>STATUS.md</code> — open items and log</li>
+  <li><code>dashboard/</code> — the web control dashboard and panels</li>
+  <li><code>audio-routing/</code> — scripts, services and the booth desktop config</li>
   <li><code>replicability/</code> — how to rebuild everything from a fresh Ubuntu install</li>
-  <li><code>portal/content/</code> — source for this portal and more docs</li>
+  <li><code>portal/</code> — this page, the Field Guide and <code>content/</code></li>
 </ul>
 </div>
-
-<p>Full details: see the files in <code>portal/content/</code> and the master plan.</p>
-<p><em>Edit this file or replace with a TiddlyWiki export for richer editing.</em></p>
 </body>
 </html>

@@ -55,7 +55,7 @@
         },
         {
           "unit": "ffmpeg-display.service",
-          "display_name": "Sanctuary TV Display",
+          "display_name": "Overflow TV Display",
           "actions": [
             "restart"
           ]
@@ -89,7 +89,7 @@
           ],
           "confirm": {
             "start": "This starts sending the program feed to Subsplash live. Only do this when you're ready to go live.",
-            "stop": "This ends the live broadcast on Subsplash immediately. The sanctuary TV and camera capture are not affected."
+            "stop": "This ends the live broadcast on Subsplash immediately. The overflow TVs and camera capture are not affected."
           }
         },
         {
