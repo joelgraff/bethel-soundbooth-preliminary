@@ -13,8 +13,10 @@ The livestream starts by itself at **9:23**.
 
 ### Both
 
-- [ ] Power on in this order: **the board first**, then the **booth PC** (if it was off), the **ATEM**, the
-      **camera**. The PC logs in and opens everything by itself. *(confirm: is the PC normally left on all week?)*
+- [ ] Switch on the **power strip** that feeds the **board and the ATEM** (they share one strip), then the
+      **booth PC** if it's off, then the **camera**. The board must be on before or with the PC. The PC logs in
+      and opens everything by itself. (The PC is normally off between Sundays; the operator sometimes leaves it
+      on for remote work.)
 - [ ] Booth screen looks normal: FreeShow, Spotify and the three widgets on the right (**Camera**,
       **Livestream**, **Ops**). If not: **Super+Shift+L** rebuilds the layout (only before the service).
 - [ ] **Ops → Health** has no red lines. ("Booth hardware off" is normal until the board and ATEM are on.)
@@ -56,24 +58,27 @@ The livestream starts by itself at **9:23**.
 - [ ] When the service is over: **Stop Livestream** on the widget, confirm. The ATEM recording stops 2 minutes
       later; the phone says "Stream ended … after 1h 25m".
 - [ ] Camera off.
-- [ ] FreeShow: anything special for next week? *(confirm: anything else, e.g. closing the show?)*
+- [ ] House TVs off.
 
 ### Sound operator
 
 - [ ] Wireless mics off, batteries out and on the charger.
 - [ ] Anything moved on stage goes back to the plot (or is noted for the next person).
-- [ ] Board off *(confirm: is the board switched off after the service? Before or after the PC?)*
+- [ ] Switch off the **power strip** for the board and the ATEM (after the stream has ended and the recording
+      has stopped, 2 minutes after Stop Livestream).
 
 ### Both
 
+- [ ] Booth PC: shut down (top bar **Shutdown**) unless someone needs it on for remote work. Order against
+      the power strip doesn't matter.
 - [ ] Anything that went wrong: tell Claude ("note in the booth log that …") or the steward.
 
 ## Running solo
 
-If you're alone: set the board before the service and leave it (house and stream mixes), keep FreeShow and
-the ATEM as your main job, and let the automatic parts (stream start, recording, alerts) run. Ask Claude
-from your phone if something breaks rather than leaving the board or the slides.
-*(Operator: what do you drop first when you're alone?)*
+If you're alone, **advancing the song slides comes first.** Set the board before the service and leave it;
+during the service touch it only to **mute and unmute mics** as people speak or sing. Let the automatic parts
+(stream start, recording, alerts) run, and ask Claude from your phone if something breaks rather than leaving
+the slides.
 
 ## Ask Claude
 
