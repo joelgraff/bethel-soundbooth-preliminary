@@ -29,6 +29,7 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--paras", required=True)
     ap.add_argument("--versions", nargs="+", required=True)
+    ap.add_argument("--labels", default="", help="letters to announce, e.g. ACFGH (default ABC...)")
     a = ap.parse_args()
     parts, gaps = [], []
     with tempfile.TemporaryDirectory() as tmp:
@@ -36,7 +37,7 @@ def main():
             parts += [label(f"Paragraph {NUM[n]}. You.", tmp), VC / "operator" / f"{n:02d}.wav"]
             gaps += [0.4, 1.2]
             for i, v in enumerate(a.versions):
-                parts += [label(f"Version {'ABCDEFGH'[i]}.", tmp), VC / v / f"{n:02d}.wav"]
+                parts += [label(f"Version {(a.labels or 'ABCDEFGH')[i]}.", tmp), VC / v / f"{n:02d}.wav"]
                 gaps += [0.4, 1.2]
             gaps[-1] = 2.0
         inputs, filt = [], []
