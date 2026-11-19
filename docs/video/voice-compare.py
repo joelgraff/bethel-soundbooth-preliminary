@@ -87,17 +87,21 @@ def speak(texts, outdir, ref, ex, cfg, timbre="", tags=None):
 # The operator's own "ATEM" (calibration reading, mid-sentence) for atem-pick.py.
 OPERATOR_WAV = Path.home() / ".local/share/soundbooth/voice-ref/operator-calibration-reading.wav"
 OPERATOR_ATEM_CLIPS = [[10.66, 11.16], [55.78, 56.14], [147.74, 148.16]]
+# ...and at the end of a sentence (falling intonation sounds different; mid-sentence clips mis-picked, 2026-11-19)
+OPERATOR_ATEM_CLIPS_FINAL = [[133.66, 134.25]]
 
 
 def best_takes(groups):
-    """groups: [(list of take wavs, word count)] -> index of the best take per group (atem-pick.py)."""
+    """groups: [(list of take wavs, word count, sentence-final?)] -> index of the best take per group."""
     spec = CACHE / "pick.json"
     spec.write_text(json.dumps({"operator_wav": str(OPERATOR_WAV), "clips": OPERATOR_ATEM_CLIPS,
-                                "groups": [{"takes": [str(t) for t in g], "count": n} for g, n in groups]}))
+                                "groups": [{"takes": [str(t) for t in g], "count": n,
+                                            "clips": OPERATOR_ATEM_CLIPS_FINAL if fin and n == 1 else []}
+                                           for g, n, fin in groups]}))
     out = subprocess.run([str(CLONE_PY), "-I", str(HERE / "atem-pick.py"), str(spec)], check=True,
                          capture_output=True, text=True).stdout
     res = json.loads(out.strip().splitlines()[-1])
-    for (g, _), r in zip(groups, res):
+    for (g, _, _), r in zip(groups, res):
         print(f"atem-pick: take {r['best'] + 1} of {len(g)}  scores {r['scores']}")
     return [r["best"] for r in res]
 
@@ -158,7 +162,8 @@ def main():
         multi = [i for i in range(len(flat)) if len(takes[i]) > 1]
         chosen = {i: 0 for i in range(len(flat))}
         if multi:
-            for i, b in zip(multi, best_takes([(takes[i], counts[i]) for i in multi])):
+            final = [bool(re.search(rf"\b{re.escape(word)}[.?!]$", flat[i].strip())) for i in multi]
+            for i, b in zip(multi, best_takes([(takes[i], counts[i], f) for i, f in zip(multi, final)])):
                 chosen[i] = b
         (OUT / name / "sentences").mkdir(parents=True, exist_ok=True)
         parts = []

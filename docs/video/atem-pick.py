@@ -5,7 +5,9 @@ operator's own. Runs in the clone venv (librosa):
     ~/.local/share/soundbooth/clone-venv/bin/python -I atem-pick.py SPEC.json
 
 SPEC = {"operator_wav": "...", "clips": [[start, end], ...],      # the operator saying the word, in seconds
-        "groups": [{"takes": ["a.wav", "b.wav", ...], "count": 1}, ...]}   # count = times the word occurs
+        "groups": [{"takes": ["a.wav", "b.wav", ...], "count": 1, "clips": [...]}, ...]}
+        # count = times the word occurs; optional per-group "clips" override (e.g. sentence-final word:
+        # compare with the operator's sentence-final one; intonation differs)
 Prints JSON: [{"best": index, "scores": [...]}, ...] (lower score = closer).
 
 Method: MFCC (13, per-take normalised) + subsequence DTW of each operator clip against the whole take; the best
@@ -49,9 +51,11 @@ def score(take, queries, count):
 def main():
     spec = json.loads(Path(sys.argv[1]).read_text())
     y, _ = librosa.load(spec["operator_wav"], sr=SR)
-    queries = [feats(y[int(s * SR):int(e * SR)]) for s, e in spec["clips"]]
+    q_of = lambda clips: [feats(y[int(s * SR):int(e * SR)]) for s, e in clips]
+    default = q_of(spec["clips"])
     out = []
     for g in spec["groups"]:
+        queries = q_of(g["clips"]) if g.get("clips") else default
         sc = [score(t, queries, g.get("count", 1)) for t in g["takes"]]
         out.append({"best": int(np.argmin(sc)), "scores": [round(x, 3) for x in sc]})
     print(json.dumps(out))
