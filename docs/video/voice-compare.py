@@ -58,13 +58,15 @@ def pause_after(sentence, comma_style=False):
     return 0.85 if sentence.endswith("?") else 0.7
 
 
-def speak(texts, outdir, ref, ex, cfg, timbre=""):
+def speak(texts, outdir, ref, ex, cfg, timbre="", tags=None):
+    """tags: optional per-text label (e.g. "take2") so the same text can be spoken several times."""
+    tags = tags or [""] * len(texts)
     refkey = hashlib.sha1(Path(ref).read_bytes()).hexdigest()[:10]
     if timbre:
         refkey += "+" + hashlib.sha1(Path(timbre).read_bytes()).hexdigest()[:10]
     cached = []
-    for t in texts:
-        key = hashlib.sha1(f"{refkey}|{ex}|{cfg}|{t}".encode()).hexdigest()[:16]
+    for t, tag in zip(texts, tags):
+        key = hashlib.sha1(f"{refkey}|{ex}|{cfg}|{t}{'|' + tag if tag else ''}".encode()).hexdigest()[:16]
         cached.append(CACHE / f"{key}.wav")
     jobs = [{"text": t, "out": str(c)} for t, c in zip(texts, cached) if not c.exists()]
     if jobs:
@@ -80,6 +82,24 @@ def speak(texts, outdir, ref, ex, cfg, timbre=""):
         o.write_bytes(c.read_bytes())
         outs.append(o)
     return outs
+
+
+# The operator's own "ATEM" (calibration reading, mid-sentence) for atem-pick.py.
+OPERATOR_WAV = Path.home() / ".local/share/soundbooth/voice-ref/operator-calibration-reading.wav"
+OPERATOR_ATEM_CLIPS = [[10.66, 11.16], [55.78, 56.14], [147.74, 148.16]]
+
+
+def best_takes(groups):
+    """groups: [(list of take wavs, word count)] -> index of the best take per group (atem-pick.py)."""
+    spec = CACHE / "pick.json"
+    spec.write_text(json.dumps({"operator_wav": str(OPERATOR_WAV), "clips": OPERATOR_ATEM_CLIPS,
+                                "groups": [{"takes": [str(t) for t in g], "count": n} for g, n in groups]}))
+    out = subprocess.run([str(CLONE_PY), "-I", str(HERE / "atem-pick.py"), str(spec)], check=True,
+                         capture_output=True, text=True).stdout
+    res = json.loads(out.strip().splitlines()[-1])
+    for (g, _), r in zip(groups, res):
+        print(f"atem-pick: take {r['best'] + 1} of {len(g)}  scores {r['scores']}")
+    return [r["best"] for r in res]
 
 
 def join(wavs, out, gap=1.5):
@@ -109,6 +129,8 @@ def main():
     ap.add_argument("--sentences", action="store_true", help="speak sentence by sentence with set pauses")
     ap.add_argument("--atem", default="", help="spelling of ATEM sent to the voice (overrides the lexicon's)")
     ap.add_argument("--timbre-ref", default="", help="clip for the sound of the voice (default: --ref)")
+    ap.add_argument("--atem-takes", type=int, default=1,
+                    help="speak sentences containing ATEM this many times and keep the closest to the operator's")
     a = ap.parse_args()
     if a.spell_test:
         texts = [f"Number {n}. The {s} is the video switcher." for n, s in
@@ -125,7 +147,24 @@ def main():
     if a.sentences and not a.spell_test:
         groups = [sentences(t) for t in texts]
         flat = [x for g in groups for x in g]
-        parts = speak(flat, OUT / name / "sentences", a.ref, a.exaggeration, a.cfg, a.timbre_ref)
+        word = a.atem or ("Aytem" if a.lexicon else "ATEM")
+        counts = [len(re.findall(rf"\b{re.escape(word)}\b", x)) for x in flat]
+        texts_x, tags_x, owner = [], [], []
+        for i, (x, n) in enumerate(zip(flat, counts)):
+            for t in range(a.atem_takes if n else 1):
+                texts_x.append(x); tags_x.append(f"take{t + 1}" if t else ""); owner.append(i)
+        allp = speak(texts_x, OUT / name / "takes", a.ref, a.exaggeration, a.cfg, a.timbre_ref, tags_x)
+        takes = [[p for p, o in zip(allp, owner) if o == i] for i in range(len(flat))]
+        multi = [i for i in range(len(flat)) if len(takes[i]) > 1]
+        chosen = {i: 0 for i in range(len(flat))}
+        if multi:
+            for i, b in zip(multi, best_takes([(takes[i], counts[i]) for i in multi])):
+                chosen[i] = b
+        (OUT / name / "sentences").mkdir(parents=True, exist_ok=True)
+        parts = []
+        for i in range(len(flat)):
+            dst = OUT / name / "sentences" / f"{i + 1:02d}.wav"
+            dst.write_bytes(takes[i][chosen[i]].read_bytes()); parts.append(dst)
         wavs, k = [], 0
         for i, g in enumerate(groups):
             seg = parts[k:k + len(g)]; k += len(g)

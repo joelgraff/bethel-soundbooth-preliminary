@@ -81,4 +81,4 @@ document, update this list. Plan for the whole documentation effort: `docs/plann
 | File | What it's for |
 |------|---------------|
 | `docs/video/build-video.py`, `scenes.html`, `render.js`, `clone-tts.py` | Intro video pipeline |
-| `docs/video/voice-calibration-script.md`, `voice-compare.py`, `voice-pack.py`, `atem-score.py` | Narration voice tuning (AI vs operator reading) |
+| `docs/video/voice-calibration-script.md`, `voice-compare.py`, `voice-pack.py`, `atem-score.py`, `atem-pick.py` | Narration voice tuning (AI vs operator reading) |
