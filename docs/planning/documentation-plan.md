@@ -340,6 +340,18 @@ operator's paragraphs 2, 7 and 9; cfg 0.3 (steadier, slower); one livelier varia
 ATEM spellings are scored against the operator's own "ATEM" by `docs/video/atem-score.py` (MFCC + DTW),
 as a guide for the ear.
 
+**Round 2 verdict (operator, 2026-11-19).** All versions "sound ok". **A** (old reference) is the cleanest and
+most balanced; **B** (paragraph-2 reference) sounds most like the operator but "recorded in a car or a box", and
+sometimes Australian; **C** is good for paragraph 7 and never sounded Australian; **E**'s pacing is liked.
+Every clone sounds boxy / tin-can with no low end: **the clone copies the room of its reference recording**
+(the calibration reading was recorded in a car). "ATEM" was wrong most of the time; of the scored takes, the
+plain spelling "ATEM" (best take) was the closest.
+**Round 3 (rendering):** prosody from the operator's paragraph 7 (T3 prompt) + voice sound from the old, clean
+reference (S3Gen) — `clone-tts.py` now takes a separate `timbre_ref`. Next for ATEM: several takes of each line
+that contains it, keep the take whose "ATEM" scores closest to the operator's (`atem-score.py` method).
+**Better reference recording:** record again somewhere that doesn't colour the voice (a room with soft
+furnishings, or at the booth with a good vocal mic through the board), not in a car.
+
 Experiments, cheapest first (weekdays only; each one judged by the operator on a short sample page):
 
 1. **Pronunciation lexicon** — spell words for the voice only ("ATEM" → "Ay-tem", "FlexMix" → "Flex Mix",

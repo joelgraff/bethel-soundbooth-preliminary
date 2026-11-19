@@ -58,8 +58,10 @@ def pause_after(sentence, comma_style=False):
     return 0.85 if sentence.endswith("?") else 0.7
 
 
-def speak(texts, outdir, ref, ex, cfg):
+def speak(texts, outdir, ref, ex, cfg, timbre=""):
     refkey = hashlib.sha1(Path(ref).read_bytes()).hexdigest()[:10]
+    if timbre:
+        refkey += "+" + hashlib.sha1(Path(timbre).read_bytes()).hexdigest()[:10]
     cached = []
     for t in texts:
         key = hashlib.sha1(f"{refkey}|{ex}|{cfg}|{t}".encode()).hexdigest()[:16]
@@ -68,7 +70,8 @@ def speak(texts, outdir, ref, ex, cfg):
     if jobs:
         CACHE.mkdir(parents=True, exist_ok=True)
         spec = CACHE / "jobs.json"
-        spec.write_text(json.dumps({"ref": str(ref), "exaggeration": ex, "cfg": cfg, "jobs": jobs}))
+        spec.write_text(json.dumps({"ref": str(ref), "timbre_ref": str(timbre) if timbre else "",
+                                    "exaggeration": ex, "cfg": cfg, "jobs": jobs}))
         subprocess.run([str(CLONE_PY), str(HERE / "clone-tts.py"), str(spec)], check=True)
     outdir.mkdir(parents=True, exist_ok=True)
     outs = []
@@ -105,6 +108,7 @@ def main():
     ap.add_argument("--paras", default="", help="comma list of paragraph numbers (default: all)")
     ap.add_argument("--sentences", action="store_true", help="speak sentence by sentence with set pauses")
     ap.add_argument("--atem", default="", help="spelling of ATEM sent to the voice (overrides the lexicon's)")
+    ap.add_argument("--timbre-ref", default="", help="clip for the sound of the voice (default: --ref)")
     a = ap.parse_args()
     if a.spell_test:
         texts = [f"Number {n}. The {s} is the video switcher." for n, s in
@@ -121,7 +125,7 @@ def main():
     if a.sentences and not a.spell_test:
         groups = [sentences(t) for t in texts]
         flat = [x for g in groups for x in g]
-        parts = speak(flat, OUT / name / "sentences", a.ref, a.exaggeration, a.cfg)
+        parts = speak(flat, OUT / name / "sentences", a.ref, a.exaggeration, a.cfg, a.timbre_ref)
         wavs, k = [], 0
         for i, g in enumerate(groups):
             seg = parts[k:k + len(g)]; k += len(g)
@@ -129,7 +133,7 @@ def main():
             join(seg, w, [pause_after(x) for x in g[:-1]] + [0.0])
             wavs.append(w)
     else:
-        wavs = speak(texts, OUT / name, a.ref, a.exaggeration, a.cfg)
+        wavs = speak(texts, OUT / name, a.ref, a.exaggeration, a.cfg, a.timbre_ref)
     mp3 = OUT / f"{name}.mp3"
     join(wavs, mp3)
     print(f"wrote {mp3} ({len(wavs)} parts)")
