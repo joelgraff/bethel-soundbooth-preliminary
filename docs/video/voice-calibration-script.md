@@ -6,14 +6,24 @@ pronunciation). The operator's recording also gives better reference clips for t
 
 ## How to record (operator)
 
-- A quiet room with soft furnishings (a bedroom or a car works; avoid a kitchen or a bare hall). No fan,
-  TV or music.
-- Phone voice-memo app is fine. Hold or prop the phone about a hand's width from your mouth, a little to the
-  side, the same distance throughout.
+The voice clone copies **the room** as well as the voice (the first recording, made in a car, made every clone
+sound boxy with no low end). So the room matters more than the microphone.
+
+**Best:** at the booth, a good vocal mic through the board, recorded on the booth PC (ask Claude to set up the
+recording). Close to the mic, no room sound.
+**Good:** a room full of soft things: a bedroom, or a walk-in closet with clothes. Draw the curtains.
+**Avoid:** a car, a kitchen, a bathroom, a hall, an empty room (hard surfaces = box or echo).
+
+- Phone voice-memo app: turn **off** any "enhance", noise reduction or "studio" effect, and choose the
+  highest quality / lossless setting if it has one.
+- Phone about a hand's width from your mouth, a little to the side (out of the breath), same distance
+  throughout. Quiet: no fan, fridge hum, TV or music.
 - Read the way you would explain the booth to a new volunteer standing next to you: relaxed, not "reading".
 - Pause for a breath (about 2 seconds) between paragraphs. If you stumble, pause, then re-read the whole
   paragraph; we'll cut the mistake.
-- About 3 minutes in total. Send the file back as it comes from the phone (m4a/wav, no editing).
+- Before the full read, record 10 seconds and listen back on headphones: if it sounds like a box or a bathroom,
+  move.
+- About 3 minutes in total. Send the file back as it comes from the phone (no editing).
 
 ## Script
 
