@@ -352,7 +352,7 @@ that contains it, keep the take whose "ATEM" scores closest to the operator's (`
 **Round 3 verdict (operator, 2026-11-19):** **F and G** (pacing from the operator's paragraph 7 + voice sound
 from the old clean clip) sound better than every boxy clone; **H** (F + best-of-5 ATEM takes) gets ATEM right
 except one sentence-final ATEM. Fix: the picker compares a sentence-final ATEM with the operator's own
-sentence-final one (re-pick sent for checking). **Working method:** prosody clip + clean timbre clip + best-of-N
+sentence-final one: the re-pick was **confirmed right** by the operator (the rejected take had spelled the word out letter by letter). **Working method:** prosody clip + clean timbre clip + best-of-N
 takes for ATEM, picked by position-matched reference. Next: the operator re-records the calibration script
 somewhere that doesn't colour the voice; redo the comparison with clips from it.
 **Better reference recording:** record again somewhere that doesn't colour the voice (a room with soft
