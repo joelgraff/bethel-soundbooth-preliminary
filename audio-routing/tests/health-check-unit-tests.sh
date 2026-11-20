@@ -314,6 +314,15 @@ check "GNOME fallback: autostart present -> PASS"  assert_result PASS session-ap
 check "GNOME fallback: missing autostart -> WARN"  assert_result WARN session-apps "missing soundbooth-dashboard.desktop"
 rm -rf "$FAKE_AUTOSTART"
 
+# --- xrun_counts (2026-11-19): xruns in the first seconds after ffmpeg starts are start-up settling ---
+T=1800000000
+xr_is() { local want="$1"; shift; [[ "$(printf '%s\n' "$@" | xrun_counts 30 300 $((T + 1000)))" == "$want" ]]; }
+check "xrun 3 s after start -> start-up only"   xr_is "0 0 1" "$T x: Input #0, video4linux2" "$((T+3)) x: [alsa @ 0x1] ALSA buffer xrun."
+check "xrun 10 min after start -> counted"      xr_is "1 0 0" "$T x: Input #0" "$((T+600)) x: [alsa @ 0x1] ALSA buffer xrun."
+check "3 xruns in last 5 min -> recent 3"       xr_is "3 3 0" "$T x: frame=1" "$((T+900)) x: ALSA buffer xrun" "$((T+950)) x: ALSA buffer xrun" "$((T+990)) x: ALSA buffer xrun"
+check "several xruns in one entry all count"    xr_is "3 3 0" "$T x: frame=1" "$((T+900)) x: ALSA buffer xrun.$(printf '\r')ALSA buffer xrun.$(printf '\r')ALSA read error"
+check "xrun before ffmpeg printed anything -> counted" xr_is "1 0 0" "$((T+5)) x: ALSA buffer xrun"
+
 # --- apply_idle_mode (2026-11-17): board + ATEM both off and no stream = one INFO line, not ~16 alarms ---
 idle_results() {
     RESULTS=(); PASS=0; WARN=0; FAIL=0; HW_IDLE=false; IDLE_SKIPPED=0

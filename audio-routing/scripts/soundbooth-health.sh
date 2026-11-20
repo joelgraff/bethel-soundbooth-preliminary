@@ -627,6 +627,19 @@ check_vlc_journal() {
 # --- Program livestream audio (catches intermittent ATEM/ALSA dropouts) ---
 # Historical failure (2026-07): ALSA buffer xrun → underrun → "cannot recover" → broken pipe
 # on plughw:Extreme,0 while video continued → Subsplash/TV intermittent or silent audio.
+# stdin: `journalctl -o short-unix -a` of the capture unit. Prints "<xruns> <xruns in last window> <start-up xruns>".
+# Start-up = the first GRACE seconds after ffmpeg's first "Input #0" / "frame=" entry; those are not counted
+# in the first two numbers.   usage: xrun_counts GRACE_SEC WINDOW_SEC NOW_EPOCH
+xrun_counts() {
+    awk -v g="$1" -v rw="$2" -v now="$3" '
+        { line = tolower($0) }
+        t0 == "" && line ~ /input #0|frame=/ { t0 = $1 + 0 }
+        { n = gsub(/alsa buffer xrun|alsa read error/, "&", line)
+          if (n) { if (t0 != "" && $1 - t0 >= 0 && $1 - t0 < g) s += n
+                   else { x += n; if (now - $1 < rw) r += n } } }
+        END { print x + 0, r + 0, s + 0 }'
+}
+
 check_ffmpeg_program_audio() {
     local section="program-audio"
     local ff_cmd ff_pid since_arg xrun_n underrun_n broken_n demux_n total_bad
@@ -673,13 +686,17 @@ check_ffmpeg_program_audio() {
     # output, so journald stores it as "[blob data]" and a plain grep sees nothing.
     # (2026-11-08: without -a this counted 1 xrun; with -a, 1366 — check PASSed while
     # the stream and back TV clicked every ~5 s.)
-    local jlog jlog_recent recent_n
+    local jlog jlog_ts recent_n startup_n=0
     local recent_min="${HEALTH_XRUN_RECENT_MIN:-5}"
+    local grace="${HEALTH_XRUN_STARTUP_GRACE_SEC:-30}"
     jlog=$(journalctl --user -u ffmpeg-capture.service --since "$since_arg" --no-pager -a 2>/dev/null | tr '\r' '\n' || true)
-    jlog_recent=$(journalctl --user -u ffmpeg-capture.service --since "${recent_min} minutes ago" --no-pager -a 2>/dev/null | tr '\r' '\n' || true)
-    # Count ALSA-specific failures only (do not treat SRT 401 "Input/output error" as audio path death)
-    xrun_n=$(echo "$jlog" | grep -aciE 'ALSA buffer xrun|ALSA read error' || true)
-    recent_n=$(echo "$jlog_recent" | grep -aciE 'ALSA buffer xrun|ALSA read error' || true)
+    # xruns counted per journal entry with its time, so the first seconds after ffmpeg starts can be left out:
+    # the ATEM's USB audio settles then and one xrun there is normal (2026-11-19: 1 xrun 3 s after the ATEM came
+    # on, none in the next hour, yet a standing WARN). ffmpeg's start = its first "Input #0" / "frame=" entry in
+    # this unit run; the service itself can start long before (it waits for /dev/video0 while the ATEM is off).
+    # Count ALSA-specific failures only (do not treat SRT 401 "Input/output error" as audio path death).
+    jlog_ts=$(journalctl --user -u ffmpeg-capture.service --since "$since_arg" --no-pager -a -o short-unix 2>/dev/null || true)
+    read -r xrun_n recent_n startup_n < <(xrun_counts "$grace" "$((recent_min * 60))" "$(date +%s)" <<< "$jlog_ts")
     underrun_n=$(echo "$jlog" | grep -aciE 'cannot recover from underrun|snd_pcm_prepare failed' || true)
     broken_n=$(echo "$jlog" | grep -aciE 'ALSA.*Broken pipe|Broken pipe' || true)
     demux_n=$(echo "$jlog" | grep -aiE 'in#1/alsa|\[alsa @' | grep -aciE 'Error during demuxing|Input/output error|Broken pipe' || true)
@@ -690,7 +707,9 @@ check_ffmpeg_program_audio() {
     demux_n=${demux_n:-0}
     total_bad=$((xrun_n + underrun_n + demux_n + broken_n))
 
-    if [[ "$total_bad" -eq 0 ]]; then
+    if [[ "$total_bad" -eq 0 && "$startup_n" -gt 0 ]]; then
+        log_result PASS "$section" "No ALSA errors since capture start-up (${startup_n} xrun in its first ${grace} s, normal settling)"
+    elif [[ "$total_bad" -eq 0 ]]; then
         log_result PASS "$section" "No ALSA xrun/underrun demux errors in journal since process start"
     elif [[ "$underrun_n" -gt 0 || "$demux_n" -gt 0 || "$broken_n" -gt 0 ]]; then
         log_result FAIL "$section" "Program audio path failed in journal (xrun=${xrun_n} underrun=${underrun_n} alsa-broken=${broken_n} demux=${demux_n}) — restart: systemctl --user restart ffmpeg-capture"
