@@ -1,0 +1,13 @@
+[Unit]
+Description=Self-test: PC line-out still carries the mono sum board ch 21 needs (speech intact)
+Documentation=file:///home/soundbooth/soundbooth-project/audio-routing/tests/lineout-mono-test.sh
+# Runs in its own private PipeWire (no sound cards, own socket): safe at any time, even live.
+# A failure prints "LINE-OUT SELF-TEST FAILED", which booth-alert-watch sends to the phone.
+# Why: a PipeWire upgrade (2026-10-04) silently turned this path into L-R for seven weeks.
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/bin/lineout-mono-test.sh --installed
+Nice=10
+TimeoutStartSec=120

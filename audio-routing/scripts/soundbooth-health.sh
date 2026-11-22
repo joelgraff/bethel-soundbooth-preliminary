@@ -253,16 +253,20 @@ check_stream_audio() {
         fi
         return
     fi
-    local out age bytes kbps overruns usb
+    local out age bytes kbps overruns usb recording err
     out=$(python3 -I - "$STREAM_AUDIO_STATE" <<'PY'
 import json, sys, time
 s = json.load(open(sys.argv[1]))
 print(int(time.time() - float(s.get("updated") or 0)), int(s.get("bytes") or 0),
-      int(s.get("kbps") or 0), int(s.get("overruns") or 0), int(s.get("usb_errors") or 0))
+      int(s.get("kbps") or 0), int(s.get("overruns") or 0), int(s.get("usb_errors") or 0),
+      1 if s.get("recording") else 0, (s.get("error") or "").replace("\n", " "))
 PY
 ) || { log_result WARN "$section" "recording but state file unreadable"; return; }
-    read -r age bytes kbps overruns usb <<<"$out"
-    if (( age > 30 )); then
+    read -r age bytes kbps overruns usb recording err <<<"$out"
+    # Between retries (systemd back-off) the recorder is "activating" with the last failure's reason.
+    if (( ! recording )) && [[ -n "$err" ]]; then
+        log_result FAIL "$section" "board audio NOT recording: $err"
+    elif (( age > 30 )); then
         log_result WARN "$section" "recording but monitor silent for ${age}s"
     elif (( overruns > 0 || usb > 0 )); then
         log_result WARN "$section" "recording with USB trouble: ${overruns} overruns, ${usb} kernel USB errors since start (gaps possible)"
@@ -468,6 +472,24 @@ check_foh_links() {
     else
         log_result FAIL "foh-graph" "FOH path down — systemctl --user start presonus-foh-bridge"
     fi
+}
+
+# Line-out into board ch 21 (balanced input): must be the mono sum on the LEFT wire only, or the
+# board hears L-R and speech/vocals cancel (PipeWire 1.6.2 regression, found 2026-11-22).
+# Read-only here; lineout-fallback's own guard repairs it.
+check_lineout_wiring() {
+    local topo="${HOME}/bin/lineout-topology.sh" out rc
+    [[ -x "$topo" ]] || topo="$(dirname "$(readlink -f "$0")")/lineout-topology.sh"
+    if [[ ! -f "$topo" ]]; then
+        log_result WARN "lineout" "lineout-topology.sh not installed (cannot verify board ch 21 feed)"
+        return
+    fi
+    out=$(bash "$topo" 2>&1); rc=$?
+    case $rc in
+        0) log_result PASS "lineout" "PC line-out to board ch 21: mono sum, left wire only" ;;
+        1) log_result FAIL "lineout" "PC line-out MISWIRED - board ch 21 loses speech/vocals: ${out#WRONG: }" ;;
+        *) log_result WARN "lineout" "PC line-out not running (${out#UNKNOWN: }) - systemctl --user start lineout-fallback" ;;
+    esac
 }
 
 # --- PipeWire / Pulse sinks ---
@@ -1028,6 +1050,7 @@ check_services
 check_no_vlc_service
 check_audio
 check_foh_links
+check_lineout_wiring
 check_vlc_journal
 check_ffmpeg_program_audio
 check_booth_session_apps

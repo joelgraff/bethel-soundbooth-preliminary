@@ -35,6 +35,8 @@ run display-layout-guard  0 "$R" python3 -I audio-routing/tests/display-layout-g
 run av-sync-calibrate     0 "$R" bash audio-routing/tests/av-sync-calibrate-test.sh
 run sway-config           0 "$R" bash audio-routing/tests/sway-config-test.sh
 run booth-alerts          0 "$R" bash audio-routing/tests/booth-alerts-test.sh
+run lineout-mono          0 "$R" bash audio-routing/tests/lineout-mono-test.sh
+run stream-audio-record   0 "$R" bash audio-routing/tests/stream-audio-record-test.sh
 run output-status         0 "$R/dashboard/backend" "$R/$PY" tests/output-status-test.py
 run ptz-visca             0 "$R/dashboard/backend" "$R/$PY" tests/ptz-visca-test.py
 run signal-chain-layout   0 "$R/dashboard/backend" "$R/$PY" tests/signal-chain-layout-check.py

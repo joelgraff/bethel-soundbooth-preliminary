@@ -135,8 +135,9 @@ log "mirroring ${SOURCE} → ${SINK} (latency ${LATENCY_MS}ms)"
 # L/R correlation +0.910 — the board was hearing 13.1 dB less than it should,
 # minus the vocals.
 #
-# --channels 1 makes the capture a mono downmix (audioconvert sums L+R), and
-# audio.position=[FL] puts it on the tip alone with the ring at digital
+# The loopback is one MONO channel: the capture side is a mono stream that
+# WirePlumber feeds from both Mixer monitor ports (audioconvert sums L+R), and
+# the playback side is that one channel on the tip alone, ring at digital
 # silence. The balanced input then computes (M - 0) = M: full centre content,
 # correct level. This is also correct for an unbalanced TS input, and is safe
 # if the ring happens to be shorted to sleeve, so it needs no assumption about
@@ -144,11 +145,52 @@ log "mirroring ${SOURCE} → ${SINK} (latency ${LATENCY_MS}ms)"
 #
 # Do NOT "fix" this by sending the mono sum to BOTH legs — that gives a
 # balanced input (M - M) = 0, i.e. total silence.
-exec pw-loopback \
-    --capture-props="stream.capture.sink=true node.target=${SOURCE}" \
+#
+# REGRESSION 2026-10-04 -> 2026-11-22: the original form (--channels 1 with
+# playback audio.position=[FL]) stopped working when PipeWire went 1.0.5 ->
+# 1.6.2. WirePlumber remixed both streams to the sink's stereo layout, so the
+# loopback passed L and R straight through and channel 21 heard L-R: a video
+# played music with no speech. The working form (measured in a private
+# PipeWire, audio-routing/tests/lineout-mono-test.sh) is MONO on both sides
+# with stream.dont-remix=true on the playback, which lands the one port on
+# playback_FL only.
+#
+# Because a package upgrade can change this again without any error, the
+# wiring is VERIFIED, not assumed: lineout-topology.sh --fix runs every
+# LINEOUT_GUARD_SEC (30 s), removes any link to the right leg, and logs
+# "LINE-OUT WIRING WRONG" (booth-alert-watch turns that into a phone alert).
+# lineout-selftest.service re-measures the real audio at every boot.
+pw-loopback \
+    --capture-props="stream.capture.sink=true node.target=${SOURCE} audio.position=[MONO]" \
     --capture "$SOURCE" \
     --playback "$SINK" \
-    --playback-props="audio.position=[FL]" \
+    --playback-props="audio.position=[MONO] stream.dont-remix=true" \
     --channels 1 \
     --latency "${LATENCY_MS}" \
-    --name "FOH-Lineout-Fallback"
+    --name "FOH-Lineout-Fallback" &
+LOOPBACK=$!
+GUARD=""
+# A stop (SIGTERM) is a clean exit, not a failure.
+trap 'kill "$LOOPBACK" $GUARD 2>/dev/null; exit 0' TERM INT
+
+TOPOLOGY="$(dirname "$(readlink -f "$0")")/lineout-topology.sh"
+guard() {
+    local state=start out rc
+    sleep "${LINEOUT_GUARD_FIRST_SEC:-5}"
+    while kill -0 "$LOOPBACK" 2>/dev/null; do
+        out=$(LINEOUT_SOURCE="$SOURCE" LINEOUT_SINK="$SINK" bash "$TOPOLOGY" --fix 2>&1); rc=$?
+        case $rc in
+            # Same leading text every time: booth-alert-watch matches and dedupes on it.
+            1) log "LINE-OUT WIRING WRONG (board ch 21 would lose speech/vocals): $out"; state=bad ;;
+            0) [[ $state == ok ]] || log "line-out wiring verified: $out"; state=ok ;;
+            *) ;;   # loopback ports not up yet
+        esac
+        sleep "${LINEOUT_GUARD_SEC:-30}"
+    done
+}
+guard &
+GUARD=$!
+
+wait "$LOOPBACK"; rc=$?
+kill "$GUARD" 2>/dev/null
+exit "$rc"

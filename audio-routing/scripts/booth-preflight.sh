@@ -76,7 +76,9 @@ if (( last > 0 && now > last )); then
     since=$(( now - last ))
     if (( since >= 12*60 && since < 18*60 )) && [[ "$(cat "$STATE/after" 2>/dev/null)" != "$last" ]]; then
         echo "$last" > "$STATE/after"
-        if ! systemctl --user is-active --quiet ffmpeg-srt-relay.service; then
+        # BOOTH_PREFLIGHT_LIVE=0/1: tests set the stream state instead of reading the real relay.
+        if [[ "${BOOTH_PREFLIGHT_LIVE:-}" == 0 ]] || { [[ -z "${BOOTH_PREFLIGHT_LIVE:-}" ]] \
+                && ! systemctl --user is-active --quiet ffmpeg-srt-relay.service; }; then
             "$NOTIFY" --key preflight-notlive --gap 0 --priority 4 --tags warning "Stream not live yet" \
                 "Scheduled for $(date -d "@$last" +%H:%M) but not streaming. It waits up to 20 min for the camera; is the camera on?"
             echo "preflight: not-live alert sent"

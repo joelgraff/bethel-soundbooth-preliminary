@@ -10,6 +10,8 @@
 #   Capture   watchdog restarted ffmpeg-capture / gave up          (ffmpeg-capture-watch)
 #   Recording ATEM has no disk while live / starts not taking      (atem-record follow)
 #   FreeShow  GPU process exited                                   (freeshow-gpu-watch)
+#   Line-out  wiring wrong / self-test failed: board ch 21 would lose speech (lineout-fallback, -selftest)
+#   Board rec stream-audio recorder cannot capture the board            (stream-audio-record)
 # Priority is "auto" (loud while live or Sunday 08:30-11:59, quiet otherwise) unless noted.
 #
 # BOOTH_ALERT_LOG_CMD: tests feed lines from a file instead of the live journal.
@@ -77,6 +79,15 @@ handle() {
             alert --key atem-nodisk --gap 1800 --tags warning "ATEM not recording" "The stream is live but the ATEM has no recording disk." ;;
         *"start attempts without a recording"*)
             alert --key atem-nostart --gap 900 --tags warning "ATEM recording not starting" "The ATEM did not start recording; check the disk / record button." ;;
+        *"LINE-OUT WIRING WRONG"*)
+            alert --key lineout-wiring --gap 1800 --priority 4 --tags warning "PC audio line-out miswired" \
+                "Board ch 21 would lose speech/vocals (stereo into a balanced input). The guard removed the wrong link; if this repeats, use the USB return channels for PC audio." ;;
+        *"LINE-OUT SELF-TEST FAILED"*)
+            alert --key lineout-selftest --gap 21600 --priority 4 --tags rotating_light "PC audio self-test FAILED" \
+                "After a system change, PC audio on board ch 21 would lose speech/vocals. Use the USB return channels for PC audio until fixed (lineout-mono-test.sh)." ;;
+        *"BOARD RECORDING FAILING"*)
+            alert --key board-rec --gap 1800 --tags warning "Board audio not recording" \
+                "${line#*BOARD RECORDING FAILING: }" ;;
         *"FreeShow GPU process exited"*)
             alert --key fs-gpu --gap 600 --tags warning "FreeShow graphics restarted" \
                 "FreeShow's GPU process exited (outputs may have blinked). Details saved by freeshow-gpu-watch." ;;

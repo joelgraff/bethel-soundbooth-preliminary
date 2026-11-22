@@ -1,12 +1,44 @@
 # Soundbooth Project — Cross-Session Status
 
-Updated: 2026-11-15 (camera widget centred after boot; continuity-plan doc gaps); previously 2026-11-08 (system analysis follow-through; earlier: capture audio wedge + xrun check); previously 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
+Updated: 2026-11-22 (ch 21 speech cancellation found + fixed in repo; board recorder failure); previously 2026-11-15 (camera widget centred after boot; continuity-plan doc gaps); previously 2026-11-08 (system analysis follow-through; earlier: capture audio wedge + xrun check); previously 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
 
 ## Open items (current; keep this list short and true)
 
 _Everything below this block is a dated log. Unticked `[ ]` boxes in older entries are history: many were
 done or overtaken later; check before acting on one, and move anything still real up here._
+
+- [ ] **INSTALL AFTER THE 11-22 SERVICE — PC audio into board ch 21 has been cancelling speech since 2026-10-04.** Ch 21 is
+      balanced (hears L−R); PipeWire 1.6.2 made the line-out stereo-through, so centre content (speech, lead vocals) vanished.
+      Found 11-22: a RightNow Media video (played in the booth browser) gave music, no speech. Fixed + hardened in the repo (committed,
+      not installed): MONO loopback; `lineout-topology.sh` (live guard every 30 s, health `lineout`);
+      `tests/lineout-mono-test.sh` (private PipeWire, measures real audio; fails on the old script, passes on the new; installer
+      gate; `lineout-selftest.timer` boot + 04:20; phone alerts). Steps: `bash tests/run-all.sh --quick`;
+      `audio-routing/scripts/install-soundbooth-system.sh` (**ships the Telegram session's uncommitted booth-notify.sh too** — commit or
+      stash it first); `systemctl --user daemon-reload; systemctl --user restart lineout-fallback booth-alert-watch;
+      systemctl --user start lineout-selftest.timer`; check `journalctl --user -u lineout-fallback -n 5` says "verified" and health
+      `lineout` PASSes. **Then at the board: ch 21 gets its centre back (louder): re-check its trim**, and play a spoken clip.
+- [ ] **Board audio recording failed all of 11-22's service** (kernel `usb_set_interface failed (-71)` on the 32SX capture; playback
+      fine). Power-cycle the board (or re-plug its USB) after the service, then a short test recording. Repo fix (pending install,
+      same installer run): no empty files, back-off retries, phone alert after 3 failures, reason in health. 465 empty 8 KB files
+      from 11-22 in `~/Recordings/stream-audio/`: delete after checking (`find ... -name 'stream-audio-2026-11-22_*' -size 8286c`).
+- [ ] **Buy a stereo DI box with a mono MERGE/sum switch for board ch 21 (operator agreed direction, 2026-11-22)** — the
+      permanent fix for the ch 21 speech problem; the software MONO loopback above is the interim. House audio is mono and has
+      priority; the stream is stereo but PC audio arriving mono-centred in FlexMix 1–2 is acceptable (the USB return stays true
+      stereo if ever needed). Needs: passive stereo DI, merge/mono-sum switch, ground lift, inputs that take the PC's 3.5 mm jack
+      (RCA/3.5 mm or adapter); XLR out to ch 21 (e.g. Radial ProD2 — confirm the listing says "merge"). Not a mono DI (takes one
+      side only), not a passive Y-cable (shorts the PC's two outputs together).
+      Why not a software mono sum earlier in the chain: the fault is at the jack (ch 21 is balanced = left wire − right wire); any
+      mono signal played normally lands on BOTH wires and cancels. The only sturdier software option is summing in an ALSA `route`
+      PCM (L+R -> left, 0 -> right) with the onboard analog card taken off PipeWire's automatic handling, like the PreSonus bridge;
+      judged not worth switching to before the DI arrives.
+      **After the DI is in:** the default output is the plain analog jack (normal stereo) — remove `lineout-fallback` (loopback +
+      guard), `lineout-topology.sh`, `lineout-mono-test.sh`, `lineout-selftest.timer`, the installer gate and the health `lineout`
+      check; review the +6 dB makeup gain (the DI + board preamp should make it unnecessary); keep one health line (analog default
+      output present, unmuted); re-trim ch 21; update SYSTEM-STATE audio policy and `docs/equipment-and-connections.md`.
+- [ ] **Decide: hold PipeWire/WirePlumber packages** (`apt-mark hold`) so they only change on purpose? The nightly self-test
+      catches a bad upgrade the morning after either way.
+- [ ] Health check says "FreeShow Primary/Stage window not found" while Sway shows both on DP-2/DP-3 (11-22): false alarm to fix.
 
 - [ ] **Shared-TV casting idea (2026-11-15):** plan in `docs/planning/shared-tv-casting-plan.md` (roadmap A8). Dedicated
       media server (not the booth PC) + one identical receiver per TV (Pi 5 or mini PC, one image, read-only root, CEC input

@@ -18,6 +18,12 @@
 #   install-soundbooth-system.sh            install + enable
 #   install-soundbooth-system.sh --check    report drift, change nothing (exit 1 if any)
 #   install-soundbooth-system.sh --no-enable  copy files only
+#   install-soundbooth-system.sh --skip-lineout-test  install even if the line-out test fails
+#                                                    (only with a reason; board ch 21 loses speech)
+#
+# Before installing anything it runs audio-routing/tests/lineout-mono-test.sh (~7 s, a private
+# PipeWire; safe live). If the FOH line-out would not carry the mono sum board ch 21 needs, nothing is
+# installed: that path broke silently once on a PipeWire upgrade (2026-10-04 -> 2026-11-22).
 #
 # Safe to re-run. Never starts or stops anything: enabling only affects the next
 # boot, so running this mid-service cannot interrupt a live stream.
@@ -30,14 +36,29 @@ UNITS="${HOME}/.config/systemd/user"
 
 CHECK=0
 ENABLE=1
+SKIP_LINEOUT_TEST=0
 for a in "$@"; do
     case "$a" in
         --check)     CHECK=1 ;;
         --no-enable) ENABLE=0 ;;
-        -h|--help)   sed -n '2,28p' "$0" | sed 's/^# \?//'; exit 0 ;;
+        --skip-lineout-test) SKIP_LINEOUT_TEST=1 ;;
+        -h|--help)   sed -n '2,29p' "$0" | sed 's/^# \?//'; exit 0 ;;
         *) echo "ERROR: unknown argument '$a'" >&2; exit 2 ;;
     esac
 done
+
+if (( !CHECK && !SKIP_LINEOUT_TEST )); then
+    echo "== line-out mono test (board ch 21) =="
+    lo_out=$(bash "$REPO/audio-routing/tests/lineout-mono-test.sh" 2>&1); lo_rc=$?
+    echo "$lo_out" | grep -E '^(PASS|FAIL|CANNOT|SKIP|ch 21|libpipewire)' | sed 's/^/  /'
+    if (( lo_rc == 1 )); then
+        echo "ABORTED: nothing installed. The line-out would not carry speech to board ch 21." >&2
+        echo "  Details: bash audio-routing/tests/lineout-mono-test.sh --keep" >&2
+        exit 1
+    elif (( lo_rc != 0 )); then
+        echo "  WARNING: line-out test could not run (rc $lo_rc); installing anyway" >&2
+    fi
+fi
 
 DRIFT=0
 note()  { echo "  $*"; }
@@ -93,6 +114,8 @@ EXTRA_SCRIPTS=(
     "replicability/provision/backup-configs.sh::soundbooth-backup-configs.sh"
     "replicability/provision/restore-configs.sh::soundbooth-restore-configs.sh"
     "audio-routing/tests/smoke-health.sh::smoke-health.sh"
+    # run by lineout-selftest.timer (boot + nightly) with --installed
+    "audio-routing/tests/lineout-mono-test.sh::lineout-mono-test.sh"
     # av-sync-calibrate.py is invoked as `av-sync-calibrate` (SYSTEM-STATE, health
     # output and the dashboard's CALIBRATE_SCRIPT all reference both spellings).
     "audio-routing/scripts/av-sync-calibrate.py::av-sync-calibrate"
@@ -108,6 +131,7 @@ ENABLE_UNITS=(
     virtual-audio.service
     ensure-audio-routes.service
     lineout-fallback.service
+    lineout-selftest.timer           # boot + nightly: line-out still carries speech to ch 21 (2026-11-22)
     ffmpeg-capture.service
     ffmpeg-capture-watch.service
     ffmpeg-display.service

@@ -1,0 +1,14 @@
+[Unit]
+Description=Re-test the PC line-out (board ch 21) after every boot and after the nightly package upgrades
+
+[Timer]
+# After boot: catches upgrades that only took effect on reboot.
+OnBootSec=3min
+# Package upgrades run Mon-Sat 03:00 (unattended-upgrades) and snaps Mon-Fri 02:00-04:00;
+# the test uses the installed pipewire/wireplumber binaries, so it sees an upgrade before any reboot.
+OnCalendar=*-*-* 04:20
+AccuracySec=1min
+Persistent=false
+
+[Install]
+WantedBy=timers.target

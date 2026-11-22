@@ -1,8 +1,9 @@
 [Unit]
 Description=Record the livestream mix (PreSonus USB 33/34) to FLAC
 Documentation=file:///home/soundbooth/soundbooth-project/SYSTEM-STATE.md
-StartLimitIntervalSec=300
-StartLimitBurst=20
+# No start limit: the back-off below spaces retries out instead (5 s, growing to 2 min), so a board
+# that refuses capture all service costs ~40 quiet retries, not one every 5 s.
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple
@@ -12,6 +13,8 @@ ExecStopPost=%h/bin/stream-audio-record.sh --stopped
 # A dropped USB link ends the pipeline; start a new file rather than lose the rest of the service.
 Restart=on-failure
 RestartSec=5
+RestartSteps=5
+RestartMaxDelaySec=120
 # SIGTERM from `systemctl stop` is how it is meant to end.
 SuccessExitStatus=143 255
 # mixed: SIGTERM only to the script, which stops arecord so ffmpeg can finalize the file.
