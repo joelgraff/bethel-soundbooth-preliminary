@@ -74,6 +74,7 @@ document, update this list. Plan for the whole documentation effort: `docs/plann
 |------|---------------|
 | `docs/planning/shared-tv-casting-plan.md` | Casting to TVs around the building |
 | `docs/planning/subsplash-notifications-api.md` | Subsplash push notifications for volunteer alerts |
+| `docs/planning/telegram-troubleshooting-bot.md` | Telegram group bot that diagnoses booth problems; per-user rights, approved actions (plan) |
 | `docs/planning/operator-enablement.md` | Pointer (moved into the continuity plan) |
 
 ## Tutorial build files

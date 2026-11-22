@@ -36,6 +36,10 @@ done or overtaken later; check before acting on one, and move anything still rea
       guard), `lineout-topology.sh`, `lineout-mono-test.sh`, `lineout-selftest.timer`, the installer gate and the health `lineout`
       check; review the +6 dB makeup gain (the DI + board preamp should make it unnecessary); keep one health line (analog default
       output present, unmuted); re-trim ch 21; update SYSTEM-STATE audio policy and `docs/equipment-and-connections.md`.
+- [ ] **Telegram troubleshooting bot (plan, 2026-11-22):** `docs/planning/telegram-troubleshooting-bot.md` — group sees
+      investigations; rights per Telegram user ID (viewer / operator / admin) enforced in code; read tools always,
+      catalog actions with button approval and a live-service rule, admin change mode. 6 questions for the steward
+      at the end. Needs the Telegram bot token (pending) and a church-owned API key.
 - [ ] **Decide: hold PipeWire/WirePlumber packages** (`apt-mark hold`) so they only change on purpose? The nightly self-test
       catches a bad upgrade the morning after either way.
 - [ ] Health check says "FreeShow Primary/Stage window not found" while Sway shows both on DP-2/DP-3 (11-22): false alarm to fix.
