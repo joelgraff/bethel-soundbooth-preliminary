@@ -14,8 +14,7 @@ done or overtaken later; check before acting on one, and move anything still rea
       not installed): MONO loopback; `lineout-topology.sh` (live guard every 30 s, health `lineout`);
       `tests/lineout-mono-test.sh` (private PipeWire, measures real audio; fails on the old script, passes on the new; installer
       gate; `lineout-selftest.timer` boot + 04:20; phone alerts). Steps: `bash tests/run-all.sh --quick`;
-      `audio-routing/scripts/install-soundbooth-system.sh` (**ships the Telegram session's uncommitted booth-notify.sh too** — commit or
-      stash it first); `systemctl --user daemon-reload; systemctl --user restart lineout-fallback booth-alert-watch;
+      `audio-routing/scripts/install-soundbooth-system.sh`; `systemctl --user daemon-reload; systemctl --user restart lineout-fallback booth-alert-watch;
       systemctl --user start lineout-selftest.timer`; check `journalctl --user -u lineout-fallback -n 5` says "verified" and health
       `lineout` PASSes. **Then at the board: ch 21 gets its centre back (louder): re-check its trim**, and play a spoken clip.
 - [ ] **Board audio recording failed all of 11-22's service** (kernel `usb_set_interface failed (-71)` on the 32SX capture; playback
@@ -36,6 +35,10 @@ done or overtaken later; check before acting on one, and move anything still rea
       guard), `lineout-topology.sh`, `lineout-mono-test.sh`, `lineout-selftest.timer`, the installer gate and the health `lineout`
       check; review the +6 dB makeup gain (the DI + board preamp should make it unnecessary); keep one health line (analog default
       output present, unmuted); re-trim ch 21; update SYSTEM-STATE audio policy and `docs/equipment-and-connections.md`.
+- [x] **Booth alerts in Telegram (live 2026-11-22 11:3x):** bot `@BethelAV_bot` in the "Soundbooth" group; token + chat id in
+      `~/.config/soundbooth/notify.conf` (backup `.bak-20261122-before-telegram`). Every booth-notify alert now goes to
+      Pushover + ntfy + the group (quiet-time alerts silent, urgent ones prefixed "URGENT:"). Test message seen in the group.
+      The token was pasted in a Claude chat: `/revoke` in @BotFather if that matters, then update notify.conf.
 - [ ] **Telegram troubleshooting bot (plan, 2026-11-22):** `docs/planning/telegram-troubleshooting-bot.md` — group sees
       investigations; rights per Telegram user ID (viewer / operator / admin) enforced in code; read tools always,
       catalog actions with button approval and a live-service rule, admin change mode. 6 questions for the steward
@@ -99,7 +102,7 @@ done or overtaken later; check before acting on one, and move anything still rea
       slides), 4-digit PIN. Verified after restart: only 5510 listening, its page answers; windows back in place.
 - [ ] **Subsplash push notifications for volunteer alerts (future):** needs API access via the Client Success Manager +
       developer docs (https://developer.subsplash.com/form/). Plan, Subsplash's answers and open questions:
-      `docs/planning/subsplash-notifications-api.md`. Interim free channel: Telegram group (bot token pending).
+      `docs/planning/subsplash-notifications-api.md`. Interim free channel: Telegram group — **live 2026-11-22** (see below).
 - [ ] **Documentation + tutorial programme (2026-11-18, draft):** `docs/planning/documentation-plan.md` — module list
       (Operate/Understand/Fix/Maintain/Change/Reference), video kinds and lengths, agent's part, booth-visit worklist,
       phases, and questions for the operator (round 1 answered 2026-11-18: two-person crew, MIX deep dive, local-first site,

@@ -15,6 +15,8 @@
 #   NTFY_SERVER=https://ntfy.sh
 #   NTFY_TOPIC=booth-<random>
 #   PUSHOVER_TOKEN=<application API token>   PUSHOVER_USER=<user key>
+#   TELEGRAM_BOT_TOKEN=<from @BotFather>      TELEGRAM_CHAT_ID=<the volunteers' group, negative number>
+#     (Telegram: free app for volunteers; quiet-week alerts are sent silently, urgent ones say so up front.)
 # Priority map ntfy -> Pushover: 1,2 -> -1 (quiet) · 3 -> 0 · 4,5 -> 1 (high: bypasses quiet hours).
 # Messages carry booth events only (no names, no stream keys). Never fails the caller: always exit 0.
 # If sending fails (internet down — often the very thing being reported), the alert is spooled to
@@ -42,7 +44,7 @@ KEY="${KEY:-$TITLE}"
 # shellcheck disable=SC1090
 [[ -f "$CONF" ]] && source "$CONF"
 NTFY_SERVER="${NTFY_SERVER:-https://ntfy.sh}"
-if [[ -z "${NTFY_TOPIC:-}" && -z "${PUSHOVER_TOKEN:-}" ]]; then echo "booth-notify: no NTFY_TOPIC / PUSHOVER_TOKEN in $CONF — not sent: $TITLE" >&2; exit 0; fi
+if [[ -z "${NTFY_TOPIC:-}" && -z "${PUSHOVER_TOKEN:-}" && -z "${TELEGRAM_BOT_TOKEN:-}" ]]; then echo "booth-notify: no NTFY_TOPIC / PUSHOVER_TOKEN / TELEGRAM_BOT_TOKEN in $CONF — not sent: $TITLE" >&2; exit 0; fi
 
 send() {  # prio tags title msg -> 0 if at least one configured service accepted it
     if [[ "${BOOTH_NOTIFY_DRY_RUN:-0}" == 1 ]]; then
@@ -55,6 +57,16 @@ send() {  # prio tags title msg -> 0 if at least one configured service accepted
             --form-string "token=$PUSHOVER_TOKEN" --form-string "user=$PUSHOVER_USER" \
             --form-string "title=$3" --form-string "message=${4:-$3}" --form-string "priority=$po" \
             https://api.pushover.net/1/messages.json 2>/dev/null)
+        [[ "$code" == 200 ]] && ok=0
+    fi
+    if [[ -n "${TELEGRAM_BOT_TOKEN:-}" && -n "${TELEGRAM_CHAT_ID:-}" ]]; then
+        local silent=false head=""
+        case "$1" in 1|2) silent=true ;; 5) head="URGENT: " ;; esac
+        # The token goes in via a curl config on stdin, not the command line (ps shows arguments).
+        code=$(printf 'url = "https://api.telegram.org/bot%s/sendMessage"\n' "$TELEGRAM_BOT_TOKEN" | \
+            curl -s -m 10 -o /dev/null -w '%{http_code}' -K - \
+            --form-string "chat_id=$TELEGRAM_CHAT_ID" --form-string "text=${head}$3"$'\n'"${4}" \
+            --form-string "disable_notification=$silent" 2>/dev/null)
         [[ "$code" == 200 ]] && ok=0
     fi
     if [[ -n "${NTFY_TOPIC:-}" ]]; then
