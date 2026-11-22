@@ -49,7 +49,7 @@ done or overtaken later; check before acting on one, and move anything still rea
       investigations; rights per Telegram user ID (viewer / operator / admin) enforced in code; read tools always,
       catalog actions with button approval and a live-service rule, admin change mode. 6 questions for the steward
       at the end. Needs the Telegram bot token (pending) and a church-owned API key.
-- [ ] **Hold PipeWire/WirePlumber packages — operator said yes 2026-11-22; NEEDS SUDO (not yet run).** Reason: only to protect the ch 21 mono fix. Command in chat / below. Was: **Decide: hold PipeWire/WirePlumber packages** (`apt-mark hold`) so they only change on purpose? The nightly self-test
+- [x] **PipeWire/WirePlumber packages HELD 2026-11-22 (operator ran `apt-mark hold`; 16 packages verified with `apt-mark showhold`). To upgrade on purpose: `sudo apt-mark unhold <same names>`, upgrade, then confirm the next morning's lineout self-test passes.** Reason: only to protect the ch 21 mono fix. Command in chat / below. Was: **Decide: hold PipeWire/WirePlumber packages** (`apt-mark hold`) so they only change on purpose? The nightly self-test
       catches a bad upgrade the morning after either way.
 - [ ] Health check says "FreeShow Primary/Stage window not found" while Sway shows both on DP-2/DP-3 (11-22): false alarm to fix.
 
