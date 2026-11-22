@@ -8,7 +8,9 @@ Updated: 2026-11-22 (ch 21 speech cancellation found + fixed in repo; board reco
 _Everything below this block is a dated log. Unticked `[ ]` boxes in older entries are history: many were
 done or overtaken later; check before acting on one, and move anything still real up here._
 
-- [ ] **INSTALL AFTER THE 11-22 SERVICE — PC audio into board ch 21 has been cancelling speech since 2026-10-04.** Ch 21 is
+- [x] **INSTALLED 2026-11-22 11:25 (tests 13/13, guard "verified", health `lineout` PASS, self-test PASS; next self-test 04:20)
+      — PC audio into board ch 21 had been cancelling speech since 2026-10-04. STILL TO DO at the board: re-check ch 21 trim
+      (louder now), play a spoken clip on ch 21 alone.** Ch 21 is
       balanced (hears L−R); PipeWire 1.6.2 made the line-out stereo-through, so centre content (speech, lead vocals) vanished.
       Found 11-22: a RightNow Media video (played in the booth browser) gave music, no speech. Fixed + hardened in the repo (committed,
       not installed): MONO loopback; `lineout-topology.sh` (live guard every 30 s, health `lineout`);
@@ -18,8 +20,8 @@ done or overtaken later; check before acting on one, and move anything still rea
       systemctl --user start lineout-selftest.timer`; check `journalctl --user -u lineout-fallback -n 5` says "verified" and health
       `lineout` PASSes. **Then at the board: ch 21 gets its centre back (louder): re-check its trim**, and play a spoken clip.
 - [ ] **Board audio recording failed all of 11-22's service** (kernel `usb_set_interface failed (-71)` on the 32SX capture; playback
-      fine). Power-cycle the board (or re-plug its USB) after the service, then a short test recording. Repo fix (pending install,
-      same installer run): no empty files, back-off retries, phone alert after 3 failures, reason in health. 465 empty 8 KB files
+      fine). Power-cycle the board (or re-plug its USB) after the service, then a short test recording. Recorder fix installed
+      2026-11-22 11:25: no empty files, back-off retries, phone alert after 3 failures, reason in health. 465 empty 8 KB files
       from 11-22 in `~/Recordings/stream-audio/`: delete after checking (`find ... -name 'stream-audio-2026-11-22_*' -size 8286c`).
 - [ ] **Buy a stereo DI box with a mono MERGE/sum switch for board ch 21 (operator agreed direction, 2026-11-22)** — the
       permanent fix for the ch 21 speech problem; the software MONO loopback above is the interim. House audio is mono and has
@@ -35,7 +37,8 @@ done or overtaken later; check before acting on one, and move anything still rea
       guard), `lineout-topology.sh`, `lineout-mono-test.sh`, `lineout-selftest.timer`, the installer gate and the health `lineout`
       check; review the +6 dB makeup gain (the DI + board preamp should make it unnecessary); keep one health line (analog default
       output present, unmuted); re-trim ch 21; update SYSTEM-STATE audio policy and `docs/equipment-and-connections.md`.
-- [x] **Booth alerts in Telegram (live 2026-11-22 11:3x):** bot `@BethelAV_bot` in the "Soundbooth" group; token + chat id in
+- [x] **ntfy alerts disabled 2026-11-22 (operator)** — commented out in notify.conf (backup `.bak-20261122-before-ntfy-off`).
+- [x] **Booth alerts in Telegram (live 2026-11-22 ~11:20):** bot `@BethelAV_bot` in the "Soundbooth" group; token + chat id in
       `~/.config/soundbooth/notify.conf` (backup `.bak-20261122-before-telegram`). Every booth-notify alert now goes to
       Pushover + ntfy + the group (quiet-time alerts silent, urgent ones prefixed "URGENT:"). Test message seen in the group.
       The token was pasted in a Claude chat: `/revoke` in @BotFather if that matters, then update notify.conf.
