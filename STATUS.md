@@ -8,6 +8,9 @@ Updated: 2026-11-22 (ch 21 speech cancellation found + fixed in repo; board reco
 _Everything below this block is a dated log. Unticked `[ ]` boxes in older entries are history: many were
 done or overtaken later; check before acting on one, and move anything still real up here._
 
+- [x] **Ch 21 trim set 2026-11-22 (operator: -4 dB at the board): speech peak -5.7 -> -10.0 dBFS (USB capture hw:3,0). Board USB capture re-tested OK 14:30 (5 s + 9 s, 64 ch, no -71). Channel map: ch 21 = PC line-in, 33/34 = stream mix; 25/26 unidentified.**
+- [x] **VERIFIED AT THE BOARD 2026-11-22 ~14:20 (operator): a spoken Piper clip played to Mixer is clear on ch 21 (speech intact).
+      The "STILL TO DO at the board" part below is done.**
 - [x] **INSTALLED 2026-11-22 11:25 (tests 13/13, guard "verified", health `lineout` PASS, self-test PASS; next self-test 04:20)
       — PC audio into board ch 21 had been cancelling speech since 2026-10-04. STILL TO DO at the board: re-check ch 21 trim
       (louder now), play a spoken clip on ch 21 alone.** Ch 21 is
@@ -23,7 +26,7 @@ done or overtaken later; check before acting on one, and move anything still rea
       fine). Power-cycle the board (or re-plug its USB) after the service, then a short test recording. Recorder fix installed
       2026-11-22 11:25: no empty files, back-off retries, phone alert after 3 failures, reason in health. 465 empty 8 KB files
       from 11-22 in `~/Recordings/stream-audio/`: delete after checking (`find ... -name 'stream-audio-2026-11-22_*' -size 8286c`).
-- [ ] **Buy a stereo DI box with a mono MERGE/sum switch for board ch 21 (operator agreed direction, 2026-11-22)** — the
+- [ ] **Buy a stereo DI box with a mono MERGE/sum switch for board ch 21 (operator agreed direction, 2026-11-22; tested 14:40: the operator's 1/8" TRS-to-1/4" TS adapter passes the LEFT channel only, right is lost, so a spare mono guitar DI + that adapter works ONLY while the software mono loopback keeps the sum on the left wire; it does not retire the loopback)** — the
       permanent fix for the ch 21 speech problem; the software MONO loopback above is the interim. House audio is mono and has
       priority; the stream is stereo but PC audio arriving mono-centred in FlexMix 1–2 is acceptable (the USB return stays true
       stereo if ever needed). Needs: passive stereo DI, merge/mono-sum switch, ground lift, inputs that take the PC's 3.5 mm jack
@@ -46,7 +49,7 @@ done or overtaken later; check before acting on one, and move anything still rea
       investigations; rights per Telegram user ID (viewer / operator / admin) enforced in code; read tools always,
       catalog actions with button approval and a live-service rule, admin change mode. 6 questions for the steward
       at the end. Needs the Telegram bot token (pending) and a church-owned API key.
-- [ ] **Decide: hold PipeWire/WirePlumber packages** (`apt-mark hold`) so they only change on purpose? The nightly self-test
+- [ ] **Hold PipeWire/WirePlumber packages — operator said yes 2026-11-22; NEEDS SUDO (not yet run).** Reason: only to protect the ch 21 mono fix. Command in chat / below. Was: **Decide: hold PipeWire/WirePlumber packages** (`apt-mark hold`) so they only change on purpose? The nightly self-test
       catches a bad upgrade the morning after either way.
 - [ ] Health check says "FreeShow Primary/Stage window not found" while Sway shows both on DP-2/DP-3 (11-22): false alarm to fix.
 
@@ -146,7 +149,7 @@ done or overtaken later; check before acting on one, and move anything still rea
   (`portal/field-guide.html`: wire now solid, labelled "FlexMix 1–2 (stereo)", note + sound-paths card) and the
   video (`scenes.html` wire + label, narration line in "The livestream") updated; video rebuilt `--engine clone`
   (previous copy `~/Videos/soundbooth-intro.prev.mp4`). Recorded in `docs/equipment-and-connections.md` and
-  SYSTEM-STATE. **Artifact not yet republished** (this session has no artifact tool): publish
+  SYSTEM-STATE. **Republished 2026-11-22 (v7, repo copy incl. FlexMix 1-2, Stop Livestream, chat retired)**: publish
   `portal/field-guide.html` to the guide URL and upload the new MP4, or fold into the video-link change.
 
 ## 2026-11-18 — Newcomer intro video (synthetic narration)
