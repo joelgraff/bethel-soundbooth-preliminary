@@ -37,6 +37,7 @@ document, update this list. Plan for the whole documentation effort: `docs/plann
 | `docs/equipment-and-connections.md` | Equipment inventory and physical signal chain; items marked NEEDS VERIFICATION |
 | `docs/mixer-channel-map.yaml` | **Source of truth for the board:** 32 channels, mixes, DCA groups, back-panel cables, AVB sends, input patch, ear mixes, stage boxes (operator read-out 2026-11-22) |
 | `docs/mixer-channel-map.md` | Readable page generated from the YAML by `docs/tools/gen-mixer-channel-map.py` (never edit by hand; `--check` tells you if it is stale) |
+| `docs/planning/architecture-docs-design.md` | Design note (proposal): "head to toe" architecture docs as layers (overview, component, cable card, board, software) from the two YAML sources; decisions for the operator at the end |
 | `docs/display-investigation-2026-07-12.md` | Display/output investigation notes |
 | `docs/second-camera-plan.md` | Plan for a second camera |
 | `docs/av-upgrades-roadmap.md` | Upgrade roadmap (extenders, displays, …) |
