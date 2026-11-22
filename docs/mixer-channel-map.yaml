@@ -1,0 +1,309 @@
+# PreSonus StudioLive 32SX — channel map (STRUCTURED SOURCE; the readable page is generated from this).
+#
+# Scope: only STABLE facts — channel number, board label, what it is, where it comes from, whether it is used.
+# Deliberately NOT recorded: FAT channel settings (EQ, compression, gate): they change week to week (operator,
+# 2026-11-22). Gain mode is analog on every channel unless a channel says otherwise (operator, 2026-11-22).
+#
+# Source of this file: operator's spoken read-out at the board, 2026-11-22, transcribed by the session.
+# Cross-checked where possible against the live USB capture (raw ALSA hw:3,0, 64 ch) — see `checked`.
+#
+# status: confirmed = operator stated it; as-read = transcribed from speech, spelling of the board label
+#   not seen; needs-verification = guessed or contradictory and waiting for the operator.
+# AVB source (which NSB stagebox/input feeds each channel) is NOT here yet: operator will dictate the AVB
+# mappings next (`avb:` is filled in then).
+
+console:
+  model: PreSonus StudioLive 32SX
+  gain_mode_default: analog      # "digital" on a channel means something is wrong (equipment-and-connections.md)
+  captured: 2026-11-22
+
+channels:
+  1:  {label: "Tommy",        what: "Tom's vocal mic", used: true, status: confirmed}
+  2:  {label: "AC Guitar",    what: "Tom's acoustic guitar", used: true, status: confirmed}
+  3:  {label: "Jordan",       what: "Jordan's vocal mic", used: true, status: confirmed}
+  4:  {label: "AC Guitar",    what: "Jordan's acoustic guitar", used: true, status: confirmed, note: "two acoustic-guitar channels (2 and 4) is correct"}
+  5:  {label: "Nikki",        what: "a person's mic or instrument; not currently used", used: false, status: confirmed}
+  6:  {label: "Keyboard",     what: "keyboard", used: true, status: as-read}
+  7:  {label: "Voc 3",        what: "spare vocal mic, used for whatever is needed from time to time", used: "as needed", status: confirmed,
+       note: "renamed from 'Bass V' to 'Voc 3' by the operator, 2026-11-22; ch 8 is the bass guitar"}
+  8:  {label: "Bass",         what: "bass guitar", used: true, status: confirmed}
+  9:  {label: "Vocal 1",      what: "vocal mic", used: true, status: confirmed}
+  10: {label: "Vocal 2",      what: "vocal mic", used: true, status: confirmed}
+  11: {label: "Drum Low",     what: "kick drum: TD-27 line-out 1 of 4 (not a mic)", used: true, status: confirmed}
+  12: {label: "Drum High",    what: "the high percussion: cymbals, crashes, hi-hat ('brass'). NOT overhead mics (overheads would pick up the whole kit): these are the Roland drum kit's own outputs for those pieces.", used: true, status: confirmed,
+       note: "Roland TD-27 line-out, via the DI800 on 1/4 in TRS. Ch 11, 12, 13, 14 are the four separate line-outs of the TD-27 into four DI800 channels (operator 2026-11-22). Not microphones."}
+  13: {label: "Snare",        what: "snare: TD-27 line-out 3 of 4 (not a mic)", used: true, status: confirmed}
+  14: {label: "Toms",         what: "all tom drums: TD-27 line-out 4 of 4 (not a mic)", used: true, status: confirmed}
+  15: {label: "Piano 1",      what: "stage piano, condenser mic 1 of 2", used: true, status: confirmed}
+  16: {label: "Piano 2",      what: "stage piano, condenser mic 2 of 2", used: true, status: confirmed}
+  17: {label: "Audience L",   what: "audience left: shotgun mic for room tone", used: true, status: as-read, stream_only: "audience/choir mics go to the stream mix only, not the house (operator 2026-11-18)",
+       in_ears: "audience mics ARE sent to the in-ear mixes: two channels (L+R) on everybody's ear mix (operator 2026-11-22)"}
+  18: {label: "Audience R",   what: "audience right: shotgun mic for room tone", used: true, status: as-read, stream_only: "same as ch 17"}
+  19: {label: "Choir L",      what: "choir left: suspended condenser, room tone at the front of the stage", used: true, status: as-read, stream_only: "same as ch 17",
+       note: "kept turned down; only brought up to pick up people on stage / at the front who can't be heard, or a children's group. Whether the choir mics are in the in-ear mixes: operator unsure (to check)"}
+  20: {label: "Choir R",      what: "choir right: suspended condenser, room tone at the front of the stage", used: true, status: as-read, stream_only: "same as ch 17"}
+  21: {label: "Compy",        what: "booth PC analog line-out. Balanced input (hears left minus right): the PC's mono sum rides the LEFT wire only. A summing/merge DI is the planned permanent fix (to buy). Regular PC-audio path.", used: true, status: confirmed,
+       connector: "PC 3.5 mm jack -> cable -> ch 21 (no DI fitted yet; the operator's TRS-to-TS adapter passes left only)",
+       checked: "2026-11-22: spoken test clip peaks -10.0 dBFS in the USB capture after the operator's -4 dB trim"}
+  22: {label: "Handheld",     what: "wireless handheld mic: occasional (audience participation, multi-person events)", used: "occasional", status: confirmed}
+  23: {label: "Lapel",        what: "lapel or headset mic (wireless); not currently used", used: false, status: confirmed}
+  24: {label: "Podium",       what: "mic mounted on the stage lectern", used: true, status: confirmed}
+  25: {label: "USBsub",   what: "booth PC audio over the USB return, routed to the subwoofer aux", used: true, status: confirmed,
+       checked: "2026-11-22: carries the PC test clip (-18.0 dBFS in the USB capture), same level as ch 26"}
+  26: {label: "USBhse",       what: "booth PC audio over the USB return, routed to the house mix (renamed from blank by the operator, 2026-11-22).", used: true, status: confirmed,
+       checked: "2026-11-22: carries the PC test clip (-18.0 dBFS), identical to ch 25: it is the USB house feed.",
+       note: "PC audio therefore has TWO board paths: analog ch 21 (regular) and USB 25/26 (spare). Use one fader set, not both, or it comb-filters."}
+  27: {label: "Bongos",       what: "bongos or slap-top drum: occasional", used: "occasional", status: confirmed}
+  28: {label: "Baptistry",    what: "boundary mic in the baptistry, for baptisms", used: "occasional", status: as-read}
+  29: {label: "",             what: "unused (label blanked by the operator, 2026-11-22; was INS2)", used: false, status: confirmed}
+  30: {label: "",             what: "unused (label blanked by the operator, 2026-11-22; was ELEC GTR)", used: false, status: confirmed}
+  31: {label: "",             what: "unused (label blanked by the operator, 2026-11-22; was INS4)", used: false, status: confirmed}
+  32: {label: "",             what: "unused (label blanked by the operator, 2026-11-22; was Vocal 3)", used: false, status: confirmed}
+
+spare_label_convention: "DECIDED (operator, 2026-11-22): unused channels are left BLANK (ch 29-32). A blank label means unused. Ch 5 (Nikki) and ch 23 (Lapel) are still named but unused."
+
+fx_returns:        # reverbs. FAT/FX parameter values are deliberately not recorded.
+  A: {use: "reverb for instruments", used: true}
+  B: {use: "secondary reverb: a little on the snare", used: "occasional"}
+  C: {use: "reverb for vocals", used: true}
+  D: {use: "secondary reverb: a little on particular vocals", used: "occasional"}
+  note: "Each FX return is applied to its own channel or group of channels. By habit the operator keeps reverb in the HOUSE mix and does not turn it up in the stream mix (FlexMix 1-2), because the stream does not need it. That is a send-level habit, not a routing restriction, and it applies to all the reverbs (this replaces the 2026-11-18 note that only 'FX bus A' is house-only; the two statements were not about the same thing)."
+
+other_inputs:       # operator 2026-11-22: nothing is plugged into any of these
+  aux_in: {count: 2, used: false, status: confirmed}
+  tape_in: {count: 1, used: false, status: confirmed}
+  talkback: {count: 1, used: false, status: confirmed, note: "the talkback mic is not used (operator: 'I probably should')"}
+
+# Still to capture (operator will dictate): aux/mix list (names, FlexMix 1-3, Mix 11/12 bass aux, in-ear/EarMix
+# assignments), DCA groups, matrix, main + sub outputs, then the AVB patch (stagebox -> channel).
+mixes:     # operator read-out 2026-11-22, in progress (FlexMixes/auxes captured one at a time)
+  "1-2":
+    name: "Stream mix (stereo)"
+    type: "FlexMix pair, stereo-linked (Mix 1 + Mix 2)"
+    status: confirmed
+    use: "the live stream (and, through the same ATEM capture, the overflow TVs)"
+    destination: "ATEM Mini Extreme, rear-left stereo mic input -> USB capture -> booth PC (operator 2026-11-18)"
+    habits:   # how the operator runs it, not routing; may change by week
+      - "audience mics (ch 17-18) are boosted here (they go to the stream only, never the house)"
+      - "certain vocal mics are panned from time to time to control the sound"
+      - "faders kept at or near unity: the aim is to match the house mix as closely as possible"
+      - "reverb (FX returns) is kept low or off here; reverb lives in the house mix"
+    recorded_as: "stream-audio-follow records this mix over USB capture ch 33/34 (stereo FLAC, one file per live service)"
+    choir_mics: "ch 19-20 are kept turned DOWN here; the audience shotguns (17-18) do the work. The choir mics come up only for people on stage or near the front who can't be heard, or a children's group."
+  "3":
+    name: "House"
+    type: "FlexMix, configured as a MATRIX mix"
+    status: confirmed
+    use: "directly drives the house audio (the sanctuary speakers)"
+    inputs: "one source only: Main M1 (the main bus). The channels reach it through the main bus; nothing else is brought into the matrix."
+    destination: "FlexMix 3 output -> XLR cable straight to the Crown XLS202 house amp (operator 2026-11-22). Which output connector on the board back panel: NOT YET RECORDED"
+    note: "SYSTEM-STATE: house = matrix mix on FlexMix 3, stream = FlexMix 1-2, both from the main bus"
+  "4-8":    {status: confirmed, used: false, note: "Mix 4, 5, 6, 7, 8: unused (operator 2026-11-22)"}
+  "9-10":   {status: confirmed, used: false, note: "Mix 9 + 10: stereo-linked but, as far as the operator can tell, not used"}
+  "11-12":
+    name: "Subwoofer aux (stereo)"
+    type: "aux pair, stereo"
+    status: confirmed
+    use: "feeds the subwoofer (Peavey GPS 2600 amp). The USB 'USBsub' channel (ch 25) is routed here; the bass channel is expected to be too."
+    destination: "Mix 11 and Mix 12 outputs on the back of the board -> straight into the Peavey GPS 2600 subwoofer amp (operator 2026-11-22); cable type not recorded"
+    inputs: "ch 25 USBsub, and the bass guitar (ch 8), which is sent to BOTH this sub mix and the house mix because the high end of the bass belongs in the house sound too (operator)"
+    correction: "docs said 'bass aux = Mix 11/12, the bass player's monitor'; that was a misreading. It is the SUBWOOFER aux (operator 2026-11-22)."
+  "13":
+    name: "Drum sub-mix"
+    type: "aux (mono)"
+    status: confirmed
+    use: "mixes the four drum channels (11-14) into ONE feed that is sent to a single channel on the in-ear mixes, so players don't need to control four drum channels"
+    in_ears: "everybody's ear mix gets Mix 13 on a single drum channel, EXCEPT the drummer (Leah), whose ear mix has the four drum channels individually. Jordan's may also have them individually (operator unsure)."
+  "14-16":  {status: confirmed, used: false, note: "Mix 14, 15, 16: unused"}
+  in_ear_mixes: "EarMix units are on the AVB network (7 units: Jordan, Keyboard, Bassist, Drums, Tom, Vocal 1, Vocal 2), not fed from the aux outputs. Each person's own mix content: to capture, if wanted."
+fx_buses:   # the FX returns' send buses (A-D), same letters as fx_returns
+  A: "reverb on instruments"
+  B: "reverb on the snare"
+  C: "reverb on vocals"
+  D: "reverb on particular vocals, to help them blend"
+dcas:      # operator read-out 2026-11-22; DCA names as spoken. All 32 channels are in exactly one group.
+  1: {name: "Vocal", channels: [1, 3, 5, 7, 9, 10, 21, 22, 23, 24, 25, 26, 28, 32],
+      note: "also holds the PC audio channels (21 Compy, 25 USBsub, 26 USBhse), so this DCA controls the computer audio too"}
+  2: {name: "Instrumental", channels: [2, 4, 6, 8, 15, 16, 29, 30, 31]}
+  3: {name: "Drums", channels: [11, 12, 13, 14, 27], note: "includes ch 27 Bongos"}
+  4: {name: "House", channels: [17, 18, 19, 20],
+      note: "the audience and choir room mics. NOT the 'house mix' (FlexMix 3): do not confuse the DCA with the mix"}
+avb:   # operator read-out 2026-11-22 of the board's "AVB sends": for each AVB send slot (1-64), what the board puts on it.
+       # Slots 1-16 are the ones that go to the NSB 16.8 stage boxes; slots 17-64 are used by the EarMix (in-ear) units.
+  status: as-read   # transcribed from speech; the oddities below are unresolved questions, not facts
+  sends:
+    1: "ch 1"
+    2: "ch 2"
+    3: "ch 3"
+    4: "ch 4"
+    5: "ch 5"
+    6: "ch 6"
+    7: "ch 7"
+    8: "mix 1"
+    9: "ch 1"
+    10: "ch 2"
+    11: "ch 3"
+    12: "ch 4"
+    13: "ch 7"
+    14: "ch 6"
+    15: "talkback"
+    16: "ch 8"
+    17: "ch 9"
+    18: "ch 10"
+    19: "mix 13"
+    20: "ch 17"
+    21: "ch 18"
+    22: "ch 24"
+    23: "mix 1"
+    24: "mix 2"
+    25: "ch 25"
+    26: "ch 26"
+    27: "ch 27"
+    28: "ch 28"
+    29: "ch 29"
+    30: "ch 30"
+    31: "ch 31"
+    32: "ch 32"
+    33: "ch 11"
+    34: "ch 12"
+    35: "ch 13"
+    36: "ch 14"
+    37: "mix 1"
+    38: "mix 2"
+    39: "ch 7"
+    40: "ch 1"
+    41: "ch 3"
+    42: "ch 2"
+    43: "ch 9"
+    44: "ch 10"
+    45: "ch 8"
+    46: "ch 2"
+    47: "ch 4"
+    48: "ch 6"
+    49: "mix 9"
+    50: "mix 10"
+    51: "mix 11"
+    52: "mix 12"
+    53: "mix 13"
+    54: "mix 14"
+    55: "mix 15"
+    56: "mix 16"
+    57: "unassigned"
+    58: "unassigned"
+    59: "unassigned"
+    60: "unassigned"
+    61: "unassigned"
+    62: "unassigned"
+    63: "unassigned"
+    64: "unassigned"
+  meaning: "These are AVB SENDS: what the board transmits onto the AVB network (board -> stage boxes and board -> ear mixes), NOT the input patch. Confirmed by the operator 2026-11-22."
+  stage_box_outputs: "CORRECTED by the board's Remote I/O Setup screen (photos 2026-11-22): BOTH NSB 16.8 boxes (Stage Left and Stage Right) show Output Source = 'Send 1-8', so both boxes' 8 outputs carry the SAME sends 1-8 (ch 1-7 and mix 1). AVB sends 9-16 do NOT go to the stage boxes: they feed the ear mixes (the operator had said sends 1-16 went to the boxes; the screens show otherwise). Preamp Permissions: All on both boxes."
+  stage_box_use: "Operator 2026-11-22: sends 1-7 are not used. Only send 8 (= mix 1) is used, to give a stage wedge monitor mix; both boxes are deliberately left on the same sends 1-8 so one wedge mix serves either side. Mix 1 is also the stream mix, so a wedge on it carries the boosted audience mics (feedback risk to watch)."
+  ear_mix_slots: "slots 9-24 and 33-48 are used by the ear mixes (see ear_mixes below). Unused by any ear mix: slots 25-32 and 49-64."
+  questions:
+    - "STAGE BOXES: operator will document the stage boxes (outputs and their cables) later, 2026-11-22."
+  input_patch: "see the top-level input_patch section below"
+
+# PHYSICAL CONNECTIONS ON THE BACK OF THE BOARD (operator read-out 2026-11-22: "there are no other audio connections to the board").
+board_connections:
+  flexmix_1_2:
+    to: "ATEM Mini Extreme, rear panel, left-side stereo mic input"
+    cable: "2 x XLR (board Mix 1 and Mix 2 outputs) -> a single 1/8 in (3.5 mm) TRS plug into the ATEM"
+    status: confirmed
+    note: "left/right assignment of the two XLRs to the TRS tip/ring not recorded"
+  flexmix_3:
+    to: "Crown XLS202 house amp, rear"
+    cable: "1 x XLR from the Mix 3 output, SPLIT to the amp's two inputs (the one matrix signal feeds both amp channels)"
+    status: confirmed
+  mix_11_12:
+    to: "Peavey GPS 2600 subwoofer amp, rear"
+    cable: "2 separate XLR cables (Mix 11 -> one input, Mix 12 -> the other)"
+    status: confirmed
+  channel_21_compy:
+    from: "booth PC analog line-out (3.5 mm jack)"
+    cable: "a 1/4 in to 1/8 in adapter between the PC cable and the board's ch 21 line input"
+    status: confirmed
+    note: "still needs a summing DI (planned purchase) because ch 21 is balanced and hears left minus right; the PC's mono sum rides the left wire (software loopback) so speech survives meanwhile"
+  usb: {to: "booth PC (the PreSonus USB audio device: 64-channel capture, 2-channel playback return)", status: confirmed}
+  ethernet:
+    - {label: "audio network", role: "AVB: stage boxes (NSB 16.8), EarMix units, via the SW5E switches", status: confirmed}
+    - {label: "control", role: "board control network (UC Surface / remote control). What it plugs into: NOT YET RECORDED", status: needs-verification}
+  no_other_audio: "No analog main L/R, no aux or tape connection, no other outputs in use. Everything else rides the AVB network."
+
+# INPUT PATCH (operator read-out 2026-11-22): the board's input source for every channel.
+# The two NSB 16.8 stage boxes give 32 inputs: AVB 1-16 = stage RIGHT box inputs 1-16 (the side where the board's AVB
+# cable arrives); AVB 17-32 = stage LEFT box inputs 1-16 (daisy-chained to the right side). Each side has an SW5E switch.
+# Operator rule of thumb: an ANALOG assignment normally means the channel is unused (exceptions: ch 21, the PC line-in).
+input_patch:
+  status: as-read   # transcribed from speech; ch 18 first spoken as AVB 40, corrected by the operator to AVB 14
+  channels:
+    1: {source: "AVB 17", box: "stage left", box_input: 1}
+    2: {source: "AVB 20", box: "stage left", box_input: 4}
+    3: {source: "AVB 9", box: "stage right", box_input: 9}
+    4: {source: "AVB 6", box: "stage right", box_input: 6}
+    5: {source: "analog 5"}
+    6: {source: "AVB 10", box: "stage right", box_input: 10}
+    7: {source: "AVB 11", box: "stage right", box_input: 11}
+    8: {source: "AVB 5", box: "stage right", box_input: 5}
+    9: {source: "AVB 19", box: "stage left", box_input: 3}
+    10: {source: "AVB 18", box: "stage left", box_input: 2}
+    11: {source: "AVB 3", box: "stage right", box_input: 3}
+    12: {source: "AVB 1", box: "stage right", box_input: 1}
+    13: {source: "AVB 2", box: "stage right", box_input: 2}
+    14: {source: "AVB 4", box: "stage right", box_input: 4}
+    15: {source: "AVB 29", box: "stage left", box_input: 13}
+    16: {source: "AVB 30", box: "stage left", box_input: 14}
+    17: {source: "AVB 32", box: "stage left", box_input: 16}
+    18: {source: "AVB 14", box: "stage right", box_input: 14}
+    19: {source: "AVB 31", box: "stage left", box_input: 15}
+    20: {source: "AVB 15", box: "stage right", box_input: 15}
+    21: {source: "analog 21"}
+    22: {source: "AVB 22", box: "stage left", box_input: 6}
+    23: {source: "AVB 23", box: "stage left", box_input: 7}
+    24: {source: "AVB 13", box: "stage right", box_input: 13}
+    25: {source: "USB 1", box: null}
+    26: {source: "USB 2", box: null}
+    27: {source: "AVB 7", box: "stage right", box_input: 7}
+    28: {source: "AVB 12", box: "stage right", box_input: 12}
+    29: {source: "AVB 16", box: "stage right", box_input: 16}
+    30: {source: "analog 30"}
+    31: {source: "AVB 21", box: "stage left", box_input: 5}
+    32: {source: "analog 32"}
+  stage_right_inputs_unassigned: [8]   # AVB numbers equal the input numbers
+  stage_left_inputs_unassigned: [8, 9, 10, 11, 12]    # box input numbers (AVB 17 + n - 1)
+  other_sources:
+    aux_in_1: "analog, no source plugged in (L and R)"
+    aux_in_2: "L = AVB 38, R = AVB 36 (as spoken; AVB 33-64 are not stage-box inputs, so probably a leftover assignment with nothing behind it: to confirm)"
+    tape_in: "L = USB 37, R = USB 38 (as spoken; unused)"
+    talkback: "analog (no mic connected)"
+    fx_returns: "A, B, C, D (L and R): analog (internal effects; nothing external)"
+    aux_mix_sources: "Mix/aux source assignments: Aux 1, 2, 4, 6-16: analog. Aux 5: AVB 1 (leftover?). Subs A, B, C, D: analog. Operator 2026-11-22: the 'analog' assignments on the mixes apply only to the matrix mixes 1-16 and map 1:1 (matrix 1 <- mix 1 ... matrix 16 <- mix 16), so no changes are needed there; they are not external sources."
+  oddities:
+    - "Ch 29 (AVB 16) and ch 31 (AVB 21) are unused/blank channels but still patched to live stage-box inputs; ch 30 and 32 are analog. Leftover wiring: something may still be plugged into stage right 16 / stage left 5."
+    - "Stage right input 8 (AVB 8) and stage left inputs 8-12 (AVB 24-28) are not assigned to any channel."
+    - "Aux 5 -> AVB 1 and aux-in-2 -> AVB 36/38 look like leftovers (operator: 'some of those assignments are probably leftovers from previous wirings')."
+    - "Mix 1 on stage-box output slot 8 was a stage wedge monitor at one time (operator): it may be a leftover too."
+  drum_inputs: "the four TD-27 line-outs (via the DI800) land on stage right inputs 1-4: AVB 1 = ch 12 Drum High, AVB 2 = ch 13 Snare, AVB 3 = ch 11 Drum Low, AVB 4 = ch 14 Toms."
+
+# EAR MIXES (EarMix 16M units on the AVB network). Source: the board's "Earmix Setup" screen (photos of Angie and Drums,
+# 2026-11-22) + operator statement for the others. Each unit has 16 positions: 1-8 and 9-16, each block taking 8 AVB sends.
+ear_mixes:
+  names_on_board: [Angie, Vocal 2, Jordan, Tom, Bass, Keys, Drums]   # as listed on the Earmix Setup screen
+  standard_bank:
+    units: [Angie, Vocal 2, Tom, Bass, Keys]     # operator: "5 of the ear mixes" use sends 9-16 and 17-24; only Angie is photographed
+    verified_by_photo: [Angie]
+    positions_1_8:  "AVB sends 9-16"
+    positions_9_16: "AVB sends 17-24"
+    contents: ["9: ch 1", "10: ch 2", "11: ch 3", "12: ch 4", "13: ch 7", "14: ch 6", "15: talkback", "16: ch 8", "17: ch 9", "18: ch 10", "19: mix 13", "20: ch 17", "21: ch 18", "22: ch 24", "23: mix 1", "24: mix 2"]
+  drummer_bank:
+    units: [Jordan, Drums]     # operator: these two are unique; only Drums is photographed
+    verified_by_photo: [Drums]
+    positions_1_8:  "AVB sends 33-40"
+    positions_9_16: "AVB sends 41-48"
+    contents: ["33: ch 11", "34: ch 12", "35: ch 13", "36: ch 14", "37: mix 1", "38: mix 2", "39: ch 7", "40: ch 1", "41: ch 3", "42: ch 2", "43: ch 9", "44: ch 10", "45: ch 8", "46: ch 2", "47: ch 4", "48: ch 6"]
+  findings:
+    - "STANDARD bank = the audience mics (ch 17, 18), the podium (24), the drum sub-mix (mix 13, one drum channel), the talkback, and mixes 1 and 2 (the stream mix) as extra inputs. The choir mics (ch 19, 20) are NOT in any ear-mix bank: this answers the earlier question."
+    - "DRUMMER bank (Jordan and Drums) has the four drum channels individually (ch 11-14, slots 33-36) and NO audience mics, no podium, no mix 13. So 'audience mics on everybody's ear mix' is true for the five standard units but NOT for Jordan or Drums."
+    - "Ch 2 appears twice in the drummer bank (slots 42 and 46): leftover or deliberate (e.g. a second send)?"
+    - "Channels in NO ear-mix bank: 5, 15 and 16 (piano 1 and 2), 19 and 20 (choir), 21 (Compy), 22 (handheld), 23 (lapel), 25-32 (USB, bongos, baptistry, spares). So the pianists hear no piano, and the handheld mic, bongos and PC audio are not in anyone's ear mix, unless added by an extra send. Worth confirming that is intended."
+  unit_names_note: "The board's names are Angie, Vocal 2, Jordan, Tom, Bass, Keys, Drums. docs/equipment-and-connections.md still lists Jordan, Keyboard, Bassist, Drums, Tom, Vocal 1, Vocal 2: 'Angie' is presumably the unit formerly called Vocal 1 (to confirm)."

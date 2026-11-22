@@ -35,7 +35,7 @@ The most frequent offender.
 ## The bass
 
 1. Board: the channel is **unmuted**.
-2. The **bass aux (Mix 11/12)** is unmuted and up.
+2. The **subwoofer aux (Mix 11/12)** is unmuted and up, and the bass channel is sent to it. (Corrected 2026-11-22: Mix 11/12 feeds the subwoofer, not the bass player's ear mix; confirm at the board that the bass guitar is sent to it.)
 3. Then "Line instruments through the DI rack".
 
 ## The drums (Roland TD-27 kit, four channels)

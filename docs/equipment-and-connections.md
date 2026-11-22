@@ -114,7 +114,7 @@ STATUS.md: with no USB path at all, it can't contend with `ffmpeg-capture`.
 
 ### Stage details (operator interview, 2026-11-18)
 
-- **Bass aux = Mix 11/12** on the board (must be unmuted and up for the bass player's monitor).
+- **Subwoofer aux = Mix 11/12** (stereo) on the board; it feeds the subwoofer amp. Corrected 2026-11-22: this line used to say it was the bass player's monitor, which was a misreading of "bass aux" (operator). In-ear mixes are on the AVB network, not on aux outputs. Full list: `docs/mixer-channel-map.yaml`.
 - **Drums:** the Roland TD-27 sends **four channels** (its maximum, used in a slightly unusual way) on
   **1/4" TRS** cables to the DI box.
 - **DI rack = Behringer DI800** (8 channels). Each channel has three sockets: use the **bottom-left** one.
@@ -135,8 +135,8 @@ the power map: see `docs/booth-capture-day.md`.
 
 **Confirmed (operator, 2026-11-18):** the board sends a **stereo stream mix to the ATEM on FlexMixes 1 & 2**
 of the PreSonus 32SX. The livestream and the overflow TVs (DP-4) get their sound from it, through the ATEM's
-USB capture into the booth PC. **Physical input (operator, 2026-11-18):** the stereo mic input on the
-**left side of the ATEM's rear panel** (connector/cable type not yet recorded).
+USB capture into the booth PC. **Physical input (operator, 2026-11-18, cable 2026-11-22):** the stereo mic input on the
+**left side of the ATEM's rear panel**, fed by **two XLR cables** (board Mix 1 and Mix 2 outputs) joined to **one 1/8 in (3.5 mm) TRS plug**.
 
 **How the two mixes differ (operator, 2026-11-18):** both the house mix and the stream mix are driven from the
 **main bus**. The **house** feed is a **matrix mix on FlexMix 3**. Differences: the **audience / choir mics** go
