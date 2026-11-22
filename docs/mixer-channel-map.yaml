@@ -22,7 +22,8 @@ channels:
   2:  {label: "AC Guitar",    what: "Tom's acoustic guitar", used: true, status: confirmed}
   3:  {label: "Jordan",       what: "Jordan's vocal mic", used: true, status: confirmed}
   4:  {label: "AC Guitar",    what: "Jordan's acoustic guitar", used: true, status: confirmed, note: "two acoustic-guitar channels (2 and 4) is correct"}
-  5:  {label: "Nikki",        what: "a person's mic or instrument; not currently used", used: false, status: confirmed}
+  5:  {label: "Vocal W",     what: "wireless vocal mic (formerly labelled Nikki) on the dual Shure receiver; not currently used. Left labelled as is on purpose: if the mic is used again it goes through the same receiver and this same channel.", used: false, status: confirmed,
+       note: "renamed Nikki -> Vocal W (operator 2026-11-22). Patched ANALOG 5 today, but the receiver feeds stage-left input 8 (AVB 24): re-patch ch 5 to AVB 24 before using the mic."}
   6:  {label: "Keyboard",     what: "keyboard", used: true, status: as-read}
   7:  {label: "Voc 3",        what: "spare vocal mic, used for whatever is needed from time to time", used: "as needed", status: confirmed,
        note: "renamed from 'Bass V' to 'Voc 3' by the operator, 2026-11-22; ch 8 is the bass guitar"}
@@ -307,3 +308,47 @@ ear_mixes:
     - "Ch 2 appears twice in the drummer bank (slots 42 and 46): leftover or deliberate (e.g. a second send)?"
     - "Channels in NO ear-mix bank: 5, 15 and 16 (piano 1 and 2), 19 and 20 (choir), 21 (Compy), 22 (handheld), 23 (lapel), 25-32 (USB, bongos, baptistry, spares). So the pianists hear no piano, and the handheld mic, bongos and PC audio are not in anyone's ear mix, unless added by an extra send. Worth confirming that is intended."
   unit_names_note: "The board's names are Angie, Vocal 2, Jordan, Tom, Bass, Keys, Drums. docs/equipment-and-connections.md still lists Jordan, Keyboard, Bassist, Drums, Tom, Vocal 1, Vocal 2: 'Angie' is presumably the unit formerly called Vocal 1 (to confirm)."
+
+# STAGE BOXES (operator walk-through 2026-11-22; positions as seen FACING THE STAGE). Physical side of the AVB patch above.
+stage_boxes:
+  stage_right:
+    rack: "NSB 16.8 stage box + SW5E switch + Behringer Ultra-DI Pro DI800 (8 ch). The board's AVB cable arrives here (SW5E port 1)."
+    di800:
+      outputs_1_8: "DI800 outputs 1-8 go straight into stage-right box inputs 1-8 (AVB 1-8). Those eight inputs are reserved for the DI800."
+      in_use_now:
+        - "DI 1-4: the four TD-27 drum cables (cable labels 1-4; see drums)"
+        - "one other cable: a TRS for the bass guitar (DI 5 = AVB 5 = ch 8, inferred from the patch)"
+        - "Jordan's acoustic guitar (ch 4, AVB 6 = DI 6, inferred): a wireless pack; its receiver plugs into the DI800 and is unplugged every Sunday after the service so the receiver and transmitter can charge"
+      free_or_empty: "DI 7 (AVB 7, patched to ch 27 Bongos, occasional use) and DI 8 (AVB 8, patched to no channel)"
+    drums:
+      cable_1: {to: "DI ch 1 -> stage right input 1 -> AVB 1 -> board ch 12 (Drum High)", from: "TD-27 DIRECT OUT 2"}
+      cable_2: {to: "DI ch 2 -> stage right input 2 -> AVB 2 -> board ch 13 (Snare)",     from: "TD-27 DIRECT OUT 1"}
+      cable_3: {to: "DI ch 3 -> stage right input 3 -> AVB 3 -> board ch 11 (Drum Low)",  from: "TD-27 MASTER OUT RIGHT"}
+      cable_4: {to: "DI ch 4 -> stage right input 4 -> AVB 4 -> board ch 14 (Toms)",      from: "TD-27 MASTER OUT LEFT"}
+      note: "Cables are numbered 1-4 at both ends and plugged into the TD-27 in that order. The labels on the board (Drum High / Snare / Drum Low / Toms) are what the module's output assignments put on each jack: the master L/R outs are used as two independent mono sends (the 'slightly unusual way' noted 2026-11-18). What each TD-27 output carries is set in the module, not by the cables: not yet recorded."
+    box_inputs_9_16: "all used except 16 (AVB 16, patched to the unused ch 29: nothing plugged in)"
+    box_outputs: "no cables plugged into any of the 8 outputs"
+    sw5e_ports: "all 4 ports in use; port 1 = the board. The other ports (box, two PoE ear mixes, link to stage left) NOT YET RECORDED."
+    earmixes:
+      poe_from_switch: "Jordan's and Bass's ear mixes: powered by the SW5E over PoE"
+      chained: "Keyboard's and Drummer's ear mixes: daisy-chained off them (pass-through for DATA, full data link back to the board), each on its OWN power adapter (no PoE on the thru port)"
+      shutdown: "they will not power off with the switch: the operator turns the chained pair off by hand every Sunday"
+      swap_note: "which unit sits behind which, and which person has which unit, is interchangeable (operator)"
+  stage_left:
+    rack: "NSB 16.8 stage box + SW5E switch, daisy-chained to the stage-right switch."
+    sw5e: "all 4 ports used; port 1 is probably the link back to the stage-right SW5E (UNCONFIRMED; to examine later)"
+    input_5: "stage-left input 5 (AVB 21, patched to the unused ch 31) is a direct box that is not in use"
+    earmixes: "Vocal 2, Tom and Angie: all powered by PoE from this SW5E"
+    box_outputs: "output 1 has an XLR cable in it, intended for a stage wedge (the operator reads it as AVB send 9); the wedge is NOT currently connected. Nothing on the other outputs. See the wedge note under discrepancies: output 1 carries ch 1 (Tom) alone."
+    wireless: "two old Shure receivers (operator 2026-11-22, receiver-to-input mapping inferred with the operator from the patch): the SINGLE-channel receiver is on stage-left input 6 (AVB 22 = ch 22 Handheld); the DUAL-channel receiver is on stage-left inputs 7 and 8 (AVB 23 = ch 23 Lapel; AVB 24 = the former 'Nikki' mic, now 'Vocal W'). AVB 24 is patched to NO channel today, and ch 5 (that mic's channel) is patched to analog 5: so that mic has no board channel until ch 5 is re-patched to AVB 24. The operator wants those channels left labelled as they are (if those mics are ever used again they go through the same receivers and the same channels). TO VERIFY at the box later."
+    piano_mics: "Ch 15 and 16 (Piano 1, 2) are patched to stage-left inputs 13 and 14 but the piano mics are simply NOT CONNECTED right now (operator)."
+    choir_audience_left: "stage-left inputs 15 (AVB 31 = ch 19 Choir L) and 16 (AVB 32 = ch 17 Audience L): confirmed in use"
+    inputs_stated: "inputs 1-8 in use, and 15 and 16 in use (operator, from memory)"
+  discrepancies:     # operator 2026-11-22: "we may need to go back at some later point and verify the input connections on the stage boxes"
+    - "RESOLVED 2026-11-22: stage-left 6 = single wireless receiver (ch 22 Handheld); 7 and 8 = the dual receiver (ch 23 Lapel and the former Nikki mic); 15/16 = choir L / audience L; piano mics (13/14) are not connected."
+    - "OPEN: ch 5 (the former Nikki / 'Vocal W' mic) is patched analog 5 but its receiver channel arrives on AVB 24 (stage left 8), which no channel takes. Re-patch ch 5 to AVB 24 when that mic is used."
+    - "RESOLVED 2026-11-22: ch 31 / stage-left input 5 = a direct (DI) box that is not in use (nothing live behind the unused channel 31)."
+    - "RESOLVED 2026-11-22: ch 5 is now labelled 'Vocal W'."
+    - "NOTE (wedge): the wedge XLR is plugged into stage-left OUTPUT 1. The operator reads that as AVB send 9; the board's Remote I/O screen shows Stage Left Output Source = 'Send 1-8', i.e. output 1 = send 1. Either way (send 1 or send 9) that output carries ch 1 (Tom's vocal) alone, NOT mix 1. The wedge is not connected now, so nothing is wrong today; to give a wedge the mix, use output 8 (mix 1) or re-map. Tom's vocal itself: stage-left INPUT 1 = AVB 17 = ch 1 (confirmed; this is an input, a different thing from the output)."
+    - "OPEN: SW5E port assignments. Stage-left SW5E: all 4 ports used; port 1 is probably the link back to the stage-right switch (unconfirmed). Stage-right SW5E: all 4 used, port 1 = the board; others not yet recorded."
+    - "LATER: a full physical verification of the stage-box inputs (operator)."

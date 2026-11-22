@@ -35,6 +35,8 @@ document, update this list. Plan for the whole documentation effort: `docs/plann
 |------|---------------|
 | `docs/booth-capture-day.md` | Printable worklist for a booth day: photos, labels, exports, footage |
 | `docs/equipment-and-connections.md` | Equipment inventory and physical signal chain; items marked NEEDS VERIFICATION |
+| `docs/mixer-channel-map.yaml` | **Source of truth for the board:** 32 channels, mixes, DCA groups, back-panel cables, AVB sends, input patch, ear mixes, stage boxes (operator read-out 2026-11-22) |
+| `docs/mixer-channel-map.md` | Readable page generated from the YAML by `docs/tools/gen-mixer-channel-map.py` (never edit by hand; `--check` tells you if it is stale) |
 | `docs/display-investigation-2026-07-12.md` | Display/output investigation notes |
 | `docs/second-camera-plan.md` | Plan for a second camera |
 | `docs/av-upgrades-roadmap.md` | Upgrade roadmap (extenders, displays, …) |
