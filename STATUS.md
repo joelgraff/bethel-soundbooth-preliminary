@@ -1,6 +1,6 @@
 # Soundbooth Project — Cross-Session Status
 
-Updated: 2026-11-22 (ch 21 speech cancellation found + fixed in repo; board recorder failure); previously 2026-11-15 (camera widget centred after boot; continuity-plan doc gaps); previously 2026-11-08 (system analysis follow-through; earlier: capture audio wedge + xrun check); previously 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
+Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully mapped in `docs/mixer-channel-map.yaml`, architecture-docs design + signal-chain reconciled, PipeWire packages held); previously 2026-11-22 (ch 21 speech cancellation found + fixed in repo; board recorder failure); previously 2026-11-15 (camera widget centred after boot; continuity-plan doc gaps); previously 2026-11-08 (system analysis follow-through; earlier: capture audio wedge + xrun check); previously 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
 
 ## Open items (current; keep this list short and true)
@@ -51,6 +51,17 @@ done or overtaken later; check before acting on one, and move anything still rea
       at the end. Needs the Telegram bot token (pending) and a church-owned API key.
 - [x] **PipeWire/WirePlumber packages HELD 2026-11-22 (operator ran `apt-mark hold`; 16 packages verified with `apt-mark showhold`). To upgrade on purpose: `sudo apt-mark unhold <same names>`, upgrade, then confirm the next morning's lineout self-test passes.** Reason: only to protect the ch 21 mono fix. Command in chat / below. Was: **Decide: hold PipeWire/WirePlumber packages** (`apt-mark hold`) so they only change on purpose? The nightly self-test
       catches a bad upgrade the morning after either way.
+- [ ] **Architecture docs, "head to toe" (design note `docs/planning/architecture-docs-design.md`, decisions recorded 2026-11-22):**
+      phase 1 DONE (`signal-chain.yaml` reconciled; layout baseline updated; dashboard NOT restarted so it still shows the old sheets).
+      NEXT: phase 2 = booth inventory visit (photos of nameplates: SDI-to-HDMI converter make/model, Crown XLS202 + Peavey GPS 2600 inputs,
+      SW5E port assignments on both switches, control-Ethernet far end, stage-box inputs); phase 3 = `docs/tools/gen-architecture.py`
+      (cable cards, per-component pages); portal links LATER. Audience everyone, stewards first; Field Guide stays name-free; scope = booth only.
+- [ ] **Channel map to verify at the stage (operator, later):** the whole stage-box input patch, SW5E ports, what is behind stage-left input 5 (a DI
+      box, unused), ch 5 "Vocal W" is patched analog 5 but its wireless receiver arrives on AVB 24 (stage left 8): re-patch before using it.
+      Wedge XLR sits in stage-left output 1 (= ch 1 solo), the wedge mix would be output 8. Open list: `docs/mixer-channel-map.yaml`
+      `stage_boxes.discrepancies`.
+- [ ] **PC-only fallback stream: test** (operator wants it tested); and **delete the 465 empty 8 KB files** in `~/Recordings/stream-audio/`
+      (list them first). Board USB capture is healthy again (re-tested 14:30; the board re-enumerated at 14:00).
 - [ ] Health check says "FreeShow Primary/Stage window not found" while Sway shows both on DP-2/DP-3 (11-22): false alarm to fix.
 
 - [ ] **Shared-TV casting idea (2026-11-15):** plan in `docs/planning/shared-tv-casting-plan.md` (roadmap A8). Dedicated
@@ -143,6 +154,25 @@ done or overtaken later; check before acting on one, and move anything still rea
       a stream and for photographers who want the board's audio. Today `stream-audio-follow` records it only while
       the stream is live.
 - [ ] Overflow-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
+
+## 2026-11-22 (afternoon/evening) — ch 21 verified, board mapped, architecture design
+- **Ch 21 at the board (operator):** a spoken Piper clip played to Mixer is clear on ch 21 with the original stereo cable back in (the loopback puts the
+  mono sum on the LEFT wire; ch 21 is balanced). Operator's 1/8-to-1/4 adapters tested: the TS adapter passes the left channel only (ring not
+  connected), so a spare mono guitar DI behind it would work only while the loopback runs; the permanent fix is still a stereo DI with a MERGE switch (to buy).
+  Operator trimmed ch 21 by -4 dB: USB-capture peak -5.7 -> -10.0 dBFS.
+- **Board USB capture:** healthy (raw ALSA `hw:3,0`, 64 ch, 5 s and 9 s runs, no `-71`); board on its own bus (3), ATEM on 5.
+- **PipeWire/WirePlumber packages held (operator ran `apt-mark hold`, 16 packages).** Unhold deliberately: `sudo apt-mark unhold <names>`, upgrade,
+  check the next morning's `lineout` self-test.
+- **Field Guide artifact republished (v7)** with FlexMix 1-2, Stop Livestream and the chat panel retired.
+- **Board mapped by the operator's read-out:** `docs/mixer-channel-map.yaml` is the source (channels, mixes, DCAs, back-panel cables, AVB sends,
+  input patch, ear mixes, stage-box walk-through); `docs/mixer-channel-map.md` is generated by `docs/tools/gen-mixer-channel-map.py`
+  (`--check`). Findings: Mix 11/12 is the SUBWOOFER aux (the old docs called it the bass player's monitor: fixed); ch 25/26 = USB sub/house
+  (renamed USBsub/USBhse); PC audio therefore has two board paths (analog ch 21 regular, USB 25/26 spare); both stage boxes output sends 1-8
+  (the board's Remote I/O screens), sends 9-16 feed ear mixes; choir mics are in no ear mix; Jordan's and the drummer's ear mixes carry the four
+  drum channels individually and no audience mics. FAT-channel values deliberately not recorded (they change weekly).
+- **`docs/signal-chain.yaml` reconciled:** TD-27 -> DI800 -> stage-right box (was drawn into stage left), back-panel outputs (Mix 1+2 -> ATEM mic in as two XLR
+  to one 1/8 in TRS; Mix 3 one XLR split to the Crown; Mix 11+12 two XLR to the Peavey), ch 21 "regular", board EarMix names.
+- Commits (all on `main`): `bb45fe1`, `a2ad34b`, `233df7c`, `5caaf1c` and this STATUS update.
 
 ## 2026-11-18 — Stream mix confirmed: FlexMixes 1 & 2 -> ATEM
 - Operator: the board sends a **stereo stream mix to the ATEM via the 32SX's FlexMixes 1 & 2**. Guide
