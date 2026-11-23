@@ -1,6 +1,6 @@
 # "Head to toe" architecture documentation: design note
 
-Status: **proposal, 2026-11-22** (nothing built yet). Written after the board was mapped
+Status: **decisions recorded 2026-11-22; phase 1 (reconcile signal-chain.yaml) in progress.** Written after the board was mapped
 (`docs/mixer-channel-map.yaml`). Decisions needed from the operator are at the end.
 
 ## Goal
@@ -90,16 +90,14 @@ for ch 21 does not copy the loopback explanation: it links to the SYSTEM-STATE s
 4. **Publish:** dashboard Reference Docs page (existing), the portal, and a regenerated Field Guide big picture.
 5. **Keep it true:** a short "I rewired something" checklist: edit the link, run the generator, done.
 
-## Decisions needed (operator)
+## Decisions (operator, 2026-11-22)
 
-1. **Audience.** Is the architecture set for stewards only, or do volunteers read the L0/L1 pages? (Decides how much
-   jargon the overview may use and whether pages go in the portal.)
-2. **Names.** The channel map names people (Tom, Jordan, Angie, Leah). Fine in the private repo and on the dashboard;
-   the **Field Guide is link-shared**, so I would keep it name-free (roles: "drummer", "keys") as it is today. OK?
-3. **Where the main entry lives:** the dashboard's Reference Docs page, the portal, or both?
-4. **Scope of "head to toe".** Include the whole path to the viewer (Subsplash, internet, router) and the church
-   building side (power, network), or stop at the booth's own gear?
-5. **Verification marking.** Keep "needs-verification" (dashed on the diagrams) as the visible convention?
+1. **Audience:** everyone reads it; **stewards matter most**. Build the steward pages first.
+2. **Names:** yes, the Field Guide stays name-free (roles, not people).
+3. **Where the main entry lives:** the dashboard's Reference Docs page and `docs/architecture/` first; the portal is a
+   **later** step (the portal is `portal/`: volunteer Markdown pages plus the planned local site).
+4. **Scope:** the **soundbooth** for now (no Subsplash/internet path, no building power or network beyond the booth).
+5. **Convention:** "needs-verification" stays visible (dashed on the diagrams).
 
 ## Not decided / risks
 

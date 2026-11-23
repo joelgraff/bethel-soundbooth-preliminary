@@ -145,14 +145,19 @@ nodes:
     ports:
       - {id: out, label: XLR}
 
+  # Behringer Ultra-DI Pro DI800, 8 channels, in the stage-right rack. Its outputs 1-8 go
+  # straight into stage-right box inputs 1-8 (operator walk-through 2026-11-22; docs/mixer-channel-map.yaml
+  # `stage_boxes`). In use: DI 1-4 the four TD-27 drum cables, one TRS for the bass, and Jordan's wireless acoustic guitar.
   - id: di_box
-    label: Behringer DI (8ch)
+    label: Behringer DI800 (8ch)
     group: stage
     subgroup: sources
     ports:
       - {id: inst_in, label: Instrument in}
       - {id: out, label: XLR out}
 
+  # Four cables, numbered 1-4 at both ends: cable 1 = direct out 2, cable 2 = direct out 1,
+  # cable 3 = master out R, cable 4 = master out L (operator 2026-11-22).
   - id: td27
     label: Roland TD-27 (V-Drums)
     group: stage
@@ -210,7 +215,7 @@ nodes:
   # EarMixes on the stage-right switch; each of these passes through to one
   # more unit rather than the second unit taking its own switch port.
   - id: em_jordan
-    label: EarMix — Jordan
+    label: EarMix — Jordan (PoE)
     group: stage
     subgroup: monitors
     ports:
@@ -218,7 +223,7 @@ nodes:
       - {id: thru, label: AVB thru}
 
   - id: em_bassist
-    label: EarMix — Bassist
+    label: EarMix — Bass (PoE)
     group: stage
     subgroup: monitors
     ports:
@@ -226,14 +231,14 @@ nodes:
       - {id: thru, label: AVB thru}
 
   - id: em_keyboard
-    label: EarMix — Keyboard
+    label: EarMix — Keys (own power)
     group: stage
     subgroup: monitors
     ports:
       - {id: avb_in, label: AVB in}
 
   - id: em_drums
-    label: EarMix — Drums
+    label: EarMix — Drums (own power)
     group: stage
     subgroup: monitors
     ports:
@@ -247,8 +252,8 @@ nodes:
     ports:
       - {id: avb_in, label: AVB in}
 
-  - id: em_vocal1
-    label: EarMix — Vocal 1
+  - id: em_angie
+    label: EarMix — Angie
     group: stage
     subgroup: monitors
     ports:
@@ -288,8 +293,11 @@ nodes:
       # No aux/monitor-send port modelled on purpose: the EarMixes are fed
       # over the AVB network via the switch, NOT from console aux outs. A
       # dangling "monitor sends" port here would imply the opposite.
-      - {id: main_out, label: Main Out L/R}
-      - {id: sub_out, label: Sub Out}
+      # Back-panel outputs actually in use (operator 2026-11-22: "no other audio connections to the board"):
+      # Mix 1+2 (stream), Mix 3 (house matrix), Mix 11+12 (sub aux). No main L/R or aux out is cabled.
+      - {id: mix12_out, label: "Mix 1+2 out (stream)"}
+      - {id: mix3_out, label: "Mix 3 out (house)"}
+      - {id: mix1112_out, label: "Mix 11+12 out (sub)"}
       # RESOLVED 2026-09-14: this was originally patched to channel 32 and was
       # later moved to 21. The repo's ch-32 references (lineout-fallback.service
       # and start-lineout-fallback.sh) were stale and have been corrected.
@@ -306,6 +314,7 @@ nodes:
       - {id: uvc_out, label: UVC / USB}
       # Explicit for the same reason as presonus.usb — see the note there.
       - {id: eth, label: Ethernet (control), side: out}
+      - {id: mic_in, label: "Mic in (rear-left, stereo 1/8 in)", side: in}
 
   # Blackmagic, sitting in the booth right next to the ATEM (operator,
   # 2026-09-15) — so the SDI coax does the long run from the camera and
@@ -502,15 +511,16 @@ nodes:
 
 links:
   # ---- Stage analog in ----
-  # Mic/instrument patch deliberately not mapped yet (deferred 2026-09-14).
-  # Which sources land on which box and which channels is the remaining gap —
-  # see docs/mixer-channel-map.md when it exists.
+  # Patch detail (which stage-box input feeds which channel) lives in docs/mixer-channel-map.yaml
+  # (`input_patch`, `stage_boxes`). Operator walk-through 2026-11-22; "verify the stage-box inputs" is still a later task.
   - {from: stage_sources.out, to: nsb_right.in, direction: one-way, kind: audio,
-     label: "mic lines", status: needs-verification}
+     label: "mic lines", status: confirmed}
+  - {from: stage_sources.out, to: nsb_left.in, direction: one-way, kind: audio,
+     label: "mic lines", status: confirmed}
+  - {from: td27.out, to: di_box.inst_in, direction: one-way, kind: audio,
+     label: "4 x 1/4 in TRS", status: confirmed}
   - {from: di_box.out, to: nsb_right.in, direction: one-way, kind: audio,
-     label: "DI", status: needs-verification}
-  - {from: td27.out, to: nsb_left.in, direction: one-way, kind: audio,
-     label: "drums", status: needs-verification}
+     label: "DI out 1-8 -> in 1-8", status: confirmed}
 
   # ---- AVB network ----
   # Two-way throughout: each AVB link carries both directions on one cable —
@@ -538,35 +548,42 @@ links:
   # Three direct EarMix drops off the stage-left switch.
   - {from: avb_switch_sl.monitors, to: em_tom.avb_in, direction: two-way, kind: network,
      label: "AVB + PoE", status: confirmed}
-  - {from: avb_switch_sl.monitors, to: em_vocal1.avb_in, direction: two-way, kind: network,
+  - {from: avb_switch_sl.monitors, to: em_angie.avb_in, direction: two-way, kind: network,
      label: "AVB + PoE", status: confirmed}
   - {from: avb_switch_sl.monitors, to: em_vocal2.avb_in, direction: two-way, kind: network,
      label: "AVB + PoE", status: confirmed}
 
   # ---- House audio out ----
-  - {from: presonus.main_out, to: crown.in, direction: one-way, kind: audio,
-     label: "house L/R", status: needs-verification}
-  - {from: presonus.sub_out, to: peavey.in, direction: one-way, kind: audio,
-     label: "sub feed", status: needs-verification}
+  # Operator 2026-11-22: FlexMix 3 (the house matrix) is ONE XLR split to the Crown's two inputs; Mix 11 and
+  # Mix 12 are two XLR cables into the Peavey GPS 2600. No main L/R is cabled.
+  - {from: presonus.mix3_out, to: crown.in, direction: one-way, kind: audio,
+     label: "1 XLR, split", status: confirmed}
+  - {from: presonus.mix1112_out, to: peavey.in, direction: one-way, kind: audio,
+     label: "2 x XLR", status: confirmed}
   - {from: crown.out, to: bose.in, direction: one-way, kind: audio,
      label: "8 spk / 2 ch", status: needs-verification}
   - {from: peavey.out, to: sub.in, direction: one-way, kind: audio,
      status: needs-verification}
+  # Stream mix: Mix 1+2 as two XLR joined to one 1/8 in TRS into the ATEM's rear-left stereo mic input
+  # (operator 2026-11-22). The ATEM's USB capture then carries it to the PC (ffmpeg-capture).
+  - {from: presonus.mix12_out, to: atem.mic_in, direction: one-way, kind: audio,
+     label: "2 XLR -> 1/8 in TRS", status: confirmed}
 
   # ---- Software audio return (SYSTEM-STATE: the live FOH path) ----
-  # Carried by presonus-foh-bridge; this is the link whose USB end has the
-  # failure history behind the ch 21 contingency below.
+  # Carried by presonus-foh-bridge. Secondary since 2026-11-17: channel 21 (analog) is the regular path,
+  # this USB return is kept working for occasional use (use ONE of the two, not both: comb filtering).
   - {from: presonus.usb, to: pc.usb_presonus, direction: two-way, kind: audio,
      label: "USB return 1–2", status: confirmed}
-  # Second, independent PC->mixer path: the analog contingency feed
-  # (lineout-fallback.service), deliberately sharing nothing with the USB link
-  # so it can't fail the same way. Stays muted at the board until needed.
+  # The REGULAR PC->mixer path (operator, 2026-11-17): the analog line-out (lineout-fallback.service)
+  # through a 1/4 in-to-1/8 in adapter into ch 21, which is a BALANCED input that hears left minus
+  # right, so the loopback puts the mono sum on the LEFT wire only (2026-11-22). A summing/merge DI
+  # is the planned permanent fix (to buy). See docs/mixer-channel-map.yaml channel 21.
   # constraint=false keeps this connector off the downstream rank so it lands
   # on the PC's audio face — the left of the sheet, beside the other PreSonus
   # connector — instead of being pushed out to the right where the two ends of
   # the same device sat on opposite sides of the drawing.
   - {from: pc.lineout, to: presonus.ch21, direction: one-way, kind: audio,
-     label: "ch 21 (backup)", status: confirmed, constraint: false}
+     label: "ch 21 (regular; DI to buy)", status: confirmed, constraint: false}
 
   # ---- Video / program ----
   - {from: camera.sdi_out, to: sdi_hdmi_conv.sdi_in, direction: one-way, kind: video,
