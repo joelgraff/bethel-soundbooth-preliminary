@@ -53,6 +53,9 @@ done or overtaken later; check before acting on one, and move anything still rea
       catches a bad upgrade the morning after either way.
 - [ ] **Architecture docs, "head to toe" (design note `docs/planning/architecture-docs-design.md`, decisions recorded 2026-11-22):**
       phase 1 DONE (`signal-chain.yaml` reconciled; layout baseline updated; dashboard NOT restarted so it still shows the old sheets).
+      phase 3 DONE 2026-11-24: `docs/tools/gen-architecture.py` writes `docs/architecture/` (README overview, 5 component pages, 38 cable cards, SVGs);
+      `link_details` / `node_details` sections in `signal-chain.yaml` hold connectors, cable, "why", make/model; checks wired into `tests/run-all.sh` (14/14).
+      Many cables still have no "why" and many nodes no make/model (listed on `docs/architecture/README.md`).
       NEXT: phase 2 = booth inventory visit (photos of nameplates: SDI-to-HDMI converter make/model, Crown XLS202 + Peavey GPS 2600 inputs,
       SW5E port assignments on both switches, control-Ethernet far end, stage-box inputs); phase 3 = `docs/tools/gen-architecture.py`
       (cable cards, per-component pages); portal links LATER. Audience everyone, stewards first; Field Guide stays name-free; scope = booth only.

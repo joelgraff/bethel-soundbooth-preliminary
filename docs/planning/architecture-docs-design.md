@@ -1,6 +1,6 @@
 # "Head to toe" architecture documentation: design note
 
-Status: **decisions recorded 2026-11-22; phase 1 (reconcile signal-chain.yaml) in progress.** Written after the board was mapped
+Status: **phases 1 and 3 done 2026-11-24** (signal-chain reconciled; generator `docs/tools/gen-architecture.py` writes `docs/architecture/`). **Phase 2 (booth inventory visit) is next; phase 4 (publish) after it.** Written after the board was mapped
 (`docs/mixer-channel-map.yaml`). Decisions needed from the operator are at the end.
 
 ## Goal

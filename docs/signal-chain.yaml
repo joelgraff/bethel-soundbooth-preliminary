@@ -513,66 +513,66 @@ links:
   # ---- Stage analog in ----
   # Patch detail (which stage-box input feeds which channel) lives in docs/mixer-channel-map.yaml
   # (`input_patch`, `stage_boxes`). Operator walk-through 2026-11-22; "verify the stage-box inputs" is still a later task.
-  - {from: stage_sources.out, to: nsb_right.in, direction: one-way, kind: audio,
+  - {id: stage_sources_out_nsb_right_in, from: stage_sources.out, to: nsb_right.in, direction: one-way, kind: audio,
      label: "mic lines", status: confirmed}
-  - {from: stage_sources.out, to: nsb_left.in, direction: one-way, kind: audio,
+  - {id: stage_sources_out_nsb_left_in, from: stage_sources.out, to: nsb_left.in, direction: one-way, kind: audio,
      label: "mic lines", status: confirmed}
-  - {from: td27.out, to: di_box.inst_in, direction: one-way, kind: audio,
+  - {id: td27_to_di800, from: td27.out, to: di_box.inst_in, direction: one-way, kind: audio,
      label: "4 x 1/4 in TRS", status: confirmed}
-  - {from: di_box.out, to: nsb_right.in, direction: one-way, kind: audio,
+  - {id: di800_to_stagebox_right, from: di_box.out, to: nsb_right.in, direction: one-way, kind: audio,
      label: "DI out 1-8 -> in 1-8", status: confirmed}
 
   # ---- AVB network ----
   # Two-way throughout: each AVB link carries both directions on one cable —
   # box inputs up to the console, monitor mixes back down to the EarMixes.
-  - {from: presonus.avb, to: avb_switch_sr.console, direction: two-way, kind: network,
+  - {id: board_avb_to_switch_right, from: presonus.avb, to: avb_switch_sr.console, direction: two-way, kind: network,
      label: "AVB", status: confirmed}
-  - {from: avb_switch_sr.box, to: nsb_right.avb, direction: two-way, kind: network,
+  - {id: avb_switch_sr_box_nsb_right_avb, from: avb_switch_sr.box, to: nsb_right.avb, direction: two-way, kind: network,
      label: "AVB", status: confirmed}
-  - {from: avb_switch_sr.sl, to: avb_switch_sl.uplink, direction: two-way, kind: network,
+  - {id: avb_switch_sr_sl_avb_switch_sl_uplink, from: avb_switch_sr.sl, to: avb_switch_sl.uplink, direction: two-way, kind: network,
      label: "AVB", status: confirmed}
-  - {from: avb_switch_sl.box, to: nsb_left.avb, direction: two-way, kind: network,
+  - {id: avb_switch_sl_box_nsb_left_avb, from: avb_switch_sl.box, to: nsb_left.avb, direction: two-way, kind: network,
      label: "AVB", status: confirmed}
 
   # EarMixes on the stage-right switch, each daisy-chaining to a second unit.
   # Pairing confirmed by the operator 2026-09-14.
-  - {from: avb_switch_sr.monitors, to: em_jordan.avb_in, direction: two-way, kind: network,
+  - {id: avb_switch_sr_monitors_em_jordan_avb_in, from: avb_switch_sr.monitors, to: em_jordan.avb_in, direction: two-way, kind: network,
      label: "AVB + PoE", status: confirmed}
-  - {from: avb_switch_sr.monitors, to: em_bassist.avb_in, direction: two-way, kind: network,
+  - {id: avb_switch_sr_monitors_em_bassist_avb_in, from: avb_switch_sr.monitors, to: em_bassist.avb_in, direction: two-way, kind: network,
      label: "AVB + PoE", status: confirmed}
-  - {from: em_jordan.thru, to: em_keyboard.avb_in, direction: two-way, kind: network,
+  - {id: em_jordan_thru_em_keyboard_avb_in, from: em_jordan.thru, to: em_keyboard.avb_in, direction: two-way, kind: network,
      label: "AVB thru", status: confirmed}
-  - {from: em_bassist.thru, to: em_drums.avb_in, direction: two-way, kind: network,
+  - {id: em_bassist_thru_em_drums_avb_in, from: em_bassist.thru, to: em_drums.avb_in, direction: two-way, kind: network,
      label: "AVB thru", status: confirmed}
 
   # Three direct EarMix drops off the stage-left switch.
-  - {from: avb_switch_sl.monitors, to: em_tom.avb_in, direction: two-way, kind: network,
+  - {id: avb_switch_sl_monitors_em_tom_avb_in, from: avb_switch_sl.monitors, to: em_tom.avb_in, direction: two-way, kind: network,
      label: "AVB + PoE", status: confirmed}
-  - {from: avb_switch_sl.monitors, to: em_angie.avb_in, direction: two-way, kind: network,
+  - {id: avb_switch_sl_monitors_em_angie_avb_in, from: avb_switch_sl.monitors, to: em_angie.avb_in, direction: two-way, kind: network,
      label: "AVB + PoE", status: confirmed}
-  - {from: avb_switch_sl.monitors, to: em_vocal2.avb_in, direction: two-way, kind: network,
+  - {id: avb_switch_sl_monitors_em_vocal2_avb_in, from: avb_switch_sl.monitors, to: em_vocal2.avb_in, direction: two-way, kind: network,
      label: "AVB + PoE", status: confirmed}
 
   # ---- House audio out ----
   # Operator 2026-11-22: FlexMix 3 (the house matrix) is ONE XLR split to the Crown's two inputs; Mix 11 and
   # Mix 12 are two XLR cables into the Peavey GPS 2600. No main L/R is cabled.
-  - {from: presonus.mix3_out, to: crown.in, direction: one-way, kind: audio,
+  - {id: house_mix_to_crown, from: presonus.mix3_out, to: crown.in, direction: one-way, kind: audio,
      label: "1 XLR, split", status: confirmed}
-  - {from: presonus.mix1112_out, to: peavey.in, direction: one-way, kind: audio,
+  - {id: sub_mix_to_peavey, from: presonus.mix1112_out, to: peavey.in, direction: one-way, kind: audio,
      label: "2 x XLR", status: confirmed}
-  - {from: crown.out, to: bose.in, direction: one-way, kind: audio,
+  - {id: crown_out_bose_in, from: crown.out, to: bose.in, direction: one-way, kind: audio,
      label: "8 spk / 2 ch", status: needs-verification}
-  - {from: peavey.out, to: sub.in, direction: one-way, kind: audio,
+  - {id: peavey_out_sub_in, from: peavey.out, to: sub.in, direction: one-way, kind: audio,
      status: needs-verification}
   # Stream mix: Mix 1+2 as two XLR joined to one 1/8 in TRS into the ATEM's rear-left stereo mic input
   # (operator 2026-11-22). The ATEM's USB capture then carries it to the PC (ffmpeg-capture).
-  - {from: presonus.mix12_out, to: atem.mic_in, direction: one-way, kind: audio,
+  - {id: stream_mix_to_atem, from: presonus.mix12_out, to: atem.mic_in, direction: one-way, kind: audio,
      label: "2 XLR -> 1/8 in TRS", status: confirmed}
 
   # ---- Software audio return (SYSTEM-STATE: the live FOH path) ----
   # Carried by presonus-foh-bridge. Secondary since 2026-11-17: channel 21 (analog) is the regular path,
   # this USB return is kept working for occasional use (use ONE of the two, not both: comb filtering).
-  - {from: presonus.usb, to: pc.usb_presonus, direction: two-way, kind: audio,
+  - {id: board_usb_to_pc, from: presonus.usb, to: pc.usb_presonus, direction: two-way, kind: audio,
      label: "USB return 1–2", status: confirmed}
   # The REGULAR PC->mixer path (operator, 2026-11-17): the analog line-out (lineout-fallback.service)
   # through a 1/4 in-to-1/8 in adapter into ch 21, which is a BALANCED input that hears left minus
@@ -582,13 +582,13 @@ links:
   # on the PC's audio face — the left of the sheet, beside the other PreSonus
   # connector — instead of being pushed out to the right where the two ends of
   # the same device sat on opposite sides of the drawing.
-  - {from: pc.lineout, to: presonus.ch21, direction: one-way, kind: audio,
+  - {id: pc_lineout_to_ch21, from: pc.lineout, to: presonus.ch21, direction: one-way, kind: audio,
      label: "ch 21 (regular; DI to buy)", status: confirmed, constraint: false}
 
   # ---- Video / program ----
-  - {from: camera.sdi_out, to: sdi_hdmi_conv.sdi_in, direction: one-way, kind: video,
+  - {id: camera_sdi_to_converter, from: camera.sdi_out, to: sdi_hdmi_conv.sdi_in, direction: one-way, kind: video,
      label: "SDI coax", status: confirmed}
-  - {from: sdi_hdmi_conv.hdmi_out, to: atem.cam2, direction: one-way, kind: video,
+  - {id: converter_hdmi_to_atem_cam2, from: sdi_hdmi_conv.hdmi_out, to: atem.cam2, direction: one-way, kind: video,
      label: "HDMI", status: confirmed}
   # Labels here are kept to two or three words on purpose: dot reserves canvas
   # space for every edge label, so long ones physically push the nodes apart
@@ -596,7 +596,7 @@ links:
   # comments and in docs/equipment-and-connections.md.
   #
   # UVC: a single-opener device — one process at a time holds /dev/video0.
-  - {from: atem.uvc_out, to: pc.video0, direction: one-way, kind: video,
+  - {id: atem_usb_to_pc, from: atem.uvc_out, to: pc.video0, direction: one-way, kind: video,
      label: "UVC", status: confirmed}
   # ---- House network ----
   # One run per component to the router; nothing cables to anything else.
@@ -606,11 +606,11 @@ links:
   # under the PC box in LR. Left to advance a rank it was pushed out to the
   # right and reached back across the sheet on a long diagonal that cut under
   # everything else.
-  - {from: pc.lan, to: router.lan, direction: two-way, kind: control,
+  - {id: pc_lan_router_lan, from: pc.lan, to: router.lan, direction: two-way, kind: control,
      label: "Ethernet", status: confirmed, align: same-rank}
-  - {from: atem.eth, to: router.lan, direction: two-way, kind: control,
+  - {id: atem_eth_router_lan, from: atem.eth, to: router.lan, direction: two-way, kind: control,
      label: "Ethernet (atem.conf)", status: confirmed}
-  - {from: presonus.eth, to: router.lan, direction: two-way, kind: control,
+  - {id: board_control_ethernet, from: presonus.eth, to: router.lan, direction: two-way, kind: control,
      label: "Ethernet", status: needs-verification}
   # Camera is on the house network like everything else (operator,
   # 2026-09-15) — it runs to the router, not to the PC. It is still addressed
@@ -618,35 +618,172 @@ links:
   # than a separate physical network; that distinction is not recorded
   # anywhere else, so keep it here. VISCA is pan/tilt/zoom, RTSP the preview
   # stream; both reach the PC over this network, not over a cable of their own.
-  - {from: camera.net, to: router.lan, direction: two-way, kind: control,
+  - {id: camera_net_router_lan, from: camera.net, to: router.lan, direction: two-way, kind: control,
      label: "VISCA / RTSP", status: confirmed}
 
   # ---- Displays ----
-  - {from: pc.dp1, to: booth_monitor.dp_in, direction: one-way, kind: video,
+  - {id: pc_dp1_booth_monitor_dp_in, from: pc.dp1, to: booth_monitor.dp_in, direction: one-way, kind: video,
      label: "direct", status: confirmed}
   # Confirmed 2026-09-14, and it accounts for all four GPU outputs exactly:
   # DP-1 is the booth ultrawide (direct, no extender) and DP-2/3/4 each drive
   # one extender. Each display panel is one output of its extender.
-  - {from: pc.dp2, to: hdmi_splitter.in, direction: one-way, kind: video,
+  - {id: pc_dp2_hdmi_splitter_in, from: pc.dp2, to: hdmi_splitter.in, direction: one-way, kind: video,
      label: "FreeShow Primary", status: confirmed}
-  - {from: hdmi_splitter.to_ext, to: ext_foh.hdmi_in, direction: one-way, kind: video,
+  - {id: hdmi_splitter_to_ext_ext_foh_hdmi_in, from: hdmi_splitter.to_ext, to: ext_foh.hdmi_in, direction: one-way, kind: video,
      label: "FreeShow Primary", status: confirmed}
   # 4-port extender, 2 ports in use — one per Bravia, 2 spare.
-  - {from: ext_foh.cat_out, to: foh_tvs.hdmi_in, direction: one-way, kind: video,
+  - {id: ext_foh_cat_out_foh_tvs_hdmi_in, from: ext_foh.cat_out, to: foh_tvs.hdmi_in, direction: one-way, kind: video,
      label: "Cat", status: confirmed}
-  - {from: pc.dp3, to: ext_pulpit.hdmi_in, direction: one-way, kind: video,
+  - {id: pc_dp3_ext_pulpit_hdmi_in, from: pc.dp3, to: ext_pulpit.hdmi_in, direction: one-way, kind: video,
      label: "FreeShow Stage", status: confirmed}
-  - {from: ext_pulpit.cat_out, to: boh_tv.hdmi_in, direction: one-way, kind: video,
+  - {id: ext_pulpit_cat_out_boh_tv_hdmi_in, from: ext_pulpit.cat_out, to: boh_tv.hdmi_in, direction: one-way, kind: video,
      label: "Cat", status: confirmed}
-  - {from: pc.dp4, to: ext_back.hdmi_in, direction: one-way, kind: video,
+  - {id: pc_dp4_ext_back_hdmi_in, from: pc.dp4, to: ext_back.hdmi_in, direction: one-way, kind: video,
      label: "program", status: confirmed}
-  - {from: ext_back.cat_out, to: outside_tvs.feed_in, direction: one-way, kind: video,
+  - {id: ext_back_cat_out_outside_tvs_feed_in, from: ext_back.cat_out, to: outside_tvs.feed_in, direction: one-way, kind: video,
      label: "Cat ~200 ft", status: confirmed}
   # Second leg of the DP-2 splitter — the same picture the front TVs get,
   # into the ATEM as Camera 3. Deliberately NOT constraint=false: on the PC
   # sheet the ATEM end is an off-sheet connector, so there is no cycle to
   # break, and unconstraining it let dot strand that connector on the far
   # left of the sheet with a long edge back across the drawing.
-  - {from: hdmi_splitter.to_atem, to: atem.cam3, direction: one-way, kind: video,
+  - {id: splitter_to_atem_cam3, from: hdmi_splitter.to_atem, to: atem.cam3, direction: one-way, kind: video,
      label: "FreeShow Primary", status: confirmed}
 
+
+# ---------------------------------------------------------------------------------------------------------
+# DETAIL LAYERS (read by docs/tools/gen-architecture.py, ignored by the diagram renderer).
+# link_details: one entry per link id; the generator writes a "cable card" for every link and uses these
+#   fields where they exist: connector_a / connector_b (the plugs at each end), cable (type, length, label),
+#   why (ONE sentence: what problem this cable solves), refs (where the fuller story lives: paths or
+#   path#key), board_connection (the key in mixer-channel-map.yaml board_connections it corresponds to),
+#   planned (a change the operator has agreed but not made yet), verified (date + who).
+#   A link with no entry still gets a card from its label/kind/status.
+# node_details: make, model, location, power, notes per node id (all optional).
+# Only facts someone confirmed; leave a field out rather than guess (a missing field shows as "not recorded").
+# ---------------------------------------------------------------------------------------------------------
+link_details:
+  pc_lineout_to_ch21:
+    connector_a: "3.5 mm stereo jack (the PC's analog line-out)"
+    connector_b: "board channel 21 line input (balanced)"
+    cable: "stereo cable with a 1/4 in-to-1/8 in adapter"
+    why: "The regular path for the PC's sound (music, video audio) into the board. Channel 21 is balanced and hears left minus right, so a plain stereo cable cancels anything centred (speech); the PC puts a mono sum on the LEFT wire only until a summing DI is fitted."
+    planned: "Replace with a stereo DI that has a merge/mono-sum switch and a ground lift, XLR out to ch 21 (to buy); then remove the software loopback and its guards."
+    refs: ["SYSTEM-STATE.md (Audio policy)", "docs/mixer-channel-map.yaml#channels.21", "STATUS.md (ch 21 / summing DI items)"]
+    board_connection: channel_21_compy
+    verified: "2026-11-22, operator (speech clear on ch 21)"
+  board_usb_to_pc:
+    connector_a: "board USB port"
+    connector_b: "booth PC USB"
+    cable: "USB cable (type not recorded)"
+    why: "Carries the board's 64-channel capture to the PC (the stream mix is recorded from channels 33/34) and a 2-channel return from the PC; the return lands on board channels 25/26 and is the spare path for PC audio."
+    refs: ["SYSTEM-STATE.md (Audio policy, USB return)", "docs/mixer-channel-map.yaml#channels.25"]
+    board_connection: usb
+    verified: "2026-11-22 (capture test, no errors)"
+  board_control_ethernet:
+    connector_a: "board Ethernet port labelled 'control'"
+    connector_b: "house router (assumed)"
+    why: "Board control network (UC Surface and remote control); separate from the 'audio network' port, which is AVB."
+    refs: ["docs/mixer-channel-map.yaml#board_connections.ethernet"]
+    board_connection: ethernet
+  board_avb_to_switch_right:
+    connector_a: "board Ethernet port labelled 'audio network'"
+    connector_b: "stage-right SW5E, port 1"
+    why: "The AVB audio network to the stage: stage boxes in, ear mixes and wedge sends out, on one cable."
+    refs: ["docs/mixer-channel-map.yaml#avb", "docs/mixer-channel-map.yaml#stage_boxes"]
+  camera_sdi_to_converter:
+    connector_a: "camera SDI out (BNC)"
+    connector_b: "converter SDI in"
+    cable: "SDI coax, the long run from the camera"
+    why: "The ATEM Mini Extreme has no SDI input, so the camera's SDI run is converted to HDMI at the switcher end."
+    refs: ["docs/equipment-and-connections.md (Video path)"]
+    verified: "2026-09-15, operator"
+  converter_hdmi_to_atem_cam2:
+    connector_a: "converter HDMI out"
+    connector_b: "ATEM HDMI in, Camera 2"
+    cable: "short HDMI cable; the converter sits in the booth next to the ATEM"
+    why: "Brings the converted camera picture in as the ATEM's Camera 2."
+    verified: "2026-09-15, operator"
+  stream_mix_to_atem:
+    connector_a: "board Mix 1 and Mix 2 outputs (2 x XLR)"
+    connector_b: "ATEM rear panel, left-side stereo mic input (1/8 in TRS)"
+    cable: "two XLR joined to one 1/8 in TRS plug (left/right order not recorded)"
+    why: "The ATEM has no balanced inputs, so the board's stereo stream mix reaches it through the mic input; this is what viewers hear and what the overflow TVs play."
+    refs: ["docs/mixer-channel-map.yaml#mixes", "SYSTEM-STATE.md (Stream audio source)"]
+    board_connection: flexmix_1_2
+    verified: "2026-11-22, operator"
+  house_mix_to_crown:
+    connector_a: "board Mix 3 output (XLR)"
+    connector_b: "Crown XLS202, both inputs"
+    cable: "one XLR, split to the amp's two inputs"
+    why: "FlexMix 3 is the house matrix mix; this is the only signal driving the house speakers."
+    refs: ["docs/mixer-channel-map.yaml#mixes.3"]
+    board_connection: flexmix_3
+    verified: "2026-11-22, operator"
+  sub_mix_to_peavey:
+    connector_a: "board Mix 11 and Mix 12 outputs (2 x XLR)"
+    connector_b: "Peavey GPS 2600, two inputs"
+    cable: "two separate XLR cables"
+    why: "The subwoofer aux (stereo pair); the bass guitar and the PC's USB sub channel are sent here."
+    refs: ["docs/mixer-channel-map.yaml#mixes.11-12"]
+    board_connection: mix_11_12
+    verified: "2026-11-22, operator"
+  td27_to_di800:
+    connector_a: "TD-27 outputs: cable 1 = direct out 2, 2 = direct out 1, 3 = master out R, 4 = master out L"
+    connector_b: "DI800 inputs 1-4 (bottom-left socket of each channel)"
+    cable: "four 1/4 in TRS cables, numbered 1-4 at both ends"
+    why: "The drum module's four outputs are balanced onto the stage boxes through the DI rack; the module's output assignment (not the cables) decides what each carries."
+    refs: ["docs/mixer-channel-map.yaml#stage_boxes.stage_right.drums", "docs/equipment-and-connections.md (Stage details)"]
+    verified: "2026-11-22, operator"
+  di800_to_stagebox_right:
+    connector_a: "DI800 outputs 1-8 (XLR)"
+    connector_b: "stage-right box inputs 1-8"
+    why: "Straight through, 1 to 1: those eight inputs are reserved for the DI rack (drums on 1-4, bass on 5, Jordan's wireless guitar on 6)."
+    refs: ["docs/mixer-channel-map.yaml#input_patch", "docs/mixer-channel-map.yaml#stage_boxes"]
+    verified: "2026-11-22, operator (to re-verify at the stage)"
+  atem_usb_to_pc:
+    connector_a: "ATEM USB out"
+    connector_b: "booth PC USB (video0)"
+    why: "The ATEM's program picture and sound reach the PC as a USB capture device; one process at a time may open it (ffmpeg-capture)."
+    refs: ["SYSTEM-STATE.md (capture, ffmpeg-capture)"]
+  splitter_to_atem_cam3:
+    connector_a: "splitter output 1"
+    connector_b: "ATEM HDMI in, Camera 3"
+    why: "The same slides picture the front TVs get, into the ATEM as Camera 3 so slides can be switched to program."
+    verified: "2026-09-15, operator"
+  crown_out_bose_in:
+    why: "The house amp drives the eight Bose 251 speakers on two channels; which four speakers sit on which channel is not recorded."
+  peavey_out_sub_in:
+    why: "The subwoofer amp drives the subwoofer(s); count and wiring not recorded."
+  ext_back_cat_out_outside_tvs_feed_in:
+    why: "The longest run in the booth (about 200 ft of Cat) to the overflow TVs; the weak point named in the extender notes."
+
+node_details:
+  presonus: {make: PreSonus, model: StudioLive 32SX, location: booth, power: "shared strip with the ATEM; the board must be on before or with the PC"}
+  atem: {make: Blackmagic Design, model: ATEM Mini Extreme, location: booth, power: "shared strip with the board", notes: "all inputs are HDMI (no SDI)"}
+  sdi_hdmi_conv: {make: Blackmagic, model: "not recorded", location: "booth, next to the ATEM"}
+  camera: {make: PTZOptics, model: PT12X-SDI-xx-G2, location: "in the sanctuary (position not recorded)"}
+  di_box: {make: Behringer, model: "Ultra-DI Pro DI800 (8 ch)", location: "stage-right rack", notes: "use the bottom-left socket of each channel; ground lift set once; avoid the pad"}
+  td27: {make: Roland, model: TD-27 (V-Drums module), location: stage}
+  nsb_right: {make: PreSonus, model: NSB 16.8, location: "stage right (rack with the DI800 and SW5E)"}
+  nsb_left: {make: PreSonus, model: NSB 16.8, location: "stage left"}
+  avb_switch_sr: {make: PreSonus, model: SW5E, location: "stage-right rack", notes: "port 1 = the board; all 4 ports used"}
+  avb_switch_sl: {make: PreSonus, model: SW5E, location: "stage left", notes: "all 4 ports used; port 1 probably the link to stage right (unconfirmed)"}
+  em_jordan: {make: PreSonus, model: EarMix 16M, notes: "PoE from the stage-right switch"}
+  em_bassist: {make: PreSonus, model: EarMix 16M, notes: "PoE from the stage-right switch"}
+  em_keyboard: {make: PreSonus, model: EarMix 16M, notes: "chained from Jordan's unit; own power, switched off by hand each Sunday"}
+  em_drums: {make: PreSonus, model: EarMix 16M, notes: "chained from the bass unit; own power, switched off by hand each Sunday"}
+  em_tom: {make: PreSonus, model: EarMix 16M, notes: "PoE from the stage-left switch"}
+  em_angie: {make: PreSonus, model: EarMix 16M, notes: "PoE from the stage-left switch"}
+  em_vocal2: {make: PreSonus, model: EarMix 16M, notes: "PoE from the stage-left switch"}
+  crown: {make: Crown, model: XLS202, notes: "house amplifier, fed by FlexMix 3"}
+  peavey: {make: Peavey, model: GPS 2600, notes: "subwoofer amplifier, fed by Mix 11/12"}
+  bose: {make: Bose, model: 251 Environmental Speaker x8, location: sanctuary}
+  foh_tvs: {make: Sony, model: Bravia 85 in x2, location: "sanctuary, facing the congregation"}
+  boh_tv: {location: "back of the sanctuary, facing the pulpit/stage"}
+  outside_tvs: {make: Sony, model: KD-70X690E x2, location: "chapel / fellowship area", notes: "sound plays through a Klipsch soundbar; if very quiet set the TV volume to 0 and back up"}
+  booth_monitor: {make: Samsung, model: S34CG50 ultrawide 3440x1440, location: booth}
+  ext_foh: {make: GoFanco, model: "HDMI-over-Cat extender, 4-port (2 used)", notes: "1080p; reliability weak point"}
+  ext_back: {make: GoFanco, model: "HDMI-over-Cat extender, 4-port (2 used)", notes: "longest run, about 200 ft"}
+  ext_pulpit: {make: GoFanco, model: "HDMI-over-Cat extender, single"}
+  pc: {location: booth, notes: "ASRock B450M Pro4, Ryzen 5 3600X; see SYSTEM-STATE.md"}

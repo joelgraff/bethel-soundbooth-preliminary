@@ -629,7 +629,7 @@ def _load(project_dir: Path) -> dict:
 
 NODE_KEYS = {"id", "label", "group", "subgroup", "ports", "note"}
 PORT_KEYS = {"id", "label", "side"}
-LINK_KEYS = {"from", "to", "direction", "kind", "label", "status", "constraint", "align"}
+LINK_KEYS = {"id", "from", "to", "direction", "kind", "label", "status", "constraint", "align"}
 GROUP_KEYS = {"id", "label", "subgroups"}
 SUBGROUP_KEYS = {"id", "label", "same_rank"}
 DIAGRAM_KEYS = {"id", "title", "groups", "rankdir", "kinds"}
