@@ -8,7 +8,9 @@
 #             after N s / ended (with duration and why) / relay gave up (restart limit)
 #   Internet  router or internet DOWN (only arrives if it can) / back: one alert with the outage window
 #             and cause, so a short outage gives exactly one message, after it ends     (wan-watch)
-#   Capture   watchdog restarted ffmpeg-capture / gave up          (ffmpeg-capture-watch)
+#   Capture   watchdog restarted ffmpeg-capture / gave up          (ffmpeg-capture-watch); the relay
+#             bounce that comes with it is not reported as "ended" + "live"
+#   Camera    lost while live (stream kept running) / back          (livestream-camera-watch)
 #   Recording ATEM has no disk while live / starts not taking      (atem-record follow)
 #   FreeShow  GPU process exited                                   (freeshow-gpu-watch)
 #   Line-out  wiring wrong / self-test failed: board ch 21 would lose speech (lineout-fallback, -selftest)
@@ -24,11 +26,23 @@ alert() { "$NOTIFY" "$@"; }
 hm() { date -d "@$1" +%H:%M; }
 dur() { local s=$1; printf '%dh %02dm' $((s / 3600)) $((s % 3600 / 60)); }
 
-live_since=0 drop_at=0 stopping=0 end_reason="" sched_at=0
+live_since=0 drop_at=0 stopping=0 end_reason="" sched_at=0 cap_restart_at=0 bounce=0 pending_end=0
+
+end_alert() {  # when(epoch)
+    local d=""; (( live_since )) && d=" after $(dur $(($1 - live_since)))"
+    alert --key stream-ended --gap 300 --tags checkered_flag "Stream ended" \
+        "Livestream ended $(hm "$1")${d}${end_reason:+ ($end_reason)}."
+    live_since=0 drop_at=0 stopping=0 end_reason="" bounce=0 pending_end=0
+}
 
 handle() {
     local line="$1" now; now=$(date +%s)
+    # A relay stop that came with a capture restart is normally a ~5 s bounce (the relay is restarted
+    # with the capture). If no restart followed within 60 s, it really ended: say so now.
+    if (( pending_end && now - pending_end > 60 )); then end_alert "$pending_end"; fi
     case "$line" in
+        *"Stopping ffmpeg-capture.service"*)
+            cap_restart_at=$now ;;
         *"starting livestream via start-live-stream.sh"*)
             sched_at=$now ;;   # the scheduled start is about to start the relay
         *"livestream started OK"*)
@@ -50,10 +64,14 @@ handle() {
             end_reason="camera switched off" ;;
         *"Stopped ffmpeg-srt-relay.service"*)
             if (( stopping )); then
-                local d=""; (( live_since )) && d=" after $(dur $((now - live_since)))"
-                alert --key stream-ended --gap 300 --tags checkered_flag "Stream ended" \
-                    "Livestream ended $(hm "$now")${d}${end_reason:+ ($end_reason)}."
-                live_since=0 drop_at=0 stopping=0 end_reason=""
+                stopping=0
+                if (( cap_restart_at && now - cap_restart_at < 30 )); then
+                    # 2026-11-25 18:59: a capture auto-restart bounced the relay and this sent a false
+                    # "Stream ended" mid-service. "Capture restarted" already covers it.
+                    bounce=1 pending_end=$now
+                else
+                    end_alert "$now"
+                fi
             fi ;;
         *"ffmpeg-srt-relay.service: Failed with result"*|*"SRT hang/failure detected"*)
             if (( ! stopping && drop_at == 0 )); then
@@ -62,7 +80,9 @@ handle() {
                     "The link to Subsplash dropped at $(hm "$now"); reconnecting automatically. Viewers may see a pause or hear a repeat."
             fi ;;
         *"Started ffmpeg-srt-relay.service"*)
-            if (( drop_at )); then
+            if (( bounce )); then
+                bounce=0 pending_end=0   # back after a capture restart: same stream, no alert
+            elif (( drop_at )); then
                 alert --key stream-back --gap 60 --tags white_check_mark "Stream reconnected" \
                     "Back after $((now - drop_at)) s."
                 drop_at=0
@@ -112,6 +132,13 @@ handle() {
         *"BOARD RECORDING FAILING"*)
             alert --key board-rec --gap 1800 --tags warning "Board audio not recording" \
                 "${line#*BOARD RECORDING FAILING: }" ;;
+        *"CAMERA LOST while live"*)
+            alert --key camera-lost --gap 600 --priority 5 --tags rotating_light "Camera lost - stream still live" \
+                "The program camera stopped sending video at $(hm "$now"). The stream is still live (sound + whatever the ATEM shows). Switch the ATEM to slides or the placard; check the camera's power and network. Don't press Stop: the event can't be restarted." ;;
+        *"CAMERA BACK while live"*)
+            local after=${line##*after }; after=${after%%s *}
+            alert --key camera-back --gap 60 --tags white_check_mark "Camera back" \
+                "Camera video is back${after:+ after ${after} s}. Switch the ATEM back to the camera when ready." ;;
         *"FreeShow GPU process exited"*)
             alert --key fs-gpu --gap 600 --tags warning "FreeShow graphics restarted" \
                 "FreeShow's GPU process exited (outputs may have blinked). Details saved by freeshow-gpu-watch." ;;
@@ -119,7 +146,9 @@ handle() {
 }
 
 log "following the user journal; alerts via $NOTIFY"
-( while true; do sleep 60; "$NOTIFY" --flush >/dev/null 2>&1; done ) &
+# Resend loop: ends with this script ($$ is the main shell even in the subshell) and holds none of its
+# output, so a caller capturing our output (tests) isn't kept waiting forever by it.
+( while sleep 60 && kill -0 "$$" 2>/dev/null; do "$NOTIFY" --flush >/dev/null 2>&1; done ) >/dev/null 2>&1 &
 FLUSHER=$!
 trap 'kill $FLUSHER 2>/dev/null' EXIT
 

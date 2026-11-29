@@ -21,7 +21,9 @@ exit \$(cat "$T/ping")            # 0 = camera answers on the network
 EOF
 cat > "$T/bin/ffmpeg" <<EOF
 #!/bin/bash
-# RTSP frame probe: the output file is the last argument
+# RTSP frame probe: the output file is the last argument. frame=hang: block forever and ignore SIGTERM,
+# like the real ffmpeg did 2026-11-24..29 with the camera's encoder off.
+if [[ \$(cat "$T/frame") == hang ]]; then trap '' TERM; while :; do sleep 1; done; fi
 [[ \$(cat "$T/frame") == 1 ]] && echo jpeg > "\${@: -1}"
 exit 0
 EOF
@@ -41,6 +43,7 @@ start() {
     : > "$T/stops"; echo "${1:-0}" > "$T/relay"
     HOME="$T/home" PATH="$T/bin:$PATH" LIVESTREAM_CAMERA_POLL_SEC=1 LIVESTREAM_CAMERA_GRACE_SEC=3 \
         LIVESTREAM_CAMERA_PROBE_TIMEOUT_SEC=2 CAMERA_NETWORK_IP=192.0.2.1 \
+        LIVESTREAM_CAMERA_PROTECT_SEC="${PROTECT:-0}" LIVESTREAM_SESSION_GAP_SEC="${GAP:-300}" \
         bash "$SCRIPT" > "$T/log" 2>&1 &
     WPID=$!
 }
@@ -50,6 +53,9 @@ check() {  # name expected_stops
     local n; n=$(stops)
     if [[ "$n" == "$2" ]]; then echo "PASS  $1 (stops=$n)"; else echo "FAIL  $1: stops=$n, expected $2"; sed 's/^/      /' "$T/log"; FAILS=$((FAILS+1)); fi
 }
+
+# Cases 1-8 run with the protected window OFF (PROTECT=0): the plain "camera loss ends the stream"
+# backstop. Cases 9-12 test the protected window (2026-11-18 decision, built 2026-11-29).
 
 # 1. Camera healthy the whole time -> never ends the stream
 set_state 0 1; start; sleep 7; stop_watch; check "healthy camera never ends stream" 0
@@ -80,5 +86,40 @@ set_state 1 0; : > "$T/stops"; echo 0 > "$T/relay"
 HOME="$T/home" PATH="$T/bin:$PATH" LIVESTREAM_CAMERA_POLL_SEC=1 LIVESTREAM_CAMERA_GRACE_SEC=2 \
     LIVESTREAM_CAMERA_WATCH_DISABLE=1 bash "$SCRIPT" > "$T/log" 2>&1 & WPID=$!
 sleep 6; stop_watch; check "DISABLE=1 never ends stream" 0
+
+logcheck() {  # name pattern expected_count
+    local n; n=$(grep -c -- "$2" "$T/log"); n=${n:-0}
+    if [[ "$n" == "$3" ]]; then echo "PASS  $1 ($n)"; else echo "FAIL  $1: '$2' x$n, expected $3"; sed 's/^/      /' "$T/log"; FAILS=$((FAILS+1)); fi
+}
+state_level() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["level"])' "$T/home/.local/state/soundbooth/camera-watch.json" 2>/dev/null; }
+
+# 9. Protected window: camera lost while live -> stream NOT stopped, one CAMERA LOST alert line, banner state "fail"
+PROTECT=60 set_state 1 0; PROTECT=60 start; sleep 9
+lvl=$(state_level); stop_watch
+check "protected: camera loss does not end the stream" 0
+logcheck "protected: one CAMERA LOST line (not every poll)" "CAMERA LOST while live" 1
+[[ "$lvl" == fail ]] && echo "PASS  protected: banner state is fail" || { echo "FAIL  banner state '$lvl', expected fail"; FAILS=$((FAILS+1)); }
+
+# 10. Protected: camera comes back -> CAMERA BACK logged, state ok
+set_state 1 0; PROTECT=60 start; sleep 7; set_state 0 1; sleep 3
+lvl=$(state_level); stop_watch
+logcheck "protected: CAMERA BACK when video returns" "CAMERA BACK while live after" 1
+[[ "$lvl" == ok ]] && echo "PASS  protected: banner clears (ok)" || { echo "FAIL  banner state '$lvl', expected ok"; FAILS=$((FAILS+1)); }
+
+# 11. Window expires while the camera is still lost -> the backstop ends the stream once
+set_state 1 0; PROTECT=8 start; sleep 14; stop_watch
+check "after the window, camera loss ends the stream (once)" 1
+
+# 12. A short relay gap (reconnect) does not restart the window. Live 8 s, off 2 s, live again, camera
+#     lost at ~10 s. Window 12 s from the FIRST start ends at ~13 s -> stopped by ~17 s. Had the gap
+#     restarted it, the window would run to ~22 s and nothing would be stopped yet.
+set_state 0 1; PROTECT=12 GAP=30 start; sleep 8; echo 3 > "$T/relay"; sleep 2; echo 0 > "$T/relay"
+set_state 1 0; sleep 7; stop_watch
+check "reconnect gap does not restart the protected window" 1
+
+# 13. Probe that hangs and ignores SIGTERM (2026-11-29 finding) -> watcher must still get past it, see
+#     the camera as lost and act (protection off here: ends the stream). Probe timeout 2 s + kill 2 s.
+set_state 0 hang; start; sleep 22; stop_watch
+check "hung RTSP probe does not freeze the watcher" 1
 
 echo; if (( FAILS )); then echo "=== $FAILS failed ==="; exit 1; else echo "=== all passed ==="; fi

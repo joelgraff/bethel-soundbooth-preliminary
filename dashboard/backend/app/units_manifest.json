@@ -89,7 +89,7 @@
           ],
           "confirm": {
             "start": "This starts sending the program feed to Subsplash live. Only do this when you're ready to go live.",
-            "stop": "This ends the live broadcast on Subsplash immediately. The overflow TVs and camera capture are not affected."
+            "stop": "This ends today's Subsplash event. About 90 seconds after the stream stops, Subsplash closes the event and it can't be restarted. Only stop when the service is over. The overflow TVs and camera capture are not affected."
           }
         },
         {

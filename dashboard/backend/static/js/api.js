@@ -58,6 +58,7 @@ const api = {
   recordingList: () => apiFetch("/api/recording/list"),
   streamAudio: () => apiFetch("/api/stream-audio"),
   captureHealth: () => apiFetch("/api/capture-health"),
+  cameraWatch: () => apiFetch("/api/camera-watch"),
   streamAudioControl: (action) => apiFetch(`/api/stream-audio/${action}`, { method: "POST" }),
   atemRecordingControl: (action) => apiFetch(`/api/atem/recording/${action}`, { method: "POST" }),
   scheduleGet: () => apiFetch("/api/livestream/schedule"),

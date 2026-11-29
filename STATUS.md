@@ -46,8 +46,7 @@ done or overtaken later; check before acting on one, and move anything still rea
       Pushover + ntfy + the group (quiet-time alerts silent, urgent ones prefixed "URGENT:"). Test message seen in the group.
       The token was pasted in a Claude chat: `/revoke` in @BotFather if that matters, then update notify.conf.
 - [ ] **PRIORITIES by operational value (operator agreed 2026-11-29), from what has actually gone wrong:**
-      1. **Camera-loss protection** (decided 11-18, still not built: see the RISK item below) — a short camera-network
-         glitch can still end the day's Subsplash event. Biggest single risk to a service.
+      1. ~~Camera-loss protection~~ — **done 2026-11-29** (see below).
       2. **Standby boot SSD + full disk image to the NAS** (recommended 11-17) — no quick way back if the booth PC's disk dies.
       3. **Internet resilience** — 4 short WAN drops on 11-29 before 08:00 (wan-watch log has exact times for church IT).
       4. **Hand-started / special services covered like Sundays** — live alert for hand starts installed 11-29 10:44.
@@ -171,7 +170,17 @@ done or overtaken later; check before acting on one, and move anything still rea
       (operator; code removed, dashboard restarted, chat window closed, sway reloaded; deployed by hand, not the
       installer, to avoid shipping the Telegram session's uncommitted booth-notify.sh). End-of-service wording fixed everywhere to **Stop Livestream** (operator's routine; camera-off is the backstop) — the intro video's narration line still says "switch the camera off": fix when the video is re-voiced. New drafts: `portal/content/glossary.md`, `sunday-checklist.md`. Voice A/B:
       `docs/video/voice-calibration-script.md` + `voice-compare.py`, renders in `~/Videos/voice-compare/`.
-- [ ] **RISK — camera-loss auto-stop can end a Sunday event for good (found 2026-11-18, decision pending, nothing
+- [x] **Camera-loss protection BUILT + INSTALLED 2026-11-29 11:10–11:20** (decision 11-18; draft patch applied + finished):
+      2 h protected window, "Camera lost - stream still live" (urgent) / "Camera back" alerts, red widget banner
+      (`/api/camera-watch`), Stop confirmation reworded. Tests: camera-watch 16 cases (protected window, expiry, reconnect gap
+      with a negative control, hung probe with a negative control), alerts suite, banner rendered headless. Found + fixed on the
+      way: (1) **camera watcher had been hung since 11-24 03:59** (RTSP probe ignored SIGTERM with the encoder off: no camera
+      watching on 11-25 or 11-29) -> ffmpeg `-timeout` + `timeout -k 2`, new health check "camera watcher reporting";
+      (2) **false "Stream ended" on 11-25 18:59**: a capture auto-restart bounces the relay; now no ended/live alerts for a
+      bounce (a real end still reported); (3) widget: a failed initial load stopped the safety banners from ever starting ->
+      banners start first; (4) alert watcher's resend loop never exited (tests took minutes) -> exits with the watcher.
+      **Operators: end of service = press Stop Livestream** (switching the camera off no longer ends it within 2 h).
+- [x] **RESOLVED 2026-11-29 (see above) — RISK: camera-loss auto-stop can end a Sunday event for good (found 2026-11-18, nothing
       changed):** `livestream-camera-watch` stops the relay after 60 s without an RTSP frame from the PTZ camera's
       *network* side (not the SDI feed the ATEM uses). Operator 2026-11-18: Subsplash ends an event ~90 s after the
       stream stops and an ended event can't be restarted. So a camera network/encoder glitch mid-service = stream over

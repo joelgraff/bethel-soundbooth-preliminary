@@ -68,6 +68,23 @@ check "scheduled start -> ONE live alert, says scheduled" '[[ $(grep -c "title=S
 out=$(live_feed "$STARTED" "ffmpeg-srt-relay.service: Failed with result 'exit-code'." "$STARTED")
 check "reconnect is not a second live alert"         '[[ $(grep -c "title=Stream is live" <<<"$out") == 1 && "$out" == *"title=Stream reconnected"* ]]'
 
+echo "== booth-alert-watch: camera lost/back; capture restart bounces the relay"
+out=$(live_feed "[livestream-camera-watch 09:50:00] CAMERA LOST while live for 61s (192.0.2.1) — stream kept running (protected for another 100 min); switch the ATEM to slides or a placard" \
+                "[livestream-camera-watch 09:52:00] CAMERA BACK while live after 180s (192.0.2.1) — switch the ATEM back to the camera when ready")
+check "camera lost -> urgent alert, says stream still live" '[[ "$out" == *"priority=5 tags=rotating_light title=Camera lost - stream still live"* ]]'
+check "camera back -> alert with seconds"                  '[[ "$out" == *"title=Camera back message=Camera video is back after 180 s."* ]]'
+CAPSTOP="Stopping ffmpeg-capture.service - FFmpeg ATEM capture → local UDP for DP-4 display + livestream relay..."
+out=$(live_feed "$STARTED" "$CAPSTOP" \
+                "Stopping ffmpeg-srt-relay.service - FFmpeg SRT relay (local capture → Subsplash livestream)..." \
+                "Stopped ffmpeg-srt-relay.service - FFmpeg SRT relay (local capture → Subsplash livestream)." \
+                "$STARTED")
+check "capture restart bounce: no false Stream ended"      '[[ "$out" != *"title=Stream ended"* ]]'
+check "capture restart bounce: no second Stream is live"   '[[ $(grep -c "title=Stream is live" <<<"$out") == 1 ]]'
+out=$(live_feed "$STARTED" \
+                "Stopping ffmpeg-srt-relay.service - FFmpeg SRT relay (local capture → Subsplash livestream)..." \
+                "Stopped ffmpeg-srt-relay.service - FFmpeg SRT relay (local capture → Subsplash livestream).")
+check "plain Stop still sends Stream ended"                '[[ "$out" == *"title=Stream ended"* ]]'
+
 echo "== booth-notify: dedupe"
 rm -rf "$W/state"
 "$S/booth-notify.sh" --key k "T" "one" > "$W/n.log" 2>&1; "$S/booth-notify.sh" --key k "T" "two" >> "$W/n.log" 2>&1

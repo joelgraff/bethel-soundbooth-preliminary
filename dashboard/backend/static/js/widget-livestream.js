@@ -285,6 +285,25 @@ async function refreshFeedAlert() {
   document.getElementById("feed-alert-msg").textContent = d.message || "";
 }
 
+// Camera banner (livestream-camera-watch.sh -> /api/camera-watch). Shown only when the camera is lost
+// while live: the stream is kept running (protected window) and the operator should switch the ATEM.
+async function refreshCameraAlert() {
+  const box = document.getElementById("camera-alert");
+  let d;
+  try {
+    d = await api.cameraWatch();
+  } catch (err) {
+    return;
+  }
+  const show = d.level === "fail" || d.level === "warn";
+  box.hidden = !show;
+  if (!show) return;
+  box.className = `widget-feed-alert ${d.level === "warn" ? "warn" : ""}`;
+  document.getElementById("camera-alert-title").textContent =
+    d.level === "fail" ? "⚠ CAMERA LOST — STREAM STILL LIVE" : "Camera watch";
+  document.getElementById("camera-alert-msg").textContent = d.message || "";
+}
+
 (async function init() {
   await bootstrapLocalToken();
   // Schedule/countdown first: the DP-output grid can be slow to load and must not delay "Change".
@@ -293,9 +312,13 @@ async function refreshFeedAlert() {
   refreshCountdownSchedule();
   setInterval(refreshCountdownSchedule, 30000);
   setInterval(renderCountdown, 1000);
-  await Promise.all([refreshRelayStatus(), loadHdmiGrid(), refreshRecording()]);
-  setInterval(refreshRelayStatus, 4000);
-  setInterval(refreshRecording, 5000);
+  // Safety banners first and independently: if any of the loads below fails, Promise.all rejects and
+  // the rest of init never runs; the banners must not depend on that (found 2026-11-29).
   refreshFeedAlert();
   setInterval(refreshFeedAlert, 5000);
+  refreshCameraAlert();
+  setInterval(refreshCameraAlert, 5000);
+  setInterval(refreshRelayStatus, 4000);
+  setInterval(refreshRecording, 5000);
+  await Promise.allSettled([refreshRelayStatus(), loadHdmiGrid(), refreshRecording()]);
 })();

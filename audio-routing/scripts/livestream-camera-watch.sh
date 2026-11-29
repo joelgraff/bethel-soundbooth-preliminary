@@ -22,12 +22,24 @@
 # Resuming a live broadcast is always a deliberate operator action:
 # ~/bin/start-live-stream.sh.
 #
+# PROTECTED WINDOW (2026-11-18, operator decision): Subsplash ends an event ~90 s after our stream
+# stops, and an ended event can't be restarted. So for the first LIVESTREAM_CAMERA_PROTECT_SEC
+# (default 2 h) of a live session, losing the camera does NOT stop the stream: audio and slides /
+# a placard are better than ending the event. It logs "CAMERA LOST while live" (-> phone alert via
+# booth-alert-watch) and shows a banner in the livestream widget instead. After the window, camera
+# loss ends the stream as before (a backstop; operators normally press Stop Livestream).
+# A live session starts when the relay is first seen active, and ends after the relay has been
+# inactive for LIVESTREAM_SESSION_GAP_SEC (default 300 s), so reconnects don't restart the window.
+# State for the dashboard: ~/.local/state/soundbooth/camera-watch.json
+#
 # Env (optional, ~/.config/soundbooth/camera.conf or service Environment=):
 #   CAMERA_NETWORK_IP              camera IP to ping (default 192.0.2.202)
 #   LIVESTREAM_CAMERA_POLL_SEC     poll interval (default 15)
 #   LIVESTREAM_CAMERA_GRACE_SEC    seconds unreachable before ending stream (default 60)
 #   LIVESTREAM_CAMERA_WATCH_DISABLE=1   no-op loop (for testing)
 #   LIVESTREAM_CAMERA_PROBE_TIMEOUT_SEC RTSP frame-probe timeout (default 6)
+#   LIVESTREAM_CAMERA_PROTECT_SEC  live-session seconds during which camera loss never stops the stream (default 7200; 0 = off)
+#   LIVESTREAM_SESSION_GAP_SEC     relay inactive this long = the live session is over (default 300)
 #
 # systemctl --user status livestream-camera-watch.service
 
@@ -42,8 +54,26 @@ CAMERA_NETWORK_IP="${CAMERA_NETWORK_IP:-192.0.2.202}"
 POLL="${LIVESTREAM_CAMERA_POLL_SEC:-15}"
 GRACE="${LIVESTREAM_CAMERA_GRACE_SEC:-60}"
 PROBE_TIMEOUT="${LIVESTREAM_CAMERA_PROBE_TIMEOUT_SEC:-6}"
+PROTECT="${LIVESTREAM_CAMERA_PROTECT_SEC:-7200}"
+SESSION_GAP="${LIVESTREAM_SESSION_GAP_SEC:-300}"
+STATE_DIR="${HOME}/.local/state/soundbooth"
+STATE_FILE="${STATE_DIR}/camera-watch.json"
 
 log() { echo "[livestream-camera-watch $(date +%H:%M:%S)] $*"; }
+
+relay_live() { systemctl --user is-active --quiet ffmpeg-srt-relay.service 2>/dev/null; }
+
+# write_state LEVEL MESSAGE  (level: ok | warn | fail | idle) — read by dashboard /api/camera-watch
+write_state() {
+    mkdir -p "$STATE_DIR" 2>/dev/null || return 0
+    local msg=${2//\\/\\\\}; msg=${msg//\"/\\\"}
+    printf '{"ts": %s, "level": "%s", "message": "%s", "camera_ok": %s, "lost_since": %s, "live_since": %s, "protected_until": %s}\n' \
+        "$(date +%s)" "$1" "$msg" "$([[ $down_since -eq 0 ]] && echo true || echo false)" "$down_since" \
+        "$live_since" "$(( live_since > 0 && PROTECT > 0 ? live_since + PROTECT : 0 ))" > "${STATE_FILE}.tmp" \
+        && mv -f "${STATE_FILE}.tmp" "$STATE_FILE"
+}
+
+hm() { date -d "@$1" +%H:%M; }
 
 # Ping is a fast pre-check for a fully-dead network path. It is NOT
 # sufficient on its own — this camera's RTSP server keeps responding even
@@ -56,7 +86,13 @@ camera_reachable() {
 
     local probe_file
     probe_file="$(mktemp --suffix=.jpg 2>/dev/null)" || return 1
-    timeout "$PROBE_TIMEOUT" ffmpeg -y -loglevel error -rtsp_transport tcp \
+    # Two guards against a probe that never returns. Found 2026-11-29: with the camera's encoder off,
+    # ffmpeg sat blocked on the RTSP socket and ignored timeout's SIGTERM, so this watcher hung inside
+    # the probe from 2026-11-24 03:59 until it was restarted: no camera watching at all for 5 days,
+    # two services included. -timeout makes ffmpeg give up on a silent socket itself (microseconds);
+    # -k sends SIGKILL 2 s after the SIGTERM if it still hasn't exited.
+    timeout -k 2 "$PROBE_TIMEOUT" ffmpeg -y -loglevel error -rtsp_transport tcp \
+        -timeout "$(( PROBE_TIMEOUT * 1000000 ))" \
         -i "rtsp://${CAMERA_NETWORK_IP}" -frames:v 1 -q:v 2 "$probe_file" \
         >/dev/null 2>&1
     local got_frame=1
@@ -67,8 +103,11 @@ camera_reachable() {
 
 down_since=0
 ended_for_this_outage=0
+warned_for_this_outage=0
+live_since=0
+inactive_since=0
 
-log "watching camera ${CAMERA_NETWORK_IP} — will end livestream after ${GRACE}s unreachable"
+log "watching camera ${CAMERA_NETWORK_IP} — camera loss ends the livestream after ${GRACE}s, except in the first $((PROTECT / 60)) min of a live session (alert only)"
 
 while true; do
     sleep "$POLL"
@@ -77,19 +116,37 @@ while true; do
         continue
     fi
 
+    now=$(date +%s)
+    # Track the live session (reconnect gaps shorter than SESSION_GAP don't end it).
+    if relay_live; then
+        inactive_since=0
+        if [[ "$live_since" -eq 0 ]]; then live_since=$now; fi
+        live=1
+    else
+        live=0
+        if [[ "$inactive_since" -eq 0 ]]; then inactive_since=$now; fi
+        if [[ "$live_since" -ne 0 && $((now - inactive_since)) -ge "$SESSION_GAP" ]]; then live_since=0; fi
+    fi
+
     if camera_reachable; then
         if [[ "$down_since" -ne 0 ]]; then
-            log "camera reachable again (${CAMERA_NETWORK_IP})"
+            if [[ "$warned_for_this_outage" -eq 1 ]]; then
+                log "CAMERA BACK while live after $(( now - down_since ))s (${CAMERA_NETWORK_IP}) — switch the ATEM back to the camera when ready"
+            else
+                log "camera reachable again (${CAMERA_NETWORK_IP})"
+            fi
         fi
         down_since=0
         ended_for_this_outage=0
+        warned_for_this_outage=0
+        write_state "$([[ $live -eq 1 ]] && echo ok || echo idle)" ""
         continue
     fi
 
-    now=$(date +%s)
     if [[ "$down_since" -eq 0 ]]; then
         down_since=$now
         log "camera unreachable (${CAMERA_NETWORK_IP}) — starting ${GRACE}s grace period"
+        write_state "$([[ $live -eq 1 ]] && echo ok || echo idle)" ""
         continue
     fi
 
@@ -98,15 +155,27 @@ while true; do
         continue
     fi
 
-    # Only act once per outage — don't spam stop-live-stream.sh every poll
-    # while the camera stays down.
-    if [[ "$ended_for_this_outage" -eq 1 ]]; then
+    if [[ "$live" -eq 0 ]]; then
+        if [[ "$ended_for_this_outage" -eq 0 ]]; then log "livestream already stopped — nothing to do"; fi
+        ended_for_this_outage=1
+        write_state idle ""
         continue
     fi
 
-    if ! systemctl --user is-active --quiet ffmpeg-srt-relay.service 2>/dev/null; then
-        log "livestream already stopped — nothing to do"
-        ended_for_this_outage=1
+    # Protected window: keep the stream (Subsplash can't restart an ended event); alert once per outage.
+    if [[ "$PROTECT" -gt 0 && $((now - live_since)) -lt "$PROTECT" ]]; then
+        left=$(( (live_since + PROTECT - now + 59) / 60 ))
+        if [[ "$warned_for_this_outage" -eq 0 ]]; then
+            log "CAMERA LOST while live for ${elapsed}s (${CAMERA_NETWORK_IP}) — stream kept running (protected for another ${left} min); switch the ATEM to slides or a placard"
+            warned_for_this_outage=1
+        fi
+        write_state fail "Camera lost since $(hm "$down_since"). The stream is still live (sound + whatever the ATEM shows). Switch the ATEM to slides or the placard; check the camera's power and network."
+        continue
+    fi
+
+    # Only act once per outage — don't spam stop-live-stream.sh every poll
+    # while the camera stays down.
+    if [[ "$ended_for_this_outage" -eq 1 ]]; then
         continue
     fi
 
@@ -117,4 +186,5 @@ while true; do
         log "ERROR: stop-live-stream.sh failed"
     fi
     ended_for_this_outage=1
+    write_state idle ""
 done

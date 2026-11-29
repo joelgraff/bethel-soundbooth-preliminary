@@ -215,6 +215,18 @@ more than ~90 s: never stop it to "reset"; a relay restart (seconds) is fine.
   Deliberately **one-directional**: never restarts the stream when the
   camera comes back — resuming is always `~/bin/start-live-stream.sh`.
   Script: `~/bin/livestream-camera-watch.sh`.
+  **Protected window (installed 2026-11-29; operator decision 2026-11-18):** Subsplash ends an event ~90 s
+  after the stream stops and can't restart it, so for the **first 2 h of a live session**
+  (`LIVESTREAM_CAMERA_PROTECT_SEC`, session = relay first seen active; relay gaps < 5 min don't restart it)
+  camera loss does **not** stop the stream: it logs `CAMERA LOST while live` -> urgent phone/Telegram alert
+  "Camera lost - stream still live" + red banner in the livestream widget (`/api/camera-watch`, state file
+  `~/.local/state/soundbooth/camera-watch.json`), and `CAMERA BACK while live` -> "Camera back". After 2 h,
+  camera loss ends the stream as before (backstop for a forgotten stream). **End of service = press Stop
+  Livestream** (operators already do; switching the camera off no longer ends a service-length stream).
+  The Stop confirmation now says the Subsplash event can't be restarted.
+  **Probe hang fixed 2026-11-29:** with the camera's encoder off, the RTSP probe ignored SIGTERM and the
+  watcher hung from 2026-11-24 03:59 for 5 days (service "active", nothing watched). Probe now uses ffmpeg
+  `-timeout` + `timeout -k 2`; health section `camera-watch` FAILs if the state file is > 120 s old.
 
 #### ATEM record-to-disk follows the livestream (`atem-record-follow.service`, 2026-10-11)
 
@@ -299,9 +311,9 @@ daemon. **Live schedule: every Sunday 09:23** local (`America/Chicago`).
   (template `audio-routing/livestream-schedule.conf.example`) —
   `LIVESTREAM_AUTOSTART_DISABLE`, `…_REQUIRE_CAMERA`, `…_CAMERA_WAIT_SEC`,
   `…_POLL_SEC`, `…_PROBE_TIMEOUT_SEC`. Camera IP still comes from `camera.conf`.
-- **No auto-stop is scheduled** and none is needed: `livestream-camera-watch.service`
-  already ends the stream when the camera goes down at end of service, and
-  `stop-live-stream.sh` remains the manual path.
+- **No auto-stop is scheduled.** End of service is **Stop Livestream** (widget/dashboard or
+  `stop-live-stream.sh`). `livestream-camera-watch` ends a stream on camera loss only after its
+  2 h protected window (see above), as a backstop for a forgotten stream.
 
 #### Program display (`ffmpeg-display.service`)
 - Start: `~/bin/start-ffmpeg-display.sh` — **ffplay** fullscreen at DP-4 geometry

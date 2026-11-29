@@ -26,6 +26,7 @@ from . import ptz as ptz_mod
 from . import atem_record as atem_record_mod
 from . import stream_audio as stream_audio_mod
 from . import capture_watch as capture_watch_mod
+from . import camera_watch as camera_watch_mod
 from . import recording as recording_mod
 from .auth import check_local_token, check_pin, require_session
 from .calibrate import CalibrationError
@@ -254,6 +255,12 @@ def api_stream_audio(_: None = Depends(require_session)):
 def api_capture_health(_: None = Depends(require_session)):
     # Watchdog verdict on ffmpeg-capture (audio wedge / stalled or frozen video + auto-restarts).
     return capture_watch_mod.get_status()
+
+
+@app.get("/api/camera-watch")
+def api_camera_watch(_: None = Depends(require_session)):
+    # livestream-camera-watch verdict: camera lost while live (stream kept running in the protected window).
+    return camera_watch_mod.get_status()
 
 
 @app.post("/api/stream-audio/{action}")

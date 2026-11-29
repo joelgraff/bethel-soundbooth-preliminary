@@ -492,6 +492,29 @@ check_lineout_wiring() {
     esac
 }
 
+# Camera watcher must be making progress, not just "active": 2026-11-24..29 it sat inside a hung RTSP
+# probe for 5 days (service active, no camera watching). It rewrites its state file every poll (~15-25 s).
+check_camera_watch() {
+    local f="${CAMERA_WATCH_STATE:-$HOME/.local/state/soundbooth/camera-watch.json}" out
+    if ! systemctl --user is-active --quiet livestream-camera-watch.service 2>/dev/null; then
+        return   # check_services already reports the unit
+    fi
+    out=$(python3 -I - "$f" <<'PY' 2>/dev/null
+import json, sys, time
+d = json.load(open(sys.argv[1]))
+print(int(time.time() - float(d.get("ts") or 0)), d.get("level", "?"), (d.get("message") or "").replace("\n", " "))
+PY
+) || { log_result WARN "camera-watch" "camera watcher has not reported yet (no state file)"; return; }
+    local age level msg; read -r age level msg <<<"$out"
+    if (( age > 120 )); then
+        log_result FAIL "camera-watch" "camera watcher STUCK: no report for ${age}s - systemctl --user restart livestream-camera-watch"
+    elif [[ "$level" == fail ]]; then
+        log_result FAIL "camera-watch" "camera lost while live: $msg"
+    else
+        log_result PASS "camera-watch" "camera watcher reporting (${age}s ago)"
+    fi
+}
+
 # --- PipeWire / Pulse sinks ---
 check_audio() {
     if ! have_cmd pactl; then
@@ -1051,6 +1074,7 @@ check_no_vlc_service
 check_audio
 check_foh_links
 check_lineout_wiring
+check_camera_watch
 check_vlc_journal
 check_ffmpeg_program_audio
 check_booth_session_apps
