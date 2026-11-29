@@ -62,14 +62,18 @@ The automatic start **waits for the camera** (up to 20 minutes) so it never stre
   (this happened when the internet provider failed during a service); it clears up. A phone alert says how
   long it was down. An outage longer than about 90 seconds ends the Subsplash event; then see "The event has
   ended" below.
-- **Camera turned off or lost** for a minute → the stream **stops on purpose** (that's how it ends after the
-  service). It does **not** restart by itself: turn the camera on and press **Start Livestream at once**,
-  inside the 90 seconds.
+- **Camera turned off or lost** for a minute → the stream **keeps running** (first 2 hours of a stream), so the
+  Subsplash event survives. Your phone and the Telegram group get **"Camera lost - stream still live"** and the
+  livestream widget shows a red banner. Switch the ATEM to slides or the placard (Camera 3), then check the
+  camera's power and network. **Don't press Stop.** "Camera back" follows when its video returns. (After 2 hours,
+  a lost camera does end a stream someone forgot to stop.)
 - Stopped, the camera is on and the internet is up: press **Start Livestream** now.
 
 ### The event has ended on Subsplash
 
-It can't be restarted. Keep the ATEM **recording** (it doesn't need the internet), tell the steward, and the
+It can't be restarted. A common cause on special services: **the event was scheduled too short.** Subsplash
+ends it at its scheduled end even while we're still streaming (Thanksgiving Eve 2026-11-25: scheduled for 1 hour,
+ended mid-service). Schedule special services and events with at least 30–60 minutes to spare. Keep the ATEM **recording** (it doesn't need the internet), tell the steward, and the
 recording can be posted afterwards.
 
 ### Clicking or crackling on the stream (and on the overflow TVs)
@@ -104,8 +108,9 @@ record button.
 
 ### The service is over but the stream is still live
 
-Press **Stop Livestream** and confirm (the usual way to end it). Turning the camera off also ends it about a
-minute later. Don't leave it running: Subsplash keeps an event open for hours while the stream keeps coming.
+Press **Stop Livestream** and confirm: that's the way to end it. Turning the camera off does **not** end it
+within the first 2 hours. Don't leave it running: Subsplash keeps an event open for hours while the stream
+keeps coming.
 
 ### Nothing works / the computer is frozen
 

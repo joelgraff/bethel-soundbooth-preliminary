@@ -30,7 +30,9 @@ organizer (or have them fill in the event request form, when it exists) and get 
   `convert-for-freeshow.sh` (ask Claude if unsure).
 - **Streaming (if requested):** make an **unlisted Subsplash landing page** for the event (information,
   media, an unlisted live stream), and set a **one-time start** in the livestream widget (**Change** → one-time
-  start). The weekly Sunday schedule is not affected.
+  start). The weekly Sunday schedule is not affected. **Schedule the Subsplash event long enough:** the expected
+  length plus 30–60 minutes. Subsplash ends an event at its scheduled end even while the stream is still
+  running, and it can't be restarted (Thanksgiving Eve 2026-11-25 was scheduled for 1 hour and ended mid-service).
 - **Weddings:** charge the **wireless headsets** you use to talk with the coordinators, and agree the cue words
   for each part of the ceremony.
 - **Photographers or videographers who want audio:** offer them the board's stereo recording afterwards

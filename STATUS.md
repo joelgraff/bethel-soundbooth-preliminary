@@ -180,6 +180,11 @@ done or overtaken later; check before acting on one, and move anything still rea
       bounce (a real end still reported); (3) widget: a failed initial load stopped the safety banners from ever starting ->
       banners start first; (4) alert watcher's resend loop never exited (tests took minutes) -> exits with the watcher.
       **Operators: end of service = press Stop Livestream** (switching the camera off no longer ends it within 2 h).
+      **11-25 explained (operator, 2026-11-29):** the Subsplash event was scheduled for 1 hour and Subsplash ended it at
+      ~19:01 mid-service; the operator pressed Stop at 19:04 (clean SIGTERM, no SRT error). The 18:59 relay bounce was ours
+      (capture auto-restart). Volunteer pages updated: schedule special services/events with 30–60 min to spare;
+      camera loss no longer ends the stream (quick-reference, fix-livestream, events, field-guide.html).
+      **Field Guide artifact not republished** with these edits (republish `portal/field-guide.html` to the guide URL).
 - [x] **RESOLVED 2026-11-29 (see above) — RISK: camera-loss auto-stop can end a Sunday event for good (found 2026-11-18, nothing
       changed):** `livestream-camera-watch` stops the relay after 60 s without an RTSP frame from the PTZ camera's
       *network* side (not the SDI feed the ATEM uses). Operator 2026-11-18: Subsplash ends an event ~90 s after the

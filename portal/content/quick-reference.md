@@ -9,9 +9,9 @@ the emergency fallback). If this page and `SYSTEM-STATE.md` disagree, `SYSTEM-ST
 2. The **livestream widget** (right edge of the booth screen) counts down to **09:23** and starts the
    stream once the camera answers. The ATEM records to its disk while the stream is live.
 3. At the end of the service, press **Stop Livestream** on the widget and confirm; the ATEM recording stops
-   2 minutes later. Then power the camera off. (Turning the camera off also ends the stream about a minute
-   later; that's the backstop, not the usual way.) **Never stop the stream during the service:** Subsplash
-   ends the event ~90 s later and it can't be restarted.
+   2 minutes later. Then power the camera off. (Turning the camera off does **not** end the stream: within the
+   first 2 hours it keeps running and your phone says "Camera lost". Always press Stop.) **Never stop the
+   stream during the service:** Subsplash ends the event ~90 s later and it can't be restarted.
 
 ## Where things are on the booth screen
 
