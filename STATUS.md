@@ -24,8 +24,8 @@ done or overtaken later; check before acting on one, and move anything still rea
       `lineout` PASSes. **Then at the board: ch 21 gets its centre back (louder): re-check its trim**, and play a spoken clip.
 - [ ] **Board audio recording failed all of 11-22's service** (kernel `usb_set_interface failed (-71)` on the 32SX capture; playback
       fine). Power-cycle the board (or re-plug its USB) after the service, then a short test recording. Recorder fix installed
-      2026-11-22 11:25: no empty files, back-off retries, phone alert after 3 failures, reason in health. 465 empty 8 KB files
-      from 11-22 in `~/Recordings/stream-audio/`: delete after checking (`find ... -name 'stream-audio-2026-11-22_*' -size 8286c`).
+      2026-11-22 11:25: no empty files, back-off retries, phone alert after 3 failures, reason in health. The empty 8 KB files
+      from 11-22 (1059 of them, every 2026-11-22 file was empty) were DELETED 2026-11-24 (operator); the four real recordings (10-25 .. 11-15) are untouched.
 - [ ] **Buy a stereo DI box with a mono MERGE/sum switch for board ch 21 (operator agreed direction, 2026-11-22; tested 14:40: the operator's 1/8" TRS-to-1/4" TS adapter passes the LEFT channel only, right is lost, so a spare mono guitar DI + that adapter works ONLY while the software mono loopback keeps the sum on the left wire; it does not retire the loopback)** — the
       permanent fix for the ch 21 speech problem; the software MONO loopback above is the interim. House audio is mono and has
       priority; the stream is stereo but PC audio arriving mono-centred in FlexMix 1–2 is acceptable (the USB return stays true
@@ -45,6 +45,47 @@ done or overtaken later; check before acting on one, and move anything still rea
       `~/.config/soundbooth/notify.conf` (backup `.bak-20261122-before-telegram`). Every booth-notify alert now goes to
       Pushover + ntfy + the group (quiet-time alerts silent, urgent ones prefixed "URGENT:"). Test message seen in the group.
       The token was pasted in a Claude chat: `/revoke` in @BotFather if that matters, then update notify.conf.
+- [ ] **PRIORITIES by operational value (operator agreed 2026-11-29), from what has actually gone wrong:**
+      1. **Camera-loss protection** (decided 11-18, still not built: see the RISK item below) — a short camera-network
+         glitch can still end the day's Subsplash event. Biggest single risk to a service.
+      2. **Standby boot SSD + full disk image to the NAS** (recommended 11-17) — no quick way back if the booth PC's disk dies.
+      3. **Internet resilience** — 4 short WAN drops on 11-29 before 08:00 (wan-watch log has exact times for church IT).
+      4. **Hand-started / special services covered like Sundays** — live alert for hand starts installed 11-29 10:44.
+      Hardware upgrades rank below these: see the next item.
+- [ ] **Hardware upgrade plan — LOW PRIORITY: only for the local LLM (operator, 2026-11-29; nothing bought).** Measured during
+      the 11-29 stream (09:23–10:20): CPU idle 40–49%, load 6.8–8.4 on 12 threads, CPU pressure some ~12% / full 0%, encode
+      1.0x with 0 dropped frames. The CPU is not what limits the booth, and no incident so far was CPU starvation (11-08 = start-up
+      timing, fixed by the boot gate; 11-25 = ATEM USB audio xruns at normal load; drops = internet; 11-22 = software wiring + board
+      USB). A CPU upgrade is cheap insurance only; a GPU's booth value (moving stream encode off the CPU) isn't needed while the
+      encoder keeps up. Details kept below for when the local LLM wants it. Board: **ASRock B450M Pro4** (micro-ATX, BIOS
+      P10.62 2026-08-18, AM4). Now: Ryzen 5 3600X (6c/12t), ~38 GB RAM, Radeon Pro WX 3200 4 GB driving all four outputs
+      (DP-1..DP-4) in the x16 slot; second long slot = chipset PCIe 2.0 x4; Renesas USB card (ATEM) in another slot. Load ~12 and
+      capture ~4–5 cores during every stream.
+      **1. CPU (cheap, low risk; headroom only):** drop-in Ryzen 5000 on this BIOS — Ryzen 7 5700X/5800X
+      (8c, ~$130–180), 5700X3D (~$200), or Ryzen 9 5900X (12c, ~$200–250; fine on this board). More headroom for capture/encode;
+      only a modest gain for a CPU-run local LLM (memory-bandwidth bound).
+      **2. GPU when the local LLM should be fast (stream encode offload is not needed today):** REPLACE the WX 3200 with a 16 GB
+      **AMD** card with 4 outputs (typically 3 DP + 1 HDMI), e.g. RX 7600 XT / RX 9060 XT (~$300–400). AMD keeps the same driver
+      stack (Sway, FreeShow VA-API decode, DP-4 HDMI audio for the overflow TVs); NVIDIA would change all of that at once. Adding
+      a second card instead is cramped (micro-ATX, slow chipset slot). Gains: 14B model ~20–40 words/s instead of 2–4 on CPU;
+      GPU H.264 encode for the stream (only worth it if the CPU encode ever stops keeping up).
+      Prices are rough estimates from training data — check current listings.
+      **Before any swap:** read the PSU label (wattage + PCIe 8-pin; a 16 GB card wants ~550 W); full disk image to the NAS
+      first; a week with no special services; keep the WX 3200 to swap back. **After:** check all four outputs + positions, DP-4
+      HDMI audio (overflow TVs), FreeShow decode, capture, then `soundbooth-health.sh` and `bash tests/run-all.sh`; update
+      SYSTEM-STATE hardware.
+- [ ] **Local LLM — PARKED (2026-11-29).** Assessment: on today's hardware it adds little (a much weaker reviewer; the problems
+      that mattered were found by measurement, not reading). Worth it only with a **24–32 GB GPU** (~32B open model): then mainly as
+      the **free first tier of the Telegram bot** (read-only Q&A, nothing leaves the building) + offline fallback, review as a
+      bonus; hard problems still go to Claude. Prefer a separate machine (heat/power/driver risk beside a live AV box). Better
+      cross-checks now: more measurement checks; an independent `/code-review` pass on each diff before install. Original notes:
+      **Local LLM as a review cross-check (operator idea, 2026-11-29; not started).** Runs CPU-only on the booth PC until a GPU
+      upgrade (WX 3200: 4 GB, not supported by ROCm, drives the screens): ~7–14B open model via llama.cpp/Ollama, ~2–10 words/s,
+      so overnight reports, advisory only, no power to change anything. Guard rails: never while the stream is live or in
+      service windows; nice/ionice, MemoryMax ~12 G; killed if the relay starts. Candidate jobs: (1) review the day's commits
+      and installs vs SYSTEM-STATE; (2) nightly log review for anything no alert covered; (3) docs-vs-live checks (partly
+      better as plain scripts). Report to the Telegram group or STATUS. Open: which job first; booth PC or another machine
+      (Apple Silicon Mac / PC with a GPU would run a much stronger model over the network).
 - [ ] **Telegram troubleshooting bot (plan, 2026-11-22):** `docs/planning/telegram-troubleshooting-bot.md` — group sees
       investigations; rights per Telegram user ID (viewer / operator / admin) enforced in code; read tools always,
       catalog actions with button approval and a live-service rule, admin change mode. 6 questions for the steward
@@ -63,8 +104,7 @@ done or overtaken later; check before acting on one, and move anything still rea
       box, unused), ch 5 "Vocal W" is patched analog 5 but its wireless receiver arrives on AVB 24 (stage left 8): re-patch before using it.
       Wedge XLR sits in stage-left output 1 (= ch 1 solo), the wedge mix would be output 8. Open list: `docs/mixer-channel-map.yaml`
       `stage_boxes.discrepancies`.
-- [ ] **PC-only fallback stream: test** (operator wants it tested); and **delete the 465 empty 8 KB files** in `~/Recordings/stream-audio/`
-      (list them first). Board USB capture is healthy again (re-tested 14:30; the board re-enumerated at 14:00).
+- [ ] **PC-only fallback stream: test** (operator wants it tested). Board USB capture is healthy again (re-tested 14:30; the board re-enumerated at 14:00).
 - [ ] Health check says "FreeShow Primary/Stage window not found" while Sway shows both on DP-2/DP-3 (11-22): false alarm to fix.
 
 - [ ] **Shared-TV casting idea (2026-11-15):** plan in `docs/planning/shared-tv-casting-plan.md` (roadmap A8). Dedicated

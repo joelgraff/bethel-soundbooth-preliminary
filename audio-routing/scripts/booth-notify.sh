@@ -8,6 +8,7 @@
 #
 #   --key       dedupe key: the same key is sent at most once per --gap seconds (default: the title)
 #   --gap       seconds between repeats of the same key (default 600)
+#   --no-spool  if sending fails, drop the alert instead of queueing it for --flush
 #   --priority  ntfy priority 1 (min) .. 5 (max). "auto" (default): 4 while the stream is live or on
 #               Sunday 08:30-11:59 (service window), else 2 (shows quietly, no sound on most phones).
 #
@@ -27,13 +28,14 @@ set -uo pipefail
 CONF="${BOOTH_NOTIFY_CONF:-${HOME}/.config/soundbooth/notify.conf}"
 STATE="${BOOTH_NOTIFY_STATE:-${XDG_RUNTIME_DIR:-/tmp}/booth-notify}"
 SPOOL="${BOOTH_NOTIFY_SPOOL:-${HOME}/.local/state/soundbooth/notify-spool}"
-KEY="" GAP=600 PRIO=auto TAGS=""
+KEY="" GAP=600 PRIO=auto TAGS="" NOSPOOL=0
 while [[ $# -gt 2 ]]; do
     case "$1" in
         --key) KEY="$2"; shift 2 ;;
         --gap) GAP="$2"; shift 2 ;;
         --priority) PRIO="$2"; shift 2 ;;
         --tags) TAGS="$2"; shift 2 ;;
+        --no-spool) NOSPOOL=1; shift ;;
         *) break ;;
     esac
 done
@@ -106,6 +108,8 @@ echo "$now" > "$kf"
 
 if send "$PRIO" "$TAGS" "$TITLE" "$MSG"; then
     echo "booth-notify: sent (p$PRIO): $TITLE" >&2
+elif (( NOSPOOL )); then
+    echo "booth-notify: send failed (not queued): $TITLE" >&2
 else
     mkdir -p "$(dirname "$SPOOL")"
     printf '%s\x1f%s\x1f%s\x1f%s\x1f%s\n' "$now" "$PRIO" "$TAGS" "$TITLE" "${MSG//$'\n'/ }" >> "$SPOOL"

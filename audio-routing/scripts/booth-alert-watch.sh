@@ -4,9 +4,10 @@
 # Follows `journalctl --user -f` for lines the existing services already write; no service had to
 # change. Every minute it also resends alerts spooled while the internet was down (booth-notify --flush).
 #
-#   Stream    live / NOT started (camera never answered, start failed) / connection dropped -> reconnected
+#   Stream    live (scheduled or by hand) / NOT started (camera never answered, start failed) / connection dropped -> reconnected
 #             after N s / ended (with duration and why) / relay gave up (restart limit)
-#   Internet  router or internet DOWN / back after N s            (wan-watch)
+#   Internet  router or internet DOWN (only arrives if it can) / back: one alert with the outage window
+#             and cause, so a short outage gives exactly one message, after it ends     (wan-watch)
 #   Capture   watchdog restarted ffmpeg-capture / gave up          (ffmpeg-capture-watch)
 #   Recording ATEM has no disk while live / starts not taking      (atem-record follow)
 #   FreeShow  GPU process exited                                   (freeshow-gpu-watch)
@@ -23,14 +24,20 @@ alert() { "$NOTIFY" "$@"; }
 hm() { date -d "@$1" +%H:%M; }
 dur() { local s=$1; printf '%dh %02dm' $((s / 3600)) $((s % 3600 / 60)); }
 
-live_since=0 drop_at=0 stopping=0 end_reason=""
+live_since=0 drop_at=0 stopping=0 end_reason="" sched_at=0
 
 handle() {
     local line="$1" now; now=$(date +%s)
     case "$line" in
+        *"starting livestream via start-live-stream.sh"*)
+            sched_at=$now ;;   # the scheduled start is about to start the relay
         *"livestream started OK"*)
-            live_since=$now; drop_at=0; end_reason=""
-            alert --key stream-live --gap 300 --tags green_circle "Stream is live" "Livestream started $(hm "$now")." ;;
+            # Normally already announced by the relay's "Started" line below; this covers a relay that was
+            # already running when the scheduled start fired. stream-live dedupes the two.
+            if (( live_since == 0 )); then
+                live_since=$now; drop_at=0; end_reason=""
+                alert --key stream-live --gap 300 --tags green_circle "Stream is live" "Livestream started $(hm "$now") (scheduled start)."
+            fi ;;
         *"WARNING: no camera frame within"*)
             alert --key stream-notstarted --priority 5 --tags rotating_light "Stream NOT started" \
                 "The camera never answered, so the scheduled livestream did not start. Power on the camera, then press Start Livestream." ;;
@@ -59,16 +66,33 @@ handle() {
                 alert --key stream-back --gap 60 --tags white_check_mark "Stream reconnected" \
                     "Back after $((now - drop_at)) s."
                 drop_at=0
+            elif (( live_since == 0 )); then
+                # Any start that is not a reconnect: the schedule, Start Livestream in the widget/dashboard,
+                # or start-live-stream.sh by hand (2026-11-25: a hand-started stream sent no "live" alert).
+                local how="started by hand"; (( sched_at && now - sched_at < 120 )) && how="scheduled start"
+                live_since=$now; end_reason=""; sched_at=0
+                alert --key stream-live --gap 300 --tags green_circle "Stream is live" "Livestream started $(hm "$now") (${how})."
             fi ;;
         *"ffmpeg-srt-relay"*"MAX restarts/hour"*|*"Start request repeated too quickly"*"srt-relay"*)
             alert --key relay-giveup --priority 5 --tags rotating_light "Stream relay gave up" \
                 "Too many reconnects in an hour; the stream is down. Check the internet, then press Start Livestream." ;;
+        # A "down" alert can rarely leave the building (the outage is the problem), so it is not queued
+        # for later (--no-spool): a queued copy used to arrive AFTER "back", out of date. "Back" carries
+        # the whole story instead.
         *"[wan-watch"*"internet DOWN"*)
-            alert --key wan --gap 300 --tags warning "Internet down" "The router answers but the internet does not (ISP / router WAN side). Since $(hm "$now")." ;;
+            alert --no-spool --key wan --gap 300 --tags warning "Internet down" "The router answers but the internet does not (ISP / router WAN side). Since $(hm "$now")." ;;
         *"[wan-watch"*"router DOWN"*)
-            alert --key wan --gap 300 --tags warning "Booth network down" "The booth PC cannot reach the router (cable / switch / router). Since $(hm "$now")." ;;
+            alert --no-spool --key wan --gap 300 --tags warning "Booth network down" "The booth PC cannot reach the router (cable / switch / router). Since $(hm "$now")." ;;
         *"[wan-watch"*"back after"*)
-            alert --key wan-back --gap 60 --tags white_check_mark "Network back" "${line#*] }" ;;
+            local secs=${line##*back after }; secs=${secs%% s*}; [[ $secs =~ ^[0-9]+$ ]] || secs=0
+            local from; from=$(date -d "@$((now - secs))" +%H:%M:%S)
+            if [[ $line == *"router back"* ]]; then
+                alert --key wan-back --gap 60 --tags white_check_mark "Booth network back" \
+                    "The booth PC lost the router ${from}-$(date -d "@$now" +%H:%M:%S) (${secs} s): cable / switch / router."
+            else
+                alert --key wan-back --gap 60 --tags white_check_mark "Internet back" \
+                    "Internet was down ${from}-$(date -d "@$now" +%H:%M:%S) (${secs} s); the router stayed up (ISP / router WAN side)."
+            fi ;;
         *"ffmpeg-capture unhealthy"*"restarting"*)
             alert --key capture-restart --gap 300 --tags warning "Capture restarted" \
                 "The capture watchdog restarted video capture: ${line#*unhealthy (}" ;;

@@ -40,7 +40,9 @@ has() { grep -q -- "$1" "$A"; }
 check "stream live alert"                       'has "title=Stream is live"'
 check "drop alert (once, not per systemd line)"  '[[ $(grep -c "title=Stream connection dropped" "$A") == 1 ]]'
 check "reconnected alert with seconds"           'grep -q "title=Stream reconnected message=Back after [0-9]* s" "$A"'
-check "internet down + back"                     'has "title=Internet down" && has "title=Network back"'
+check "internet down + back"                     'has "title=Internet down" && has "title=Internet back"'
+check "back alert gives the outage window + length" 'grep -qE "title=Internet back message=Internet was down [0-9:]{8}-[0-9:]{8} \(20 s\)" "$A"'
+check "down alert is never queued for later"       'grep -q -- "--no-spool" "$S/booth-alert-watch.sh" && ! grep -q "Network back" "$A"'
 check "capture restart with reason"              'has "title=Capture restarted message=The capture watchdog restarted video capture: audio: xrun loop"'
 check "ATEM no disk"                             'has "title=ATEM not recording"'
 check "FreeShow GPU exit"                        'has "title=FreeShow graphics restarted"'
@@ -52,10 +54,32 @@ check "line-out self-test failed"                'has "title=PC audio self-test 
 check "board recording failing, with reason"     'has "title=Board audio not recording message=the board refused USB capture 3 times"'
 check "unrelated line ignored"                   '! grep -q "unrelated" "$A"'
 
+echo "== booth-alert-watch: live alert for hand and scheduled starts"
+live_feed() {  # lines... -> alert output (fresh dedupe state each time)
+    rm -rf "$W/state"; printf '%s\n' "$@" > "$W/live.log"
+    BOOTH_ALERT_LOG_CMD="cat $W/live.log" timeout 10 "$S/booth-alert-watch.sh" 2>&1
+}
+STARTED="Started ffmpeg-srt-relay.service - FFmpeg SRT relay (local capture → Subsplash livestream)."
+out=$(live_feed "$STARTED")
+check "hand start -> live alert, says by hand"      '[[ $(grep -c "title=Stream is live" <<<"$out") == 1 && "$out" == *"(started by hand)"* ]]'
+out=$(live_feed "[livestream-autostart 09:23:00] starting livestream via start-live-stream.sh" "$STARTED" \
+                "[livestream-autostart 09:23:01] livestream started OK")
+check "scheduled start -> ONE live alert, says scheduled" '[[ $(grep -c "title=Stream is live" <<<"$out") == 1 && "$out" == *"(scheduled start)"* ]]'
+out=$(live_feed "$STARTED" "ffmpeg-srt-relay.service: Failed with result 'exit-code'." "$STARTED")
+check "reconnect is not a second live alert"         '[[ $(grep -c "title=Stream is live" <<<"$out") == 1 && "$out" == *"title=Stream reconnected"* ]]'
+
 echo "== booth-notify: dedupe"
 rm -rf "$W/state"
 "$S/booth-notify.sh" --key k "T" "one" > "$W/n.log" 2>&1; "$S/booth-notify.sh" --key k "T" "two" >> "$W/n.log" 2>&1
 check "second identical alert suppressed" '[[ $(grep -c "^DRY-RUN" "$W/n.log") == 1 ]] && grep -q suppressed "$W/n.log"'
+
+echo "== booth-notify: failed send queued, unless --no-spool"
+printf 'NTFY_SERVER=http://127.0.0.1:9\nNTFY_TOPIC=x\n' > "$W/dead.conf"   # nothing listens: every send fails
+rm -rf "$W/state" "$W/sp"
+BOOTH_NOTIFY_DRY_RUN=0 BOOTH_NOTIFY_CONF="$W/dead.conf" BOOTH_NOTIFY_SPOOL="$W/sp" "$S/booth-notify.sh" --no-spool --key a "Down" "x" >/dev/null 2>&1
+check "--no-spool: nothing queued"   '[[ ! -s "$W/sp" ]]'
+BOOTH_NOTIFY_DRY_RUN=0 BOOTH_NOTIFY_CONF="$W/dead.conf" BOOTH_NOTIFY_SPOOL="$W/sp" "$S/booth-notify.sh" --key b "Other" "x" >/dev/null 2>&1
+check "default: queued for retry"    'grep -q "Other" "$W/sp"'
 
 echo "== booth-preflight: timing (checks skipped)"
 export BOOTH_PREFLIGHT_SKIP_CHECKS=1 BOOTH_PREFLIGHT_STATE="$W/pf" BOOTH_PREFLIGHT_LIVE=0   # not the real stream
