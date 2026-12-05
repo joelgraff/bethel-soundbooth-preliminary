@@ -23,7 +23,7 @@ declare -A GEOM=( [left]="0 36 1640 1404" [mid]="1640 36 860 1404" [right]="2500
 declare -A BASE=( [freeshow]=1 [spotify]=1 [panels]=1 )
 declare -A LAUNCH=(
     [web]="vivaldi-stable"
-    [terminal]="foot -o resize-by-cells=no"
+    [terminal]="foot -o resize-by-cells=no -o font=monospace:size=16"
     [files]="nautilus --new-window $HOME"
     [claude]="foot -o resize-by-cells=no --app-id org.soundbooth.Claude --title Claude bash -lc 'cd ~/soundbooth-project && exec claude'"
 )
