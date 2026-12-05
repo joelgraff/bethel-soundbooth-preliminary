@@ -5,6 +5,10 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
 
 ## Open items (current; keep this list short and true)
 
+- [ ] **Booth tiles came up wrong after the 2026-12-05 16:42 reboot** (FreeShow 2173 | Spotify 634 | widgets 317; cause
+      unknown, no error logged). `sway-booth-layout.sh` now checks sizes, retries and logs; installed to `~/bin` the same day.
+      After the next login: `journalctl --user -b | grep sway-booth-layout` and note any `wrong sizes` lines here.
+
 _Everything below this block is a dated log. Unticked `[ ]` boxes in older entries are history: many were
 done or overtaken later; check before acting on one, and move anything still real up here._
 

@@ -109,6 +109,28 @@ check "restarted Camera back at 2500,0 470x760"  '[[ "$(rect Camera)" == "2500 0
 check "FreeShow + Spotify unchanged"             '[[ "$(rect FreeShow)" == "0 0 1640 1440 tiled" && "$(rect Spotify)" == "1640 0 860 1440 tiled" ]]'
 check "Livestream unchanged"                     '[[ "$(rect Livestream)" == "2970 0 470 1440 tiled" ]]'
 
+echo "== size check and retry (a swaymsg stand-in silently drops resize commands, as seen at login 2026-12-05)"
+mkdir -p "$WORK/shim"
+cat > "$WORK/shim/swaymsg" <<SHIM
+#!/bin/bash
+if [[ "\$*" == *"resize set"* ]]; then
+    n=\$(cat "$WORK/drop" 2>/dev/null || echo 0)
+    (( n > 0 )) && { echo \$((n - 1)) > "$WORK/drop"; exit 0; }
+fi
+exec $(command -v swaymsg) "\$@"
+SHIM
+chmod +x "$WORK/shim/swaymsg"
+layout_dropping() { echo "$1" > "$WORK/drop"; PATH="$WORK/shim:$PATH" BOOTH_WAIT_SEC=5 BOOTH_SETTLE_SEC=1 "$HERE/../scripts/sway-booth-layout.sh" >"$WORK/layout.log" 2>&1; }
+booth_ok() { [[ "$(rect FreeShow)" == "0 0 1640 1440 tiled" && "$(rect Spotify)" == "1640 0 860 1440 tiled" && "$(rect Camera)" == "2500 0 470 760 tiled" && "$(rect Livestream)" == "2970 0 470 1440 tiled" ]]; }
+layout_dropping 4; RC=$?
+check "resizes lost once: retried, sizes correct, exit 0" '(( RC == 0 )) && booth_ok'
+check "the wrong sizes and the recovery are logged" 'grep -q "wrong sizes (check 1)" "$WORK/layout.log" && grep -q "sizes correct after 1 retry" "$WORK/layout.log"'
+layout_dropping 8; RC=$?
+check "resizes lost twice: column rebuilt, sizes correct" '(( RC == 0 )) && booth_ok && grep -q "after 2 retry" "$WORK/layout.log"'
+layout_dropping 1000; RC=$?
+check "resizes never stick: exit 1 and FAILED logged" '(( RC == 1 )) && grep -q "FAILED to set the tile sizes" "$WORK/layout.log"'
+layout_dropping 0
+
 echo "== unplug output 2 (ATEM off)"
 swaymsg output HEADLESS-2 unplug >/dev/null; sleep 1.5
 check "output 1 untouched"          '[[ "$(outpos HEADLESS-1)" == "0 0 3440 1440" ]]'

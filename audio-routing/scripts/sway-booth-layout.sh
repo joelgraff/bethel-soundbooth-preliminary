@@ -20,7 +20,12 @@
 # workspace `web`, any other terminal on `term`, the dashboard stays on `dash`.
 #
 # Tunables (env): BOOTH_FREESHOW_W (default 1640, leaves Spotify 860 px so its volume control is not cut off), BOOTH_TERM_H (default 700), BOOTH_WAIT_SEC (120),
-# BOOTH_SPOTIFY_W (860), BOOTH_WIDGET_COL_W (470, each of the two widget columns), BOOTH_CAMERA_H (760).
+# BOOTH_SPOTIFY_W (860), BOOTH_WIDGET_COL_W (470, each of the two widget columns), BOOTH_CAMERA_H (760),
+# BOOTH_SETTLE_SEC (3, wait before checking the sizes).
+#
+# Every run ends by CHECKING the tile sizes: at login on 2026-12-05 they silently did not stick
+# (FreeShow 2173 | Spotify 634 | widgets 317). Wrong sizes are re-applied, then the column is rebuilt;
+# what was measured and any Sway error go to the journal. Exit 1 if they are still wrong.
 set -u
 MODE="${1:-}"
 
@@ -30,6 +35,7 @@ WCOL_W="${BOOTH_WIDGET_COL_W:-470}"
 CAM_H="${BOOTH_CAMERA_H:-760}"
 TERM_H="${BOOTH_TERM_H:-700}"
 WAIT="${BOOTH_WAIT_SEC:-120}"
+SETTLE="${BOOTH_SETTLE_SEC:-3}"
 export SWAYSOCK="${SWAYSOCK:-$(ls /run/user/"$(id -u)"/sway-ipc.*.sock 2>/dev/null | head -1)}"
 [[ -n "$SWAYSOCK" ]] || { echo "sway-booth-layout: not in a Sway session" >&2; exit 1; }
 # One run at a time: at login the full run and the per-widget --widgets runs (Sway for_window) overlap.
@@ -111,18 +117,80 @@ place_widgets() {
         fi
     fi
     M "workspace booth"
-    [[ -n "$fs" ]] && M "[con_id=$fs] resize set width $FS_W px"
-    [[ -n "$sp" ]] && M "[con_id=$sp] resize set width $SP_W px"
-    [[ -n "$cam" && -n "$live" ]] && M "[con_id=$cam] resize set width $WCOL_W px"
-    [[ -n "$cam" && -n "$ops" ]] && M "[con_id=$cam] resize set height $CAM_H px"
+    apply_sizes
     [[ -n "$fs" ]] && M "[con_id=$fs] focus"
+}
+
+# Resize one tile; unlike M, report what Sway answers when it refuses.
+R() { local out; out=$(swaymsg "$@" 2>&1) || echo "sway-booth-layout: swaymsg $* failed: $out" >&2; }
+
+apply_sizes() {
+    local fs sp cam ops
+    fs=$(have freeshow); sp=$(have spotify); cam=$(have wcamera); ops=$(have wops)
+    [[ -n "$fs" ]] && R "[con_id=$fs] resize set width $FS_W px"
+    [[ -n "$sp" ]] && R "[con_id=$sp] resize set width $SP_W px"
+    [[ -n "$cam" && -n "$(have wlive)" ]] && R "[con_id=$cam] resize set width $WCOL_W px"
+    [[ -n "$cam" && -n "$ops" ]] && R "[con_id=$cam] resize set height $CAM_H px"
+}
+
+# Print the tiles whose size is off by more than 2 px (nothing = all good). Only judged when all
+# five windows are tiled: with one missing the others cannot have their normal sizes.
+wrong_sizes() {
+    local ids="" role id
+    for role in freeshow spotify wcamera wops wlive; do
+        id=$(have "$role"); [[ -n "$id" ]] || return 0
+        ids+="$role:$id "
+    done
+    swaymsg -t get_tree -r | python3 -I -c '
+import json, sys
+fs, sp, col, cam_h = map(int, sys.argv[1:5])
+want = {"freeshow": (fs, None), "spotify": (sp, None), "wcamera": (col, cam_h),
+        "wops": (col, None), "wlive": (col, None)}
+rects = {}
+def walk(n):
+    if n.get("pid"): rects[n["id"]] = n["rect"]
+    for c in n.get("nodes", []) + n.get("floating_nodes", []): walk(c)
+walk(json.load(sys.stdin))
+bad = []
+for item in sys.argv[5].split():
+    role, i = item.split(":")
+    r = rects.get(int(i))
+    if r is None: continue
+    w, h = want[role]
+    if abs(r["width"] - w) > 2 or (h and abs(r["height"] - h) > 2):
+        got = "%dx%d" % (r["width"], r["height"])
+        bad.append("%s=%s (want width %d%s)" % (role, got, w, " height %d" % h if h else ""))
+print(", ".join(bad))
+' "$FS_W" "$SP_W" "$WCOL_W" "$CAM_H" "$ids"
+}
+
+# Check after things settle; first re-apply the sizes, then rebuild the column, then check once more.
+verify_sizes() {
+    [[ "${BOOTH_TILE_CLAUDE:-0}" == 1 ]] && return 0   # the old terminal column has other widths
+    local try bad
+    for try in 1 2 3; do
+        sleep "$SETTLE"
+        bad=$(wrong_sizes)
+        if [[ -z "$bad" ]]; then
+            (( try > 1 )) && echo "sway-booth-layout: sizes correct after $((try - 1)) retry(s)"
+            return 0
+        fi
+        echo "sway-booth-layout: wrong sizes (check $try): $bad" >&2
+        case $try in
+            1) apply_sizes ;;
+            2) place_widgets ;;
+        esac
+    done
+    echo "sway-booth-layout: FAILED to set the tile sizes; press Super+Shift+L to rebuild" >&2
+    return 1
 }
 
 if [[ "$MODE" == --widgets ]]; then
     sleep 1   # let the new widget window finish mapping
     place_widgets
     echo "sway-booth-layout: widgets re-placed"
-    exit 0
+    verify_sizes
+    exit
 fi
 
 # Wait for the two windows the layout is built around (or give up after WAIT seconds and
@@ -189,3 +257,4 @@ place_widgets
 # Hidden by default again: Super+5 or the bar's "Claude" button brings it back (BOOTH_SHOW_CLAUDE=1 shows it).
 [[ -n "$CL" && "${BOOTH_TILE_CLAUDE:-0}" != 1 && "${BOOTH_SHOW_CLAUDE:-0}" == 1 ]] && "$HOME/bin/sway-claude-terminal.sh"
 echo "sway-booth-layout: freeshow=${FS:-none} claude=${CL:-none} spotify=${SP:-none} browser->web=${BR:-none}"
+verify_sizes

@@ -415,6 +415,8 @@ guard and fixers and still drifted). Booth workspace, built as nested pairs so w
 - **Ops tabs** (`widget-ops.html`, class `SoundboothWidgetOps`): Health | Services | Troubleshooting.
 - Sway `assign`s the three to workspace `booth`; a `for_window` rule runs `sway-booth-layout.sh --widgets` when
   one appears (e.g. after a widget restart) to re-place only that column. Super+Shift+L re-runs the whole layout.
+- Every layout run (full and `--widgets`) ends with a **size check** (2026-12-05): wrong widths are re-applied, then
+  the column rebuilt; `journalctl --user -b | grep sway-booth-layout` shows `wrong sizes` / `FAILED` and any Sway error.
 - Overlays still float over their column (`sway-slot.sh`): Web/Terminal over FreeShow, Claude over Spotify,
   **Files over the widget column (2500,36 940x1404)**.
 - The widgets are on the booth workspace only (no longer on every workspace); the dash/panels/web/term workspaces
