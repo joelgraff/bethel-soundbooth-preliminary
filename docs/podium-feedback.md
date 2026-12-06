@@ -1,0 +1,28 @@
+# Podium mic (ch 24) feedback / ringing
+
+Notes from the 2026-12-06 service. The podium mic has always rung early and sounded echoey.
+
+## What worked (live, 2026-12-06)
+Podium channel Fat Channel EQ, set by ear with the board's RTA:
+- **Band 2 (low-mid): ~800 Hz, about -4.5 dB, Q 1.47**
+- **Band 3 (hi-mid): 1.58 kHz, -5.8 dB, Q 1.51**
+- Low cut on (~100-150 Hz). Band 4 high shelf: try it flat; a top-end boost adds ring risk.
+- **Band vocal mics muted while the pastor speaks** — clearly helped. The band stands right behind the lectern.
+- Narrower than Q ~1.5 and the ring came back: the ringing moves around in the ~750 Hz-1.8 kHz
+  range rather than sitting on one exact frequency, which points at mic distance / room rather than one EQ peak.
+
+## Evidence
+- Stream-mix recording (`~/Recordings/stream-audio/stream-audio-2026-12-06_0923.flac`), speech segments:
+  narrow peak at **~1030 Hz** (+5 dB above neighbours) while the operator heard ringing; next ~1175 Hz.
+  Gone from the top after the cuts. (The podium is in the stream mix; the house mix is the main bus.)
+- Audience (17/18) and choir (19/20) mics are NOT on the main bus, so they are not in the house loop.
+- Analysis: average spectrum over the speech stretch, each bin vs the ±30-bin mean (numpy; script was ad hoc).
+  Music segments are useless for this: sustained notes look like rings.
+
+## Still to do
+- Save a "Sermon" scene: podium EQ above + band vocal mics muted (podium is in the same "Vocal" DCA, so
+  the DCA mute can't be used as is).
+- Mic placement: gooseneck aimed at the chin, a hand's width or two away; the pastor reads looking down.
+  Each doubling of distance costs ~6 dB of gain before feedback.
+- Check that no house speaker faces the lectern.
+- The board recording can't run while the stream-audio recording holds the 32SX capture (exclusive).
