@@ -11,6 +11,12 @@ Podium channel Fat Channel EQ, set by ear with the board's RTA:
 - Narrower than Q ~1.5 and the ring came back: the ringing moves around in the ~750 Hz-1.8 kHz
   range rather than sitting on one exact frequency, which points at mic distance / room rather than one EQ peak.
 
+## Final settings that day (10:14)
+- Band 2: **834 Hz, ~-6 dB, Q 1.98**; band 3: **2.0 kHz, -6.6 dB, Q 1.91**; band 4 off; low cut on.
+- Preamp gain lowered ~10 dB and made up on the fader: sounded better. Total gain mic->speaker is what sets
+  feedback, so the likely real win is the compressor working less (less make-up gain lifting room/ring between phrases).
+- Remaining "ring" afterwards showed no steady tone in the recording: probably room reverb, not feedback.
+
 ## Evidence
 - Stream-mix recording (`~/Recordings/stream-audio/stream-audio-2026-12-06_0923.flac`), speech segments:
   narrow peak at **~1030 Hz** (+5 dB above neighbours) while the operator heard ringing; next ~1175 Hz.
