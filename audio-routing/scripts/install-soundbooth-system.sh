@@ -122,7 +122,7 @@ EXTRA_SCRIPTS=(
 )
 
 # Repo scripts NOT installed to ~/bin: run from the repo, one-time helpers.
-SKIP_SCRIPTS=( install-soundbooth-system.sh )
+SKIP_SCRIPTS=( install-soundbooth-system.sh facebook-setup-token.sh )
 
 # Units to enable. Each unit's own [Install] WantedBy decides where the symlink
 # lands, so this is just the list — not a target mapping.
