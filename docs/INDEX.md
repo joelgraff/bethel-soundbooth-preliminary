@@ -38,6 +38,7 @@ document, update this list. Plan for the whole documentation effort: `docs/plann
 | `docs/mixer-channel-map.yaml` | **Source of truth for the board:** 32 channels, mixes, DCA groups, back-panel cables, AVB sends, input patch, ear mixes, stage boxes (operator read-out 2026-11-22) |
 | `docs/mixer-channel-map.md` | Readable page generated from the YAML by `docs/tools/gen-mixer-channel-map.py` (never edit by hand; `--check` tells you if it is stale) |
 | `docs/podium-feedback.md` | Podium mic ringing: EQ cuts and sermon mutes that worked (2026-12-06), evidence, next steps |
+| `docs/facebook-link.md` | Facebook link via Subsplash: silent disconnects, monthly check, how to reconnect (2026-12-06) |
 | `docs/planning/architecture-docs-design.md` | Design note (proposal): "head to toe" architecture docs as layers (overview, component, cable card, board, software) from the two YAML sources; decisions for the operator at the end |
 | `docs/architecture/README.md` | **Booth architecture, head to toe** (generated): components, cables still to verify; one page per component and one cable card per link, from `docs/signal-chain.yaml` + the channel map via `docs/tools/gen-architecture.py` |
 | `docs/display-investigation-2026-07-12.md` | Display/output investigation notes |

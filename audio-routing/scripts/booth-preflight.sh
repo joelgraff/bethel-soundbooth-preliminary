@@ -48,9 +48,23 @@ for c in d.get("checks",[]):
     printf '%s\n%s' "$ok" "$out"
 }
 
+# Monthly reminder (not a check: the booth can't see Subsplash's Facebook link, which Facebook can revoke
+# silently; it lapsed unnoticed around late Nov 2026). Added to the "Ready" alert at most once per 28 days.
+# Skipped when checks are skipped (tests) and by --now (manual test sends).
+fb_reminder() {
+    [[ "${BOOTH_PREFLIGHT_SKIP_CHECKS:-0}" == 1 || "${BOOTH_PREFLIGHT_MANUAL:-0}" == 1 ]] && return
+    local stamp="$STATE/fb-reminder" last=0
+    [[ -f "$stamp" ]] && last=$(cat "$stamp" 2>/dev/null)
+    [[ "$last" =~ ^[0-9]+$ ]] || last=0
+    (( now - last >= 28*86400 )) || return
+    echo "$now" > "$stamp"
+    printf '%s' $'\n'"Monthly: check Subsplash still shows Facebook as connected (Facebook can drop it silently). Steps: docs/facebook-link.md"
+}
+
 send_readiness() {
     local when="$1" r ok lines
     r=$(readiness); ok=$(head -1 <<< "$r"); lines=$(tail -n +2 <<< "$r")
+    (( ok )) && lines+=$(fb_reminder)
     if (( ok )); then
         "$NOTIFY" --key preflight --gap 0 --priority 3 --tags white_check_mark "Ready for the stream" "Stream starts ${when}."$'\n'"$lines"
     else
@@ -59,6 +73,7 @@ send_readiness() {
 }
 
 if [[ "${1:-}" == --now ]]; then
+    BOOTH_PREFLIGHT_MANUAL=1
     send_readiness "$( (( next )) && date -d "@$next" '+%a %H:%M' || echo 'when scheduled' )"; exit 0
 fi
 

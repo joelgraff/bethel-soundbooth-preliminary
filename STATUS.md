@@ -8,6 +8,9 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
 - [x] **Booth tiles came up wrong after the 2026-12-05 16:42 reboot** (FreeShow 2173 | Spotify 634 | widgets 317; cause
       unknown, no error logged). `sway-booth-layout.sh` now checks sizes, retries and logs; installed to `~/bin` the same day.
       **Checked 2026-12-06: the 08:22 boot came up right, no `wrong sizes` lines, widgets re-placed.** Reopen if it recurs.
+- [ ] **Facebook link lapsed silently (~late Nov 2026; operator 2026-12-06).** Lives in Subsplash, not the booth: see
+      `docs/facebook-link.md`. TO DO (operator): reconnect in the Subsplash dashboard as a Page admin, test, fill the open
+      questions in that doc. Monthly reminder added to the preflight "Ready" alert (installed 2026-12-06).
 - [ ] **2026-12-06 service review (stream 09:23–10:33, no impact seen):** USB device `6-4` (SuperSpeed, Renesas bus 6)
       disconnected at 09:21:12 and never came back; sway logged a DP-3 page-flip failure ("busy") at 09:21:32. Identity unknown:
       ask the operator if any display/video blanked around 09:21. Also: router unreachable 25 s at the 08:22 boot; ISP drop 4 s

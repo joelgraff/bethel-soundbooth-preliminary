@@ -76,6 +76,12 @@ ends it at its scheduled end even while we're still streaming (Thanksgiving Eve 
 ended mid-service). Schedule special services and events with at least 30–60 minutes to spare. Keep the ATEM **recording** (it doesn't need the internet), tell the steward, and the
 recording can be posted afterwards.
 
+### Facebook isn't showing the stream
+
+The booth only sends to Subsplash; Facebook gets it from Subsplash's own Facebook link, which Facebook can drop
+without warning. Nothing to press in the booth: tell the steward. They check and reconnect it in the Subsplash
+dashboard (steps in `docs/facebook-link.md`). The stream itself is unaffected.
+
 ### Clicking or crackling on the stream (and on the overflow TVs)
 
 That's the capture's audio input getting stuck. The watchdog notices and **restarts Camera Capture by
