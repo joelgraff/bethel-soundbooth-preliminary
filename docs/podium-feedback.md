@@ -21,7 +21,7 @@ Podium channel Fat Channel EQ, set by ear with the board's RTA:
 
 ## Settled settings (10:27) — narrow notches, clarity back
 - Band 3: **~1.19 kHz, -6.8 dB, Q ~4.3** (the main ring; 1.13 kHz let 1195 Hz come back).
-- Band 2: **816 Hz, -4 dB, Q ~4**. Bands 1 and 4 off; low cut on.
+- Band 2: **~880 Hz, -4 dB, Q ~2.5** (widened to fill the ~1 kHz gap between two Q-4 notches; bands 1 and 4 cannot reach 1 kHz). Bands 1 and 4 off; low cut on.
 - The wide 2 kHz cut used earlier cost clarity (consonants live at 2-4 kHz) and was not on any ring.
 - Ring frequencies seen in the stream recording: 1195 (main), 1030-1066, 816; maybe ~994 after the last change.
 - Method that worked: operator moves a band, then a 20-25 s average spectrum of the newest stream audio shows
