@@ -359,7 +359,7 @@ Program video is **SDI → ATEM**, not this IP stream.
 - Prefer **MP4/H.264** media; webm/VP9 stutters on WX 3200
 - **Hardware acceleration:** `~/.config/freeshow/config.json` `disableHardwareAcceleration` must be `false` (it was `true` until 2026-10-25, forcing software compositing; see STATUS). Check `[GPU-STATUS]` in FreeShow's log after a launch: `gpu_compositing=enabled`.
 - Show templates are assignable **by type/category** (confirmed by the FreeShow dev, 2026-10-25; not yet applied here). Current metadata line is still the `{meta_title}` workaround in `Config/templates.json`.
-- Helpers: `~/bin/convert-for-freeshow.sh`, `convert-for-freeshow-batch.sh`, `yt-dlp-freeshow.sh`
+- Helpers: `~/bin/convert-for-freeshow.sh`, `convert-for-freeshow-batch.sh`, `yt-dlp-freeshow.sh`; `freeshow-import.sh` (drop-folder `~/Documents/To-FreeShow` → FreeShow media folders, via `freeshow-import.path`)
 
 ### Control dashboard (booth session)
 

@@ -1,0 +1,6 @@
+[Unit]
+Description=Move files from ~/Documents/To-FreeShow into FreeShow media folders
+[Service]
+Type=oneshot
+ExecStart=%h/bin/freeshow-import.sh
+Nice=15

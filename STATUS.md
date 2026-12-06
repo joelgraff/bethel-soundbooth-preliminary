@@ -1521,5 +1521,11 @@ Backups of today's edits: `~/systemd-user-backup-20261004-142803`,
   wiring once zone geometry is picked.
 
 
+### 2026-12-06 — FreeShow drop folder
+- Drag-and-drop *into* FreeShow doesn't work here (sway/Electron). New: drop files in **`~/Documents/To-FreeShow`** →
+  `freeshow-import.path/.service` (user units, enabled) run `~/bin/freeshow-import.sh`, which moves mp4 → FreeShow
+  Videos, images → Pictures (`~/Documents/FreeShow/Media/*`, the FreeShow media folders); webm/mkv/mov/avi are converted first.
+  Tested with an mp4. Not yet in volunteer docs / SYSTEM-STATE helpers list.
+
 ## Older history
 Sections before 2026-10 (July–September 2026) are in **`docs/status-archive-2026.md`** (moved 2026-11-08 to keep this file small for every session).

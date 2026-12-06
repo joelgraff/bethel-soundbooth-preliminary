@@ -1,0 +1,7 @@
+[Unit]
+Description=Watch ~/Documents/To-FreeShow
+[Path]
+DirectoryNotEmpty=%h/Documents/To-FreeShow
+Unit=freeshow-import.service
+[Install]
+WantedBy=default.target
