@@ -43,3 +43,22 @@ account that is a stable Page admin.
 `audio-routing/scripts/booth-preflight.sh` adds one line to the "Ready for the stream" alert at most every
 28 days (state: `~/.local/state/soundbooth/preflight/fb-reminder`). It is a reminder only; the booth cannot
 detect the disconnect itself.
+
+## Facebook watcher (API)
+
+`audio-routing/scripts/facebook-live-watch.sh` (timer `facebook-live-watch.timer`, every 5 min) asks Facebook
+directly. ~15 min after a scheduled start, if the booth is streaming and the Page shows no LIVE video, it sends
+"Not live on Facebook". Once a day it checks the Page token ("Facebook link broken" / "expiring"). Facebook being
+unreachable is never an alert. It does nothing until `~/.config/soundbooth/facebook.conf` exists
+(chmod 600, not in git, never paste the token in chat):
+
+```
+FB_PAGE_ID=<numeric Page id>
+FB_PAGE_TOKEN=<Page access token>
+FB_APP_ID=<app id>            # optional, with the secret: lets us read the token's expiry date
+FB_APP_SECRET=<app secret>
+```
+
+Manual: `~/bin/facebook-live-watch.sh --now` (live check) or `--token`. Tests: `audio-routing/tests/facebook-live-watch-test.sh`.
+**Unverified against real Facebook:** whether `live_videos` lists streams that Subsplash pushes; confirm during the
+first real stream and adjust (e.g. read `/videos`) if it stays empty.

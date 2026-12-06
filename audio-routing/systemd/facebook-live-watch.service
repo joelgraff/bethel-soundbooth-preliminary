@@ -1,0 +1,9 @@
+[Unit]
+Description=Facebook watcher: is the Page live, is the Page token still valid (facebook-live-watch.sh)
+Documentation=file:///home/soundbooth/soundbooth-project/docs/facebook-link.md
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/bin/facebook-live-watch.sh
+Nice=10

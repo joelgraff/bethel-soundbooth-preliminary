@@ -145,6 +145,7 @@ ENABLE_UNITS=(
     freeshow-gpu-watch.service       # records context when FreeShow's GPU process exits (2026-11-17)
     booth-alert-watch.service        # phone alerts (ntfy) for stream / internet / capture events
     booth-preflight.timer            # pre-service ready/not-ready phone check, keyed to the schedule
+    facebook-live-watch.timer        # Page live on Facebook ~15 min after start + Page token check (needs facebook.conf)
     livestream-autostart.timer
     stream-metrics-housekeeping.timer
     hdmi-preview.service             # GNOME fallback session only (ConditionEnvironment); sway uses hdmi-preview-grim

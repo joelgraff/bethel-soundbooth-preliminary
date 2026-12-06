@@ -11,6 +11,7 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
 - [ ] **Facebook link lapsed silently (~late Nov 2026; operator 2026-12-06).** Lives in Subsplash, not the booth: see
       `docs/facebook-link.md`. TO DO (operator): reconnect in the Subsplash dashboard as a Page admin, test, fill the open
       questions in that doc. Monthly reminder added to the preflight "Ready" alert (installed 2026-12-06).
+      **API watcher built + installed 2026-12-06 (`facebook-live-watch.timer`, idle until `facebook.conf` exists):** operator creates the Meta app + Page token (steps given in chat; put them in docs/facebook-link.md once verified), then first real stream confirms `live_videos` sees Subsplash's push.
 - [ ] **2026-12-06 service review (stream 09:23–10:33, no impact seen):** USB device `6-4` (SuperSpeed, Renesas bus 6)
       disconnected at 09:21:12 and never came back; sway logged a DP-3 page-flip failure ("busy") at 09:21:32. Identity unknown:
       ask the operator if any display/video blanked around 09:21. Also: router unreachable 25 s at the 08:22 boot; ISP drop 4 s

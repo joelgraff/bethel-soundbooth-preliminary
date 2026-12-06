@@ -1,0 +1,10 @@
+[Unit]
+Description=Check every 5 minutes that the church Facebook Page went live and the Page token is good (acts only around scheduled starts / once a day)
+
+[Timer]
+OnCalendar=*:0/5
+AccuracySec=30s
+Persistent=false
+
+[Install]
+WantedBy=timers.target
