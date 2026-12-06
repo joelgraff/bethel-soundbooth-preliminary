@@ -13,8 +13,10 @@ Podium channel Fat Channel EQ, set by ear with the board's RTA:
 
 ## Final settings that day (10:14)
 - Band 2: **834 Hz, ~-6 dB, Q 1.98**; band 3: **2.0 kHz, -6.6 dB, Q 1.91**; band 4 off; low cut on.
-- Preamp gain lowered ~10 dB and made up on the fader: sounded better. Total gain mic->speaker is what sets
-  feedback, so the likely real win is the compressor working less (less make-up gain lifting room/ring between phrases).
+- Preamp gain lowered ~10 dB and made up on the fader: sounded better, but total gain mic->speaker (what sets
+  feedback) is about the same. NOT a compressor effect: his level is ~-36 dB, below the threshold, so the compressor
+  never acts; its 11 dB make-up gain is just a fixed boost. Signal that low = mic far from his mouth (the real limit).
+  Cleaner staging to try: make-up 0, compressor off or set to his level, preamp up so speech peaks ~-18 dB.
 - Remaining "ring" afterwards showed no steady tone in the recording: probably room reverb, not feedback.
 
 ## Evidence
