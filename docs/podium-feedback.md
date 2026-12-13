@@ -1,5 +1,27 @@
 # Podium mic (ch 24) feedback / ringing
 
+## Standard setup (use this) — as of 2026-12-13
+**Board, ch 24 "Podium":**
+- Preamp: speech peaks about **-24 dBFS** (the most it takes before ringing with the mic where it is; -24 is fine).
+- Compressor make-up gain: **0 dB** (it was +11 and doing nothing but adding gain).
+- Low cut on (~100-150 Hz). High shelf (band 4) **off**.
+- Notches: **band 2 ~812-814 Hz, Q ~4, -5 dB** (the 2026-12-13 ring); **band 3 ~1.19 kHz, Q ~4, -6 to -7 dB**
+  (the 2026-12-06 ring). If a ring comes back, find it (RTA, or ask the agent to read the stream recording) and
+  move the nearer notch onto it rather than widening.
+
+**During the service:**
+- **Sermon: all stage vocal mics muted** (removes the residual ~820 Hz ring; measured 2026-12-13). The podium is in
+  the same Vocal DCA, so mute the vocal channels, not the DCA (or save a "Sermon" scene).
+- **Podium muted during the music and piano pieces.**
+- **Stream mix:** raise the podium send about **+8 to +10 dB** for the sermon. The stream is not in the room, so this
+  can't ring. That brought the sermon to ~-30 LUFS vs ~-23 for songs on 2026-12-13 (was 22 dB apart on 12-06).
+  (Mix 1 also feeds the stage wedge output; the wedge is not connected. If it ever is, this boost would ring through it.)
+
+**Mic placement:** gooseneck aimed at the pastor's chin, a hand's width or two away; he reads looking down.
+Photo of the podium mic: not taken yet.
+
+**Still to do:** save a "Sermon" scene; find out whether a ceiling speaker sits near the lectern (`docs/house-eq.md`).
+
 Notes from the 2026-12-06 service. The podium mic has always rung early and sounded echoey.
 
 ## What worked (live, 2026-12-06)
