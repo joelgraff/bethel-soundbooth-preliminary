@@ -1,0 +1,11 @@
+[Unit]
+Description=Sermon podcast: look for finished recordings to prepare (every 2 min; cheap when idle)
+Documentation=file:///home/soundbooth/soundbooth-project/docs/planning/sermon-podcast-wizard.md
+
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=2min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

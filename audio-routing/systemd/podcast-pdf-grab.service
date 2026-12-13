@@ -1,0 +1,11 @@
+[Unit]
+Description=Sermon podcast: copy newly imported FreeShow PDFs to ~/Recordings/podcast/pdfs
+Documentation=file:///home/soundbooth/soundbooth-project/docs/planning/sermon-podcast-wizard.md
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/bin:/usr/local/bin:/usr/bin:/bin
+# FreeShow creates the folder first and writes the page images after; the PDF name is all we need.
+ExecStartPre=/bin/sleep 2
+ExecStart=%h/bin/podcast-pdf-grab.sh
+Nice=15

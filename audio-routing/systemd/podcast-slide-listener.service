@@ -1,0 +1,17 @@
+[Unit]
+Description=Sermon podcast: log FreeShow slide changes (RemoteShow client, listen only)
+Documentation=file:///home/soundbooth/soundbooth-project/docs/planning/sermon-podcast-wizard.md
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+Environment=PATH=%h/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/bin/podcast-slide-listener.py
+Restart=always
+RestartSec=10
+Nice=10
+# Long-polls FreeShow on localhost; a few MB of RAM.
+MemoryMax=100M
+
+[Install]
+WantedBy=soundbooth.target

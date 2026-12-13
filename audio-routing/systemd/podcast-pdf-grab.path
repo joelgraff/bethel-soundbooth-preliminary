@@ -1,0 +1,11 @@
+[Unit]
+Description=Sermon podcast: copy each PDF FreeShow imports (watch FreeShow's PDF import folder)
+Documentation=file:///home/soundbooth/soundbooth-project/docs/planning/sermon-podcast-wizard.md
+
+[Path]
+# A new <name>/ folder appears here when FreeShow imports <name>.pdf
+PathChanged=%h/Documents/FreeShow/Imports/PDF
+Unit=podcast-pdf-grab.service
+
+[Install]
+WantedBy=soundbooth.target

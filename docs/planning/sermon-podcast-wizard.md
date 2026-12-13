@@ -213,8 +213,11 @@ Nothing on the machine was changed. Checked after the stream ended (relay stoppe
 
 ### Operator answers (2026-12-13, after Phase 0)
 
-1. Slide listener (DP-2 picture matching vs FreeShow API): **open**, re-explained to the operator.
-2. Copying the sermon PDF from the pastor's USB stick: **open**, re-explained to the operator.
+1. Slide listener: operator OK with opening FreeShow up (ControlShow), suggested the podium speaker as a clue
+   ("pastor speaks the longest and is usually the last speaker at the pulpit"). **Built on RemoteShow instead**
+   (already on, PIN): it pushes every output change, so nothing new is opened. See Phase 2.
+2. Sermon PDF: "copied in on a Thursday, typically when the Sunday service is set up". So the copy happens
+   when FreeShow imports it (path unit), with a backstop at prep time.
 3. Panel: **yes**, a custom panel in FreeShow's space (left-slot overlay, `sway-slot.sh`).
 4. Phone delivery: **no download page.** Episodes must be saved as **files** for the Spotify upload. Open: which
    device does the upload (booth PC browser, a phone, another computer), and so where the files go.
@@ -238,7 +241,7 @@ in `tests/run-all.sh`). Runs from the repo; the installer will put it in `~/bin`
 - **Auto end:** last relay stop in the journal (else end − 122 s) → last second > room level + 6 dB within 45 s
   before it. Digitally silent seconds don't count as room sound (12-13: the stream mix went to exact zeros 25 s
   after the stop). Checked by hand on both Sundays: 12-06 → 1:09:58.6 (closing music ends), 12-13 → 1:03:43.7.
-- **Chain:** sermon = highpass 70 Hz → dynaudnorm (slow leveller) → limiter −5 dBFS → loudnorm 2-pass (linear) →
+- **Chain:** sermon = highpass 70 Hz → dynaudnorm (slow leveller) → limiter −6 dBFS → loudnorm 2-pass (linear) →
   fades; intro = loudnorm 2-pass on its own; 0.5 s gap; MP3 128k CBR 44.1 kHz stereo; ID3 title + date. Written
   to a temp name, then renamed; `<name>.json` sidecar records every decision and the measured result.
 - **Polarity check (found in testing):** the `Nathan Kennedy` intro (also the original
@@ -255,3 +258,66 @@ by ear): 0:36:26.8, **−16.4 LUFS, LRA 7.3 LU, −1.1 dBTP**, 35.0 MB, rendered
 (−16.9 … −15.9 LUFS per minute; the closing music −14.8). Join: intro voice ends 29.3 s, sermon fades in from 30.9 s.
 First try peaked at −0.2 dBTP; the limiter fixed it. Raw speech in the stream mix sits ~−43 dBFS, ~20 dB under
 the songs, so the levelling stage does most of the work.
+
+---
+
+## Phase 2: prep job (2026-12-13, done and installed)
+
+| Piece | File | Runs |
+|-------|------|------|
+| Slide listener | `audio-routing/scripts/podcast-slide-listener.py`, `podcast-slide-listener.service` | always (boot, `soundbooth.target`) |
+| PDF copy | `podcast-pdf-grab.sh`, `podcast-pdf-grab.path` + `.service` | when FreeShow creates `Imports/PDF/<name>/` |
+| Prep | `podcast-prep.py`, `podcast-prep.timer` (every 2 min) + `.service` | after a recording is finished; never while live |
+| Speech-to-text | whisper.cpp v1.9.6 + `small.en`, `replicability/provision/install-whisper-cpp.sh` | from prep |
+
+**Slide listener.** FreeShow 1.6.1's RemoteShow server (5510, PIN) pushes `OUT` = `{show, slide index, layout}` to
+connected remote clients on every output change (from FreeShow's code; confirmed live that it sends the current
+state right after the PIN). The listener is a standard-library socket.io long-polling client: it sends the PIN
+(read from FreeShow's settings.json) and answers pings, nothing else. Logs one JSON line per change to
+`~/.local/state/soundbooth/podcast/slides/YYYY-MM-DD.jsonl` (kept 120 days). FreeShow's API and ControlShow stay
+off. **Not yet seen during a real service:** no slides were clicked to test it (that would show on the sanctuary
+screens). Next Sunday's log is the real check.
+
+**PDF copy.** On a new FreeShow import folder, find `<name>.pdf` via GTK's recently-used list (where FreeShow's file
+dialog records the full path; the stick is `/run/media/soundbooth/PastorFlash`), else mounted drives, ~/Documents,
+~/Desktop, ~/Downloads; copy to `~/Recordings/podcast/pdfs/`. Both current PDFs copied.
+
+**Prep** (`~/Recordings/podcast/prep/<recording>/`: `prep.json`, `waveform.json` (20 peaks/s), `transcript.json`):
+1. First pass (~5 s): automatic end (as the renderer), waveform, sermon show (last `converted` show in the
+   project named `MM/DD/YY`), title + scripture (page 1 of the PDF, minus "Pg N in pew Bible"), rough start =
+   first sermon slide (listener) → else the last long talk on the **podium mic, board ch 24** (per-channel
+   recording, first real run next Sunday) → else the last long speech-like stretch of the stream mix. `prep.json`
+   is written with status `transcribing`, so the wizard can open at once.
+2. Transcript (~6 min, nice 15): whisper.cpp from 90 s before the earliest clue to the end. Then the start is
+   moved to the **hand-over**: a pause of 5 s or more after "amen", followed by "thank you" / "turn with me" /
+   "your Bibles" / "today we're going to" (near the slide when there is one). The cut goes into the quietest
+   100 ms before the first word. The intro is suggested from the words: "pray for Pastor X … message" = X preaches;
+   "thank you Pastor Y" right after the hand-over = the other one.
+3. Flags for the operator: no slide log, no PDF, no transcript, "check the start by ear".
+
+Results with no slide log or podium channel (both Sundays):
+
+| | Suggested in | First words | Intro | Title |
+|--|--|--|--|--|
+| 2026-12-06 | 38:38.1 | "Thank you, Pastor Ron, for sharing that prayer…" | Nathan Kennedy | Imitating Christ's Humility: Humble Service |
+| 2026-12-13 | 30:24.6 | "Thank you, Scott, for that prayer this morning. You have your Bibles." | Nathan Kennedy | Imitating Christ's Humility: Humble Obedience |
+
+The Phase 1 test render used 34:02.8 for 12-06, which the transcript showed to be the announcements before the
+pastoral prayer: exactly the mistake this step is for.
+
+**ATEM fallback:** `podcast-prep.py --atem YYYY-MM-DD` lists the ATEM disk over FTP, copies only the audio of the
+day's largest `Service <date> NN.mp4` (`ffmpeg -vn -c:a copy`, read-only GET) to `~/Recordings/podcast/atem/`, start
+time = FTP Last-Modified − duration, then the same prep. **The copy itself is untested:** the ATEM was switched off
+(11:09) before it could be tried. The listing parser is tested on the real format. Not automatic yet: the wizard
+will offer it when a day has no board recording.
+
+**Privacy:** the transcript covers the end of the service, including the pastoral prayer (names, health concerns).
+It stays in `~/Recordings/podcast/prep/` on this PC, never in git; the episode itself starts at the sermon. When an
+AI description is added, send it only the sermon part.
+
+Tests: `audio-routing/tests/podcast-prep-test.py` (22 checks: fake RemoteShow server, fake USB stick, synthetic
+audio + fake whisper; in `tests/run-all.sh`). The installer now also installs `*.path` units.
+
+**Corrected test episode (2026-12-06, from the prep job's start):** `~/Recordings/podcast/2026-12-06/2026-12-06 sermon.mp3`,
+in 38:38.1 → out 1:09:58.6, Nathan Kennedy intro: 31:52, −16.4 LUFS, LRA 7.6, −1.4 dBTP, 30.6 MB. The levelling limiter
+went from −5 to −6 dBFS here (this render peaked at −0.9 dBTP with −5).

@@ -28,14 +28,15 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
       record-to-disk still works. TO DO (operator, after service): link lights on the ATEM's Ethernet port + switch port /
       cable; if lit, check the IP in ATEM Software Control > Network (static .252 vs DHCP). (Not needed: see fix above.)
 
-- [ ] **Sermon podcast wizard (2026-12-13): Phase 0 + Phase 1 done.** Doc: `docs/planning/sermon-podcast-wizard.md`.
-      Phase 1 = `audio-routing/scripts/podcast-render.py` (+ test, in run-all): source + in/out + intro -> levelled MP3
-      (128k, -16 LUFS), auto end = stream stop snapped to where the sound ends. Test episode
-      `~/Recordings/podcast/2026-12-06/2026-12-06 sermon.mp3` (operator: listen; confirm the 34:02.8 in-point).
-      **Found: the Nathan Kennedy intro is polarity-inverted (silent on mono speakers); the renderer fixes it.**
-      Open before Phase 2: slide listener method (DP-2 picture matching vs FreeShow API), copying the sermon PDF from
-      the USB stick, and where finished files go (which device uploads to Spotify). AI description on hold (no key).
-      Not installed to ~/bin yet (next installer run does it).
+- [ ] **Sermon podcast wizard (2026-12-13): Phases 0-2 done; Phase 2 INSTALLED 12:43.** Doc: `docs/planning/sermon-podcast-wizard.md`.
+      Phase 1 `podcast-render.py` (MP3 128k, -16 LUFS). Phase 2: slide listener (RemoteShow, listen only), PDF copy on FreeShow import,
+      prep timer (start suggestion, waveform, whisper.cpp transcript; never while live). Both Sundays found the sermon start at the
+      hand-over to the preacher (12-06 38:38, 12-13 30:25) without a slide log, plus title + intro.
+      **Next Sunday, check:** slide log has the sermon show (`~/.local/state/soundbooth/podcast/slides/`), `channels/.../ch24.flac`
+      (podium) exists, prep.json ready ~10 min after the stream, start reason says "slide". **Untested:** ATEM FTP audio copy
+      (`podcast-prep.py --atem DATE`; ATEM was off). **Found:** the Nathan Kennedy intro is polarity-inverted (silent in mono);
+      the renderer fixes it; operator may fix the file in Audacity. Open: where finished files go (which device uploads to
+      Spotify); AI description on hold. NEXT: Phase 3 = the wizard panel over FreeShow's slot.
 
 _Everything below this block is a dated log. Unticked `[ ]` boxes in older entries are history: many were
 done or overtaken later; check before acting on one, and move anything still real up here._

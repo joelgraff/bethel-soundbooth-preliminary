@@ -153,6 +153,9 @@ ENABLE_UNITS=(
     hdmi-preview-livestream.service
     soundbooth-dashboard.service
     hdmi-preview-grim.service
+    podcast-slide-listener.service   # sermon podcast: logs FreeShow slide changes (RemoteShow, listen only)
+    podcast-pdf-grab.path            # sermon podcast: copy each PDF FreeShow imports (title source)
+    podcast-prep.timer               # sermon podcast: prepare finished recordings (after the stream only)
 )
 # claude-remote.service is installed but NOT enabled by default: it runs an always-on,
 # internet-reachable Claude agent — the operator opts in with
@@ -194,7 +197,8 @@ done
 echo "== units -> ${UNITS/#$HOME/\~} =="
 (( CHECK )) || mkdir -p "$UNITS"
 for f in "$REPO"/audio-routing/systemd/*.service "$REPO"/audio-routing/systemd/*.target \
-         "$REPO"/audio-routing/systemd/*.timer "$REPO"/dashboard/systemd/*.service; do
+         "$REPO"/audio-routing/systemd/*.timer "$REPO"/audio-routing/systemd/*.path \
+         "$REPO"/dashboard/systemd/*.service; do
     [[ -f "$f" ]] || continue
     install_file "$f" "$UNITS/$(basename "$f")" 0644
 done

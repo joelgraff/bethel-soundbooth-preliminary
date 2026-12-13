@@ -20,7 +20,7 @@ rest). The recording never goes truly silent; after the stream it holds steady r
 
 Levelling (chosen on the 2026-12-06 recording, see docs/planning/sermon-podcast-wizard.md):
   sermon: highpass 70 Hz -> dynaudnorm (slow leveller: speech sits ~20 dB under the songs, raw LRA 15.5
-          -> 7.4 LU) -> limiter -5 dBFS -> loudnorm two-pass to -16 LUFS / -1.5 dBTP -> fades
+          -> 7.4 LU) -> limiter -6 dBFS -> loudnorm two-pass to -16 LUFS / -1.5 dBTP -> fades
   intro:  loudnorm two-pass to the same target
 Output: the MP3 (written to a temp name, then renamed) and <name>.json next to it with every decision
 and the measured loudness of the result.
@@ -56,9 +56,9 @@ DIGITAL_SILENCE = -90.0        # seconds at or below this are muted/zeros, not r
 ANTIPHASE_DB = 10.0            # L-R louder than L+R by this much = one channel is polarity-inverted
 FLIP_R = "pan=stereo|c0=c0|c1=-1*c1"
 AUDIO_EXT = (".mp3", ".wav", ".flac", ".m4a", ".aac", ".ogg", ".opus")
-# alimiter at -5 dBFS (level=0: no auto gain) keeps the peaks low enough that the second loudnorm pass
+# alimiter at -6 dBFS (level=0: no auto gain) keeps the peaks low enough that the second loudnorm pass
 # can be a plain gain change (linear); without it the 12-06 test came out at -0.2 dBTP.
-LEVELLER = "highpass=f=70,dynaudnorm=f=300:g=15:p=0.7:m=20:r=0.15,alimiter=limit=0.56:level=0:attack=5:release=80"
+LEVELLER = "highpass=f=70,dynaudnorm=f=300:g=15:p=0.7:m=20:r=0.15,alimiter=limit=0.5:level=0:attack=5:release=80"
 
 
 def die(msg, code=2):

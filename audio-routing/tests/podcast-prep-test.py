@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+"""podcast-prep-test.py — sermon podcast Phase 2: slide listener, PDF grab, prep job.
+
+Hermetic: a fake FreeShow RemoteShow server (socket.io long-polling) on a free localhost port, a fake USB
+stick + recently-used list, synthetic audio, a fake whisper that returns canned words, fake systemctl /
+journalctl. Never touches FreeShow, real recordings or services.
+"""
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SCRIPTS = HERE.parent / "scripts"
+W = Path(tempfile.mkdtemp())
+FAILED = 0
+
+
+def check(name, ok):
+    global FAILED
+    print(f"  {'ok  ' if ok else 'FAIL'} - {name}")
+    FAILED += 0 if ok else 1
+
+
+def env(**kw):
+    e = dict(os.environ)
+    e.update({k: str(v) for k, v in kw.items()})
+    e["PATH"] = f"{W / 'bin'}:{e['PATH']}"
+    return e
+
+
+(W / "bin").mkdir()
+(W / "bin/systemctl").write_text('#!/bin/bash\necho "${FAKE_RELAY_STATE:-inactive}"\n')
+(W / "bin/journalctl").write_text("#!/bin/bash\nexit 0\n")
+for f in (W / "bin").iterdir():
+    f.chmod(0o755)
+
+# ---- 1. slide listener against a fake RemoteShow -------------------------------------------------------
+print("== slide listener (fake FreeShow RemoteShow)")
+SHOW = {"id": "abc123", "name": "Sermon 2030-01-06", "category": "converted"}
+state = {"handshakes": 0, "pins": [], "queue": [], "wrong_once": True}
+
+
+def pkt(channel, data):
+    return "42" + json.dumps(["REMOTE", {"channel": channel, "data": data}])
+
+
+class Fake(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def _send(self, body):
+        b = body.encode()
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+
+    def do_GET(self):
+        if "sid=" not in self.path:
+            state["handshakes"] += 1
+            return self._send('0{"sid":"s%d","upgrades":[],"pingInterval":25000,"pingTimeout":20000}' % state["handshakes"])
+        for _ in range(20):
+            if state["queue"]:
+                return self._send("\x1e".join(state["queue"].pop(0)))
+            time.sleep(0.05)
+        self._send("6")  # noop
+
+    def do_POST(self):
+        body = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode()
+        if body.startswith("42"):
+            msg = json.loads(body[2:])[1]
+            if msg.get("channel") == "ACCESS":
+                state["pins"].append(msg.get("data"))
+                if state["wrong_once"]:
+                    state["wrong_once"] = False
+                    state["queue"].append([pkt("ERROR", "wrongPass")])
+                else:
+                    state["queue"] += [
+                        [pkt("PROJECT", "proj1"), pkt("OUT", {"slide": None, "layout": None})],
+                        ["2"],
+                        [pkt("OUT", {"slide": 0, "layout": "L", "show": SHOW})],
+                        [pkt("OUT", {"slide": 0, "layout": "L", "show": SHOW})],   # repeat: not logged again
+                        [pkt("OUT", {"slide": 1, "layout": "L", "show": SHOW})],
+                        [pkt("OUT", {"slide": None, "layout": None})],
+                    ]
+        self._send("ok")
+
+
+sock = socket.socket()
+sock.bind(("127.0.0.1", 0))
+port = sock.getsockname()[1]
+sock.close()
+srv = ThreadingHTTPServer(("127.0.0.1", port), Fake)
+srv.handle_error = lambda *a: None   # the listener is killed mid-poll at the end: not an error
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+(W / "fs").mkdir()
+(W / "fs/settings.json").write_text(json.dumps({"serverData": {"remote": {"password": "4321"}}}))
+st = W / "state"
+p = subprocess.Popen([sys.executable, "-I", str(SCRIPTS / "podcast-slide-listener.py")],
+                     env=env(PODCAST_FREESHOW_URL=f"http://127.0.0.1:{port}",
+                             PODCAST_FREESHOW_SETTINGS=W / "fs/settings.json", PODCAST_STATE_DIR=st),
+                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+time.sleep(6)
+p.terminate()
+out = p.communicate(timeout=5)[0]
+srv.shutdown()
+rows = [json.loads(l) for f in sorted((st / "slides").glob("*.jsonl")) for l in f.read_text().splitlines()]
+outs = [r for r in rows if "slide" in r]
+check("sends the PIN from FreeShow's settings", state["pins"][:1] == ["4321"])
+check("reconnects after a rejected PIN", state["handshakes"] >= 2 and "wrongPass" in out)
+check("logs the project id", any(r.get("project") == "proj1" for r in rows))
+check("logs each change once: clear, slide 0, slide 1, clear",
+      [(r["show"], r["slide"]) for r in outs] == [(None, None), ("abc123", 0), ("abc123", 1), (None, None)])
+check("records show name + category", outs[1].get("name") == SHOW["name"] and outs[1].get("category") == "converted")
+
+# ---- 2. PDF grab ---------------------------------------------------------------------------------------
+print("== PDF grab")
+imports, stick, dest = W / "imports", W / "stick", W / "pdfs"
+for d in (imports / "Sermon 2030-01-06", imports / "Sermon 2030-01-13", stick):
+    d.mkdir(parents=True)
+(stick / "Sermon 2030-01-06.pdf").write_bytes(b"%PDF-1.4 fake")
+(W / "recent.xbel").write_text(
+    '<?xml version="1.0"?><xbel><bookmark href="file://%s/Sermon%%202030-01-06.pdf" modified="2030-01-02T10:00:00Z"/></xbel>'
+    % stick)
+genv = env(PODCAST_FREESHOW_IMPORTS=imports, PODCAST_PDF_DIR=dest, PODCAST_RECENT_XBEL=W / "recent.xbel",
+           PODCAST_PDF_SEARCH=str(W / "nowhere"))
+g1 = subprocess.run(["bash", str(SCRIPTS / "podcast-pdf-grab.sh")], env=genv, capture_output=True, text=True).stdout
+check("copies the PDF found through the recently-used list", (dest / "Sermon 2030-01-06.pdf").read_bytes() == b"%PDF-1.4 fake")
+check("says so when a PDF is not reachable (no file made)",
+      "Sermon 2030-01-13.pdf not reachable" in g1 and not (dest / "Sermon 2030-01-13.pdf").exists())
+g2 = subprocess.run(["bash", str(SCRIPTS / "podcast-pdf-grab.sh")], env=genv, capture_output=True, text=True).stdout
+check("second run copies nothing again", "copied" not in g2)
+
+# ---- 3. prep job ---------------------------------------------------------------------------------------
+print("== prep (synthetic recording, fake whisper)")
+rec = W / "rec"
+rec.mkdir()
+src = rec / "stream-audio-2030-01-06_0923.flac"
+# song 0-60, silence 60-62, speech 62-700, closing music 700-710, room noise 710-840 (= 130 s tail)
+subprocess.run(["ffmpeg", "-v", "error", "-filter_complex",
+                "anoisesrc=d=60:c=pink:a=0.15:r=16000[a];anullsrc=r=16000:cl=mono,atrim=0:2[b];"
+                "aevalsrc='0.03*sin(2*PI*220*t)*lt(mod(t\\,0.6)\\,0.4)':s=16000:d=638[c];"
+                "anoisesrc=d=10:c=pink:a=0.1:r=16000[d];anoisesrc=d=130:c=pink:a=0.003:r=16000[e];"
+                "[a][b][c][d][e]concat=n=5:v=0:a=1,aformat=channel_layouts=stereo", "-c:a", "flac", str(src)],
+               check=True)
+START = 1893918180.0  # 2030-01-06 09:23 local-ish; only used for the date and slide times
+day = time.strftime("%m/%d/%y", time.localtime(START))
+fsdocs, fscfg = W / "fsdocs", W / "fscfg"
+(fsdocs / "Config").mkdir(parents=True)
+fscfg.mkdir()
+(fsdocs / "Config/projects.json").write_text(json.dumps({"projects": {"p1": {"name": day, "shows": [
+    {"id": "ann"}, {"id": "song1"}, {"id": "abc123"}, {"id": "song2"}]}}}))
+(fscfg / "shows.json").write_text(json.dumps({"ann": {"name": "Announcements", "category": "converted"},
+                                              "song1": {"name": "Song", "category": "song"},
+                                              "abc123": SHOW, "song2": {"name": "Closing", "category": "song"}}))
+# A real one-page text PDF (pdftotext reads it): title, scripture, pew Bible line.
+lines = ["Series Name: Part Two", "John 3:16-18", "Pg 100 in pew Bible"]
+stream = "BT /F1 24 Tf 50 300 Td " + " ".join(f"({l}) Tj 0 -40 Td" for l in lines) + " ET"
+objs = ["<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 400] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+        f"<< /Length {len(stream)} >>\nstream\n{stream}\nendstream",
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+pdf, offs = "%PDF-1.4\n", []
+for i, o in enumerate(objs, 1):
+    offs.append(len(pdf))
+    pdf += f"{i} 0 obj\n{o}\nendobj\n"
+xref = len(pdf)
+pdf += f"xref\n0 {len(objs) + 1}\n0000000000 65535 f \n" + "".join(f"{o:010d} 00000 n \n" for o in offs)
+pdf += f"trailer\n<< /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n"
+pdfs = W / "podcast/pdfs"
+pdfs.mkdir(parents=True)
+(pdfs / f"{SHOW['name']}.pdf").write_text(pdf)
+intros = W / "intros"
+intros.mkdir()
+for n in ("Ann Example", "Bob Example"):
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=d=1", str(intros / f"{n}.mp3")], check=True)
+# Fake whisper: words relative to the window it is given. Hand-over at window offset HO.
+HO = 200.0
+fake = W / "bin/fake-whisper"
+fake.write_text(f"""#!/usr/bin/env python3
+import json, sys
+a = sys.argv; of = a[a.index("-of") + 1]
+words = []
+t = 0.0
+for w in "Lord we pray for Pastor Ann and the message this morning amen".split():
+    words.append((t, t + 0.3, w)); t += 0.5
+t = {HO}
+for w in "Thank you Pastor Bob for that prayer turn with me to John chapter three".split():
+    words.append((t, t + 0.3, w)); t += 0.5
+while t < {HO} + 300:
+    words.append((t, t + 0.3, "word")); t += 0.5
+json.dump({{"transcription": [{{"text": " " + w, "offsets": {{"from": int(s * 1000), "to": int(e * 1000)}}}}
+                              for s, e, w in words]}}, open(of + ".json", "w"))
+""")
+fake.chmod(0o755)
+penv = env(PODCAST_RECORDINGS_DIR=rec, PODCAST_OUT_DIR=W / "podcast", PODCAST_STATE_DIR=W / "pstate",
+           PODCAST_FREESHOW_DOCS=fsdocs, PODCAST_FREESHOW_CONFIG=fscfg, PODCAST_WHISPER_CMD=fake,
+           PODCAST_INTRO_DIR=intros, PODCAST_FREESHOW_IMPORTS=W / "none", PODCAST_RECENT_XBEL=W / "none")
+
+
+def run_prep(*args, **kw):
+    return subprocess.run([sys.executable, "-I", str(SCRIPTS / "podcast-prep.py"), str(src),
+                           "--start-epoch", str(START), *args], env={**penv, **kw}, capture_output=True, text=True)
+
+
+r = run_prep()
+pj = W / "podcast/prep" / src.stem / "prep.json"
+d = json.loads(pj.read_text()) if pj.is_file() else {}
+tr = json.loads((W / "podcast/prep" / src.stem / "transcript.json").read_text()) if d.get("transcript") else {}
+w0 = tr.get("window", [0])[0]
+onset = w0 + HO
+check("prep succeeds and is ready", r.returncode == 0 and d.get("status") == "ready")
+if r.returncode:
+    print(r.stdout[-800:], r.stderr[-800:])
+check("finds the sermon show in the day's project (last imported PDF)", d.get("sermon_show", {}).get("id") == "abc123")
+check(f"title + scripture from page 1 (got {d.get('title')!r} / {d.get('scripture')!r})",
+      d.get("title") == "Series Name: Part Two" and d.get("scripture") == "John 3:16-18")
+check(f"no slide log: speech region found near 62 s (got {d.get('evidence', {}).get('speech_region')})",
+      d.get("evidence", {}).get("speech_region") in (60, 90))
+check(f"start = just before the hand-over word (in {d.get('suggested_in')}, word {onset})",
+      d.get("suggested_in") is not None and onset - 1.6 <= d["suggested_in"] <= onset - 0.1)
+check(f"end snapped to where the closing music stops (got {d.get('suggested_out')})",
+      d.get("suggested_out") is not None and 708 <= d["suggested_out"] <= 712)
+check(f"intro suggested from 'pray for Pastor Ann and the message' (got {d.get('intro')})", d.get("intro") == "Ann Example")
+check("flags say: check by ear (no slide log)", any("no slide log" in f for f in d.get("flags", [])))
+wf = json.loads((W / "podcast/prep" / src.stem / "waveform.json").read_text())
+check(f"waveform: 20 peaks/s ({len(wf['peaks'])} for 840 s)", abs(len(wf["peaks"]) - 840 * 20) <= 20 and max(wf["peaks"]) <= 1)
+
+# With a slide log: the first sermon slide anchors the start.
+(W / "pstate/slides").mkdir(parents=True)
+logday = time.strftime("%Y-%m-%d", time.localtime(START))
+(W / "pstate/slides" / f"{logday}.jsonl").write_text(
+    json.dumps({"t": START + 30, "show": "ann", "slide": 0}) + "\n" +
+    json.dumps({"t": START + onset + 20, "show": "abc123", "slide": 0}) + "\n")
+r = run_prep("--force")
+d = json.loads(pj.read_text())
+check(f"slide log used: reason mentions the slide ({d.get('in_reason')})", "slide" in (d.get("in_reason") or ""))
+check(f"slide anchor still lands on the hand-over (in {d.get('suggested_in')})", onset - 1.6 <= d["suggested_in"] <= onset - 0.1)
+check("slide time recorded as evidence", abs((d["evidence"]["slide"] or 0) - (onset + 20)) < 0.01)
+
+r = run_prep("--force", FAKE_RELAY_STATE="active")
+check("refuses while the livestream is live (exit 3)", r.returncode == 3)
+
+print("== ATEM file listing")
+import importlib.util
+_s = importlib.util.spec_from_file_location("pp", SCRIPTS / "podcast-prep.py")
+pp = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(pp)
+L = ("-rw-rw-rw- 1 root root 5779749860 Nov 26 01:04 Service 2026-11-25 01.mp4\n"
+     "-rw-rw-rw- 1 root root       4096 Nov 26 01:04 ._Service 2026-11-25 01.mp4\n"
+     "-rw-rw-rw- 1 root root  182570648 Nov 26 01:06 Service 2026-11-25 02.mp4\n")
+check("picks the largest part of the day, skips macOS ._ files",
+      pp.atem_pick(L, "2026-11-25") == (5779749860, "Service 2026-11-25 01.mp4") and pp.atem_pick(L, "2026-11-26") is None)
+
+shutil.rmtree(W, ignore_errors=True)
+print()
+if FAILED:
+    print(f"{FAILED} check(s) failed")
+    sys.exit(1)
+print("all passed")

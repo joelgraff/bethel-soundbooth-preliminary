@@ -1,0 +1,14 @@
+[Unit]
+Description=Sermon podcast: prepare finished service recordings (suggested start, waveform, transcript)
+Documentation=file:///home/soundbooth/soundbooth-project/docs/planning/sermon-podcast-wizard.md
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/bin/podcast-prep.py --auto
+# Background work: the transcript uses all cores for a few minutes, after the stream only
+# (the script itself refuses while the relay is live and stops if it starts).
+Nice=15
+IOSchedulingClass=idle
+CPUWeight=20
+TimeoutStartSec=45min

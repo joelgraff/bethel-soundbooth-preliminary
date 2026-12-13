@@ -3,7 +3,7 @@
 **Living document.** Update this when hardware, routing, displays, or services change.  
 All AI agent sessions should treat this as the source of truth for “how the system works now.”
 
-Last updated: 2026-10-09
+Last updated: 2026-12-13
 
 ---
 
@@ -269,6 +269,19 @@ installer). ATEM: Mini Extreme fw 2.31, video mode 1080p24, recording disk "T9".
   (not mid-service). Test: `tests/stream-audio-record-test.sh` (fake devices; never opens the board).
 - Dashboard: `app/stream_audio.py`, `/api/stream-audio[/start|stop]`, card at the top of the Board Recording panel (`js/stream-audio.js`)
   with the same unknown-status alert as the ATEM row. Past files are not listed in the panel (they are in the folder above).
+
+#### Sermon podcast prep (2026-12-13; wizard panel = Phase 3, not built yet)
+Design + findings: `docs/planning/sermon-podcast-wizard.md`. All under `~/Recordings/podcast/` (intros/, pdfs/, prep/, <date>/ episodes).
+- `podcast-slide-listener.service` (always on): FreeShow **RemoteShow** client (5510, PIN from FreeShow's settings), listen only;
+  logs each output change (show id, slide) to `~/.local/state/soundbooth/podcast/slides/YYYY-MM-DD.jsonl`. FreeShow API/ControlShow stay off.
+- `podcast-pdf-grab.path`: when FreeShow imports a PDF (`Imports/PDF/<name>/`), copies `<name>.pdf` (usually from the pastor's USB
+  stick, `/run/media/soundbooth/PastorFlash`) to `pdfs/`; FreeShow itself keeps only page images.
+- `podcast-prep.timer` (2 min) → `podcast-prep.py --auto`: for finished board recordings of the last 7 days, writes
+  `prep/<recording>/prep.json` (suggested in/out + why, title/scripture from the PDF, intro suggestion, flags), `waveform.json`,
+  `transcript.json` (whisper.cpp `small.en`, ~6 min at nice 15; build: `replicability/provision/install-whisper-cpp.sh`, installed in
+  `~/.local/share/soundbooth/whisper/`). **Never runs while the relay is live** and kills the transcript if the relay starts.
+- `podcast-render.py`: decisions → MP3 (128k stereo, −16 LUFS, intro levelled separately, polarity-inverted channels fixed).
+- Transcripts include the pastoral prayer (names, health): local only, never in git.
 
 #### Livestream auto-start schedule (`livestream-autostart.timer`, 2026-09-13)
 
