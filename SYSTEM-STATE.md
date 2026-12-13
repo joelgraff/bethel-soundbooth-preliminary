@@ -293,6 +293,11 @@ Design + findings: `docs/planning/sermon-podcast-wizard.md`. All under `~/Record
 - Back catalog: `podcast-prep.py --auto --since DATE` (board FLACs), `--atem-since DATE` (ATEM files without a board
   prep; read-only FTP GET, skipped Sun 07-13 / Wed 17-21 and while live), `SOURCE --start-epoch --label` (any file).
   Titles of weeks without a PDF: `~/Recordings/podcast/titles.json` (typed from FreeShow's page-1 images).
+  `podcast-drafts.py`: a draft episode (suggestions as-is) for every prepared day without one.
+  Temporary until a reboot: `podcast-atem-backfill.timer` (every 20 min) → `~/.local/state/soundbooth/podcast/atem-backfill.sh`
+  (ATEM backfill + drafts; stop with `systemctl --user stop podcast-atem-backfill.timer`).
+- Start point = transcript cue, re-checked by a short second whisper pass, then snapped to where talking really starts
+  if it lands in the silence before the pulpit mic opens.
 
 #### Livestream auto-start schedule (`livestream-autostart.timer`, 2026-09-13)
 

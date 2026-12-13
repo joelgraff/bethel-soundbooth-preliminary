@@ -279,10 +279,30 @@ i, why = pp.choose_start(ws, None, 0)
 check(f"'Thank you, <name>, for that prayer' found with no pause before it ({ws[i][2]!r}: {why})",
       ws[i][2] == "Thank" and ws[i - 1][2] == "Amen.")
 check("not matched near the end (closing thanks)", pp.prayer_thanks(ws[:20]) == [])
+lv = [-90.0] * 100 + [-30.0] * 50   # 100 ms frames: mic down for 10 s, then talking
+check("start in silence moves to where talking begins", pp.speech_onset(lv, 3.0) == 10.0)
+check("start already in talking stays", pp.speech_onset(lv, 11.0) is None)
 
 check("lists the service days, skips ._ files",
       pp.atem_dates(L + "-rw-rw-rw- 1 root root 9 Aug  9 10:48 Service 2026-08-09 01.mp4\n")
       == ["2026-08-09", "2026-11-25"])
+
+print("== drafts (back catalog)")
+fr = W / "bin/fake-render"
+fr.write_text("#!/bin/bash\nprintf '%s\\n' \"$@\" > \"$(dirname \"$0\")/render-args\"\n"
+              "o=\"${@: -1}\"; while [[ $# -gt 0 ]]; do [[ $1 == -o ]] && o=$2; shift; done\n"
+              "mkdir -p \"$(dirname \"$o\")\"; echo x > \"$o\"\n")
+fr.chmod(0o755)
+denv = {**penv, "PODCAST_RENDER_CMD": str(fr)}
+r = subprocess.run([sys.executable, "-I", str(SCRIPTS / "podcast-drafts.py"), "--since", "2000-01-01"],
+                   env=denv, capture_output=True, text=True)
+args = (W / "bin/render-args").read_text().splitlines() if (W / "bin/render-args").exists() else []
+check(f"draft rendered with the suggestions ({r.stdout.strip()[-120:]})",
+      r.returncode == 0 and "--intro" in args and args[args.index("--title") + 1].endswith("(John 3:16-18)")
+      and args[args.index("--description") + 1] == "Pastor Ann Example")  # (its 2nd line is the church)
+r2 = subprocess.run([sys.executable, "-I", str(SCRIPTS / "podcast-drafts.py"), "--since", "2000-01-01"],
+                    env=denv, capture_output=True, text=True)
+check("second run: episode exists, nothing redone", "Series" not in r2.stdout and r2.returncode == 0)
 
 shutil.rmtree(W, ignore_errors=True)
 print()

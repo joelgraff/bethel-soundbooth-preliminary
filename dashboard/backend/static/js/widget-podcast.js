@@ -13,6 +13,7 @@
   const fmt = (t, dec = 1) => {
     if (t == null || isNaN(t)) return "–";
     const neg = t < 0; t = Math.abs(t);
+    t = Math.round(t * 10 ** dec) / 10 ** dec;  // round first: 59.97 s is 1:00.0, not 0:60.0
     const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
     const ss = s.toFixed(dec).padStart(dec ? dec + 3 : 2, "0");
     return (neg ? "−" : "") + (h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`);

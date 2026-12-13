@@ -326,6 +326,7 @@ CUE_AFTER = re.compile(r"\b(thank you|thanks|turn with me|turn to|open (up )?you
 # "Thank you, Pastor Ron, for sharing that prayer" / "Thank you, Scott, for that prayer this morning": the
 # preacher's first words on every Sunday checked (Oct-Dec 2026). Whisper's word times often show no pause
 # before it, so it is matched as a phrase, not as a pause.
+EARLIEST_SERMON = 1200  # s into the recording (sermons began 30-46 min in, Aug-Dec 2026)
 PRAYER_THANKS = re.compile(r"^thank(s| you) (\w+ ){0,3}?for (sharing |leading (us )?(in )?|praying )?"
                            r"((that|the|your|this|our) )?(\w+ )?prayer")
 
@@ -394,11 +395,12 @@ def suggest_intro(words, t_in):
     first = {i.stem.split()[0].lower(): i.stem for i in intros}
     pre = " ".join(w[2] for w in words if t_in - 300 <= w[0] < t_in).lower()
     post = " ".join(w[2] for w in words if t_in <= w[0] < t_in + 60).lower()
-    preacher = {n for n in first if re.search(rf"pray(ing)? for pastor {n}\b|pastor {n}\b[^.]{{0,40}}\bmessage", pre)}
+    preacher = {n for n in first if re.search(rf"pray(ing)? for pastor {n}\b|pastor {n}\b[^.]{{0,40}}\bmessage|"
+                                              rf"through pastor {n}\b|pastor {n},? as he (brings|preaches|shares|comes)", pre)}
     thanked = {n for n in first if re.search(rf"thank(s| you),? pastor {n}\b", post)}
     if len(preacher) == 1:
         n = preacher.pop()
-        return first[n], f"the prayer before the sermon mentions Pastor {first[n].split()[0]} and the message"
+        return first[n], f"the prayer before the sermon asks for Pastor {first[n].split()[0]} as he preaches"
     others = [n for n in first if n not in thanked]
     if thanked and len(others) == 1:
         return first[others[0]], f"the preacher thanks Pastor {first[thanked.pop()].split()[0]} at the start"
@@ -441,6 +443,49 @@ def make_proxy(src, dest):
         log(f"  listening copy failed: {r.stderr.strip()[-200:]}")
         return
     os.replace(tmp, dest)
+
+
+def recheck_onset(src, words, i, workdir):
+    """(onset, end of the word before) of words[i], checked with a short second whisper pass.
+
+    In a long transcript whisper's word times can drift by 10-15 s around music and pauses (2026-11-01: "Thank
+    you, Matt, for that prayer" logged 15 s late, the episode began mid-sentence). A 40 s pass around the
+    start gets them right. Falls back to the long transcript's times if the words are not found."""
+    onset = words[i][0]
+    prev = words[i - 1][1] if i > 0 else None
+    key = [norm_word(w[2]) for w in words[i:i + 4]]
+    w0, w1 = max(onset - 30, 0), onset + 10
+    mini = transcribe(src, w0, w1, workdir) if len(key) == 4 else None
+    if not mini or mini == "interrupted":
+        return onset, prev
+    for j in range(len(mini) - 3):
+        if [norm_word(w[2]) for w in mini[j:j + 4]] == key and w0 <= mini[j][0] <= w1:
+            if abs(mini[j][0] - onset) > 0.3:
+                log(f"  start re-checked: {mini[j][0] - onset:+.1f} s")
+            return mini[j][0], (mini[j - 1][1] if j > 0 else None)
+    return onset, prev
+
+
+SILENT_DB, SPEECH_DB = -50.0, -42.0
+
+
+def speech_onset(rms100, onset, ahead=15.0):
+    """If the transcript puts the start in silence, the first moment of real talking after it, else None.
+
+    The stream mix is (near) digital silence while the pulpit mic is down, and whisper smears word times into
+    such gaps (2026-12-06: "Thank you, Pastor Ron" logged 7 s before the mic opened). Talking = three 100 ms
+    frames in a row louder than SPEECH_DB."""
+    k = int(onset * 10)
+    if k >= len(rms100) or max(rms100[k:k + 5] or [-99]) > SILENT_DB:
+        return None
+    for j in range(k, min(int((onset + ahead) * 10), len(rms100) - 2)):
+        if min(rms100[j:j + 3]) > SPEECH_DB:
+            return j / 10.0
+    return None
+
+
+def norm_word(w):
+    return re.sub(r"[^\w']", "", w.lower())
 
 
 def saved_words(path, w0, w1):
@@ -531,6 +576,9 @@ def prep(src, force=False, with_transcript=True, start_epoch=None, label=None):
         return "ready"
 
     w0 = max(min(x for x in (slide, podium, region, rough) if x is not None) - 90, 0)
+    # From 20 min in at the latest: on 2026-08-09 testimonies + baptisms came after the sermon, so the "last
+    # long talk" was the testimonies and the sermon (37:37) was outside the transcript. Costs ~2 min more CPU.
+    w0 = min(w0, EARLIEST_SERMON) if t_out > EARLIEST_SERMON + 1200 else w0
     words = saved_words(out / "transcript.json", w0, t_out) or transcribe(src, w0, t_out, out)
     if words == "interrupted":
         return "live"
@@ -542,10 +590,14 @@ def prep(src, force=False, with_transcript=True, start_epoch=None, label=None):
     write_json(out / "transcript.json", {"window": [round(w0, 2), round(t_out, 2)], "model": WHISPER_MODEL,
                                          "words": words})
     i, why = choose_start(words, anchor, podium if podium is not None else region)
-    onset = words[i][0]
-    t_in = quiet_point(rms100, onset)
-    if i > 0:
-        t_in = max(t_in, words[i - 1][1] + 0.1)
+    onset, prev_end = recheck_onset(src, words, i, out)
+    heard = speech_onset(rms100, onset)
+    if heard is not None:
+        log(f"  start moved to where the talking begins: {heard - onset:+.1f} s")
+        onset, prev_end = heard, None
+    t_in = max(onset - 0.8, 0) if heard is not None else quiet_point(rms100, onset)  # silence before: no search
+    if prev_end is not None and onset - prev_end >= 0.3:  # a real pause: never cut into the word before
+        t_in = max(t_in, prev_end + 0.1)
     intro, intro_why = suggest_intro(words, onset)
     if not intro:
         intro, intro_why = series_intro(title, data["date"])

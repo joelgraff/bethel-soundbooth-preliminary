@@ -28,22 +28,18 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
       record-to-disk still works. TO DO (operator, after service): link lights on the ATEM's Ethernet port + switch port /
       cable; if lit, check the IP in ATEM Software Control > Network (static .252 vs DHCP). (Not needed: see fix above.)
 
-- [ ] **Sermon podcast wizard (2026-12-13): Phases 0-3 done and INSTALLED (wizard 13:35); back catalog in progress.**
-      Doc: `docs/planning/sermon-podcast-wizard.md`; volunteer page `portal/content/podcast.md`.
-      Phase 1 `podcast-render.py` (MP3 128k, -16 LUFS). Phase 2: slide listener (RemoteShow, listen only), PDF copy on
-      FreeShow import, prep timer (start, waveform, whisper.cpp transcript; never while live). Phase 3: wizard panel,
-      bar **Podcast** / **Super+P** over FreeShow's slot (`/api/podcast/*`, `app/podcast.py`). Sermon start = the
-      preacher's "Thank you, <name>, for that prayer" (all six board Sundays Oct-Dec).
-      **Back catalog** (operator asked for every sermon since 07-12): board FLACs 10-25 … 12-13 prepped; Aug 9 from
-      `~/Videos/Untitled 14.mp4` (`untitled.mp4` is a re-encode of the same service); 11-25 = Thanksgiving-eve
-      testimonies, not a sermon. Other weeks need the ATEM: temporary timer `podcast-atem-backfill.timer` (transient, every
-      20 min, gone after a reboot) runs `podcast-prep.py --atem-since 2026-07-12` once the ATEM is on (not Sun 07-13 /
-      Wed 17-21, not while live). Titles for PDF-less weeks: `~/Recordings/podcast/titles.json`.
-      **Next Sunday, check:** slide log has the sermon show (`~/.local/state/soundbooth/podcast/slides/`),
-      `channels/.../ch24.flac` exists, prep ready ~10 min after the stream, start reason mentions the slide or "thank you".
-      **Untested:** ATEM FTP audio copy (ATEM off). **Found:** the Nathan Kennedy intro is polarity-inverted (renderer
-      fixes it). Open: which device uploads to Spotify; AI description on hold; portal `field-guide.html` not regenerated
-      for the new page.
+- [ ] **Sermon podcast wizard (2026-12-13): Phases 0-3 done and INSTALLED; back catalog drafted (8 episodes).**
+      Doc: `docs/planning/sermon-podcast-wizard.md` (table of episodes at the end); volunteer page `portal/content/podcast.md`.
+      Wizard = bar **Podcast** / **Super+P** over FreeShow's slot. Drafts in `~/Recordings/podcast/<date>/` for 08-09,
+      10-25, 11-01, 11-08, 11-15, 11-29, 12-06, 12-13 (all start on the preacher's "Thank you, … for that prayer"; end =
+      automatic, so the closing song is in; 08-09 ends before the baptisms; 11-01 intro is a same-series guess).
+      Not made: 11-25 (Thanksgiving-eve testimonies). **Needs the ATEM switched on:** 07-19, 07-26, 08-02, 08-16 … 10-18,
+      11-22 (`podcast-atem-backfill.timer`, transient: pulls + drafts automatically when the ATEM answers; gone after a
+      reboot, then run `podcast-prep.py --atem-since 2026-07-12; podcast-drafts.py --skip 2026-11-25`).
+      **Operator:** listen to the drafts (start/end) in the wizard; upload to Spotify for Creators; which device uploads?
+      **Next Sunday, check:** slide log has the sermon show, `channels/.../ch24.flac` exists, prep ready ~10 min after the
+      stream. **Untested:** ATEM FTP audio copy. Nathan Kennedy intro is polarity-inverted (renderer fixes it).
+      AI description on hold; portal `field-guide.html` not regenerated for the new page.
 
 _Everything below this block is a dated log. Unticked `[ ]` boxes in older entries are history: many were
 done or overtaken later; check before acting on one, and move anything still real up here._

@@ -126,7 +126,7 @@ def parse_time(text, start_epoch):
 
 
 def fmt(t):
-    t = max(t, 0.0)
+    t = round(max(t, 0.0), 1)  # round first: 2159.97 is 0:36:00.0, not 0:35:60.0
     return f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:04.1f}"
 
 

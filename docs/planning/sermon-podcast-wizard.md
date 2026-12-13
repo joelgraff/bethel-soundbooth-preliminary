@@ -359,3 +359,50 @@ When no cue names the preacher, the intro is guessed from other Sundays of the s
 Tests: `dashboard/backend/tests/podcast-api-test.py` (16 checks, fake renderer), prep test +5 (phrase cue x2, typed
 titles, transcript reuse, ATEM date listing); `tests/run-all.sh` 21/21. Checked in a headless browser (render through
 the page end to end) and on the real booth screen.
+
+## Back catalog (2026-12-13): every sermon since 2026-07-12 that has audio
+
+What exists (07-12 was the last episode published, `~/Documents/07-12-26.mp3`):
+
+| Sunday | Audio | Title from |
+|--|--|--|
+| 07-19 … 08-02, 08-16 … 10-18 | **only on the ATEM** (no board recording before 10-25) | page-1 images → `titles.json` (07-19 … 10-04), PDFs (10-11, 10-18) |
+| 08-09 | `~/Videos/Untitled 14.mp4` (ATEM file copied 08-13; `untitled.mp4` is a re-encode of the same service, checked by transcript) | `titles.json` |
+| 10-25, 11-01, 11-08, 11-15, 11-29, 12-06, 12-13 | board FLAC | PDFs (copied from the stick / Documents / Downloads) |
+| 11-22 | ATEM only (board capture failed that day) | `titles.json` |
+| 11-25 (Wed) | board FLAC | Thanksgiving-eve testimonies, **no sermon**: not made |
+
+Done: drafts of all board Sundays + 08-09 rendered through the wizard backend (so they show "episode saved" and
+open with those choices): start = suggestion, end = automatic (stream stop → where the sound ends, so the closing
+song is included, as decided), intro = suggestion, title "Title (Scripture)", description "Pastor <name>" + church
+line. 08-09 was a baptism Sunday: sermon 37:36 → 57:21 (end of the closing prayer); the testimonies and baptisms
+after it are left out; move the end in the wizard to include them.
+
+Fixes found on the way: the "thank you for that prayer" cue (above); transcripts now start at 20:00 at the latest
+(08-09's sermon was before the "last long talk"); intro cue "speak through Pastor X as he brings…"; same-series
+intro guess; time display rounding. **Word times are not to be trusted at the start:** the stream mix is digital
+silence while the pulpit mic is down, and whisper smears word times into that gap (12-06: "Thank you, Pastor Ron"
+logged 7 s before the mic opened; 11-29: 6 s). So the start is (1) re-checked with a 40 s second whisper pass, then
+(2) if it still lands in silence, moved to where the talking actually begins in the audio (3 x 100 ms > −42 dBFS),
+cut 0.8 s before it. The "never cut into the previous word" rule only applies after a real pause. Final check:
+whisper on the first 10 s after each episode's intro: all eight begin with the preacher's "Thank you, … for that
+prayer".
+
+| Episode | Title | Length | Start → end |
+|--|--|--|--|
+| 08-09 | I Have Decided to Follow Jesus (Acts 9:1-19) | 20:16 | 37:36 → 57:21 (before the baptisms) |
+| 10-25 | An Unexpected Harvest: To Be Noticed (Ruth 2:15-23) | 34:49 | 46:05 → 1:20:24 |
+| 11-01 | An Unexpected Harvest: What is a Kinsman Redeemer? (Ruth 3:1-13) | 36:03 | 35:50 → 1:11:21 (intro = series guess) |
+| 11-08 | An Unexpected Harvest: Will not Rest (Ruth 3:14-18) | 32:05 | 33:35 → 1:05:09 |
+| 11-15 | An Unexpected Harvest: Match Made In Heaven (Ruth 4:1-12) | 40:55 | 44:34 → 1:24:58 |
+| 11-29 | Imitating Christ's Humility: Humble Unity (Philippians 2:1-2) | 35:59 | 36:35 → 1:12:03 |
+| 12-06 | Imitating Christ's Humility: Humble Service (Philippians 2:1-11) | 31:51 | 38:39 → 1:09:59 |
+| 12-13 | Imitating Christ's Humility: Humble Obedience (Philippians 2:1-11) | 33:50 | 30:25 → 1:03:44 |
+
+All Nathan Kennedy intro, −16.3/−16.4 LUFS. `podcast-drafts.py` makes the same drafts for any prepared day without
+an episode (used by the ATEM timer below).
+
+ATEM part: `podcast-atem-backfill.timer` (transient, every 20 min until a reboot, script
+`~/.local/state/soundbooth/podcast/atem-backfill.sh`) runs `podcast-prep.py --atem-since 2026-07-12` once the ATEM
+answers, then `podcast-drafts.py --since 2026-07-12 --skip 2026-11-25` (days without an intro/title suggestion are
+left for the wizard).
