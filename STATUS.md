@@ -1553,5 +1553,12 @@ Backups of today's edits: `~/systemd-user-backup-20261004-142803`,
 - **Board USB capture refused again** (`usb_set_interface failed (-71)`, same as 2026-11-22): stream-audio recording
   failed 4x from 09:23. No board audio today; mix analysis to be done from the ATEM recording instead.
 
+- **Board power-cycled 09:26 (operator) fixed the -71 refusal**; recording resumed 09:27 (`stream-audio-2026-12-13_0927.flac`).
+- **Per-channel board recording (operator decision 2026-12-13):** channels 1-24 except 21 (21/25/26 = PC audio), one mono
+  FLAC each under `~/Recordings/stream-audio/channels/<stream file name>/chNN.flac`, kept **28 days**; the stream FLAC is kept
+  forever. Same 64-ch capture as the stream mix (no extra USB load). Built + tests pass in the repo
+  (`audio-routing/scripts/stream-audio-record.sh`, `audio-routing/tests/stream-audio-record-test.sh`); **install to ~/bin
+  after the service** (not while the recorder runs: bash reads a running script from disk). Env: `STREAM_AUDIO_CHANNELS`,
+  `STREAM_AUDIO_CHANNEL_KEEP_DAYS`.
 ## Older history
 Sections before 2026-10 (July–September 2026) are in **`docs/status-archive-2026.md`** (moved 2026-11-08 to keep this file small for every session).

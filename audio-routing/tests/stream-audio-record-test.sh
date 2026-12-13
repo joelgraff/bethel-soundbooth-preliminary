@@ -28,11 +28,21 @@ check "--stopped keeps the reason, names no deleted file"  'python3 -I -c "impor
 
 echo "== working capture (ALSA null device)"
 : >"$W/klog"
+mkdir -p "$W/out/channels/stream-audio-2000-01-01_0900"; touch -d '40 days ago' "$W/out/channels/stream-audio-2000-01-01_0900"
+mkdir -p "$W/out/channels/stream-audio-2000-02-01_0900"; touch -d '3 days ago' "$W/out/channels/stream-audio-2000-02-01_0900"
+touch -d '400 days ago' "$W/out/stream-audio-1999-01-01_0900.flac"
 STREAM_AUDIO_ALSA_DEVICE=null bash "$REC" >"$W/ok.log" 2>&1 & P=$!
 sleep 4; kill -TERM "$P"; wait "$P"; rc=$?
-f=$(ls "$W/out"/*.flac 2>/dev/null | head -1)
+f=$(ls "$W/out"/stream-audio-2*.flac 2>/dev/null | grep -v 1999- | head -1)
 check "stop is a clean exit"                               '[[ $rc == 0 ]]'
 check "recording kept (at least 3 s long)"                  '[[ -n "$f" ]] && (( $(printf "%.0f" "$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")") >= 3 ))'
+cd_=$(ls -d "$W/out/channels"/stream-audio-*/ 2>/dev/null | grep -v 2000- | head -1)
+check "per-channel folder made, one mono FLAC per default channel (23)" '[[ -n "$cd_" && $(ls "$cd_"/ch*.flac | wc -l) == 23 ]]'
+check "no ch21 (PC audio)"                                 '[[ ! -e "$cd_/ch21.flac" ]]'
+check "channel file is mono and has audio"                 '[[ $(ffprobe -v error -show_entries stream=channels -of csv=p=0 "$cd_/ch24.flac") == 1 ]] && (( $(printf "%.0f" "$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$cd_/ch24.flac")") >= 3 ))'
+check "channel folders older than 28 days removed"         '[[ ! -e "$W/out/channels/stream-audio-2000-01-01_0900" ]]'
+check "recent channel folders kept"                        '[[ -d "$W/out/channels/stream-audio-2000-02-01_0900" ]]'
+check "old stream FLACs never removed"                     '[[ -e "$W/out/stream-audio-1999-01-01_0900.flac" ]]'
 check "failure count reset"                                '[[ $(cat "$W/state/stream-audio-failcount") == 0 ]]'
 
 echo; if (( FAILED )); then echo "=== $FAILED failed ==="; exit 1; fi; echo "=== all passed ==="

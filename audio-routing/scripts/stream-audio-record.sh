@@ -26,6 +26,11 @@ DEVICE="${STREAM_AUDIO_ALSA_DEVICE:-hw:CARD=S32SX,DEV=0}"
 CH_L="${STREAM_AUDIO_CH_L:-33}"
 CH_R="${STREAM_AUDIO_CH_R:-34}"
 OUT_DIR="${STREAM_AUDIO_OUT_DIR:-$HOME/Recordings/stream-audio}"
+# Individual board channels, one mono FLAC each, from the same 64-ch capture (no extra USB load).
+# Operator 2026-12-13: 1-24 except 21 (PC audio; 25/26 too). Empty = off. Kept CHANNEL_KEEP_DAYS days;
+# the stream FLAC itself is kept forever.
+CHANNELS="${STREAM_AUDIO_CHANNELS-1-20,22,23,24}"
+CHANNEL_KEEP_DAYS="${STREAM_AUDIO_CHANNEL_KEEP_DAYS:-28}"
 STATE_DIR="${STREAM_AUDIO_STATE_DIR:-$HOME/.local/state/soundbooth}"
 STATE="$STATE_DIR/stream-audio.json"
 LAST="$STATE_DIR/stream-audio.last"   # "<file>\t<start epoch>" of the current/last recording
@@ -61,6 +66,28 @@ fi
 
 OUT="$OUT_DIR/stream-audio-$(date +%Y-%m-%d_%H%M).flac"
 [[ -e "$OUT" ]] && OUT="${OUT%.flac}-$(date +%S).flac"
+
+# Expand "1-20,22" -> "1 2 ... 20 22" (1-indexed board channel numbers, 1..64).
+expand_channels() {
+    local part a b out=()
+    IFS=',' read -ra parts <<<"$1"
+    for part in "${parts[@]}"; do
+        part=${part// /}; [[ -z "$part" ]] && continue
+        if [[ "$part" =~ ^([0-9]+)-([0-9]+)$ ]]; then a=${BASH_REMATCH[1]}; b=${BASH_REMATCH[2]}
+        elif [[ "$part" =~ ^[0-9]+$ ]]; then a=$part; b=$part
+        else continue; fi
+        for (( ; a <= b; a++ )); do (( a >= 1 && a <= 64 )) && out+=("$a"); done
+    done
+    echo "${out[*]}"
+}
+CH_LIST=($(expand_channels "$CHANNELS"))
+CH_DIR=""
+if (( ${#CH_LIST[@]} )); then
+    CH_DIR="$OUT_DIR/channels/$(basename "${OUT%.flac}")"
+    mkdir -p "$CH_DIR"
+    # Retention: per-channel folders only (never the stream FLACs).
+    find "$OUT_DIR/channels" -mindepth 1 -maxdepth 1 -type d -mtime +"$CHANNEL_KEEP_DAYS" -exec rm -rf {} + 2>/dev/null
+fi
 START=$(date +%s)
 printf '%s\t%s\n' "$OUT" "$START" >"$LAST"
 : >"$ERR"
@@ -89,9 +116,17 @@ FIFO="$STATE_DIR/stream-audio.fifo"
 rm -f "$FIFO"; mkfifo "$FIFO"
 arecord -D "$DEVICE" -f S32_LE -r 48000 -c 64 -t raw >"$FIFO" 2>"$ERR" &
 AR=$!
+# One ffmpeg, several outputs: the stereo stream mix plus one mono FLAC per listed channel.
+FC="[0:a]asplit=$(( ${#CH_LIST[@]} + 1 ))[st]"
+for c in "${CH_LIST[@]}"; do FC+="[s$c]"; done
+FC+=";[st]pan=stereo|c0=c$((CH_L - 1))|c1=c$((CH_R - 1))[mix]"
+MAPS=(-map "[mix]" -c:a flac -sample_fmt s32 -bits_per_raw_sample 24 -y "$OUT")
+for c in "${CH_LIST[@]}"; do
+    FC+=";[s$c]pan=mono|c0=c$((c - 1))[o$c]"
+    MAPS+=(-map "[o$c]" -c:a flac -sample_fmt s32 -bits_per_raw_sample 24 -y "$CH_DIR/ch$(printf %02d "$c").flac")
+done
 ffmpeg -hide_banner -loglevel warning -f s32le -ar 48000 -ac 64 -i "$FIFO" \
-    -af "pan=stereo|c0=c$((CH_L - 1))|c1=c$((CH_R - 1))" \
-    -c:a flac -sample_fmt s32 -bits_per_raw_sample 24 -y "$OUT" &
+    -filter_complex "$FC" "${MAPS[@]}" &
 FF=$!
 STOP=0
 trap 'STOP=1; kill $AR 2>/dev/null' TERM INT
@@ -103,7 +138,7 @@ kill $MON 2>/dev/null
 secs=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT" 2>/dev/null)
 if [[ ! "$secs" =~ ^[0-9]*\.?[0-9]+$ ]] || (( $(printf '%.0f' "$secs") < 1 )); then
     # No audio captured: don't leave a header-only file behind for every retry.
-    rm -f "$OUT"
+    rm -f "$OUT"; [[ -n "$CH_DIR" ]] && rm -rf "$CH_DIR"; rmdir "$OUT_DIR/channels" 2>/dev/null
     n=$(( $(cat "$FAILS" 2>/dev/null || echo 0) + 1 )); echo "$n" >"$FAILS"
     why=$(grep -m1 -iE 'unable|error|busy|no such' "$ERR" 2>/dev/null | sed 's/^arecord: //')
     kern=$(klog | grep -E 'usb_set_interface failed|USB disconnect|cannot (set|get)' | tail -1)
