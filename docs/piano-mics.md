@@ -9,7 +9,9 @@
 ## Moved 2026-12-13 after the service (photos)
 - Lid on the **tall stick**. Pair (near-coincident, one capsule above the other) now **just above the rim at the curved
   side**, aimed in across the strings/soundboard. The black cabinet nearby is a **subwoofer** (operator); the mics'
-  backs face it, which is right. Not yet heard on the stream.
+  backs face it, which is right. Then raised further and angled **down into the piano** at the strings (operator, 16:51).
+  Watch: the stand's base sits right beside the sub and the Rode clips are rigid (no shock mount), so sub energy can
+  reach the capsules through floor and stand: keep the base off/away from the sub, or use shock mounts. Not yet heard on the stream.
 
 ## What the stream showed (piano special, ~09:48-09:51)
 - About -32 to -34 LUFS: 10-12 dB under the band songs.
