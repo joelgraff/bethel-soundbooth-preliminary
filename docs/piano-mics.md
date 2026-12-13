@@ -6,6 +6,11 @@
 - Placed **outside the case at the curved (treble/tail) side, at or below rim height**, aimed at the wooden rim,
   not into the lid opening. A black mesh cabinet stands a few feet away (unconfirmed: speaker/sub or storage).
 
+## Moved 2026-12-13 after the service (photos)
+- Lid on the **tall stick**. Pair (near-coincident, one capsule above the other) now **just above the rim at the curved
+  side**, aimed in across the strings/soundboard. The black cabinet nearby is a **subwoofer** (operator); the mics'
+  backs face it, which is right. Not yet heard on the stream.
+
 ## What the stream showed (piano special, ~09:48-09:51)
 - About -32 to -34 LUFS: 10-12 dB under the band songs.
 - First stretch dark (4k -21, 8k -34 rel. mid) and little deep bass; later stretch near normal. Near-mono (corr ~0.85).
@@ -20,4 +25,4 @@
     the strings, 6-12 in behind the hammers. Check in mono (spaced mics can cancel on phones).
 - Low cut ~60-80 Hz on ch 15/16 (not higher: the left hand needs it); if boxy, a gentle cut around 250-400 Hz.
 - Mute the podium during piano pieces; raise the piano ~+8 dB in the stream mix for solo pieces.
-- If the black cabinet is a speaker or sub, keep the mics' backs toward it.
+- The black cabinet is a subwoofer: keep the mics' backs toward it (done 12-13).
