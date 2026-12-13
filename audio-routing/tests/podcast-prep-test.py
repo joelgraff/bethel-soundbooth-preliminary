@@ -135,7 +135,7 @@ genv = env(PODCAST_FREESHOW_IMPORTS=imports, PODCAST_PDF_DIR=dest, PODCAST_RECEN
 g1 = subprocess.run(["bash", str(SCRIPTS / "podcast-pdf-grab.sh")], env=genv, capture_output=True, text=True).stdout
 check("copies the PDF found through the recently-used list", (dest / "Sermon 2030-01-06.pdf").read_bytes() == b"%PDF-1.4 fake")
 check("says so when a PDF is not reachable (no file made)",
-      "Sermon 2030-01-13.pdf not reachable" in g1 and not (dest / "Sermon 2030-01-13.pdf").exists())
+      "Sermon 2030-01-13.pdf not found" in g1 and not (dest / "Sermon 2030-01-13.pdf").exists())
 g2 = subprocess.run(["bash", str(SCRIPTS / "podcast-pdf-grab.sh")], env=genv, capture_output=True, text=True).stdout
 check("second run copies nothing again", "copied" not in g2)
 
@@ -245,6 +245,15 @@ d = json.loads(pj.read_text())
 check(f"slide log used: reason mentions the slide ({d.get('in_reason')})", "slide" in (d.get("in_reason") or ""))
 check(f"slide anchor still lands on the hand-over (in {d.get('suggested_in')})", onset - 1.6 <= d["suggested_in"] <= onset - 0.1)
 check("slide time recorded as evidence", abs((d["evidence"]["slide"] or 0) - (onset + 20)) < 0.01)
+check("--force reuses the earlier transcript (no second whisper run)", "reusing the earlier transcript" in r.stdout + r.stderr)
+
+# No PDF (older weeks): the title typed into titles.json is used.
+(W / "podcast/titles.json").write_text(json.dumps({logday: {"title": "Typed Title", "scripture": "Ruth 1:1-7"}}))
+r = run_prep("--label", "typed", "--no-transcript", PODCAST_FREESHOW_DOCS=str(W / "none"))
+d2 = json.loads((W / "podcast/prep/typed/prep.json").read_text())
+check(f"no PDF: title from titles.json (got {d2.get('title')!r})",
+      d2.get("title") == "Typed Title" and d2.get("scripture") == "Ruth 1:1-7"
+      and not any("type the title" in f for f in d2.get("flags", [])))
 
 r = run_prep("--force", FAKE_RELAY_STATE="active")
 check("refuses while the livestream is live (exit 3)", r.returncode == 3)
@@ -259,6 +268,21 @@ L = ("-rw-rw-rw- 1 root root 5779749860 Nov 26 01:04 Service 2026-11-25 01.mp4\n
      "-rw-rw-rw- 1 root root  182570648 Nov 26 01:06 Service 2026-11-25 02.mp4\n")
 check("picks the largest part of the day, skips macOS ._ files",
       pp.atem_pick(L, "2026-11-25") == (5779749860, "Service 2026-11-25 01.mp4") and pp.atem_pick(L, "2026-11-26") is None)
+
+print("== sermon start cue")
+ws, t = [], 0.0
+for x in "Lord bless this time in Jesus name Amen. Thank you, Matt, for that prayer this morning. Turn".split():
+    ws.append([t, t + 0.4, x]); t += 0.4  # no pause at all, as whisper often reports it
+while t < 1200:
+    ws.append([t, t + 0.3, "word"]); t += 0.5
+i, why = pp.choose_start(ws, None, 0)
+check(f"'Thank you, <name>, for that prayer' found with no pause before it ({ws[i][2]!r}: {why})",
+      ws[i][2] == "Thank" and ws[i - 1][2] == "Amen.")
+check("not matched near the end (closing thanks)", pp.prayer_thanks(ws[:20]) == [])
+
+check("lists the service days, skips ._ files",
+      pp.atem_dates(L + "-rw-rw-rw- 1 root root 9 Aug  9 10:48 Service 2026-08-09 01.mp4\n")
+      == ["2026-08-09", "2026-11-25"])
 
 shutil.rmtree(W, ignore_errors=True)
 print()

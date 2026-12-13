@@ -11,7 +11,7 @@ looks the same every Sunday. If something is missing or in the wrong place, see 
 
 | # | Part | What it's for |
 |---|------|---------------|
-| 1 | **Top bar** | Left: numbered buttons to bring up each app (same as **Super+1 … Super+7**) and **Apps** for anything else. Middle: **Help** (key list), **Hide**, **Windows**, **Close**. Right: the clock, **Logout**, **Restart**, **Shutdown**. |
+| 1 | **Top bar** | Left: numbered buttons to bring up each app (same as **Super+1 … Super+7**), **Podcast** (Super+P) and **Apps** for anything else. Middle: **Help** (key list), **Hide**, **Windows**, **Close**. Right: the clock, **Logout**, **Restart**, **Shutdown**. |
 | 2 | **FreeShow** | Slides, lyrics and videos. Shows list on the left, the **Primary** (front TVs) and **Stage** (pulpit) previews top right. |
 | 3 | **Spotify** | Music before and after the service. Its sound goes to the board on **channel 21**. |
 | 4 | **Camera** widget | Move the camera (arrows), zoom (slider), **Home**, and **presets** (Pulpit, Pulpit Mid, Pulpit Near, Worship, Baptistry, …). Says **Camera in standby** when the camera is off. |
@@ -26,6 +26,7 @@ looks the same every Sunday. If something is missing or in the wrong place, see 
 | **Super+3** | Uncover the widgets (if something covers them) |
 | **Super+4** | Claude, the booth's AI assistant |
 | **Super+5** / **Super+6** / **Super+7** | Web browser / Terminal / Files. Web and Terminal open over FreeShow, Files over the widgets, and Claude (Super+4) over Spotify; **Super+1**, **Super+2** or **Super+3** brings the normal app back |
+| **Super+P** | The sermon podcast wizard (over FreeShow; **Super+1** brings FreeShow back). See [Make the sermon podcast](podcast.md) |
 | **Super+8** | The full control dashboard |
 | **Super+9** | The Recording and Schedule panels |
 | **Super+0** | Back to the normal booth screen |

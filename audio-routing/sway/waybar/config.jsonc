@@ -12,6 +12,7 @@
     "custom/app-web",
     "custom/app-tm",
     "custom/app-fl",
+    "custom/app-pc",
     "custom/apps"
   ],
   "modules-center": [
@@ -73,6 +74,13 @@
     "tooltip": false,
     "on-click": "~/bin/sway-slot.sh files",
     "exec": "echo '7 Files'",
+    "interval": "once"
+  },
+  "custom/app-pc": {
+    "format": "{}",
+    "tooltip": false,
+    "on-click": "~/bin/sway-slot.sh podcast",
+    "exec": "echo 'Podcast'",
     "interval": "once"
   },
   "clock": {

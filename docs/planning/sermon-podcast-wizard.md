@@ -321,3 +321,41 @@ audio + fake whisper; in `tests/run-all.sh`). The installer now also installs `*
 **Corrected test episode (2026-12-06, from the prep job's start):** `~/Recordings/podcast/2026-12-06/2026-12-06 sermon.mp3`,
 in 38:38.1 → out 1:09:58.6, Nathan Kennedy intro: 31:52, −16.4 LUFS, LRA 7.6, −1.4 dBTP, 30.6 MB. The levelling limiter
 went from −5 to −6 dBFS here (this render peaked at −0.9 dBTP with −5).
+
+## Phase 3: the wizard panel (2026-12-13, done and installed)
+
+**Where:** bar button **Podcast** / **Super+P** (Super+8 was already the dashboard) → `sway-slot.sh podcast`, a new
+overlay of FreeShow's left slot (like Web/Terminal) → `start-widget-panel.sh podcast` (Vivaldi app window, class
+`SoundboothWidgetPodcast`, 1640x1404 at 0,36; a `for_window` rule floats it straight into place). **Super+1** brings
+FreeShow back. Installed without a Sway reload: the key and the window rule were added at runtime with `swaymsg`,
+the bar reloaded with SIGUSR2; `~/.config/sway/config` has both for the next login. Backup of the old configs:
+`~/.local/state/soundbooth/backups/podcast-phase3-*`.
+
+**Page:** `dashboard/backend/static/widget-podcast.html` + `js/widget-podcast.js` (no libraries; canvas waveforms
+from `waveform.json`). One screen, four numbered steps:
+1. **Start and end:** the whole service (linear peaks, so songs stand out from talk; click = listen there) with the
+   kept part shaded, and two ±30 s zoom panes (dB scale) for the start and the end. Nudge −5/−1/−0.2/+0.2/+1/+5 s,
+   "Play from start", "Play last 10 s" (stops at the end), "Set = playhead", "Suggested", and the transcript words
+   around each marker: click a word to start just before it (or end right after it). Space = play/pause.
+2. **Intro:** list of `intros/`, suggestion + reason, Listen.
+3. **Title / description / fades.** Defaults follow the published episodes on Spotify: "Title (Scripture)" and
+   "Pastor <intro name>" + "Bethel Church, Dixon, IL" (the description follows the intro until edited).
+4. **Make episode MP3** → render job → saved line (length, MB, LUFS), a player for the result, the file path, and
+   "Copy title + description". Edits are kept per recording (localStorage) until the episode is made.
+
+**Backend:** `dashboard/backend/app/podcast.py` + routes in `main.py`: `GET /api/podcast/recordings`,
+`/api/podcast/{id}` (prep + waveform + intros + episode + render state), `/transcript`, `/audio` (listening copy
+`proxy.mp3`, 48 kbps mono, ~20 MB/hour, made by prep or on first open → 202 while being made; byte ranges for
+seeking), `/api/podcast/intros/{name}/audio`, `POST/GET /render` (one at a time, `nice`, state in
+`prep/<id>/render.json` + `render.log`; exit 3 = livestream on), `/episode.mp3`. Ids are checked against the prep
+folder. Episode files: `~/Recordings/podcast/<date>/<date> sermon.mp3` + `.json` + `.txt` (render's new
+`--description` → ID3 comment + `.txt`).
+
+**Start cue improved:** the back catalog showed that the preacher's first words are "Thank you, <name>, for (sharing)
+that prayer" every Sunday (Oct-Dec), and whisper often reports no pause before them, so the 5 s-pause rule picked the
+elder's prayer instead on 3 of 6 Sundays. That phrase is now the first cue (`prayer_thanks`); all six land on it.
+When no cue names the preacher, the intro is guessed from other Sundays of the same series ("guess: …").
+
+Tests: `dashboard/backend/tests/podcast-api-test.py` (16 checks, fake renderer), prep test +5 (phrase cue x2, typed
+titles, transcript reuse, ATEM date listing); `tests/run-all.sh` 21/21. Checked in a headless browser (render through
+the page end to end) and on the real booth screen.

@@ -26,6 +26,7 @@ document, update this list. Plan for the whole documentation effort: `docs/plann
 | `portal/content/fix-sound.md` | Sound problems on stage: the operator's checks by instrument/mic, cheapest first; workarounds (draft) |
 | `portal/content/fix-livestream.md` | Livestream problems: symptom → what to press (draft, docs-only) |
 | `portal/content/events.md` | Weddings, funerals and other events: request, plan, run, reset for Sunday (draft) |
+| `portal/content/podcast.md` | Make the sermon podcast: the wizard (Super+P), check start/end by ear, intro, title, make the MP3, upload (draft) |
 | `portal/content/_template.md` | Template for new volunteer pages |
 | `docs/sway-keys.md` | Sway key commands (the booth desktop) |
 
@@ -80,7 +81,7 @@ document, update this list. Plan for the whole documentation effort: `docs/plann
 
 | File | What it's for |
 |------|---------------|
-| `docs/planning/sermon-podcast-wizard.md` | Sermon podcast wizard: design note, Phase 0 findings (recorder, Sway slot, FreeShow API, ATEM FTP, phone delivery), operator decisions |
+| `docs/planning/sermon-podcast-wizard.md` | Sermon podcast wizard: design note, Phase 0 findings, operator decisions, Phases 1-3 as built (render script, prep job, wizard panel), back catalog |
 | `docs/planning/shared-tv-casting-plan.md` | Casting to TVs around the building |
 | `docs/planning/subsplash-notifications-api.md` | Subsplash push notifications for volunteer alerts |
 | `docs/planning/telegram-troubleshooting-bot.md` | Telegram group bot that diagnoses booth problems; per-user rights, approved actions (plan) |

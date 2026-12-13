@@ -4,6 +4,7 @@
 #   start-widget-panel.sh health     # health banner + quick actions, under the camera widget
 #   start-widget-panel.sh services   # service list (standalone; normally a tab of `ops`)
 #   start-widget-panel.sh ops        # Health | Services | Troubleshooting tabs, under the camera widget
+#   start-widget-panel.sh podcast    # sermon podcast wizard, over FreeShow's slot (sway-slot.sh podcast)
 #   start-widget-panel.sh schedule|recording|troubleshooting
 #                                    # tiled side by side on DP-1's `panels` workspace (Sway)
 #
@@ -13,7 +14,7 @@
 # --ozone-platform=x11 for the same reason as the other widgets (stable class, X11 tools).
 set -euo pipefail
 
-NAME="${1:?usage: start-widget-panel.sh health|services|ops|schedule|recording|troubleshooting}"
+NAME="${1:?usage: start-widget-panel.sh health|services|ops|schedule|recording|troubleshooting|podcast}"
 TILED=0
 case "$NAME" in
     health)   CLASS=SoundboothWidgetHealth;   W=460; H=620; X=2512; Y=796 ;;
@@ -25,6 +26,8 @@ case "$NAME" in
     schedule)        CLASS=SoundboothWidgetSchedule;        TILED=1 ;;
     recording)       CLASS=SoundboothWidgetRecording;       TILED=1 ;;
     troubleshooting) CLASS=SoundboothWidgetTroubleshooting; TILED=1 ;;
+    # Sermon podcast wizard: an overlay over FreeShow's slot on DP-1 (sway-slot.sh podcast / Super+8).
+    podcast)  CLASS=SoundboothWidgetPodcast;  W=1640; H=1404; X=0; Y=36 ;;
     *) echo "unknown panel: $NAME" >&2; exit 2 ;;
 esac
 if (( TILED )); then W=620; H=1404; X=0; Y=36; fi

@@ -1,0 +1,387 @@
+// Sermon podcast wizard (widget-podcast.html): pick a prepared service recording, check the suggested
+// start/end by ear, pick the intro, title it, make the MP3. Backend: app/podcast.py (/api/podcast/*).
+// Edits are kept per recording in localStorage until the episode is made.
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const player = $("player");
+  const aux = $("aux");
+  const ZOOM_HALF = 30; // seconds either side of the start / end marker
+  let S = null;         // current recording: {id, prep, peaks, pps, duration, words, tin, tout, ...}
+  let stopAt = null;
+  let renderPoll = null;
+
+  const fmt = (t, dec = 1) => {
+    if (t == null || isNaN(t)) return "–";
+    const neg = t < 0; t = Math.abs(t);
+    const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+    const ss = s.toFixed(dec).padStart(dec ? dec + 3 : 2, "0");
+    return (neg ? "−" : "") + (h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`);
+  };
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const draftKey = (id) => `podcast-draft:${id}`;
+  // Same shape as the published episodes: "Title (Acts 3:1-10)" and "Pastor <name>" + the church line.
+  const CHURCH_LINE = "Bethel Church, Dixon, IL";
+  const defaultTitle = (p) => (p.title ? p.title + (p.scripture ? ` (${p.scripture})` : "") : "");
+  const defaultDesc = (intro) => (intro ? `Pastor ${intro}\n${CHURCH_LINE}` : CHURCH_LINE);
+
+  // ---- list ------------------------------------------------------------------------------------------
+  async function loadList(keep) {
+    let data;
+    try { data = await apiFetch("/api/podcast/recordings"); }
+    catch (e) { $("empty").textContent = `Could not load recordings: ${e.message}`; return; }
+    const pick = $("pick");
+    const prev = keep || pick.value;
+    pick.innerHTML = "";
+    for (const r of data.recordings) {
+      const d = r.date ? new Date(r.date + "T12:00:00") : null;
+      const day = d ? d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" }) : r.id;
+      const state = r.status === "ready" ? "" : r.status === "transcribing" ? " (still preparing)" : " (could not prepare)";
+      const done = r.episode ? "  ✓ episode saved" : "";
+      const src = r.source_kind === "atem" ? "  [ATEM]" : "";
+      const o = document.createElement("option");
+      o.value = r.id;
+      o.textContent = `${day} — ${r.title || "untitled"}${state}${done}${src}`;
+      pick.appendChild(o);
+    }
+    if (!data.recordings.length) {
+      $("empty").textContent = "No service recordings are prepared yet. They appear here a few minutes after a service.";
+      $("empty").style.display = ""; $("main").style.display = "none";
+      return;
+    }
+    if (prev && [...pick.options].some((o) => o.value === prev)) pick.value = prev;
+    await open(pick.value);
+  }
+
+  // ---- open one recording ----------------------------------------------------------------------------
+  async function open(id) {
+    clearInterval(renderPoll); renderPoll = null;
+    player.pause(); aux.pause();
+    $("empty").textContent = "Loading…"; $("empty").style.display = ""; $("main").style.display = "none";
+    const g = await apiFetch(`/api/podcast/${encodeURIComponent(id)}`);
+    const tr = await apiFetch(`/api/podcast/${encodeURIComponent(id)}/transcript`).catch(() => ({ words: [] }));
+    const p = g.prep;
+    S = {
+      id, prep: p, peaks: g.waveform.peaks || [], pps: g.waveform.peaks_per_sec || 20,
+      duration: p.duration || g.waveform.duration || 0, words: tr.words || [],
+      sugIn: p.suggested_in, sugOut: p.suggested_out, episode: g.episode,
+    };
+    const last = (g.render && g.render.choices) || {};
+    let draft = {};
+    try { draft = JSON.parse(localStorage.getItem(draftKey(id)) || "{}"); } catch (_) { /* none */ }
+    S.tin = draft.tin ?? last.in ?? p.suggested_in ?? 0;
+    S.tout = draft.tout ?? last.out ?? p.suggested_out ?? S.duration;
+
+    // intro list
+    const intro = $("intro");
+    intro.innerHTML = '<option value="">— pick the intro —</option>' +
+      g.intros.map((n) => `<option>${esc(n)}</option>`).join("");
+    intro.value = draft.intro ?? last.intro ?? p.intro ?? "";
+    $("why-intro").textContent = p.intro_reason ? `Suggested: ${p.intro} — ${p.intro_reason}` : "No suggestion: pick the speaker's intro.";
+    $("title").value = draft.title ?? last.title ?? defaultTitle(p);
+    $("desc").value = draft.description ?? last.description ?? defaultDesc(intro.value);
+    S.descAuto = draft.description == null && last.description == null;
+    $("fade-in").value = draft.fade_in ?? last.fade_in ?? 1.5;
+    $("fade-out").value = draft.fade_out ?? last.fade_out ?? 3;
+    $("why-in").textContent = p.in_reason ? `Suggested from: ${p.in_reason}` : "";
+    $("why-out").textContent = p.out_reason ? `Suggested: ${p.out_reason}` : "";
+
+    const flags = $("flags");
+    const fl = [...(p.flags || [])];
+    if (p.status === "transcribing") fl.unshift("This recording is still being prepared; the suggestions may still change.");
+    if (p.status === "failed") fl.unshift(`Preparing this recording failed: ${p.error || "unknown error"}`);
+    flags.innerHTML = fl.map((f) => `<div class="flag">${esc(f)}</div>`).join("") +
+      (p.first_words ? `<div class="flag ok">Suggested start: “${esc(p.first_words)}…”</div>` : "");
+
+    $("empty").style.display = "none"; $("main").style.display = "flex";
+    showResult(g.render, g.episode);
+    if (g.render && g.render.state === "running") pollRender();
+    redraw();
+    loadAudio(id);  // the waveform does not need the audio; it may take ~20 s to be ready
+  }
+
+  async function loadAudio(id) {
+    const url = `/api/podcast/${encodeURIComponent(id)}/audio`;
+    player.removeAttribute("src"); player.load();
+    for (let i = 0; i < 60 && S && S.id === id; i++) {
+      const r = await fetch(url, { headers: { Range: "bytes=0-0" }, credentials: "same-origin" });
+      if (r.status === 202) {
+        $("audio-note").textContent = "Making a listening copy of the recording (about 20 s)…";
+        await new Promise((res) => setTimeout(res, 4000));
+        continue;
+      }
+      if (!r.ok) { $("audio-note").textContent = `Cannot play this recording: ${r.status}`; return; }
+      player.src = url;
+      $("audio-note").textContent = "Click anywhere on the waveforms to listen from there.";
+      return;
+    }
+  }
+
+  function saveDraft() {
+    if (!S) return;
+    localStorage.setItem(draftKey(S.id), JSON.stringify({
+      tin: S.tin, tout: S.tout, intro: $("intro").value, title: $("title").value, description: S.descAuto ? undefined : $("desc").value,
+      fade_in: Number($("fade-in").value), fade_out: Number($("fade-out").value),
+    }));
+  }
+
+  // ---- drawing ---------------------------------------------------------------------------------------
+  function prepCanvas(c) {
+    const dpr = window.devicePixelRatio || 1;
+    const w = c.clientWidth, h = c.clientHeight;
+    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
+      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    }
+    const ctx = c.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return [ctx, w, h];
+  }
+
+  function drawWave(ctx, w, h, t0, t1, color, linear) {
+    const n = S.peaks.length, mid = h / 2;
+    ctx.fillStyle = color;
+    for (let x = 0; x < w; x++) {
+      const a = Math.floor(((t0 + (t1 - t0) * x / w)) * S.pps);
+      const b = Math.max(a + 1, Math.floor(((t0 + (t1 - t0) * (x + 1) / w)) * S.pps));
+      let m = 0;
+      for (let i = Math.max(a, 0); i < Math.min(b, n); i++) if (S.peaks[i] > m) m = S.peaks[i];
+      // dB scale (-54..0 dBFS) so quiet talk is still visible next to the loud music
+      const v = linear ? m : m > 0 ? clamp((20 * Math.log10(m) + 54) / 54, 0, 1) : 0;
+      const y = Math.max(1, v * (h / 2 - 4));
+      ctx.fillRect(x, mid - y, 1, y * 2);
+    }
+  }
+
+  function vline(ctx, x, h, color, width = 2, dash) {
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width;
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); ctx.restore();
+  }
+
+  function redraw() {
+    if (!S) return;
+    const accent = css("--accent"), muted = css("--text-faint"), wave = css("--text-muted"), good = css("--good");
+    const now = player.currentTime || 0;
+    // overview
+    {
+      const [ctx, w, h] = prepCanvas($("overview"));
+      const X = (t) => t / S.duration * w;
+      ctx.fillStyle = css("--accent-bg");
+      ctx.fillRect(X(S.tin), 0, X(S.tout) - X(S.tin), h);
+      drawWave(ctx, w, h, 0, S.duration, wave, true);  // linear: songs stand out from talk
+      const ev = S.prep.evidence || {};
+      if (ev.stream_stop) vline(ctx, X(ev.stream_stop), h, muted, 1, [4, 4]);
+      if (ev.slide != null) vline(ctx, X(ev.slide), h, good, 1, [2, 3]);
+      vline(ctx, X(S.tin), h, accent, 2); vline(ctx, X(S.tout), h, accent, 2);
+      vline(ctx, X(now), h, css("--text"), 1);
+      ctx.fillStyle = muted; ctx.font = "11px IBM Plex Mono, monospace";
+      for (let t = 600; t < S.duration; t += 600) ctx.fillText(fmt(t, 0), X(t) + 3, h - 4);
+    }
+    for (const which of ["in", "out"]) {
+      const c = $(`z-${which}`);
+      const center = which === "in" ? S.tin : S.tout;
+      const t0 = center - ZOOM_HALF, t1 = center + ZOOM_HALF;
+      const [ctx, w, h] = prepCanvas(c);
+      const X = (t) => (t - t0) / (t1 - t0) * w;
+      ctx.fillStyle = css("--bg");
+      ctx.fillRect(0, 0, w, h);
+      // cut part darker, kept part lit
+      ctx.fillStyle = css("--accent-bg");
+      if (which === "in") ctx.fillRect(X(center), 0, w - X(center), h);
+      else ctx.fillRect(0, 0, X(center), h);
+      drawWave(ctx, w, h, t0, t1, wave);
+      // seconds ticks
+      ctx.fillStyle = muted; ctx.font = "10px IBM Plex Mono, monospace";
+      for (let s = -ZOOM_HALF; s <= ZOOM_HALF; s += 10) {
+        vline(ctx, X(center + s), 6, muted, 1);
+        if (s) ctx.fillText((s > 0 ? "+" : "") + s + "s", X(center + s) + 3, 12);
+      }
+      const fadeLen = Number($(which === "in" ? "fade-in" : "fade-out").value) || 0;
+      if (fadeLen) {
+        ctx.fillStyle = css("--accent-border");
+        const xa = which === "in" ? X(center) : X(center - fadeLen), xb = which === "in" ? X(center + fadeLen) : X(center);
+        ctx.fillRect(xa, h - 5, xb - xa, 5);
+      }
+      vline(ctx, X(center), h, accent, 3);
+      if (now >= t0 && now <= t1) vline(ctx, X(now), h, css("--text"), 1);
+    }
+    $("t-in").textContent = fmt(S.tin);
+    $("t-out").textContent = fmt(S.tout);
+    $("length").textContent = `Sermon length ${fmt(S.tout - S.tin, 0)} (+ intro)`;
+    drawWords();
+    tick();
+  }
+
+  function drawWords() {
+    const box = (id, from, to, mark, after) => {
+      const ws = S.words.filter((w) => w[0] >= from && w[0] <= to);
+      const el = $(id);
+      if (!ws.length) { el.innerHTML = '<span class="hint">(no transcript here)</span>'; return; }
+      let marked = false;
+      el.innerHTML = ws.map((w) => {
+        let cls = after(w) ? "after" : "";
+        if (!marked && mark(w)) { cls = "mark"; marked = true; }
+        return `<span data-t="${w[0]}" class="${cls}" title="${fmt(w[0])}">${esc(w[2])}</span>`;
+      }).join(" ");
+    };
+    box("w-in", S.tin - 25, S.tin + 35, (w) => w[0] >= S.tin, (w) => w[0] >= S.tin);
+    box("w-out", S.tout - 40, S.tout + 15, (w) => w[0] >= S.tout, (w) => w[0] < S.tout);
+  }
+
+  function tick() {
+    $("clock").textContent = `${fmt(player.currentTime || 0)} / ${fmt(S ? S.duration : 0, 0)}`;
+    $("play").textContent = player.paused ? "▶ Play" : "❚❚ Pause";
+  }
+
+  // ---- interaction -----------------------------------------------------------------------------------
+  function setMark(which, t) {
+    if (which === "in") S.tin = clamp(t, 0, S.tout - 60);
+    else S.tout = clamp(t, S.tin + 60, S.duration);
+    saveDraft(); redraw();
+  }
+
+  function playFrom(t, until) {
+    if (!player.src) return;
+    aux.pause();
+    stopAt = until ?? null;
+    player.currentTime = clamp(t, 0, S.duration);
+    player.play().catch(() => {});
+  }
+
+  $("overview").addEventListener("click", (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    playFrom((e.clientX - r.left) / r.width * S.duration);
+  });
+  for (const which of ["in", "out"]) {
+    $(`z-${which}`).addEventListener("click", (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      const center = which === "in" ? S.tin : S.tout;
+      setMark(which, center - ZOOM_HALF + (e.clientX - r.left) / r.width * ZOOM_HALF * 2);
+    });
+    $(`w-${which}`).addEventListener("click", (e) => {
+      const t = e.target.dataset && e.target.dataset.t;
+      if (t == null) return;
+      if (which === "in") setMark("in", Number(t) - 0.15);
+      else {
+        // end right after the clicked word
+        const w = S.words.find((x) => x[0] === Number(t));
+        setMark("out", (w ? w[1] : Number(t)) + 0.4);
+      }
+    });
+  }
+  document.querySelectorAll("[data-nudge]").forEach((b) => b.addEventListener("click", () => {
+    const [which, d] = b.dataset.nudge.split(":");
+    setMark(which, (which === "in" ? S.tin : S.tout) + Number(d));
+  }));
+  $("play").addEventListener("click", () => {
+    if (player.paused) { stopAt = null; aux.pause(); player.play().catch(() => {}); } else player.pause();
+  });
+  $("play-in").addEventListener("click", () => playFrom(S.tin));
+  $("play-out").addEventListener("click", () => playFrom(S.tout - 10, S.tout));
+  $("set-in").addEventListener("click", () => setMark("in", player.currentTime));
+  $("set-out").addEventListener("click", () => setMark("out", player.currentTime));
+  $("reset-in").addEventListener("click", () => setMark("in", S.sugIn));
+  $("reset-out").addEventListener("click", () => setMark("out", S.sugOut));
+  player.addEventListener("timeupdate", () => {
+    if (stopAt != null && player.currentTime >= stopAt) { player.pause(); stopAt = null; }
+    redraw();
+  });
+  player.addEventListener("play", tick);
+  player.addEventListener("pause", tick);
+
+  $("play-intro").addEventListener("click", () => {
+    const n = $("intro").value;
+    if (!n) return;
+    if (!aux.paused) { aux.pause(); $("play-intro").textContent = "▶ Listen"; return; }
+    player.pause();
+    aux.src = `/api/podcast/intros/${encodeURIComponent(n)}/audio`;
+    aux.play().catch(() => {});
+    $("play-intro").textContent = "■ Stop";
+  });
+  aux.addEventListener("ended", () => { $("play-intro").textContent = "▶ Listen"; });
+  aux.addEventListener("pause", () => { $("play-intro").textContent = "▶ Listen"; });
+  // The description follows the intro (speaker) until someone types in it.
+  $("intro").addEventListener("change", () => { if (S && S.descAuto) { $("desc").value = defaultDesc($("intro").value); saveDraft(); } });
+  $("desc").addEventListener("input", () => { if (S) S.descAuto = false; });
+  for (const id of ["intro", "title", "desc", "fade-in", "fade-out"]) {
+    $(id).addEventListener("input", () => { saveDraft(); if (id.startsWith("fade")) redraw(); });
+  }
+  $("pick").addEventListener("change", () => open($("pick").value));
+  $("reload").addEventListener("click", () => loadList());
+  window.addEventListener("resize", redraw);
+  window.addEventListener("keydown", (e) => {
+    if (e.target.matches("input, textarea, select")) return;
+    if (e.code === "Space") { e.preventDefault(); $("play").click(); }
+  });
+
+  // ---- render ----------------------------------------------------------------------------------------
+  $("render").addEventListener("click", async () => {
+    if (!$("intro").value) { showToast("Pick the intro first (step 2)."); return; }
+    if (!$("title").value.trim()) { showToast("Type a title first (step 3)."); return; }
+    player.pause(); aux.pause();
+    try {
+      await apiFetch(`/api/podcast/${encodeURIComponent(S.id)}/render`, {
+        method: "POST", body: JSON.stringify({
+          in: S.tin, out: S.tout, intro: $("intro").value, title: $("title").value, description: $("desc").value,
+          fade_in: Number($("fade-in").value), fade_out: Number($("fade-out").value),
+        }),
+      });
+    } catch (e) { showToast(`Could not start: ${e.message}`); return; }
+    showResult({ state: "running", log: [] }, null);
+    pollRender();
+  });
+
+  function pollRender() {
+    clearInterval(renderPoll);
+    const id = S.id;
+    renderPoll = setInterval(async () => {
+      if (!S || S.id !== id) { clearInterval(renderPoll); return; }
+      let st;
+      try { st = await apiFetch(`/api/podcast/${encodeURIComponent(id)}/render`); } catch (_) { return; }
+      if (st.state === "running") { showResult(st, null); return; }
+      clearInterval(renderPoll); renderPoll = null;
+      const g = await apiFetch(`/api/podcast/${encodeURIComponent(id)}`);
+      S.episode = g.episode;
+      showResult(st, g.episode);
+      if (st.state === "done") { localStorage.removeItem(draftKey(id)); loadList(id); }
+    }, 2000);
+  }
+
+  function showResult(st, ep) {
+    const box = $("result");
+    const btn = $("render");
+    st = st || { state: "none" };
+    btn.disabled = st.state === "running";
+    btn.textContent = st.state === "running" ? "Making the episode…" : ep ? "Make it again (replaces the file)" : "Make episode MP3";
+    let html = "";
+    if (st.state === "running") {
+      html += `<div class="log">${esc((st.log || []).join("\n") || "starting…")}</div>`;
+    } else if (st.state === "failed" || st.state === "live" || st.state === "unknown") {
+      const msg = st.state === "live" ? "The livestream is on: make the episode after the service."
+        : st.state === "unknown" ? "The last attempt was interrupted. Try again." : "Making the episode failed.";
+      html += `<div class="flag">${msg}</div><div class="log">${esc((st.log || []).join("\n"))}</div>`;
+    }
+    if (ep && st.state !== "running") {
+      const mb = (ep.bytes / 1e6).toFixed(1);
+      html += `<div class="flag ok">Saved: ${esc(ep.title || "")} — ${fmt(ep.duration, 0)}, ${mb} MB${ep.lufs != null ? `, ${ep.lufs} LUFS` : ""}</div>
+        <audio controls preload="none" src="/api/podcast/${encodeURIComponent(S.id)}/episode.mp3?v=${ep.mtime}"></audio>
+        <div class="row"><span class="hint">File:</span><span class="path">${esc(ep.path)}</span></div>
+        <div class="row"><button class="btn btn-ghost btn-sm" id="copy-desc">Copy title + description</button>
+        <span class="hint">Upload the MP3 at Spotify for Creators and paste the description there.</span></div>`;
+    }
+    box.innerHTML = html;
+    const cp = $("copy-desc");
+    if (cp) cp.addEventListener("click", async () => {
+      const text = [$("title").value, $("desc").value].filter(Boolean).join("\n\n");
+      try { await navigator.clipboard.writeText(text); showToast("Copied."); }
+      catch (_) { showToast("Could not copy; the text is also saved next to the MP3 (.txt)."); }
+    });
+  }
+
+  (async function init() {
+    await bootstrapLocalToken();
+    await loadList();
+  })();
+})();

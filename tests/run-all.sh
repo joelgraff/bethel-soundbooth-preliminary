@@ -41,6 +41,7 @@ run stream-audio-record   0 "$R" bash audio-routing/tests/stream-audio-record-te
 run podcast-render        0 "$R" bash audio-routing/tests/podcast-render-test.sh
 run podcast-prep          0 "$R" python3 -I audio-routing/tests/podcast-prep-test.py
 run output-status         0 "$R/dashboard/backend" "$R/$PY" tests/output-status-test.py
+run podcast-api           0 "$R/dashboard/backend" "$R/$PY" tests/podcast-api-test.py
 run ptz-visca             0 "$R/dashboard/backend" "$R/$PY" tests/ptz-visca-test.py
 run signal-chain-layout   0 "$R/dashboard/backend" "$R/$PY" tests/signal-chain-layout-check.py
 run architecture-docs     0 "$R" bash -c 'python3 -I docs/tools/gen-architecture.py --check && python3 -I docs/tools/gen-mixer-channel-map.py --check'

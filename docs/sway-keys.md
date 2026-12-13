@@ -2,11 +2,12 @@ Sway key commands (Super = the Windows key)
 
 BOOTH APPS (Super+number = the bar's numbered buttons, top left)
   Layout: FreeShow | Spotify | panels. Others swap in over their slot, one per slot at a time:
-    left   (over FreeShow): 5 Web, 6 Terminal
+    left   (over FreeShow): 5 Web, 6 Terminal, P Podcast
     middle (over Spotify):  4 Claude
     right  (over panels):   7 Files
   Super+1  FreeShow       Super+2  Spotify       Super+3  Panels (uncovers the camera/livestream/ops widgets)
   Super+4  Claude         Super+5  Web           Super+6  Terminal      Super+7  Files
+  Super+P                 Sermon podcast wizard (bar button "Podcast"; Super+1 brings FreeShow back)
   Super+Return            Terminal (same as 6)
   Super+D                 Apps menu (everything else installed)
   Super+8 / Super+9       Dashboard workspace / Recording-Schedule panels workspace;  Super+0 back to the booth

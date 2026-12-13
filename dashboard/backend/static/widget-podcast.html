@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sermon Podcast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/dashboard.css">
+<style>
+  body { overflow: hidden; }
+  .pc { height: 100vh; display: flex; flex-direction: column; gap: 12px; padding: 14px 18px; box-sizing: border-box; }
+  .pc-head { display: flex; align-items: center; gap: 14px; }
+  .pc-head h1 { font-size: 20px; margin: 0; font-weight: 700; letter-spacing: .01em; }
+  .pc-head select { flex: 1; font-size: 15px; padding: 8px 10px; background: var(--surface-2); color: var(--text);
+                    border: 1px solid var(--border); border-radius: 8px; }
+  .pc-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 4px; }
+  .step { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 12px; padding: 14px 16px; }
+  .step h2 { margin: 0 0 10px; font-size: 15px; font-weight: 700; display: flex; align-items: baseline; gap: 10px; }
+  .step h2 .n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+                background: var(--accent); color: var(--accent-text); font-size: 13px; }
+  .step h2 .why { font-weight: 400; font-size: 12.5px; color: var(--text-muted); }
+  .flags { display: flex; flex-direction: column; gap: 4px; }
+  .flag { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn); border-radius: 8px;
+          padding: 6px 10px; font-size: 13px; }
+  .flag.ok { background: var(--good-bg); border-color: var(--good-border); color: var(--good); }
+  canvas { display: block; width: 100%; border-radius: 8px; background: var(--bg); cursor: crosshair; }
+  #overview { height: 110px; }
+  .zooms { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  .zoom { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .zoom-head { display: flex; align-items: baseline; justify-content: space-between; }
+  .zoom-head b { font-size: 14px; }
+  .zoom-head .t { font-family: "IBM Plex Mono", monospace; font-size: 20px; font-weight: 600; color: var(--accent); }
+  .zoom canvas { height: 120px; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .row .btn { font-size: 13px; padding: 7px 12px; }
+  .words { font-size: 14px; line-height: 1.7; min-height: 72px; max-height: 96px; overflow-y: auto; color: var(--text-muted); }
+  .words span { cursor: pointer; padding: 1px 2px; border-radius: 4px; }
+  .words span:hover { background: var(--surface-3); color: var(--text); }
+  .words span.after { color: var(--text); }
+  .words span.mark { background: var(--accent); color: var(--accent-text); }
+  .hint { font-size: 12.5px; color: var(--text-faint); }
+  .transport { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+  .transport .clock { font-family: "IBM Plex Mono", monospace; font-size: 16px; min-width: 190px; }
+  .grid2 { display: grid; grid-template-columns: 140px 1fr; gap: 8px 12px; align-items: center; }
+  .grid2 label { font-size: 13px; color: var(--text-muted); }
+  .grid2 input, .grid2 select, .grid2 textarea { font-size: 15px; padding: 8px 10px; background: var(--surface-2);
+       color: var(--text); border: 1px solid var(--border); border-radius: 8px; font-family: inherit; }
+  .grid2 textarea { min-height: 70px; resize: vertical; }
+  .result { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .result audio { width: 100%; }
+  .log { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--text-muted); white-space: pre-wrap;
+         max-height: 140px; overflow-y: auto; background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+  .path { font-family: "IBM Plex Mono", monospace; font-size: 13px; user-select: all; }
+  .big { font-size: 16px !important; padding: 11px 22px !important; }
+  .empty { color: var(--text-muted); padding: 40px; text-align: center; font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="pc">
+  <div class="pc-head">
+    <h1>Sermon Podcast</h1>
+    <select id="pick" aria-label="Service recording"></select>
+    <button class="btn btn-ghost btn-sm" id="reload" title="Look for new recordings">Refresh</button>
+  </div>
+  <div class="pc-body" id="body">
+    <div class="empty" id="empty">Loading…</div>
+    <div id="main" style="display:none; flex-direction:column; gap:12px;">
+      <div class="flags" id="flags"></div>
+
+      <div class="step">
+        <h2><span class="n">1</span> Where does the sermon start and end? <span class="why" id="why-in"></span></h2>
+        <canvas id="overview" title="Whole service. Click to listen from there."></canvas>
+        <div class="transport">
+          <button class="btn btn-primary" id="play">▶ Play</button>
+          <span class="clock" id="clock">0:00</span>
+          <span class="hint" id="audio-note">Click anywhere on the waveforms to listen from there.</span>
+        </div>
+        <div class="zooms">
+          <div class="zoom">
+            <div class="zoom-head"><b>Start</b><span class="t" id="t-in">–</span></div>
+            <canvas id="z-in" title="Click to move the start here"></canvas>
+            <div class="row">
+              <button class="btn btn-ghost" data-nudge="in:-5">−5 s</button>
+              <button class="btn btn-ghost" data-nudge="in:-1">−1 s</button>
+              <button class="btn btn-ghost" data-nudge="in:-0.2">−0.2</button>
+              <button class="btn btn-ghost" data-nudge="in:0.2">+0.2</button>
+              <button class="btn btn-ghost" data-nudge="in:1">+1 s</button>
+              <button class="btn btn-ghost" data-nudge="in:5">+5 s</button>
+            </div>
+            <div class="row">
+              <button class="btn" id="play-in">▶ Play from start</button>
+              <button class="btn btn-ghost" id="set-in">Set start = playhead</button>
+              <button class="btn btn-ghost" id="reset-in">Suggested</button>
+            </div>
+            <div class="words" id="w-in"></div>
+            <div class="hint">Click a word to start just before it.</div>
+          </div>
+          <div class="zoom">
+            <div class="zoom-head"><b>End</b><span class="t" id="t-out">–</span></div>
+            <canvas id="z-out" title="Click to move the end here"></canvas>
+            <div class="row">
+              <button class="btn btn-ghost" data-nudge="out:-5">−5 s</button>
+              <button class="btn btn-ghost" data-nudge="out:-1">−1 s</button>
+              <button class="btn btn-ghost" data-nudge="out:-0.2">−0.2</button>
+              <button class="btn btn-ghost" data-nudge="out:0.2">+0.2</button>
+              <button class="btn btn-ghost" data-nudge="out:1">+1 s</button>
+              <button class="btn btn-ghost" data-nudge="out:5">+5 s</button>
+            </div>
+            <div class="row">
+              <button class="btn" id="play-out">▶ Play last 10 s</button>
+              <button class="btn btn-ghost" id="set-out">Set end = playhead</button>
+              <button class="btn btn-ghost" id="reset-out">Suggested</button>
+            </div>
+            <div class="words" id="w-out"></div>
+            <div class="hint" id="why-out"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h2><span class="n">2</span> Intro <span class="why" id="why-intro"></span></h2>
+        <div class="row">
+          <select id="intro" style="font-size:15px; padding:8px 10px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:8px; min-width:260px;"></select>
+          <button class="btn" id="play-intro">▶ Listen</button>
+        </div>
+      </div>
+
+      <div class="step">
+        <h2><span class="n">3</span> Title and description <span class="why">for Spotify for Creators</span></h2>
+        <div class="grid2">
+          <label for="title">Title</label><input id="title" maxlength="200">
+          <label for="desc">Description</label><textarea id="desc" maxlength="4000"></textarea>
+          <label>Fades</label>
+          <div class="row">
+            <span class="hint">in</span><input id="fade-in" type="number" min="0" max="10" step="0.5" value="1.5" style="width:80px">
+            <span class="hint">s &nbsp; out</span><input id="fade-out" type="number" min="0" max="20" step="0.5" value="3" style="width:80px">
+            <span class="hint">s</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h2><span class="n">4</span> Make the episode <span class="why" id="length"></span></h2>
+        <div class="row">
+          <button class="btn btn-primary big" id="render">Make episode MP3</button>
+          <span class="hint" id="render-note">About 2 minutes. The file is saved on this computer for uploading.</span>
+        </div>
+        <div class="result" id="result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<audio id="player" preload="metadata"></audio>
+<audio id="aux" preload="none"></audio>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+<script src="/js/api.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/widget-podcast.js"></script>
+</body>
+</html>

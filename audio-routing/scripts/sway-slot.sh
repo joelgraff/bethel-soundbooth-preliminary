@@ -2,12 +2,12 @@
 # Booth app switcher. DP-1 has three slots; each has a BASE app (the tiled/always-there layout) and
 # OVERLAY apps that float over it, one at a time per slot:
 #
-#   LEFT   (x 0..1640)      base FreeShow   overlays: web, terminal
+#   LEFT   (x 0..1640)      base FreeShow   overlays: web, terminal, podcast (sermon podcast wizard)
 #   MIDDLE (x 1640..2500)   base Spotify    overlays: claude
 #   RIGHT  (x 2512..3440)   base panels     overlays: files   (panels = camera/livestream/ops widgets)
 #
-# Super+1..7 / the bar's numbered buttons call this:
-#   1 freeshow  2 spotify  3 panels  4 claude  5 web  6 terminal  7 files
+# Super+1..7, Super+P / the bar's app buttons call this:
+#   1 freeshow  2 spotify  3 panels  4 claude  5 web  6 terminal  7 files  P podcast
 #
 #   sway-slot.sh <app>            show <app> in its slot (hides the other overlays of that slot;
 #                                 a base app just uncovers the base)
@@ -18,16 +18,17 @@ export SWAYSOCK="${SWAYSOCK:-$(ls /run/user/"$(id -u)"/sway-ipc.*.sock 2>/dev/nu
 APP="${1:-}"; MODE="${2:-}"
 
 #            slot    X     Y   W     H     kind
-declare -A SLOT=( [freeshow]=left [web]=left [terminal]=left [spotify]=mid [claude]=mid [panels]=right [files]=right )
+declare -A SLOT=( [freeshow]=left [web]=left [terminal]=left [podcast]=left [spotify]=mid [claude]=mid [panels]=right [files]=right )
 declare -A GEOM=( [left]="0 36 1640 1404" [mid]="1640 36 860 1404" [right]="2500 36 940 1404" )
 declare -A BASE=( [freeshow]=1 [spotify]=1 [panels]=1 )
 declare -A LAUNCH=(
     [web]="vivaldi-stable"
     [terminal]="foot -o resize-by-cells=no -o font=monospace:size=16"
     [files]="nautilus --new-window $HOME"
+    [podcast]="$HOME/bin/start-widget-panel.sh podcast"
     [claude]="foot -o resize-by-cells=no --app-id org.soundbooth.Claude --title Claude bash -lc 'cd ~/soundbooth-project && exec claude'"
 )
-[[ -n "${SLOT[$APP]:-}" ]] || { echo "usage: sway-slot.sh freeshow|spotify|panels|claude|web|terminal|files [--park]" >&2; exit 2; }
+[[ -n "${SLOT[$APP]:-}" ]] || { echo "usage: sway-slot.sh freeshow|spotify|panels|claude|web|terminal|files|podcast [--park]" >&2; exit 2; }
 
 # "<app> <con_id> <floating 0/1> <in_scratchpad 0/1>" for every app that has a window.
 windows() {
@@ -38,6 +39,7 @@ def which(n):
     if app == "org.soundbooth.Claude" or ("terminal" in app.lower() and re.search(r"Claude|Project status|[✳-✿◐-◓⠐-⣿]", title)): return "claude"
     if (app == "freeshow" or cls == "freeshow") and title == "FreeShow": return "freeshow"
     if app.lower() == "spotify" or cls.lower() == "spotify": return "spotify"
+    if cls == "SoundboothWidgetPodcast": return "podcast"
     if app == "vivaldi-stable": return "web"
     if app == "foot": return "terminal"
     if app == "org.gnome.Nautilus": return "files"

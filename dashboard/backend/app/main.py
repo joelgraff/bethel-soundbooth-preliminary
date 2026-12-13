@@ -28,6 +28,7 @@ from . import stream_audio as stream_audio_mod
 from . import capture_watch as capture_watch_mod
 from . import camera_watch as camera_watch_mod
 from . import recording as recording_mod
+from . import podcast as podcast_mod
 from .auth import check_local_token, check_pin, require_session
 from .calibrate import CalibrationError
 from .config import load_settings
@@ -458,6 +459,62 @@ def api_signal_chain_svg(sheet_id: str, rankdir: str | None = None,
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return Response(content=svg, media_type="image/svg+xml",
                     headers={"Cache-Control": "no-store"})
+
+
+# ---- sermon podcast wizard (widget-podcast.html) -------------------------------------------------
+
+def _podcast_call(fn, *args):
+    try:
+        return fn(*args)
+    except podcast_mod.NotFound as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except podcast_mod.PodcastError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.get("/api/podcast/recordings")
+def api_podcast_list(_: None = Depends(require_session)):
+    return {"recordings": podcast_mod.list_recordings(), "intros": podcast_mod.intros()}
+
+
+@app.get("/api/podcast/intros/{name}/audio")
+def api_podcast_intro_audio(name: str, _: None = Depends(require_session)):
+    return FileResponse(_podcast_call(podcast_mod.intro_file, name))
+
+
+@app.get("/api/podcast/{prep_id}")
+def api_podcast_get(prep_id: str, _: None = Depends(require_session)):
+    return _podcast_call(podcast_mod.get, prep_id)
+
+
+@app.get("/api/podcast/{prep_id}/transcript")
+def api_podcast_transcript(prep_id: str, _: None = Depends(require_session)):
+    return _podcast_call(podcast_mod.transcript, prep_id)
+
+
+@app.get("/api/podcast/{prep_id}/audio")
+def api_podcast_audio(prep_id: str, _: None = Depends(require_session)):
+    path = _podcast_call(podcast_mod.proxy, prep_id)
+    if path is None:
+        # Being made (about 20 s); the page retries.
+        return Response(status_code=202, content="preparing", headers={"Retry-After": "5"})
+    return FileResponse(path, media_type="audio/mpeg")
+
+
+@app.post("/api/podcast/{prep_id}/render")
+def api_podcast_render(prep_id: str, body: dict, _: None = Depends(require_session)):
+    return _podcast_call(podcast_mod.start_render, prep_id, body)
+
+
+@app.get("/api/podcast/{prep_id}/render")
+def api_podcast_render_state(prep_id: str, _: None = Depends(require_session)):
+    _podcast_call(podcast_mod._dir, prep_id)
+    return podcast_mod.render_state(prep_id)
+
+
+@app.get("/api/podcast/{prep_id}/episode.mp3")
+def api_podcast_episode(prep_id: str, _: None = Depends(require_session)):
+    return FileResponse(_podcast_call(podcast_mod.episode_file, prep_id), media_type="audio/mpeg")
 
 
 # Mounted last and at "/" so it never shadows the /api or /ws routes above —

@@ -247,6 +247,15 @@ def pdf_title(show_name):
     return (t or None), scripture, str(pdf)
 
 
+def known_title(date):
+    """Title typed in by hand (titles.json, {"YYYY-MM-DD": {"title": ..., "scripture": ...}}) for sermons
+    whose PDF is gone: older weeks only have FreeShow's page images, and there is no OCR on this PC."""
+    try:
+        return json.loads((PODCAST / "titles.json").read_text()).get(date)
+    except (OSError, ValueError):
+        return None
+
+
 def first_slide(show_id, start_epoch, duration):
     """Source offset when the sermon show first went on the output, from the listener's log."""
     if not show_id or not start_epoch:
@@ -314,6 +323,25 @@ CUE_BEFORE = re.compile(r"\bamen\b", re.I)
 CUE_AFTER = re.compile(r"\b(thank you|thanks|turn with me|turn to|open (up )?your bibles?|bibles?|"
                        r"today we('re| are| will be) (going|gonna)|good morning)\b", re.I)
 
+# "Thank you, Pastor Ron, for sharing that prayer" / "Thank you, Scott, for that prayer this morning": the
+# preacher's first words on every Sunday checked (Oct-Dec 2026). Whisper's word times often show no pause
+# before it, so it is matched as a phrase, not as a pause.
+PRAYER_THANKS = re.compile(r"^thank(s| you) (\w+ ){0,3}?for (sharing |leading (us )?(in )?|praying )?"
+                           r"((that|the|your|this|our) )?(\w+ )?prayer")
+
+
+def prayer_thanks(words):
+    """Indexes of words that start "thank you <name> for that prayer" with 15 min or more of talk after."""
+    out = []
+    for i, w in enumerate(words):
+        if not w[2].lower().startswith("thank"):
+            continue
+        text = re.sub(r"[^\w\s']", "", " ".join(x[2] for x in words[i:i + 12]).lower())
+        text = re.sub(r"\s+", " ", text).strip()
+        if PRAYER_THANKS.match(text) and words[-1][1] - w[0] >= 900:
+            out.append(i)
+    return out
+
 
 def handovers(words):
     """Candidate sermon starts: index of the first word after a pause of 5 s or more, with a score."""
@@ -333,7 +361,11 @@ def handovers(words):
 def choose_start(words, anchor, region):
     """(word index, why) of the sermon's first word."""
     hs = handovers(words)
+    thanks = prayer_thanks(words)
     if anchor is not None:
+        near = [i for i in thanks if anchor - 300 <= words[i][0] <= anchor + 60]
+        if near:
+            return near[-1], "\"thank you for that prayer\" next to the first sermon slide"
         near = [h for h in hs if anchor - 150 <= words[h[0]][0] <= anchor + 60 and h[1] >= 4]
         if near:
             i = max(near, key=lambda h: (h[1], -abs(words[h[0]][0] - anchor)))[0]
@@ -342,6 +374,8 @@ def choose_start(words, anchor, region):
         starts = [i for i in range(1, len(words)) if words[i][0] - words[i - 1][1] >= 0.8] or [0]
         i = min(starts, key=lambda i: abs(words[i][0] - anchor))
         return i, "sentence start nearest the first sermon slide"
+    if thanks:
+        return thanks[-1], "the preacher's \"thank you ... for that prayer\""
     good = [h for h in hs if h[1] >= 6 and (region is None or words[h[0]][0] >= region - 60)]
     if good:
         i = max(good, key=lambda h: (h[1], h[2]))[0]
@@ -371,7 +405,57 @@ def suggest_intro(words, t_in):
     return None, None
 
 
+def series_intro(title, date):
+    """(intro, why) guessed from other prepared Sundays of the same series ("Series: Part" titles)."""
+    if not title or ":" not in title:
+        return None, None
+    series = title.split(":", 1)[0].strip().lower()
+    seen = {}
+    for pj in PREP_ROOT.glob("*/prep.json"):
+        try:
+            d = json.loads(pj.read_text())
+        except (OSError, ValueError):
+            continue
+        t, i = d.get("title") or "", d.get("intro")
+        if d.get("date") != date and i and ":" in t and t.split(":", 1)[0].strip().lower() == series \
+                and not str(d.get("intro_reason", "")).startswith("guess"):
+            seen.setdefault(i, []).append(d["date"])
+    if len(seen) != 1:
+        return None, None
+    intro, dates = next(iter(seen.items()))
+    return intro, f"guess: same series as {', '.join(sorted(dates))} (check by ear)"
+
+
 # ---- one source -----------------------------------------------------------------------------------------
+
+def make_proxy(src, dest):
+    """Small mono MP3 of the whole recording for listening/scrubbing in the wizard (about 20 MB/hour)."""
+    if dest.is_file():
+        return
+    tmp = dest.with_name(".proxy.part.mp3")
+    r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-map", "0:a:0", "-ac", "1", "-ar", "22050",
+                        "-c:a", "libmp3lame", "-b:a", "48k", str(tmp)], capture_output=True, text=True,
+                       preexec_fn=nice)
+    if r.returncode:
+        tmp.unlink(missing_ok=True)
+        log(f"  listening copy failed: {r.stderr.strip()[-200:]}")
+        return
+    os.replace(tmp, dest)
+
+
+def saved_words(path, w0, w1):
+    """Words from an earlier run if it covered this window with the same model, so --force (to pick up a
+    title or a better guess) does not redo a 6-minute transcription."""
+    try:
+        old = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+    win = old.get("window") or [1e9, 0]
+    if old.get("model") != WHISPER_MODEL or win[0] > w0 + 1 or win[1] < w1 - 1 or not old.get("words"):
+        return None
+    log("  reusing the earlier transcript")
+    return [w for w in old["words"] if w0 - 1 <= w[0] <= w1]
+
 
 def prep(src, force=False, with_transcript=True, start_epoch=None, label=None):
     stem = label or Path(src).stem
@@ -399,10 +483,15 @@ def prep(src, force=False, with_transcript=True, start_epoch=None, label=None):
 
     peaks, rms = frame_levels(src)
     write_json(out / "waveform.json", waveform(peaks, duration))
+    make_proxy(src, out / "proxy.mp3")
     rms100 = per_n(rms, 2, energy_db)
 
     show_id, show_name = sermon_show(day)
     title, scripture, pdf = pdf_title(show_name)
+    if not title:
+        typed = known_title(day.strftime("%Y-%m-%d"))
+        if typed:
+            title, scripture = typed.get("title"), typed.get("scripture")
     slide = first_slide(show_id, start, duration)
     podium = podium_region(stem, start, t_out)
     region = speech_region(rms100, t_out)
@@ -410,7 +499,7 @@ def prep(src, force=False, with_transcript=True, start_epoch=None, label=None):
     rough = slide if slide is not None else (podium if podium is not None else region)
     flags = []
     if slide is None:
-        flags.append("no slide log for the sermon show: start guessed from the audio")
+        flags.append("no slide log for the sermon show: start guessed from the audio, check it by ear")
     if not title:
         flags.append("no sermon PDF found: type the title")
     if rough is None:
@@ -442,7 +531,7 @@ def prep(src, force=False, with_transcript=True, start_epoch=None, label=None):
         return "ready"
 
     w0 = max(min(x for x in (slide, podium, region, rough) if x is not None) - 90, 0)
-    words = transcribe(src, w0, t_out, out)
+    words = saved_words(out / "transcript.json", w0, t_out) or transcribe(src, w0, t_out, out)
     if words == "interrupted":
         return "live"
     if not words:
@@ -458,14 +547,14 @@ def prep(src, force=False, with_transcript=True, start_epoch=None, label=None):
     if i > 0:
         t_in = max(t_in, words[i - 1][1] + 0.1)
     intro, intro_why = suggest_intro(words, onset)
+    if not intro:
+        intro, intro_why = series_intro(title, data["date"])
     data.update({
         "status": "ready", "suggested_in": round(t_in, 2), "in_reason": why,
         "first_words": " ".join(w[2] for w in words[i:i + 12]),
         "intro": intro, "intro_reason": intro_why, "transcript": str(out / "transcript.json"),
         "prepared_at": datetime.now().isoformat(timespec="seconds"),
     })
-    if anchor is None:
-        data["flags"].append("check the start by ear (no slide log)")
     write_json(pj, data)
     log(f"  ready: in {R.fmt(t_in)} ({why}): \"{data['first_words']}\"; intro {intro or '-'}  "
         f"[{time.time() - t0:.0f} s]")
@@ -526,6 +615,9 @@ def atem_prep(date, force=False, with_transcript=True):
         log(f"no 'Service {date}' recording on the ATEM")
         return "failed"
     size, disk, name = best
+    if relay_live():  # never read the ATEM's disk while a service is on
+        log("the livestream is live: not now")
+        return "live"
     url = f"{base}{urllib.parse.quote(disk)}/{urllib.parse.quote(name)}"
     hdr = subprocess.run(["curl", "-sI", "--max-time", "30", url], capture_output=True, text=True).stdout
     m = re.search(r"Last-Modified:\s*(.+)", hdr)
@@ -550,6 +642,45 @@ def atem_prep(date, force=False, with_transcript=True):
                 label=f"atem-{Path(name).stem.replace(' ', '_')}")
 
 
+def atem_dates(listing):
+    """Dates of the 'Service YYYY-MM-DD NN.mp4' recordings in an FTP listing (macOS ._ files skipped)."""
+    return sorted({m.group(1) for m in re.finditer(r"(?m)\sService (\d{4}-\d{2}-\d{2}) \d+\.mp4$", listing)})
+
+
+def atem_backfill(since):
+    """Prepare every ATEM recording since a date that has no prepared board recording (backfill)."""
+    ip = atem_ip()
+    now = datetime.now()
+    if (now.weekday() == 6 and 7 <= now.hour < 13) or (now.weekday() == 2 and 17 <= now.hour < 21):
+        log("service hours: not touching the ATEM now")
+        return 0
+    if not ip or relay_live():
+        return 0
+    base = f"ftp://{ip}/"
+    listing = subprocess.run(["curl", "-s", "--max-time", "30", base], capture_output=True, text=True).stdout
+    if not listing.strip():
+        log(f"the ATEM does not answer on {ip} (switched off?)")
+        return 2
+    dates = set()
+    for disk in [l.split()[-1] for l in listing.splitlines() if l.startswith("d")] or ["T9"]:
+        dates |= set(atem_dates(subprocess.run(["curl", "-s", "--max-time", "30", f"{base}{disk}/"],
+                                               capture_output=True, text=True).stdout))
+    have = set()
+    for pj in PREP_ROOT.glob("*/prep.json"):
+        try:
+            d = json.loads(pj.read_text())
+        except ValueError:
+            continue
+        if d.get("status") == "ready" and d.get("date"):
+            have.add(d["date"])
+    todo = [d for d in sorted(dates) if d >= since and d not in have]
+    log(f"ATEM has {len(dates)} service day(s); to prepare since {since}: {', '.join(todo) or 'none'}")
+    for d in todo:
+        if atem_prep(d) == "live":
+            return 0
+    return 0
+
+
 # ---- auto (timer) ---------------------------------------------------------------------------------------
 
 def recording_now():
@@ -560,11 +691,11 @@ def recording_now():
         return None
 
 
-def auto():
+def auto(since=None):
     if relay_live():
         return 0
     busy = recording_now()
-    cutoff = time.time() - AUTO_DAYS * 86400
+    cutoff = since.timestamp() if since else time.time() - AUTO_DAYS * 86400
     for f in sorted(REC_DIR.glob("stream-audio-*.flac")):
         st = f.stat()
         if st.st_mtime < cutoff or f.name == busy or time.time() - st.st_mtime < 30:
@@ -589,17 +720,24 @@ def main():
     ap.add_argument("source", nargs="?")
     ap.add_argument("--auto", action="store_true", help="prepare every finished recording of the last 7 days")
     ap.add_argument("--atem", metavar="YYYY-MM-DD", help="use the ATEM's recording of that day")
+    ap.add_argument("--atem-since", metavar="YYYY-MM-DD",
+                    help="every ATEM recording since that day that has no prepared board recording (backfill)")
     ap.add_argument("--force", action="store_true", help="redo even if already prepared")
     ap.add_argument("--no-transcript", action="store_true")
     ap.add_argument("--start-epoch", type=float)
+    ap.add_argument("--label", help="name of the prep folder (default: the source file name)")
+    ap.add_argument("--since", metavar="YYYY-MM-DD", help="with --auto: every recording since this date (backfill)")
     a = ap.parse_args()
     if a.auto:
-        return auto()
+        return auto(datetime.strptime(a.since, "%Y-%m-%d") if a.since else None)
+    if a.atem_since:
+        return atem_backfill(a.atem_since)
     if a.atem:
         return 0 if atem_prep(a.atem, a.force, not a.no_transcript) == "ready" else 1
     if not a.source:
         ap.error("give a SOURCE, --auto or --atem DATE")
-    st = prep(a.source, force=a.force, with_transcript=not a.no_transcript, start_epoch=a.start_epoch)
+    st = prep(a.source, force=a.force, with_transcript=not a.no_transcript, start_epoch=a.start_epoch,
+              label=a.label)
     return 0 if st == "ready" else 3 if st == "live" else 1
 
 

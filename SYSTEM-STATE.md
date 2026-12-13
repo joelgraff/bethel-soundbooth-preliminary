@@ -270,7 +270,7 @@ installer). ATEM: Mini Extreme fw 2.31, video mode 1080p24, recording disk "T9".
 - Dashboard: `app/stream_audio.py`, `/api/stream-audio[/start|stop]`, card at the top of the Board Recording panel (`js/stream-audio.js`)
   with the same unknown-status alert as the ATEM row. Past files are not listed in the panel (they are in the folder above).
 
-#### Sermon podcast prep (2026-12-13; wizard panel = Phase 3, not built yet)
+#### Sermon podcast (2026-12-13: prep job + wizard panel)
 Design + findings: `docs/planning/sermon-podcast-wizard.md`. All under `~/Recordings/podcast/` (intros/, pdfs/, prep/, <date>/ episodes).
 - `podcast-slide-listener.service` (always on): FreeShow **RemoteShow** client (5510, PIN from FreeShow's settings), listen only;
   logs each output change (show id, slide) to `~/.local/state/soundbooth/podcast/slides/YYYY-MM-DD.jsonl`. FreeShow API/ControlShow stay off.
@@ -282,6 +282,17 @@ Design + findings: `docs/planning/sermon-podcast-wizard.md`. All under `~/Record
   `~/.local/share/soundbooth/whisper/`). **Never runs while the relay is live** and kills the transcript if the relay starts.
 - `podcast-render.py`: decisions → MP3 (128k stereo, −16 LUFS, intro levelled separately, polarity-inverted channels fixed).
 - Transcripts include the pastoral prayer (names, health): local only, never in git.
+- **Wizard panel** (Phase 3): bar button **Podcast** / **Super+P** → `sway-slot.sh podcast` → `start-widget-panel.sh podcast`
+  (Vivaldi app window, class `SoundboothWidgetPodcast`, floats over FreeShow's slot 0,36 1640x1404; Super+1 brings FreeShow back).
+  Page `dashboard/backend/static/widget-podcast.html` + `js/widget-podcast.js`; API `/api/podcast/*` in `app/podcast.py`
+  (list, prep + waveform, transcript, listening copy `prep/<id>/proxy.mp3` 48k mono, intro audio, render job → `podcast-render.py`).
+  Episode: `~/Recordings/podcast/<date>/<date> sermon.mp3` + `.json` (decisions) + `.txt` (title/description for Spotify for
+  Creators; upload is manual). Defaults follow the published episodes: "Title (Scripture)", "Pastor <name>" + church line.
+- Sermon start: the preacher's "Thank you, <name>, for that prayer" (phrase cue, every Sunday Oct–Dec 2026), else a
+  pause hand-over, else the last long talk; slide log anchors it when present.
+- Back catalog: `podcast-prep.py --auto --since DATE` (board FLACs), `--atem-since DATE` (ATEM files without a board
+  prep; read-only FTP GET, skipped Sun 07-13 / Wed 17-21 and while live), `SOURCE --start-epoch --label` (any file).
+  Titles of weeks without a PDF: `~/Recordings/podcast/titles.json` (typed from FreeShow's page-1 images).
 
 #### Livestream auto-start schedule (`livestream-autostart.timer`, 2026-09-13)
 

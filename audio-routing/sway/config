@@ -86,6 +86,8 @@ for_window [app_id="foot"] floating enable, resize set 1000 650, move position c
 for_window [app_id="zenity"] floating enable
 for_window [title="^Soundbooth Help$"] floating enable, resize set 900 700, move position center
 for_window [class="Zenity"] floating enable
+# Sermon podcast wizard (Vivaldi app window): float straight into FreeShow's slot, never join the tiles.
+for_window [class="^SoundboothWidgetPodcast$"] floating enable, resize set 1640 px 1404 px, move absolute position 0 px 36 px
 
 # ---- small panel on DP-1 only (clock + workspace names); the widgets sit below its 36 px ------
 # Waybar replaces swaybar (swaybar has no hover styling). Config: waybar/ (installed to ~/.config/waybar).
@@ -111,7 +113,7 @@ bindsym $mod+h exec ~/bin/sway-help.sh
 bindsym $mod+Shift+c reload
 bindsym $mod+f fullscreen toggle
 bindsym $mod+Shift+space floating toggle
-# Super+1..7 = the bar's numbered app buttons (sway-slot.sh): base layout FreeShow | Spotify | panels,
+# Super+1..7 = the bar's numbered app buttons (Super+P = Podcast) (sway-slot.sh): base layout FreeShow | Spotify | panels,
 # with Claude (over Spotify), Web + Terminal (over FreeShow) and Files (over the panels) swapped in.
 bindsym $mod+1 exec ~/bin/sway-slot.sh freeshow
 bindsym $mod+2 exec ~/bin/sway-slot.sh spotify
@@ -120,6 +122,7 @@ bindsym $mod+4 exec ~/bin/sway-slot.sh claude
 bindsym $mod+5 exec ~/bin/sway-slot.sh web
 bindsym $mod+6 exec ~/bin/sway-slot.sh terminal
 bindsym $mod+7 exec ~/bin/sway-slot.sh files
+bindsym $mod+p exec ~/bin/sway-slot.sh podcast
 # Other workspaces: Super+8 dashboard, Super+9 the Recording/Schedule panels, Super+0 back to the booth.
 bindsym $mod+8 workspace dash
 bindsym $mod+9 workspace panels

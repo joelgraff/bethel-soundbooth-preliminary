@@ -59,7 +59,7 @@ while IFS= read -r -d '' dir; do
         cp --preserve=timestamps "$src" "$DEST/.$name.pdf.part" && mv "$DEST/.$name.pdf.part" "$DEST/$name.pdf" \
             && echo "podcast-pdf-grab: copied $src"
     else
-        echo "podcast-pdf-grab: $name.pdf not reachable now (stick not plugged in?); title will come from the slide image"
+        echo "podcast-pdf-grab: $name.pdf not found (USB stick out, or the file is no longer on it); type the title in the wizard"
     fi
 done < <(find "$IMPORTS" -mindepth 1 -maxdepth 1 -type d -mtime -"$DAYS" -print0)
 exit 0

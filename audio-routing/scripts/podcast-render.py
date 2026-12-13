@@ -259,6 +259,8 @@ def main():
     ap.add_argument("--fade-out", type=float, default=3.0, help="seconds (default 3)")
     ap.add_argument("--gap", type=float, default=0.5, help="silence between intro and sermon (default 0.5 s)")
     ap.add_argument("--title", default="", help="episode title (ID3 tag + sidecar)")
+    ap.add_argument("--description", default="", help="episode description (ID3 comment, sidecar and a .txt "
+                                                         "next to the MP3 to paste into Spotify for Creators)")
     ap.add_argument("--start-epoch", type=float, help="wall-clock start of the source (for @ times)")
     ap.add_argument("-o", "--output", help="MP3 path (default ~/Recordings/podcast/<date>/<date> sermon.mp3)")
     ap.add_argument("--list-intros", action="store_true")
@@ -340,7 +342,8 @@ def main():
              f"[i][s]concat=n=2:v=0:a=1[out]")
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_name(f".{out.stem}.partial.mp3")
-    meta = ["-metadata", f"title={a.title}"] if a.title else []
+    meta = (["-metadata", f"title={a.title}"] if a.title else []) + \
+        (["-metadata", f"comment={a.description}"] if a.description else [])
     log("rendering (pass 2)...")
     r = run(["ffmpeg", "-hide_banner", "-nostats", "-y", "-i", str(intro), *sermon_in,
              "-filter_complex", graph, "-map", "[out]", "-c:a", "libmp3lame", "-b:a", "128k",
@@ -356,7 +359,7 @@ def main():
     log(f"done: {fmt(total)}, {result['integrated_lufs']} LUFS, LRA {result['lra_lu']}, "
         f"peak {result['true_peak_dbtp']} dBTP, {out.stat().st_size / 1e6:.1f} MB, {time.time() - t0:.0f} s")
     sidecar = {
-        "title": a.title, "date": date, "mp3": str(out), "source": a.source,
+        "title": a.title, "description": a.description, "date": date, "mp3": str(out), "source": a.source,
         "source_start_epoch": start_epoch, "source_duration": round(duration, 3),
         "in": round(t_in, 3), "out": round(t_out, 3), "out_mode": a.t_out, **({"end": end_info} if end_info else {}),
         "intro": str(intro), "intro_seconds": round(probe_duration(str(intro)), 3),
@@ -369,6 +372,8 @@ def main():
         "rendered_at": datetime.now().isoformat(timespec="seconds"),
     }
     out.with_suffix(".json").write_text(json.dumps(sidecar, indent=2) + "\n")
+    if a.title or a.description:
+        out.with_suffix(".txt").write_text("\n\n".join(x for x in (a.title, a.description) if x) + "\n")
     return 0
 
 
