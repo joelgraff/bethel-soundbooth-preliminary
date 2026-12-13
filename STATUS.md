@@ -17,12 +17,16 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
       ask the operator if any display/video blanked around 09:21. Also: router unreachable 25 s at the 08:22 boot; ISP drop 4 s
       at 09:09:40 (add to the wan-watch list for church IT, see priority 3 below); one dashboard "Content-Length" ASGI error at 09:20:03 (likely a dropped browser connection).
 
-- [ ] **ATEM Ethernet control address dead (found 2026-12-13 08:35, read-only check):** `ATEM_NETWORK_IP` 192.168.2.252 gets
+- [ ] **FIXED BY ATEM POWER RESET 2026-12-13 08:39 (operator):** .252 answers again (ping 0% loss, `atem-record.py status`
+      via 192.168.2.252); USB came back 08:39:18, `ffmpeg-capture` restarted itself 08:39:20, watchdog "Capture healthy"
+      08:40:30. So the ATEM's Ethernet stack had hung (cable/IP were fine). Watch for recurrence; if it does, consider a
+      health WARN when the follower is only reachable via the USB fallback. Original finding:
+      **ATEM Ethernet control address dead (found 2026-12-13 08:35, read-only check):** `ATEM_NETWORK_IP` 192.168.2.252 gets
       no ARP reply; the ATEM's Ethernet MAC (`7c:2e:0d:1d:10:20`) is nowhere in 192.168.2.x and no ATEM shows in mDNS. Every
       follower attempt has failed since the journal starts (2026-12-08, 19k "no answer" lines). The ATEM itself is fine: USB
       video/audio present, USB network link 172.27.13.169 answers, `atem-record-follow` connected via USB at 07:53, so
       record-to-disk still works. TO DO (operator, after service): link lights on the ATEM's Ethernet port + switch port /
-      cable; if lit, check the IP in ATEM Software Control > Network (static .252 vs DHCP).
+      cable; if lit, check the IP in ATEM Software Control > Network (static .252 vs DHCP). (Not needed: see fix above.)
 
 _Everything below this block is a dated log. Unticked `[ ]` boxes in older entries are history: many were
 done or overtaken later; check before acting on one, and move anything still real up here._

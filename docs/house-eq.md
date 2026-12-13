@@ -33,3 +33,7 @@ House = **8 x Bose 251 Environmental** speakers (equipment-and-connections.md), 
   for the podium. A speaker that aims at the seats would help with all three (unverified for this room).
 - Load: 4 speakers per amp channel. Whether they are wired for 2 ohms (parallel) or 8 ohms (series-parallel)
   is not recorded; worth checking before adding or swapping speakers.
+- Mounting (operator 2026-12-13): **against the ceiling, aimed straight down** at the floor. So it is a distributed
+  overhead system: most seats are off to the side of the nearest speaker (off-axis = duller), and each seat hears
+  several speakers at slightly different times (smear/echo). Open question: is any speaker above or near the
+  lectern? A speaker close to the podium mic is a direct feedback path.
