@@ -1546,5 +1546,12 @@ Backups of today's edits: `~/systemd-user-backup-20261004-142803`,
   Videos, images → Pictures (`~/Documents/FreeShow/Media/*`, the FreeShow media folders); webm/mkv/mov/avi are converted first.
   Tested with an mp4. Not yet in volunteer docs / SYSTEM-STATE helpers list.
 
+### 2026-12-13 — service-morning issues (to look at after service)
+- **ATEM auto-record did not take at first:** follower sent start at 09:23:09 via 172.27.13.169 (USB network);
+  at 09:24:09 "2 start attempts without a recording -> reconnecting", reconnected via 192.168.2.252; operator also
+  pressed Start Recording. Recording confirmed ("Service 2026-12-13", T9). Check why the USB-network path didn't start it.
+- **Board USB capture refused again** (`usb_set_interface failed (-71)`, same as 2026-11-22): stream-audio recording
+  failed 4x from 09:23. No board audio today; mix analysis to be done from the ATEM recording instead.
+
 ## Older history
 Sections before 2026-10 (July–September 2026) are in **`docs/status-archive-2026.md`** (moved 2026-11-08 to keep this file small for every session).
