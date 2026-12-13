@@ -1,0 +1,212 @@
+# Sermon Podcast Wizard — Design Note (2026-12-08)
+
+Goal: revive the weekly sermon podcast, which lapsed because Audacity
+kept crashing. An operator finishes an episode a few minutes after the
+service, and the trainee can run it without Joel. This is a booth
+feature; the media room doesn't exist yet.
+
+Episode format: the pastor's voiceover intro (two files, one per
+pastor), then the sermon from its start to the end of the recording.
+It publishes on the church's existing Spotify for Creators show.
+
+Audio source:
+- Primary: the PreSonus mixer recording, which the booth PC captures
+  automatically. It shares the PC's clock with the FreeShow slide log.
+- Fallback: the ATEM's video recording on its external drive; extract
+  the audio track with ffmpeg. Its clock may not match the PC's.
+
+Decisions:
+- A wizard, not full automation. The system pre-fills its guesses and
+  the operator confirms. Communion and special weeks are edited in the
+  wizard, not handled by special rules.
+- Its own Sway panel (Vivaldi), sized to FreeShow's position, since
+  FreeShow isn't needed after the service. Not on the web dashboard,
+  which isn't used day to day.
+- The sermon is the last image-based PDF show in the FreeShow service.
+  An announcement PDF can appear, but always earlier.
+- Title: the text on page one of the sermon PDF (imported from a
+  network location). Fallback: OCR of the first slide image.
+- Pastor: not named on the slides, so the operator taps one of two
+  intros. Maybe try PDF Author metadata later. No voice recognition.
+- Upload stays manual in Spotify for Creators; no public upload API.
+
+Wizard steps:
+1. Source: today's mixer recording (ATEM file if there's none).
+2. Sermon start: playhead at the suggested point; operator scrubs and
+   marks the in-point.
+3. End: defaults to the end of the recording.
+4. Fades: default fade-in at the start, adjustable.
+5. Intro: tap a pastor.
+6. Title and description: title from the PDF, AI-drafted description,
+   both editable.
+7. Render and preview: play the intro-to-sermon transition, approve.
+
+How the pieces fit:
+- Trigger: the end of the livestream (stop-live-stream.sh), or the
+  operator opening the panel.
+- FreeShow listener logs slide changes with timestamps during service.
+- Prep job after recording stops: whisper.cpp transcript; precomputed
+  waveform (e.g. audiowaveform); suggested start = the sermon's first
+  slide time, refined to the nearest pause or sentence start within a
+  minute or two using word timings. Transcript-only for the ATEM
+  fallback.
+- Editor: wavesurfer.js (regions, timeline, envelope) or Peaks.js.
+- Render: the browser sends only the decisions; ffmpeg cuts, fades,
+  attaches the intro, normalizes to about -16 LUFS, exports MP3.
+- Output: MP3 + title + description in a phone-reachable folder.
+
+Fallbacks: no mixer file → use the ATEM recording. No PDF sermon show
+or no slide log → transcript-only start suggestion, AI-drafted title,
+episode flagged for review.
+
+Open questions: answered in Phase 0 (below).
+
+---
+
+## Phase 0 findings (2026-12-13, read-only investigation after the service)
+
+Nothing on the machine was changed. Checked after the stream ended (relay stopped 10:31:26).
+
+### 1. The automatic PreSonus recording
+
+- **What starts/stops it:** `stream-audio-follow.service` (`~/bin/stream-audio-follow.sh`) polls
+  `ffmpeg-srt-relay.service` every 5 s. It starts `stream-audio-record.service` ~10 s after the relay goes
+  active and stops it **120 s after the relay ends** (`STREAM_AUDIO_STOP_GRACE`). A hand-stop while live
+  stays stopped for that stream. Crashes or USB drops are retried (back-off 5 s → 2 min).
+- **Where and how it's named:** `~/Recordings/stream-audio/stream-audio-YYYY-MM-DD_HHMM.flac`, with HHMM =
+  the start time on the PC clock. Stereo, 24-bit, 48 kHz FLAC of USB channels 33/34 (the stream mix, the same
+  mix the livestream gets). From 2026-12-13 it also writes per-channel mono FLACs under
+  `channels/<file name>/chNN.flac` (kept 28 days).
+- **When it's finalized:** on stop, SIGTERM goes to the script only (`KillMode=mixed`). arecord exits, ffmpeg
+  sees EOF and writes the FLAC totals, then `ExecStopPost` marks the state idle. "Done" signals: 
+  `~/.local/state/soundbooth/stream-audio.json` shows `"recording": false`, the unit is inactive, and the
+  journal says `Stopped stream-audio-record.service`. In a normal week the file is final at **relay stop + ~2 min**.
+- **One service can produce several files.** A failed start (the board's `-71` refusal) or a USB drop starts a
+  new file. Today: 09:23–09:25 failed (no files kept), the real file starts 09:27. The wizard has to list all of
+  today's files, not assume one.
+- **Clock:** the board's sample clock and the PC clock agree. Today: start 09:27:29, stop 10:33:23 = 3954 s
+  wall clock vs **3953.25 s** of audio. 12-06: mtime − birth = 4328.2 s vs 4328.6 s. The file's **birth
+  time** (`stat %W`, ext4) is a sub-second start anchor that also works for old files. `stream-audio.last`
+  only keeps the latest file's start epoch. Phase 2 should write a sidecar with the exact start epoch.
+- **The recording runs ~2 min past the end of the stream** (the stop grace). "End = end of recording" would
+  include that 2 min of after-service room sound. Better default: **relay stop time** (from the journal),
+  i.e. the recording's end minus ~120 s.
+- Reliability: the board refused USB capture on 2026-11-22 (all service) and 2026-12-13 (first 4 min, fixed by
+  a board power cycle). So the ATEM fallback is real and needed, not theory.
+
+### 2. Sway panels and FreeShow's position
+
+- DP-1 is 3440×1440; waybar takes the top 36 px. `sway-booth-layout.sh` tiles the `booth` workspace:
+  **FreeShow 0,36 1640×1404** | Spotify 1640,36 860×1404 | widget column 2500,36 940×1404. Live geometry
+  matches (`swaymsg -t get_tree`).
+- FreeShow's main window is a **tile** (class `freeshow`, title `FreeShow`). Primary/Stage are on their own
+  workspaces (DP-2/DP-3), so covering the main window doesn't affect the outputs.
+- A ready-made mechanism already exists: **`sway-slot.sh`** gives DP-1 three slots. The LEFT slot
+  (`0 36 1640 1404`) has FreeShow as its base and **web/terminal as floating overlays** that show/hide
+  over it via the scratchpad. The wizard fits as one more left-slot overlay (`sway-slot.sh podcast`, a bar
+  button / Super+key). FreeShow stays running underneath, and nothing in the tiled layout or its size check changes.
+- Cockpit panels are Vivaldi `--app=` windows with their own profile and an X11 class
+  (`start-widget-panel.sh`), loading `widget-<name>.html` from the dashboard backend (FastAPI on :8420,
+  static files + `/api/*`). A `widget-podcast.html` + `/api/podcast/*` follows the same pattern. It's a
+  separate panel, not a dashboard page, but served by the same backend (no new server). **Decision needed**
+  (see the end of this note).
+
+### 3. FreeShow API (FreeShow 1.6.1 AppImage; read from its bundled code)
+
+- **Not enabled.** Settings → Connection → the API toggle is the `companion` key in `settings.json`, which
+  is absent, so it's off. Only RemoteShow :5510 listens.
+- When enabled: socket.io WebSocket **:5505**, REST **:5506** (`POST /` with `{"action": ...}`), OSC
+  UDP :5505, all on **0.0.0.0 with no password**. That is the same exposure as ControlShow, which was turned
+  off on 2026-11-17 for exactly that reason. ufw status needs sudo to read. Enabling it needs either
+  a ufw rule limiting those ports to localhost, or acceptance of the risk.
+- **No push events.** The server relays an `API_DATA` IPC channel to socket clients, but nothing in 1.6.1
+  ever sends on it. Clients only get answers to their own requests, so a listener **has to poll**:
+  `get_output` returns the live `out.slide` = `{id: showId, layout, index}`. Polling that every 1 s gives
+  slide-change times to ±1 s. `get_project(s)` and `get_show` exist too.
+- **Polling-free alternative needing no FreeShow change:** `hdmi-preview-grim.service` already writes the
+  DP-2 (FreeShow Primary) picture to `/dev/shm/soundbooth-dashboard/dp2.jpg` every 2 s. A listener can
+  compare that frame with the sermon show's page JPGs (below) and log when page 1 first appeared. That gives
+  ±2 s, opens no port and leaves FreeShow and the display services alone (it only reads a file).
+  Weakness: matching images (transitions/overlays). Recommended to start with; the API is the upgrade if
+  matching proves flaky.
+- **Imported PDF shows do NOT keep the source path.** The sermon is imported "as images":
+  show category `converted`, `origin: null`, one slide per page, media = 
+  `~/Documents/FreeShow/Imports/PDF/<PDF name>/<n>.jpg` (2160×1215). (Older services, before ~April, used
+  `type: "pdf"` project items that *did* keep the path; none recently.)
+- **Where the PDF really comes from: the pastor's USB stick, not a network share.** GTK's
+  `~/.local/share/recently-used.xbel` lists `/run/media/soundbooth/PastorFlash/Sermon 2026-12-13.pdf` (and
+  every week since 11-01). The stick was still plugged in today. The network share
+  `\\192.168.1.20\Sunday Sermons` (GVFS-mounted) holds only the announcement video/pptx and old intro folders,
+  no sermon PDFs. Imports happen during the week too (12-06's was imported Wed 12-03).
+- **Identifying the sermon show:** FreeShow's projects file (`~/Documents/FreeShow/Config/projects.json`)
+  holds today's project (name `12/13/26`). Its item list in order: announcement video, songs, **`f8c00843a4a`
+  = "Sermon 2026-12-13" (category `converted`)**, closing song. "Last `converted` show in today's project"
+  works on both 12-06 and 12-13.
+- **Title source works without OCR:** the PDF has a text layer. `pdftotext -f 1 -l 1` gives
+  "Imitating Christ's Humility: / Humble Obedience / Philippians 2:1-11 / Pg 1827 in pew Bible". Every PDF since
+  10-11 follows the pattern *Series: Subtitle / Scripture ref / "Pg N in pew Bible"*. So title = lines before the
+  scripture line, and the reference is a bonus for the description. The PDF has to be copied while the stick
+  is mounted: match `<show name>.pdf` in recently-used.xbel, or scan `/run/media/*/` for it. **OCR fallback:**
+  tesseract is not installed; the page-1 JPG (white text over a photo) is always available.
+- **PDF Author is not a pastor signal:** it is the same name on all 10 sermon PDFs since October (the person
+  who builds the slides). The operator keeps choosing the intro by tapping.
+- FreeShow records no slide history: the show only has `timestamps.used` (today 10:22:01, the last click).
+  **Slide times exist only from the week the listener starts running.** Past Sundays can't be back-tested
+  against slides, only against the transcript.
+
+### 4. Can the PC read the ATEM's external drive?
+
+- **Yes, over the network, without unplugging anything.** The ATEM Mini Extreme serves its recording disk by
+  **anonymous FTP** (TCP 21; 445 and 80 are open too). `ftp://<ATEM_NETWORK_IP>/T9/` lists
+  `Service 2026-12-13 01.mp4` (6.1 GB), `Service 2026-12-06 01.mp4`, … plus macOS `._*` files. The PC doesn't
+  see the T9 as a USB disk (it's on the ATEM's port).
+- Files are **world-writable over FTP**. The wizard must only ever read (`curl`/ffmpeg GET) and never delete
+  or upload.
+- Clock: FTP `Last-Modified` 16:31:30 GMT = 10:31:30 CST vs relay stop 10:31:26. The ATEM clock is within a
+  few seconds of the PC's (UTC on the disk). Its recording starts with the relay (`atem-record-follow`).
+- Transfer: the booth→ATEM link is 1 GbE (`enp4s0`), so ~6 GB takes ~1 min. Pulling only the audio still reads
+  the whole interleaved file. Do it after recording stops (`atem-record.json` `recording: false`), never
+  while the ATEM is recording.
+- Seen on the way (not caused by this check): `atem-record-follow` logs ~300 "Got FTDC without transfer
+  active" lines today from 09:39. Harmless pyatem noise, worth a look separately.
+
+### 5. Phone-reachable folder for finished MP3s
+
+- No phone is on the tailnet (only the booth and one offline Linux box), so Tailscale is out for now.
+- **The dashboard backend on :8420 already serves phones** on the soundbooth Wi-Fi (PIN login; listens on
+  0.0.0.0; the portal quick reference documents `http://<booth PC>:8420/`). Proposal: finished episodes live in
+  `~/Recordings/podcast/<date>/` (MP3 + `episode.json` with title/description), and a PIN-gated
+  `/podcast.html` page lists them with **Download** and **Copy title/description** buttons. The phone then
+  uploads to Spotify for Creators. No new service, no new port. (Open since 11-18: which Wi-Fi do volunteers'
+  phones join; documentation-plan Q35.)
+- Alternatives: Telegram (the bot API caps uploads at 50 MB; a 45 min episode at 96 kbps mono ≈ 32 MB fits,
+  but it posts the sermon into the volunteer group); the church file server share (writability untested; would
+  need a write to test); or upload from the booth PC's own browser, so no phone is needed at all.
+
+### Other facts for later phases
+
+- **Intros exist:** `~/Music/blurb_nathan_kennedy (1).mp3` (30.4 s, −20.0 LUFS) and `~/Music/blurb_ron_west.mp3`
+  (30.9 s, −16.4 LUFS), both 44.1 kHz stereo. Their loudness differs by 3.6 LU, so the render levels the intro and
+  the sermon separately, then joins them.
+- Tools present: ffmpeg (loudnorm, ebur128, afade, acrossfade, silencedetect, libmp3lame), pdftotext/pdfinfo,
+  node/npm, python3. **Missing:** whisper.cpp, audiowaveform, tesseract (Phase 2 installs or builds them).
+- Machine: 12 threads, ~25 GB RAM free, 494 GB free on /home. A whisper.cpp transcript of ~70 min must run
+  niced and **never while the relay is live** (the encoder needs ~4–5 cores during a stream).
+- Last Sunday's test file for Phase 1: `~/Recordings/stream-audio/stream-audio-2026-12-06_0923.flac` (72 min);
+  ATEM copy `Service 2026-12-06 01.mp4`.
+
+### Decisions for the operator (before Phase 1)
+
+1. **Slide listener:** match DP-2 preview frames to the sermon page images (no FreeShow change, recommended),
+   or turn on FreeShow's API (no password, all interfaces) plus a localhost-only firewall rule?
+2. **Sermon PDF copy:** OK for the prep job (or a mount watcher) to copy `Sermon *.pdf` from the pastor's USB
+   stick into `~/Recordings/podcast/` when it's plugged in?
+3. **Panel:** left-slot overlay over FreeShow via `sway-slot.sh` + a bar button, page served by the existing
+   dashboard backend (:8420), OK?
+4. **Phone delivery:** PIN-gated `/podcast.html` download page on :8420, or one of the alternatives?
+5. **Default end point:** relay stop time (≈ recording end − 2 min) instead of the very end of the file?
+6. **AI-drafted description:** which API key (STATUS already lists a church-owned key as pending for the
+   Telegram bot)? Until there is one, the description field starts from the title + scripture reference.
+7. **MP3 format:** proposal 44.1 kHz, mono, 96 kbps CBR (speech; ~43 MB/h), −16 LUFS integrated, −1.5 dBTP.
+   Stereo 128 kbps if the operator prefers.
+8. Are the two blurbs in `~/Music` the current intros? (The first one is dated 2025-07.)

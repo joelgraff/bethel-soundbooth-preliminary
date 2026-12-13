@@ -28,6 +28,14 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
       record-to-disk still works. TO DO (operator, after service): link lights on the ATEM's Ethernet port + switch port /
       cable; if lit, check the IP in ATEM Software Control > Network (static .252 vs DHCP). (Not needed: see fix above.)
 
+- [ ] **Sermon podcast wizard (2026-12-13): Phase 0 done (investigation only, nothing changed on the machine).**
+      Design note + findings: `docs/planning/sermon-podcast-wizard.md`. **Waiting on 8 operator decisions** (end of that
+      doc: slide listener = DP-2 frame matching vs FreeShow API; copy the sermon PDF from the pastor's USB stick; panel as
+      a left-slot overlay; phone delivery via a PIN-gated :8420 page; default end = relay stop; AI key; MP3 format; intros).
+      Next: Phase 1 = command-line render script, tested on `stream-audio-2026-12-06_0923.flac`.
+      Key facts: one service can give several FLACs; the recording runs 2 min past the stream; the ATEM disk is
+      readable over anonymous FTP (and writable, so read only); the FreeShow API has no push events (poll) and is off.
+
 _Everything below this block is a dated log. Unticked `[ ]` boxes in older entries are history: many were
 done or overtaken later; check before acting on one, and move anything still real up here._
 
