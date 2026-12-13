@@ -28,13 +28,14 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
       record-to-disk still works. TO DO (operator, after service): link lights on the ATEM's Ethernet port + switch port /
       cable; if lit, check the IP in ATEM Software Control > Network (static .252 vs DHCP). (Not needed: see fix above.)
 
-- [ ] **Sermon podcast wizard (2026-12-13): Phase 0 done (investigation only, nothing changed on the machine).**
-      Design note + findings: `docs/planning/sermon-podcast-wizard.md`. **Waiting on 8 operator decisions** (end of that
-      doc: slide listener = DP-2 frame matching vs FreeShow API; copy the sermon PDF from the pastor's USB stick; panel as
-      a left-slot overlay; phone delivery via a PIN-gated :8420 page; default end = relay stop; AI key; MP3 format; intros).
-      Next: Phase 1 = command-line render script, tested on `stream-audio-2026-12-06_0923.flac`.
-      Key facts: one service can give several FLACs; the recording runs 2 min past the stream; the ATEM disk is
-      readable over anonymous FTP (and writable, so read only); the FreeShow API has no push events (poll) and is off.
+- [ ] **Sermon podcast wizard (2026-12-13): Phase 0 + Phase 1 done.** Doc: `docs/planning/sermon-podcast-wizard.md`.
+      Phase 1 = `audio-routing/scripts/podcast-render.py` (+ test, in run-all): source + in/out + intro -> levelled MP3
+      (128k, -16 LUFS), auto end = stream stop snapped to where the sound ends. Test episode
+      `~/Recordings/podcast/2026-12-06/2026-12-06 sermon.mp3` (operator: listen; confirm the 34:02.8 in-point).
+      **Found: the Nathan Kennedy intro is polarity-inverted (silent on mono speakers); the renderer fixes it.**
+      Open before Phase 2: slide listener method (DP-2 picture matching vs FreeShow API), copying the sermon PDF from
+      the USB stick, and where finished files go (which device uploads to Spotify). AI description on hold (no key).
+      Not installed to ~/bin yet (next installer run does it).
 
 _Everything below this block is a dated log. Unticked `[ ]` boxes in older entries are history: many were
 done or overtaken later; check before acting on one, and move anything still real up here._

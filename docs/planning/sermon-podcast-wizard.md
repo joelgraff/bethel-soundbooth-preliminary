@@ -210,3 +210,48 @@ Nothing on the machine was changed. Checked after the stream ended (relay stoppe
 7. **MP3 format:** proposal 44.1 kHz, mono, 96 kbps CBR (speech; ~43 MB/h), −16 LUFS integrated, −1.5 dBTP.
    Stereo 128 kbps if the operator prefers.
 8. Are the two blurbs in `~/Music` the current intros? (The first one is dated 2025-07.)
+
+### Operator answers (2026-12-13, after Phase 0)
+
+1. Slide listener (DP-2 picture matching vs FreeShow API): **open**, re-explained to the operator.
+2. Copying the sermon PDF from the pastor's USB stick: **open**, re-explained to the operator.
+3. Panel: **yes**, a custom panel in FreeShow's space (left-slot overlay, `sway-slot.sh`).
+4. Phone delivery: **no download page.** Episodes must be saved as **files** for the Spotify upload. Open: which
+   device does the upload (booth PC browser, a phone, another computer), and so where the files go.
+5. End: **yes**, default = stream stop, then fade to silence where the sound ends and trim the rest.
+6. AI description: **on hold** (no API key). The description starts from title + scripture reference.
+7. MP3: **128 kbps** (stereo, 44.1 kHz CBR).
+8. Intros: **yes**, the two blurbs are current.
+
+---
+
+## Phase 1: render script (2026-12-13, done)
+
+`audio-routing/scripts/podcast-render.py` (stdlib Python + ffmpeg; test `audio-routing/tests/podcast-render-test.sh`,
+in `tests/run-all.sh`). Runs from the repo; the installer will put it in `~/bin` with everything else.
+
+    podcast-render.py SOURCE --in 34:02.8 --intro "<name>" [--out auto|TIME] [--title "..."] [-o file.mp3]
+                     [--fade-in 1.5] [--fade-out 3] [--gap 0.5] [--start-epoch EPOCH] [--dry-run] [--list-intros]
+
+- **Times:** source position (`2043.3`, `34:02.8`, `1:02:13`) or PC-clock time on the day (`@10:02:15`, via the
+  file's birth time), so slide-log times can be passed straight in.
+- **Auto end:** last relay stop in the journal (else end − 122 s) → last second > room level + 6 dB within 45 s
+  before it. Digitally silent seconds don't count as room sound (12-13: the stream mix went to exact zeros 25 s
+  after the stop). Checked by hand on both Sundays: 12-06 → 1:09:58.6 (closing music ends), 12-13 → 1:03:43.7.
+- **Chain:** sermon = highpass 70 Hz → dynaudnorm (slow leveller) → limiter −5 dBFS → loudnorm 2-pass (linear) →
+  fades; intro = loudnorm 2-pass on its own; 0.5 s gap; MP3 128k CBR 44.1 kHz stereo; ID3 title + date. Written
+  to a temp name, then renamed; `<name>.json` sidecar records every decision and the measured result.
+- **Polarity check (found in testing):** the `Nathan Kennedy` intro (also the original
+  `~/Music/blurb_nathan_kennedy (1).mp3`) has its right channel **polarity-inverted** (L = −R exactly). It sounds
+  normal in stereo but **cancels to silence on any mono speaker** (phone speaker, smart speaker, mono setting). The
+  script detects this (L−R > L+R by 10 dB) and flips the channel back, for the intro and the sermon. The
+  board recording is fine (side 20 dB under mid). The original file is untouched.
+- Refuses to run while the relay is live (exit 3; `PODCAST_ALLOW_LIVE=1` overrides); ffmpeg at nice 10.
+- Intros live in `~/Recordings/podcast/intros/` (copies of the two `~/Music` blurbs, named by pastor); output defaults
+  to `~/Recordings/podcast/<date>/<date> sermon.mp3`.
+
+**Test on 2026-12-06** (in-point 34:02.8 = first word after the song, found from the levels; operator to confirm
+by ear): 0:36:26.8, **−16.4 LUFS, LRA 7.3 LU, −1.1 dBTP**, 35.0 MB, rendered in 96 s. Sermon level steady
+(−16.9 … −15.9 LUFS per minute; the closing music −14.8). Join: intro voice ends 29.3 s, sermon fades in from 30.9 s.
+First try peaked at −0.2 dBTP; the limiter fixed it. Raw speech in the stream mix sits ~−43 dBFS, ~20 dB under
+the songs, so the levelling stage does most of the work.

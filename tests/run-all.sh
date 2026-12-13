@@ -38,6 +38,7 @@ run booth-alerts          0 "$R" bash audio-routing/tests/booth-alerts-test.sh
 run facebook-live-watch  0 "$R" bash audio-routing/tests/facebook-live-watch-test.sh
 run lineout-mono          0 "$R" bash audio-routing/tests/lineout-mono-test.sh
 run stream-audio-record   0 "$R" bash audio-routing/tests/stream-audio-record-test.sh
+run podcast-render        0 "$R" bash audio-routing/tests/podcast-render-test.sh
 run output-status         0 "$R/dashboard/backend" "$R/$PY" tests/output-status-test.py
 run ptz-visca             0 "$R/dashboard/backend" "$R/$PY" tests/ptz-visca-test.py
 run signal-chain-layout   0 "$R/dashboard/backend" "$R/$PY" tests/signal-chain-layout-check.py
