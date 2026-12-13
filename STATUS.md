@@ -1557,8 +1557,8 @@ Backups of today's edits: `~/systemd-user-backup-20261004-142803`,
 - **Per-channel board recording (operator decision 2026-12-13):** channels 1-24 except 21 (21/25/26 = PC audio), one mono
   FLAC each under `~/Recordings/stream-audio/channels/<stream file name>/chNN.flac`, kept **28 days**; the stream FLAC is kept
   forever. Same 64-ch capture as the stream mix (no extra USB load). Built + tests pass in the repo
-  (`audio-routing/scripts/stream-audio-record.sh`, `audio-routing/tests/stream-audio-record-test.sh`); **install to ~/bin
-  after the service** (not while the recorder runs: bash reads a running script from disk). Env: `STREAM_AUDIO_CHANNELS`,
+  (`audio-routing/scripts/stream-audio-record.sh`, `audio-routing/tests/stream-audio-record-test.sh`); **Installed to ~/bin
+  2026-12-13 10:33** after the stream ended (atomic replace); first real run = next stream. Env: `STREAM_AUDIO_CHANNELS`,
   `STREAM_AUDIO_CHANNEL_KEEP_DAYS`.
 ## Older history
 Sections before 2026-10 (July–September 2026) are in **`docs/status-archive-2026.md`** (moved 2026-11-08 to keep this file small for every session).

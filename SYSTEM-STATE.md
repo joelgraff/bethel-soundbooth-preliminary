@@ -258,6 +258,9 @@ installer). ATEM: Mini Extreme fw 2.31, video mode 1080p24, recording disk "T9".
 - **Bandwidth/health monitor:** every 5 s the recorder writes `~/.local/state/soundbooth/stream-audio.json` (size, kB/s, arecord overruns,
   kernel USB errors since start). Capture is a constant ~98 Mbit/s of the 480 Mbit/s bus. Health section `stream-audio` WARNs on overruns, USB
   errors, a stalled file or a silent monitor, and FAILs if the unit is `failed`.
+- **Per-channel files (2026-12-13):** the same 64-ch capture also writes board channels 1-24 except 21 (PC audio) as
+  mono FLACs to `~/Recordings/stream-audio/channels/<stream file name>/chNN.flac`; channel folders older than 28 days are
+  deleted at the next start; stream FLACs are never deleted. Env `STREAM_AUDIO_CHANNELS` (empty = off), `STREAM_AUDIO_CHANNEL_KEEP_DAYS`.
 - **Board refusing capture (2026-11-22, all service):** kernel `usb 3-1: 2:1: usb_set_interface failed (-71)` on every open of the 32SX
   capture interface while USB playback (the bridge) kept working; new that day (none in the kernel log since 10-22). The recorder retried
   every 5 s and left hundreds of header-only FLACs (465 by 10:05), with no alert. **Fixed, installed 2026-11-22 11:25:** a run with < 1 s of audio deletes its file;
