@@ -1,5 +1,24 @@
 # Stage piano mics (ch 15/16)
 
+## Standard setup (use this) — set 2026-12-13
+1. **Lid on the tall stick** (fully open).
+2. **Both Rodes on one stand with the stereo bar**, capsules close together, one above the other, angled apart
+   (near-coincident pair: safe on mono phone speakers).
+3. Stand at the **curved (treble) side**, boom reaching over the rim. Pair **above the rim, angled down into the
+   piano at the strings**, under the open lid. Not aimed at the wooden case.
+4. Mics' backs toward the **subwoofer** beside the piano; stand base **not touching or right next to the sub**
+   (rigid clips pass vibration; move the base a foot or two away, or use shock mounts).
+5. Board, ch 15/16: low cut 60-80 Hz (no higher). Mute the podium during piano pieces; for a solo piece raise the
+   piano about +8 dB in the stream mix.
+
+Photos (2026-12-13):
+![Pair angled down into the piano](photos/piano-mics/2026-12-13-1-into-the-piano.jpg)
+![Seen from the tail side](photos/piano-mics/2026-12-13-2-from-the-tail.jpg)
+![Lid on the tall stick, pair at the curve](photos/piano-mics/2026-12-13-3-lid-and-pair.jpg)
+![Stand next to the subwoofer](photos/piano-mics/2026-12-13-4-stand-beside-sub.jpg)
+
+Not yet heard in a service: check the first stream with it (level vs the band, tone, mono) and update this page.
+
 ## As set up 2026-12-13 (photos from the operator)
 - Baby grand, lid on the **short stick**.
 - Two Rode small-diaphragm condensers (foam on), on one stand with a stereo bar, near-coincident and angled apart.
