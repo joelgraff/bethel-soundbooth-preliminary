@@ -22,3 +22,14 @@ If one sounds duller than the other, the fix is that speaker, not more EQ.
   A ring that appears at 3-5 kHz after a bigger boost would be new.
 - Harsh "s" sounds and cymbals: if they get edgy, stop there or lower the shelf by a dB.
 - The stream mix is separate (FlexMix 1-2), so this EQ doesn't change the stream.
+
+## The speakers themselves (2026-12-13)
+House = **8 x Bose 251 Environmental** speakers (equipment-and-connections.md), on a Crown XLS202,
+**at least 20 years old** (operator). Likely contributors to a dull, echoey house:
+- Age: tweeters lose output over decades; outdoor units also suffer sun/heat/moisture; passive crossover parts drift.
+  Loss is usually uneven, so one speaker can be much duller than another — check them one by one.
+- Type: the 251 is a small patio/background-music speaker built to spread sound wide. In a sanctuary that wide
+  spread puts more sound onto walls and ceiling (echo), less straight to the seats, and less gain before feedback
+  for the podium. A speaker that aims at the seats would help with all three (unverified for this room).
+- Load: 4 speakers per amp channel. Whether they are wired for 2 ohms (parallel) or 8 ohms (series-parallel)
+  is not recorded; worth checking before adding or swapping speakers.
