@@ -41,7 +41,9 @@ the end by ear, pick the intro, and press one button. You get an MP3 to upload t
 
 - **"No service recordings are prepared yet"** or the Sunday is missing → wait 10 minutes, press **Refresh**.
   Still missing: the board recording may have failed that day. Ask Claude (below); the ATEM's recording can
-  be used instead.
+  be used instead. Or download the service video (for example from the church's sermon page) and save it in
+  the folder **Recordings → podcast → import**, with the date in the file name (`2026-07-19.mp4`). About
+  15 minutes later it is in the list, marked **[download]**.
 - **"The livestream is on"** → make the episode after the service.
 - **No title** (the PDF wasn't found) → type the title yourself.
 - **The start is in the wrong place** (the suggestion is a guess) → find the start by ear as in step 4.

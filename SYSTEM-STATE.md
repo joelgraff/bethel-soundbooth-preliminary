@@ -292,9 +292,14 @@ Design + findings: `docs/planning/sermon-podcast-wizard.md`. All under `~/Record
   pause hand-over, else the last long talk; slide log anchors it when present.
 - Back catalog: `podcast-prep.py --auto --since DATE` (board FLACs), `--atem-since DATE` (ATEM files without a board
   prep; read-only FTP GET, skipped Sun 07-13 / Wed 17-21 and while live), `SOURCE --start-epoch --label` (any file).
-  Titles of weeks without a PDF: `~/Recordings/podcast/titles.json` (typed from FreeShow's page-1 images).
+  Titles of weeks without a PDF: `~/Recordings/podcast/titles.json` (typed from FreeShow's page-1 images; optional
+  "intro" = preacher's intro when the transcript has no cue).
   `podcast-drafts.py`: a draft episode (suggestions as-is) for every prepared day without one.
   `podcast-drafts.py --redo-before 'YYYY-MM-DD HH:MM'` re-makes its own older drafts (never one saved from the wizard later).
+- Downloaded services: `~/Recordings/podcast/import/` (any audio/video file with YYYY-MM-DD in the name) → prep
+  `import-<date>` by the 2-min timer (start time unknown: 09:30; end found like an ATEM file).
+- ATEM / downloaded files (no stream journal): end = file end, moved back to where the audio fades out (< −70 dB),
+  or to the last words if whisper hears only room chatter for 60 s+ after them (recorder left running).
 - End point: stream stop → where the sound ends; if whisper hears applause/cheering just after the band, the end is
   where the applause dies down (+1 s) and the fade-out covers it (`suggested_fade_out`, 3–8 s).
 - Start point = transcript cue, re-checked by a short second whisper pass, then snapped to where talking really starts

@@ -28,18 +28,22 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
       record-to-disk still works. TO DO (operator, after service): link lights on the ATEM's Ethernet port + switch port /
       cable; if lit, check the IP in ATEM Software Control > Network (static .252 vs DHCP). (Not needed: see fix above.)
 
-- [ ] **Sermon podcast wizard (2026-12-13): Phases 0-3 done and INSTALLED; back catalog drafted (8 episodes).**
+- [ ] **Sermon podcast wizard (2026-12-13): Phases 0-3 done and INSTALLED; back catalog drafted (16 episodes).**
       Doc: `docs/planning/sermon-podcast-wizard.md` (table of episodes at the end); volunteer page `portal/content/podcast.md`.
       Wizard = bar **Podcast** / **Super+P** over FreeShow's slot. Drafts in `~/Recordings/podcast/<date>/` for 08-09,
-      10-25, 11-01, 11-08, 11-15, 11-29, 12-06, 12-13 (all start on the preacher's "Thank you, … for that prayer"; end =
-      automatic, so the closing song is in; 08-09 ends before the baptisms; 11-01 intro is a same-series guess).
-      Not made: 11-25 (Thanksgiving-eve testimonies). ATEM on (12-13 evening): pulling 08-23, 09-06, 09-13, 09-20,
-      09-27, 10-04, 10-18, 11-22 (`podcast-backfill` unit), then `podcast-after-atem` re-preps everything with the new
-      **applause end** (end after the cheering, fade with it) and re-makes the drafts (`~/.local/state/soundbooth/podcast/
-      after-atem.sh`). Not on the ATEM at all: 07-19, 07-26, 08-02, 08-16, 08-30; 10-11 only a fragment.
+      08-23, 09-06, 09-13, 09-20, 09-27, 10-04, 10-18 (ATEM) and 10-25 … 12-13 (board); all checked by whisper: start
+      on the preacher's "Thank you, … for that prayer", end after the closing song + applause (faded with it).
+      Not made: 11-25 (Thanksgiving-eve testimonies). Not on the ATEM: 07-19, 07-26, 08-02, 08-16, 08-30 (10-11 only a
+      fragment) → operator may download them (Subsplash) into `~/Recordings/podcast/import/` (date in the name; the
+      prep timer picks them up), then `podcast-drafts.py --since 2026-07-13 --skip 2026-11-25`.
+      Check by ear: 09-20 (recording starts mid-prayer; communion with music sits inside the episode, 56 min);
+      09-06 ends on "Have a great week" (recorder ran 70 min on, cut at the last words); 08-09 ends before the baptisms.
+      Preacher typed in `titles.json` ("intro") for 09-13, 09-20. Dashboard not restarted ("[download]" tag after the
+      next restart).
       **Operator:** listen to the drafts (start/end) in the wizard; upload to Spotify for Creators; which device uploads?
       **Next Sunday, check:** slide log has the sermon show, `channels/.../ch24.flac` exists, prep ready ~10 min after the
-      stream. **Untested:** ATEM FTP audio copy. Nathan Kennedy intro is polarity-inverted (renderer fixes it).
+      stream. ATEM FTP audio copy works (8 Sundays pulled). Nathan Kennedy intro: fixed copy in `intros/`; the
+      one in `~/Music` is still polarity-inverted (renderer fixes it either way).
       AI description on hold; portal `field-guide.html` not regenerated for the new page.
 
 _Everything below this block is a dated log. Unticked `[ ]` boxes in older entries are history: many were

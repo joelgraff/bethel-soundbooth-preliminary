@@ -435,3 +435,45 @@ left for the wizard).
   `podcast-drafts.py` now writes `prep/<id>/render.json` so the wizard opens a draft with its choices.
 - Drag: pointer capture on the window (moves follow the mouse even off the pane), one redraw per frame; the line
   moves over a still waveform and the view scrolls only past an edge.
+
+### ATEM back catalog and endings (2026-12-13, night)
+
+ATEM pull done: 08-23, 09-06, 09-13, 09-20, 09-27, 10-04, 10-18, 11-22. Lessons:
+- **ATEM files have no stream journal**, and before 2026-10-11 (`atem-record-follow`) the recorder was stopped by
+  hand, so "file end − 2 min" was wrong (10-18 cut the closing prayer, 09-13 cut a song). Now: the file end, moved
+  back to where the audio fades out below −70 dB (09-20: the operator faded the audio and the recorder ran 2 min
+  more at −87 dB), or to the last words when whisper hears only "(people chattering)" for 60 s+ after them
+  (09-06: recorder left running 70 min). Whisper writes "." over silence; those are not words. Most ATEM files
+  end in the closing applause (the operator stopped the recorder then), so the applause rule keeps it.
+- **Intro cues** added: "speak through Ron as he has prepared", "as we hear from Pastor Ron now", "Thank you,
+  Nathan, for the prayer" (= the other pastor preaches). `titles.json` can carry `"intro"` (typed for 09-13 and
+  09-20, where the transcript names nobody; checked by reading it: on 09-13 the preacher says "Pastor Nathan said
+  he was gonna be here … I would not be here").
+- A shorter saved transcript is extended (only the missing minutes are transcribed).
+- Import folder `~/Recordings/podcast/import/` for downloaded services (e.g. Subsplash videos of 07-19 … 08-30).
+
+Final check (whisper on the first 10 s after the intro and the last 20 s of every MP3): every episode starts on
+the preacher's first words; ends are the closing song + applause fading, except 08-09 (closing prayer, before the
+baptisms), 09-06 ("Have a great week", recorder ran on) and 11-08/11-15/11-29/11-01 (music, no applause heard).
+
+| Episode | Title | Intro | Length | Source start → end | Fade out |
+|--|--|--|--|--|--|
+| 08-09 | I Have Decided to Follow Jesus (Acts 9:1-19) | Nathan Kennedy | 20:16 | 37:36 → 57:21 | 3.0 s |
+| 08-23 | Righteousness, Righteousness Is What I Long For (Matthew 5:17-20) | Nathan Kennedy | 37:05 | 36:27 → 1:13:01 | 7.0 s |
+| 09-06 | Jesus Compares Lust with Adultery (Matthew 5:27-32) | Nathan Kennedy | 44:38 | 27:18 → 1:11:24 | 3.0 s |
+| 09-13 | Follow Through on What You Say (Matthew 5:33-37) | Nathan Kennedy | 32:14 | 40:45 → 1:12:28 | 3.5 s |
+| 09-20 | An Eye for an Eye Makes the Whole World Blind (Matthew 5:38-42) | Nathan Kennedy | 56:26 | 1:12 → 57:07 | 8.0 s |
+| 09-27 | Tough Love & The Golden Rule (Matthew 5:43-48; Luke 6:27-31) | Ron West | 45:15 | 30:10 → 1:14:54 | 7.0 s |
+| 10-04 | Cross-roads (Ruth 1:1-7) | Ron West | 45:19 | 34:52 → 1:19:40 | 4.6 s |
+| 10-18 | An Unexpected Harvest: Making an Impact Through Grief (Ruth 2:1-14) | Nathan Kennedy | 40:22 | 35:05 → 1:14:56 | 8.0 s |
+| 10-25 | An Unexpected Harvest: To Be Noticed (Ruth 2:15-23) | Nathan Kennedy | 34:51 | 46:06 → 1:20:26 | 5.5 s |
+| 11-01 | An Unexpected Harvest: What is a Kinsman Redeemer? (Ruth 3:1-13) | Nathan Kennedy | 36:03 | 35:50 → 1:11:21 | 3.0 s |
+| 11-08 | An Unexpected Harvest: Will not Rest (Ruth 3:14-18) | Nathan Kennedy | 32:05 | 33:35 → 1:05:09 | 3.0 s |
+| 11-15 | An Unexpected Harvest: Match Made In Heaven (Ruth 4:1-12) | Nathan Kennedy | 40:58 | 44:34 → 1:25:01 | 4.0 s |
+| 11-22 | God's Providence & the Big Picture! (Ruth 4:13-22) | Ron West | 55:03 | 41:56 → 1:36:28 | 4.6 s |
+| 11-29 | Imitating Christ's Humility: Humble Unity (Philippians 2:1-2) | Nathan Kennedy | 36:04 | 36:35 → 1:12:08 | 4.3 s |
+| 12-06 | Imitating Christ's Humility: Humble Service (Philippians 2:1-11) | Nathan Kennedy | 31:52 | 38:39 → 1:10:00 | 4.4 s |
+| 12-13 | Imitating Christ's Humility: Humble Obedience (Philippians 2:1-11) | Nathan Kennedy | 33:56 | 30:25 → 1:03:50 | 6.3 s |
+
+09-20: the ATEM recording starts at 09:58 (mid-prayer, sermon complete); communion (with ~10 min of music) comes
+right after the sermon and is inside the episode — shorten in the wizard if wanted.
