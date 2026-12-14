@@ -460,7 +460,9 @@ def chatter_tail(words, t_out):
     real = [w for w in words if w[2].strip() and not re.search(r"[()\[\]♪*]", w[2])]
     if not real or t_out - real[-1][1] < CHATTER_TAIL:
         return None
-    return real[-1][1]
+    # no words is not enough (music has none): whisper must have heard the room talking
+    chat = [w for w in words if w[0] >= real[-1][1] and re.search(r"(?i)chatter|talking|murmur|crowd", w[2])]
+    return real[-1][1] if chat and chat[-1][1] - chat[0][0] >= CHATTER_TAIL / 2 else None
 
 
 def applause_end(src, t_out, last, peaks, workdir):

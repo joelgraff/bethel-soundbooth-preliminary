@@ -282,6 +282,7 @@ check(f"intro from 'as we hear from Pastor Ann now' (got {pp.suggest_intro(_w, 3
 _w = [[0, 1, "go"], [1, 2, "in"], [2, 3, "peace."], [5, 600, "(people"], [600, 1200, "chattering)"]]
 check(f"recorder left running: end at the last words (got {pp.chatter_tail(_w, 1200)})", pp.chatter_tail(_w, 1200) == 3)
 check("short chatter after the last words: no change", pp.chatter_tail(_w[:3], 60) is None)
+check("no words after the last ones (music), no chatter label: no change", pp.chatter_tail(_w[:3], 1200) is None)
 L = ("-rw-rw-rw- 1 root root 5779749860 Nov 26 01:04 Service 2026-11-25 01.mp4\n"
      "-rw-rw-rw- 1 root root       4096 Nov 26 01:04 ._Service 2026-11-25 01.mp4\n"
      "-rw-rw-rw- 1 root root  182570648 Nov 26 01:06 Service 2026-11-25 02.mp4\n")
