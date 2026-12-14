@@ -73,27 +73,27 @@
     try { draft = JSON.parse(localStorage.getItem(draftKey(id)) || "{}"); } catch (_) { /* none */ }
     S.tin = draft.tin ?? last.in ?? p.suggested_in ?? 0;
     S.tout = draft.tout ?? last.out ?? p.suggested_out ?? S.duration;
+    S.view = { in: S.tin, out: S.tout };   // centre of each zoom pane; follows the marker only at the edges
 
     // intro list
     const intro = $("intro");
     intro.innerHTML = '<option value="">— pick the intro —</option>' +
       g.intros.map((n) => `<option>${esc(n)}</option>`).join("");
     intro.value = draft.intro ?? last.intro ?? p.intro ?? "";
-    $("why-intro").textContent = p.intro_reason ? `Suggested: ${p.intro} — ${p.intro_reason}` : "No suggestion: pick the speaker's intro.";
+    $("why-intro").textContent = p.intro_reason ? `Suggested because ${p.intro_reason}.` : "No suggestion: pick the speaker's intro.";
     $("title").value = draft.title ?? last.title ?? defaultTitle(p);
     $("desc").value = draft.description ?? last.description ?? defaultDesc(intro.value);
     S.descAuto = draft.description == null && last.description == null;
     $("fade-in").value = draft.fade_in ?? last.fade_in ?? 1.5;
     $("fade-out").value = draft.fade_out ?? last.fade_out ?? 3;
-    $("why-in").textContent = p.in_reason ? `Suggested from: ${p.in_reason}` : "";
-    $("why-out").textContent = p.out_reason ? `Suggested: ${p.out_reason}` : "";
+    $("why-in").textContent = p.in_reason ? `start suggested from ${p.in_reason}` : "";
+    $("why-in").title = [p.in_reason, p.out_reason].filter(Boolean).join("\n");
 
     const flags = $("flags");
     const fl = [...(p.flags || [])];
     if (p.status === "transcribing") fl.unshift("This recording is still being prepared; the suggestions may still change.");
     if (p.status === "failed") fl.unshift(`Preparing this recording failed: ${p.error || "unknown error"}`);
-    flags.innerHTML = fl.map((f) => `<div class="flag">${esc(f)}</div>`).join("") +
-      (p.first_words ? `<div class="flag ok">Suggested start: “${esc(p.first_words)}…”</div>` : "");
+    flags.innerHTML = fl.length ? `<div class="flag">${fl.map(esc).join(" · ")}</div>` : "";
 
     $("empty").style.display = "none"; $("main").style.display = "flex";
     showResult(g.render, g.episode);
@@ -114,7 +114,7 @@
       }
       if (!r.ok) { $("audio-note").textContent = `Cannot play this recording: ${r.status}`; return; }
       player.src = url;
-      $("audio-note").textContent = "Click anywhere on the waveforms to listen from there.";
+      $("audio-note").textContent = "";
       return;
     }
   }
@@ -182,8 +182,8 @@
     }
     for (const which of ["in", "out"]) {
       const c = $(`z-${which}`);
-      const center = which === "in" ? S.tin : S.tout;
-      const t0 = center - ZOOM_HALF, t1 = center + ZOOM_HALF;
+      const center = which === "in" ? S.tin : S.tout;   // the marker
+      const t0 = S.view[which] - ZOOM_HALF, t1 = S.view[which] + ZOOM_HALF;
       const [ctx, w, h] = prepCanvas(c);
       const X = (t) => (t - t0) / (t1 - t0) * w;
       ctx.fillStyle = css("--bg");
@@ -195,9 +195,9 @@
       drawWave(ctx, w, h, t0, t1, wave);
       // seconds ticks
       ctx.fillStyle = muted; ctx.font = "10px IBM Plex Mono, monospace";
-      for (let s = -ZOOM_HALF; s <= ZOOM_HALF; s += 10) {
-        vline(ctx, X(center + s), 6, muted, 1);
-        if (s) ctx.fillText((s > 0 ? "+" : "") + s + "s", X(center + s) + 3, 12);
+      for (let s = Math.ceil(t0 / 10) * 10; s <= t1; s += 10) {
+        vline(ctx, X(s), 6, muted, 1);
+        ctx.fillText(fmt(s, 0), X(s) + 3, 12);
       }
       const fadeLen = Number($(which === "in" ? "fade-in" : "fade-out").value) || 0;
       if (fadeLen) {
@@ -217,7 +217,8 @@
 
   function drawWords() {
     const box = (id, from, to, mark, after) => {
-      const ws = S.words.filter((w) => w[0] >= from && w[0] <= to);
+      // skip whisper's sound labels ("applauding)", "music)"): the "(" half was already dropped
+      const ws = S.words.filter((w) => w[0] >= from && w[0] <= to && (!/\)$/.test(w[2]) || w[2].includes("(")));
       const el = $(id);
       if (!ws.length) { el.innerHTML = '<span class="hint">(no transcript here)</span>'; return; }
       let marked = false;
@@ -226,6 +227,8 @@
         if (!marked && mark(w)) { cls = "mark"; marked = true; }
         return `<span data-t="${w[0]}" class="${cls}" title="${fmt(w[0])}">${esc(w[2])}</span>`;
       }).join(" ");
+      const m = el.querySelector(".mark");   // keep the highlighted word in sight (scroll the box, not the page)
+      if (m) el.scrollTop = Math.max(0, m.offsetTop - el.offsetTop - el.clientHeight / 2);
     };
     box("w-in", S.tin - 25, S.tin + 35, (w) => w[0] >= S.tin, (w) => w[0] >= S.tin);
     box("w-out", S.tout - 40, S.tout + 15, (w) => w[0] >= S.tout, (w) => w[0] < S.tout);
@@ -237,9 +240,17 @@
   }
 
   // ---- interaction -----------------------------------------------------------------------------------
-  function setMark(which, t) {
+  function setMark(which, t, dragging) {
     if (which === "in") S.tin = clamp(t, 0, S.tout - 60);
     else S.tout = clamp(t, S.tin + 60, S.duration);
+    const m = which === "in" ? S.tin : S.tout, v = S.view[which];
+    if (dragging) {
+      // dragged past an edge: scroll the waveform just enough to keep the line at that edge
+      if (m < v - ZOOM_HALF) S.view[which] = m + ZOOM_HALF;
+      if (m > v + ZOOM_HALF) S.view[which] = m - ZOOM_HALF;
+    } else if (m < v - ZOOM_HALF + 2 || m > v + ZOOM_HALF - 2) {
+      S.view[which] = m;   // jumped out of view (word click, suggestion, playhead): centre on it
+    }
     saveDraft(); redraw();
   }
 
@@ -256,11 +267,17 @@
     playFrom((e.clientX - r.left) / r.width * S.duration);
   });
   for (const which of ["in", "out"]) {
-    $(`z-${which}`).addEventListener("click", (e) => {
-      const r = e.currentTarget.getBoundingClientRect();
-      const center = which === "in" ? S.tin : S.tout;
-      setMark(which, center - ZOOM_HALF + (e.clientX - r.left) / r.width * ZOOM_HALF * 2);
-    });
+    // Click or drag: the line follows the pointer; the waveform stays put unless the line is pulled past an edge.
+    const cv = $(`z-${which}`);
+    const at = (e) => {
+      const r = cv.getBoundingClientRect();
+      return S.view[which] - ZOOM_HALF + (e.clientX - r.left) / r.width * ZOOM_HALF * 2;
+    };
+    cv.addEventListener("pointerdown", (e) => { cv.setPointerCapture(e.pointerId); cv.dataset.drag = "1"; setMark(which, at(e), true); });
+    cv.addEventListener("pointermove", (e) => { if (cv.dataset.drag) setMark(which, at(e), true); });
+    const end = () => { delete cv.dataset.drag; };
+    cv.addEventListener("pointerup", end);
+    cv.addEventListener("pointercancel", end);
     $(`w-${which}`).addEventListener("click", (e) => {
       const t = e.target.dataset && e.target.dataset.t;
       if (t == null) return;

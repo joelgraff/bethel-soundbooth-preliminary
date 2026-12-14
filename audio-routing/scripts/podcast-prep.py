@@ -625,17 +625,51 @@ def atem_ip():
     return None
 
 
-def atem_pick(listing, date):
-    """(size, name) of the largest 'Service <date> NN.mp4' in an FTP LIST (macOS '._' files skipped)."""
-    best = None
+MIN_ATEM_BYTES = 1_000_000_000   # a real service is 2-9 GB; skips test clips and split-off tails
+_MONTHS = {m: i for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), 1)}
+
+
+def atem_files(listing, now=None):
+    """[(date, size, name)] of the service-sized .mp4 files in an FTP LIST of the ATEM disk.
+
+    Names changed over 2026: '04-12-26.mp4' / '06-21-2026.mp4' (typed), 'Untitled 15.mp4' (Aug-Oct: date only
+    in the file time, which the ATEM keeps in UTC), 'Service 2026-10-25 01.mp4' (since Oct). macOS '._' files
+    skipped."""
+    now = now or datetime.now()
+    out = []
     for line in listing.splitlines():
         parts = line.split(None, 8)
-        if len(parts) == 9 and parts[8].startswith(f"Service {date}") and parts[8].endswith(".mp4"):
-            if not parts[4].isdigit():
+        if len(parts) != 9 or not parts[4].isdigit():
+            continue
+        name = parts[8].strip()
+        if name.startswith("._") or not name.lower().endswith(".mp4") or int(parts[4]) < MIN_ATEM_BYTES:
+            continue
+        m = re.match(r"Service (\d{4}-\d{2}-\d{2}) ", name)
+        n = re.match(r"(\d{2})-(\d{2})-(\d{2}|\d{4})\.mp4$", name)
+        if m:
+            date = m.group(1)
+        elif n:
+            y = int(n.group(3)) + (2000 if len(n.group(3)) == 2 else 0)
+            date = f"{y:04d}-{n.group(1)}-{n.group(2)}"
+        else:
+            mon, day, tm = _MONTHS.get(parts[5]), int(parts[6]), parts[7]
+            if not mon:
                 continue
-            if not best or int(parts[4]) > best[0]:
-                best = (int(parts[4]), parts[8].strip())
-    return best
+            if ":" in tm:  # within the last ~6 months: "Aug 23 15:43", year implied, UTC
+                y = now.year if (mon, day) <= (now.month, now.day) else now.year - 1
+                hh, mm = map(int, tm.split(":"))
+                utc = datetime(y, mon, day, hh, mm, tzinfo=timezone.utc)
+                date = utc.astimezone().strftime("%Y-%m-%d")
+            else:
+                date = f"{int(tm):04d}-{mon:02d}-{day:02d}"
+        out.append((date, int(parts[4]), name))
+    return out
+
+
+def atem_pick(listing, date):
+    """(size, name) of the largest service file of that day, or None."""
+    hits = [(s, n) for d, s, n in atem_files(listing) if d == date]
+    return max(hits) if hits else None
 
 
 def atem_prep(date, force=False, with_transcript=True):
@@ -681,7 +715,8 @@ def atem_prep(date, force=False, with_transcript=True):
     if not dest.is_file() or force:
         log(f"copying the audio of {disk}/{name} ({size / 1e9:.1f} GB on the ATEM; reads the whole file)...")
         tmp = dest.with_name(f".{dest.name}.part.m4a")
-        r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", url, "-vn", "-map", "0:a:0", "-c:a", "copy",
+        # ffmpeg's ftp:// wants the name as is (spaces); "%20" fails with an I/O error. curl wants it quoted.
+        r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{base}{disk}/{name}", "-vn", "-map", "0:a:0", "-c:a", "copy",
                             str(tmp)], capture_output=True, text=True, preexec_fn=nice)
         if r.returncode:
             tmp.unlink(missing_ok=True)
@@ -691,12 +726,12 @@ def atem_prep(date, force=False, with_transcript=True):
     dur = R.probe_duration(str(dest))
     start = end_epoch - dur if end_epoch else None
     return prep(str(dest), force=force, with_transcript=with_transcript, start_epoch=start,
-                label=f"atem-{Path(name).stem.replace(' ', '_')}")
+                label=f"atem-{date}-{Path(name).stem.replace(' ', '_')}")
 
 
 def atem_dates(listing):
-    """Dates of the 'Service YYYY-MM-DD NN.mp4' recordings in an FTP listing (macOS ._ files skipped)."""
-    return sorted({m.group(1) for m in re.finditer(r"(?m)\sService (\d{4}-\d{2}-\d{2}) \d+\.mp4$", listing)})
+    """Dates that have a service-sized recording in an FTP listing."""
+    return sorted({d for d, _, _ in atem_files(listing)})
 
 
 def atem_backfill(since):

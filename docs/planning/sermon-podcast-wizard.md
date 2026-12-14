@@ -406,3 +406,18 @@ ATEM part: `podcast-atem-backfill.timer` (transient, every 20 min until a reboot
 `~/.local/state/soundbooth/podcast/atem-backfill.sh`) runs `podcast-prep.py --atem-since 2026-07-12` once the ATEM
 answers, then `podcast-drafts.py --since 2026-07-12 --skip 2026-11-25` (days without an intro/title suggestion are
 left for the wizard).
+
+### Operator feedback round 1 (2026-12-13 evening)
+
+- Zoom panes: dragging now moves only the yellow line over a still waveform; the view scrolls only when the line is
+  pulled past an edge (or jumps to a word/suggestion off-screen). Tick labels are clock times. Fades sit in the
+  Start/End panels. Less clutter: one warning line, ±1/±0.2 nudges only, intro beside title/description, word box
+  keeps the highlighted word in view, whisper's "(applauding)" labels hidden.
+- Intro "silent" in the wizard: the Nathan Kennedy file is polarity-inverted (L+R = −91 dB) and the booth PC's sound
+  reaches the board in mono (ch 21), so the preview cancelled. Fixed copy `intros/Nathan Kennedy.flac` (R inverted
+  back, lossless from the MP3); original kept in `intros/original/`. No Audacity needed. The copy in `~/Music` is
+  still inverted (quiet if played through the board).
+- ATEM: switched on; the pull found older names ('Untitled NN.mp4' Aug-Oct, dated by the UTC file time;
+  'MM-DD-YY.mp4' before) and ffmpeg's ftp:// needs the raw name (spaces), not %20. On the disk since 07-13:
+  08-09 (done from the PC copy), 08-23, 09-06, 09-13, 09-20, 09-27, 10-04, 10-18, 11-22 (+ board days). Not on it:
+  07-19 (17 MB clip), 07-26, 08-02, 08-16, 08-30; 10-11 is a 277 MB fragment.

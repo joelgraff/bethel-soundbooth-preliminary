@@ -284,8 +284,18 @@ check("start in silence moves to where talking begins", pp.speech_onset(lv, 3.0)
 check("start already in talking stays", pp.speech_onset(lv, 11.0) is None)
 
 check("lists the service days, skips ._ files",
-      pp.atem_dates(L + "-rw-rw-rw- 1 root root 9 Aug  9 10:48 Service 2026-08-09 01.mp4\n")
-      == ["2026-08-09", "2026-11-25"])
+      pp.atem_dates(L + "-rw-rw-rw- 1 root root 9 Aug  9 10:48 Service 2026-08-09 01.mp4\n") == ["2026-11-25"])
+# Real names on the ATEM disk (2026-12-13 listing): typed dates, 'Untitled NN' dated by the UTC file time
+L2 = ("-rw-rw-rw- 1 root root 3138581860 Apr 26  2026 04-26-26.mp4\n"
+      "-rw-rw-rw- 1 root root 4479247848 Jun 21 16:05 06-21-2026.mp4\n"
+      "-rw-rw-rw- 1 root root   17207624 Jul 19 15:54 Untitled 13.mp4\n"
+      "-rw-rw-rw- 1 root root 2538018628 Aug 23 15:43 Untitled 15.mp4\n"
+      "-rw-rw-rw- 1 root root 2768033936 Oct  4 15:44 Untitled 20.mp4\n"
+      "-rw-rw-rw- 1 root root       4096 Oct  4 15:44 ._Untitled 20.mp4\n")
+got = [(d, n) for d, s, n in pp.atem_files(L2, now=pp.datetime(2026, 12, 13, 19, 0))]
+check(f"typed and 'Untitled' names dated; tiny clips skipped ({got})",
+      got == [("2026-04-26", "04-26-26.mp4"), ("2026-06-21", "06-21-2026.mp4"), ("2026-08-23", "Untitled 15.mp4"),
+              ("2026-10-04", "Untitled 20.mp4")])
 
 print("== drafts (back catalog)")
 fr = W / "bin/fake-render"
