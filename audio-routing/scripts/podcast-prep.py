@@ -449,7 +449,7 @@ def make_proxy(src, dest):
 APPLAUSE = re.compile(r"applau|cheer|clapp", re.I)
 
 
-CHATTER_TAIL = 180.0  # s of room chatter only, after the last words, that means the recording just ran on
+CHATTER_TAIL = 60.0  # s of room chatter only, after the last words, that means the recording just ran on
 
 
 def chatter_tail(words, t_out):
@@ -535,18 +535,28 @@ def norm_word(w):
     return re.sub(r"[^\w']", "", w.lower())
 
 
-def saved_words(path, w0, w1):
+def saved_words(path, w0, w1, src=None, workdir=None):
     """Words from an earlier run if it covered this window with the same model, so --force (to pick up a
-    title or a better guess) does not redo a 6-minute transcription."""
+    title or a better guess) does not redo a 6-minute transcription. With src: an earlier run that stopped
+    short is reused and only the rest is transcribed."""
     try:
         old = json.loads(path.read_text())
     except (OSError, ValueError):
         return None
     win = old.get("window") or [1e9, 0]
-    if old.get("model") != WHISPER_MODEL or win[0] > w0 + 1 or win[1] < w1 - 1 or not old.get("words"):
+    if old.get("model") != WHISPER_MODEL or win[0] > w0 + 1 or not old.get("words"):
         return None
-    log("  reusing the earlier transcript")
-    return [w for w in old["words"] if w0 - 1 <= w[0] <= w1]
+    words = [w for w in old["words"] if w0 - 1 <= w[0] <= w1]
+    if win[1] >= w1 - 1:
+        log("  reusing the earlier transcript")
+        return words
+    if src is None:
+        return None
+    log(f"  reusing the earlier transcript up to {R.fmt(win[1])}")
+    more = transcribe(src, win[1], w1, workdir)
+    if more == "interrupted":
+        return more
+    return [w for w in words if w[0] < win[1]] + [w for w in (more or []) if w[0] >= win[1]]
 
 
 def prep(src, force=False, with_transcript=True, start_epoch=None, label=None):
@@ -571,6 +581,10 @@ def prep(src, force=False, with_transcript=True, start_epoch=None, label=None):
     stop_from = "journal" if stop is not None else f"file end - {R.RECORDER_TAIL:.0f} s"
     if stop is None or not 0 < stop <= duration:
         stop = max(duration - R.RECORDER_TAIL, 0)
+        if stem.startswith("atem-"):
+            # Before 2026-10-11 the ATEM was stopped by hand (no 2-min tail), and on 10-18 "file end - 2 min"
+            # cut the closing prayer: take the whole file; the chatter / sound-end / applause rules find the end.
+            stop, stop_from = duration, "ATEM file end"
     t_out, room = R.snap_to_sound_end(src, stop, duration)
 
     peaks, rms = frame_levels(src)
@@ -626,7 +640,7 @@ def prep(src, force=False, with_transcript=True, start_epoch=None, label=None):
     # From 20 min in at the latest: on 2026-08-09 testimonies + baptisms came after the sermon, so the "last
     # long talk" was the testimonies and the sermon (37:37) was outside the transcript. Costs ~2 min more CPU.
     w0 = min(w0, EARLIEST_SERMON) if t_out > EARLIEST_SERMON + 1200 else w0
-    words = saved_words(out / "transcript.json", w0, t_out) or transcribe(src, w0, t_out, out)
+    words = saved_words(out / "transcript.json", w0, t_out, src, out) or transcribe(src, w0, t_out, out)
     if words == "interrupted":
         return "live"
     if not words:
