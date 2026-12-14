@@ -459,7 +459,7 @@ def chatter_tail(words, t_out):
 
     ATEM files have no stream stop: on 2026-09-06 nobody stopped the recorder and 70 min of "(people
     chattering)" followed the service, so "file end - 2 min" made a 1 h 54 min episode."""
-    real = [w for w in words if w[2].strip() and not re.search(r"[()\[\]♪*]", w[2])]
+    real = [w for w in words if re.search(r"[A-Za-z0-9]", w[2]) and not re.search(r"[()\[\]♪*]", w[2])]
     if not real or t_out - real[-1][1] < CHATTER_TAIL:
         return None
     # no words is not enough (music has none): whisper must have heard the room talking
