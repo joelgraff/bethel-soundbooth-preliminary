@@ -449,6 +449,20 @@ def make_proxy(src, dest):
 APPLAUSE = re.compile(r"applau|cheer|clapp", re.I)
 
 
+CHATTER_TAIL = 180.0  # s of room chatter only, after the last words, that means the recording just ran on
+
+
+def chatter_tail(words, t_out):
+    """End of the last real word when the recording ran on with only room chatter after it, else None.
+
+    ATEM files have no stream stop: on 2026-09-06 nobody stopped the recorder and 70 min of "(people
+    chattering)" followed the service, so "file end - 2 min" made a 1 h 54 min episode."""
+    real = [w for w in words if w[2].strip() and not re.search(r"[()\[\]♪*]", w[2])]
+    if not real or t_out - real[-1][1] < CHATTER_TAIL:
+        return None
+    return real[-1][1]
+
+
 def applause_end(src, t_out, last, peaks, workdir):
     """(applause start, applause end) right after the closing song, or None.
 
@@ -636,6 +650,12 @@ def prep(src, force=False, with_transcript=True, start_epoch=None, label=None):
         intro, intro_why = suggest_intro(words, onset)
     if not intro:
         intro, intro_why = series_intro(title, data["date"])
+    tail = chatter_tail(words, t_out) if stop_from != "journal" else None
+    if tail is not None:
+        log(f"  only room chatter after {R.fmt(tail)} ({R.fmt(t_out - tail)} of it): the service ended there")
+        t_out = min(tail + 2.0, duration)
+        data.update({"suggested_out": round(t_out, 2),
+                     "out_reason": f"last words {R.fmt(tail)}; only room chatter after (recorder left running)"})
     clap = applause_end(src, t_out, duration, peaks, out)
     if clap:
         a0, a1 = clap
