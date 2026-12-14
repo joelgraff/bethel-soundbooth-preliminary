@@ -451,6 +451,7 @@ def make_proxy(src, dest):
 APPLAUSE = re.compile(r"applau|cheer|clapp", re.I)
 
 
+FADED_OUT_DB = -70.0  # quieter than this at the end of a file = the audio was faded out, not room sound
 CHATTER_TAIL = 60.0  # s of room chatter only, after the last words, that means the recording just ran on
 
 
@@ -588,6 +589,12 @@ def prep(src, force=False, with_transcript=True, start_epoch=None, label=None):
             # Before 2026-10-11 the ATEM was stopped by hand (no 2-min tail), and on 10-18 "file end - 2 min"
             # cut the closing prayer: take the whole file; the chatter / sound-end / applause rules find the end.
             stop, stop_from = duration, "ATEM file end"
+            # audio faded out but the recorder ran on (2026-09-20: -87 dB for the last 2 min, above "digital
+            # silence", so the snap saw it as room sound and the applause pass looked in the wrong place)
+            look0 = max(duration - 600, 0)
+            heard = [i for i, db in enumerate(R.second_levels(src, look0, duration - look0)) if db > FADED_OUT_DB]
+            if heard and duration - (look0 + heard[-1] + 1) > 5:
+                stop, stop_from = look0 + heard[-1] + 1, "ATEM: where the sound fades out before the file end"
     t_out, room = R.snap_to_sound_end(src, stop, duration)
 
     peaks, rms = frame_levels(src)
