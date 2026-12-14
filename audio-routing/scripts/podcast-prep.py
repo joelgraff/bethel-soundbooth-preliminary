@@ -49,6 +49,8 @@ HOME = Path.home()
 REC_DIR = Path(os.environ.get("PODCAST_RECORDINGS_DIR", HOME / "Recordings/stream-audio"))
 PODCAST = Path(os.environ.get("PODCAST_OUT_DIR", HOME / "Recordings/podcast"))
 PREP_ROOT = PODCAST / "prep"
+IMPORT_DIR = PODCAST / "import"  # downloaded services (e.g. from Subsplash), any name with the date: 2026-07-19*.mp4
+IMPORT_EXT = (".mp4", ".mov", ".mkv", ".webm", ".mp3", ".m4a", ".wav", ".flac", ".aac", ".ogg", ".opus")
 PDF_DIR = Path(os.environ.get("PODCAST_PDF_DIR", PODCAST / "pdfs"))
 STATE = Path(os.environ.get("PODCAST_STATE_DIR", HOME / ".local/state/soundbooth/podcast"))
 FS_DOCS = Path(os.environ.get("PODCAST_FREESHOW_DOCS", HOME / "Documents/FreeShow"))
@@ -577,11 +579,12 @@ def prep(src, force=False, with_transcript=True, start_epoch=None, label=None):
     day = datetime.fromtimestamp(start) if start else datetime.now()
     log(f"{stem}: {R.fmt(duration)}, started {clock(start)}")
 
-    stop = R.relay_stop_offset(start, duration)
+    # an imported file's offsets are not clock times: the stream journal would only mislead
+    stop = None if stem.startswith("import-") else R.relay_stop_offset(start, duration)
     stop_from = "journal" if stop is not None else f"file end - {R.RECORDER_TAIL:.0f} s"
     if stop is None or not 0 < stop <= duration:
         stop = max(duration - R.RECORDER_TAIL, 0)
-        if stem.startswith("atem-"):
+        if stem.startswith(("atem-", "import-")):
             # Before 2026-10-11 the ATEM was stopped by hand (no 2-min tail), and on 10-18 "file end - 2 min"
             # cut the closing prayer: take the whole file; the chatter / sound-end / applause rules find the end.
             stop, stop_from = duration, "ATEM file end"
@@ -876,6 +879,35 @@ def auto(since=None):
         except (Exception, SystemExit) as e:  # keep the timer quiet and the next file going; mark this one failed
             log(f"{f.name}: failed: {e}")
             (PREP_ROOT / f.stem).mkdir(parents=True, exist_ok=True)
+            write_json(pj, {"status": "failed", "source": str(f), "error": str(e)[:500]})
+    return prep_imports()
+
+
+def import_files():
+    """[(date, path, label)] for files in the import folder whose name has a date."""
+    out = []
+    for f in sorted(IMPORT_DIR.glob("*")) if IMPORT_DIR.is_dir() else []:
+        m = re.search(r"(\d{4}-\d{2}-\d{2})", f.name)
+        if f.is_file() and m and f.suffix.lower() in IMPORT_EXT:
+            out.append((m.group(1), f, f"import-{m.group(1)}"))
+    return out
+
+
+def prep_imports():
+    """Prepare files dropped in the import folder (one per date). Start time is not known: 09:30 that day."""
+    for date, f, label in import_files():
+        pj = PREP_ROOT / label / "prep.json"
+        if time.time() - f.stat().st_mtime < 120:  # still being copied
+            continue
+        if pj.is_file() and json.loads(pj.read_text()).get("status") in ("ready", "failed"):
+            continue
+        try:
+            epoch = datetime.strptime(f"{date} 09:30", "%Y-%m-%d %H:%M").timestamp()
+            if prep(str(f), start_epoch=epoch, label=label) == "live":
+                return 0
+        except (Exception, SystemExit) as e:
+            log(f"{f.name}: failed: {e}")
+            (PREP_ROOT / label).mkdir(parents=True, exist_ok=True)
             write_json(pj, {"status": "failed", "source": str(f), "error": str(e)[:500]})
     return 0
 

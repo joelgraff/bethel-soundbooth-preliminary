@@ -81,7 +81,8 @@ def list_recordings():
             items.append({
                 "id": pj.parent.name, "date": d.get("date"), "status": d.get("status"),
                 "title": d.get("title"), "duration": d.get("duration"),
-                "source_kind": "atem" if pj.parent.name.startswith("atem-") else "board",
+                "source_kind": ("atem" if pj.parent.name.startswith("atem-") else
+                                "import" if pj.parent.name.startswith("import-") else "board"),
                 "flags": d.get("flags") or [], "episode": _episode(d.get("date")),
             })
     items.sort(key=lambda x: (x["date"] or "", x["id"]), reverse=True)

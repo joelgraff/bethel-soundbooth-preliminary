@@ -40,7 +40,7 @@
       const day = d ? d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" }) : r.id;
       const state = r.status === "ready" ? "" : r.status === "transcribing" ? " (still preparing)" : " (could not prepare)";
       const done = r.episode ? "  ✓ episode saved" : "";
-      const src = r.source_kind === "atem" ? "  [ATEM]" : "";
+      const src = r.source_kind === "atem" ? "  [ATEM]" : r.source_kind === "import" ? "  [download]" : "";
       const o = document.createElement("option");
       o.value = r.id;
       o.textContent = `${day} — ${r.title || "untitled"}${state}${done}${src}`;

@@ -337,6 +337,21 @@ check(f"typed and 'Untitled' names dated; tiny clips skipped ({got})",
       got == [("2026-04-26", "04-26-26.mp4"), ("2026-06-21", "06-21-2026.mp4"), ("2026-08-23", "Untitled 15.mp4"),
               ("2026-10-04", "Untitled 20.mp4")])
 
+print("== import folder (downloaded services)")
+(W / "podcast/import").mkdir(parents=True, exist_ok=True)
+shutil.copy(src, W / "podcast/import/Sunday Service 2030-02-03.flac")
+(W / "podcast/import/2030-02-10 notes.txt").write_text("x")
+_old = time.time() - 600
+os.utime(W / "podcast/import/Sunday Service 2030-02-03.flac", (_old, _old))
+r = run_prep("--auto")
+pji = W / "podcast/prep/import-2030-02-03/prep.json"
+di = json.loads(pji.read_text()) if pji.exists() else {}
+check(f"file with a date in the import folder prepared as import-<date> (status {di.get('status')}, date {di.get('date')})",
+      di.get("status") == "ready" and di.get("date") == "2030-02-03")
+check("non-audio file in the import folder ignored", not (W / "podcast/prep/import-2030-02-10").exists())
+shutil.rmtree(W / "podcast/prep/import-2030-02-03")  # keep the drafts check below to one prepared day
+shutil.rmtree(W / "podcast/import")
+
 print("== drafts (back catalog)")
 fr = W / "bin/fake-render"
 fr.write_text("#!/bin/bash\nprintf '%s\\n' \"$@\" > \"$(dirname \"$0\")/render-args\"\n"
