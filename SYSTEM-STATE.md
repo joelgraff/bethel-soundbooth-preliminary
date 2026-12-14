@@ -294,8 +294,9 @@ Design + findings: `docs/planning/sermon-podcast-wizard.md`. All under `~/Record
   prep; read-only FTP GET, skipped Sun 07-13 / Wed 17-21 and while live), `SOURCE --start-epoch --label` (any file).
   Titles of weeks without a PDF: `~/Recordings/podcast/titles.json` (typed from FreeShow's page-1 images).
   `podcast-drafts.py`: a draft episode (suggestions as-is) for every prepared day without one.
-  Temporary until a reboot: `podcast-atem-backfill.timer` (every 20 min) → `~/.local/state/soundbooth/podcast/atem-backfill.sh`
-  (ATEM backfill + drafts; stop with `systemctl --user stop podcast-atem-backfill.timer`).
+  `podcast-drafts.py --redo-before 'YYYY-MM-DD HH:MM'` re-makes its own older drafts (never one saved from the wizard later).
+- End point: stream stop → where the sound ends; if whisper hears applause/cheering just after the band, the end is
+  where the applause dies down (+1 s) and the fade-out covers it (`suggested_fade_out`, 3–8 s).
 - Start point = transcript cue, re-checked by a short second whisper pass, then snapped to where talking really starts
   if it lands in the silence before the pulpit mic opens.
 

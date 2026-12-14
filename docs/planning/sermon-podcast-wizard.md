@@ -421,3 +421,17 @@ left for the wizard).
   'MM-DD-YY.mp4' before) and ffmpeg's ftp:// needs the raw name (spaces), not %20. On the disk since 07-13:
   08-09 (done from the PC copy), 08-23, 09-06, 09-13, 09-20, 09-27, 10-04, 10-18, 11-22 (+ board days). Not on it:
   07-19 (17 MB clip), 07-26, 08-02, 08-16, 08-30; 10-11 is a 277 MB fragment.
+
+### Operator feedback round 2 (2026-12-13 evening): end with the applause; drag
+
+- **End = after the applause, fading out with it.** After the band finishes there is usually a little cheering and
+  applause; the operator keeps it and fades out with it. `podcast-prep.py` now runs a short whisper pass with sound
+  labels over [stream stop − 20 s, + 40 s]; if it hears "(applause)/(cheering)/(clapping)", the end is where the
+  1-s loudness falls back to the room chatter (+4 dB), plus 1 s, and the suggested fade-out covers the applause
+  (3–8 s, `suggested_fade_out`). No applause heard → the old end (where the sound stops) and a 3 s fade.
+  Checked on real days: 12-13 applause 1:03:43.7–1:03:49, 12-06 1:09:55.6–1:09:59, 11-15, 10-25 likewise; 11-08 none.
+- All preps were refreshed with `--force` (transcripts reused) and the drafts re-made with
+  `podcast-drafts.py --redo-before` (only drafts it made itself; 08-09 kept, its end is before the baptisms).
+  `podcast-drafts.py` now writes `prep/<id>/render.json` so the wizard opens a draft with its choices.
+- Drag: pointer capture on the window (moves follow the mouse even off the pane), one redraw per frame; the line
+  moves over a still waveform and the view scrolls only past an edge.

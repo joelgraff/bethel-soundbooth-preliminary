@@ -20,9 +20,10 @@ the end by ear, pick the intro, and press one button. You get an MP3 to upload t
    - click a word in the text under the waveform to start just before it, or
    - use **−1 s** / **+1 s** (or **−0.2** / **+0.2**) to move it a little.
    **Fade in** next to the buttons is how long the sound takes to come up (1.5 s is normal).
-5. **Step 1, End:** press **▶ Play last 10 s**. You should hear the end of the sermon or the closing prayer.
-   Move it the same way if needed. Everything after the end is cut off. The sound fades out over the last
-   few seconds (**Fade out**, 3 s is normal).
+5. **Step 1, End:** press **▶ Play last 10 s**. You should hear the closing song end and the short cheering and
+   applause after it fade away. Move it the same way if needed. Everything after the end is cut off. The sound
+   fades out over the last few seconds (**Fade out**: when there is applause it is set to cover it, up to 8 s;
+   otherwise 3 s).
 6. **Step 2, Intro:** check the speaker's intro (the PC suggests one). **▶ Listen** plays it.
 7. **Step 3:** check the **Title** and **Description**.
 8. **Step 4:** press **Make episode MP3**. It takes about 2 minutes.

@@ -33,9 +33,10 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
       Wizard = bar **Podcast** / **Super+P** over FreeShow's slot. Drafts in `~/Recordings/podcast/<date>/` for 08-09,
       10-25, 11-01, 11-08, 11-15, 11-29, 12-06, 12-13 (all start on the preacher's "Thank you, … for that prayer"; end =
       automatic, so the closing song is in; 08-09 ends before the baptisms; 11-01 intro is a same-series guess).
-      Not made: 11-25 (Thanksgiving-eve testimonies). **Needs the ATEM switched on:** 07-19, 07-26, 08-02, 08-16 … 10-18,
-      11-22 (`podcast-atem-backfill.timer`, transient: pulls + drafts automatically when the ATEM answers; gone after a
-      reboot, then run `podcast-prep.py --atem-since 2026-07-12; podcast-drafts.py --skip 2026-11-25`).
+      Not made: 11-25 (Thanksgiving-eve testimonies). ATEM on (12-13 evening): pulling 08-23, 09-06, 09-13, 09-20,
+      09-27, 10-04, 10-18, 11-22 (`podcast-backfill` unit), then `podcast-after-atem` re-preps everything with the new
+      **applause end** (end after the cheering, fade with it) and re-makes the drafts (`~/.local/state/soundbooth/podcast/
+      after-atem.sh`). Not on the ATEM at all: 07-19, 07-26, 08-02, 08-16, 08-30; 10-11 only a fragment.
       **Operator:** listen to the drafts (start/end) in the wizard; upload to Spotify for Creators; which device uploads?
       **Next Sunday, check:** slide log has the sermon show, `channels/.../ch24.flac` exists, prep ready ~10 min after the
       stream. **Untested:** ATEM FTP audio copy. Nathan Kennedy intro is polarity-inverted (renderer fixes it).
