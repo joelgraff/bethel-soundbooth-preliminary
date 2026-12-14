@@ -398,7 +398,7 @@ def suggest_intro(words, t_in):
     post = " ".join(w[2] for w in words if t_in <= w[0] < t_in + 60).lower()
     preacher = {n for n in first if re.search(rf"pray(ing)? for pastor {n}\b|pastor {n}\b[^.]{{0,40}}\bmessage|"
                                               rf"through (pastor )?{n}\b|(hear|listen) (from|to) pastor {n}\b|pastor {n},? as he (brings|preaches|shares|comes|has prepared)", pre)}
-    thanked = {n for n in first if re.search(rf"thank(s| you),? pastor {n}\b", post)}
+    thanked = {n for n in first if re.search(rf"thank(s| you),? (pastor )?{n}\b", post)}
     if len(preacher) == 1:
         n = preacher.pop()
         return first[n], f"the prayer before the sermon asks for Pastor {first[n].split()[0]} as he preaches"

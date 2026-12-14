@@ -274,6 +274,9 @@ pp.R.list_intros = lambda: [Path("Ann Example.mp3"), Path("Bob Example.mp3")]
 _w = [[i, i + 0.4, w] for i, w in enumerate("speak through bob as he has prepared for today's sermon amen".split())]
 check(f"intro from 'speak through Bob as he has prepared' (got {pp.suggest_intro(_w, 20)[0]!r})",
       pp.suggest_intro(_w, 20)[0] == "Bob Example")
+_w = [[i, i + 0.4, w] for i, w in enumerate("amen thank you, ann, for the prayer. we are finishing the book".split())]
+check(f"intro from 'Thank you, Ann, for the prayer' = the other one (got {pp.suggest_intro(_w, 1)[0]!r})",
+      pp.suggest_intro(_w, 1)[0] == "Bob Example")
 _w = [[i, i + 0.4, w] for i, w in enumerate("so as we hear from pastor ann now we pray that you'd guide his words as he brings our message amen".split())]
 check(f"intro from 'as we hear from Pastor Ann now' (got {pp.suggest_intro(_w, 30)[0]!r})", pp.suggest_intro(_w, 30)[0] == "Ann Example")
 L = ("-rw-rw-rw- 1 root root 5779749860 Nov 26 01:04 Service 2026-11-25 01.mp4\n"
