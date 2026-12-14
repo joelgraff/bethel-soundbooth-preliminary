@@ -255,6 +255,13 @@ check(f"no PDF: title from titles.json (got {d2.get('title')!r})",
       d2.get("title") == "Typed Title" and d2.get("scripture") == "Ruth 1:1-7"
       and not any("type the title" in f for f in d2.get("flags", [])))
 
+(W / "podcast/titles.json").write_text(json.dumps({logday: {"title": "Typed Title", "intro": "Bob Example"}}))
+r = run_prep("--label", "typed-intro")
+d2 = json.loads((W / "podcast/prep/typed-intro/prep.json").read_text())
+check(f"typed intro in titles.json beats the transcript cue (got {d2.get('intro')!r})", d2.get("intro") == "Bob Example")
+(W / "podcast/titles.json").unlink()
+shutil.rmtree(W / "podcast/prep/typed-intro")  # keep the drafts check below to one prepared day
+
 r = run_prep("--force", FAKE_RELAY_STATE="active")
 check("refuses while the livestream is live (exit 3)", r.returncode == 3)
 
@@ -263,6 +270,10 @@ import importlib.util
 _s = importlib.util.spec_from_file_location("pp", SCRIPTS / "podcast-prep.py")
 pp = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(pp)
+pp.R.list_intros = lambda: [Path("Ann Example.mp3"), Path("Bob Example.mp3")]
+_w = [[i, i + 0.4, w] for i, w in enumerate("speak through bob as he has prepared for today's sermon amen".split())]
+check(f"intro from 'speak through Bob as he has prepared' (got {pp.suggest_intro(_w, 20)[0]!r})",
+      pp.suggest_intro(_w, 20)[0] == "Bob Example")
 L = ("-rw-rw-rw- 1 root root 5779749860 Nov 26 01:04 Service 2026-11-25 01.mp4\n"
      "-rw-rw-rw- 1 root root       4096 Nov 26 01:04 ._Service 2026-11-25 01.mp4\n"
      "-rw-rw-rw- 1 root root  182570648 Nov 26 01:06 Service 2026-11-25 02.mp4\n")

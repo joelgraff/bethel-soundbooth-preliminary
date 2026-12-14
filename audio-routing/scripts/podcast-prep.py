@@ -248,7 +248,7 @@ def pdf_title(show_name):
 
 
 def known_title(date):
-    """Title typed in by hand (titles.json, {"YYYY-MM-DD": {"title": ..., "scripture": ...}}) for sermons
+    """Title typed in by hand (titles.json, {"YYYY-MM-DD": {"title": ..., "scripture": ..., "intro": ...}}) for sermons
     whose PDF is gone: older weeks only have FreeShow's page images, and there is no OCR on this PC."""
     try:
         return json.loads((PODCAST / "titles.json").read_text()).get(date)
@@ -397,7 +397,7 @@ def suggest_intro(words, t_in):
     pre = " ".join(w[2] for w in words if t_in - 300 <= w[0] < t_in).lower()
     post = " ".join(w[2] for w in words if t_in <= w[0] < t_in + 60).lower()
     preacher = {n for n in first if re.search(rf"pray(ing)? for pastor {n}\b|pastor {n}\b[^.]{{0,40}}\bmessage|"
-                                              rf"through pastor {n}\b|pastor {n},? as he (brings|preaches|shares|comes)", pre)}
+                                              rf"through (pastor )?{n}\b|pastor {n},? as he (brings|preaches|shares|comes|has prepared)", pre)}
     thanked = {n for n in first if re.search(rf"thank(s| you),? pastor {n}\b", post)}
     if len(preacher) == 1:
         n = preacher.pop()
@@ -629,7 +629,11 @@ def prep(src, force=False, with_transcript=True, start_epoch=None, label=None):
     t_in = max(onset - 0.8, 0) if heard is not None else quiet_point(rms100, onset)  # silence before: no search
     if prev_end is not None and onset - prev_end >= 0.3:  # a real pause: never cut into the word before
         t_in = max(t_in, prev_end + 0.1)
-    intro, intro_why = suggest_intro(words, onset)
+    typed = known_title(data["date"]) or {}
+    if typed.get("intro"):
+        intro, intro_why = typed["intro"], "typed in titles.json (preacher checked from the transcript)"
+    else:
+        intro, intro_why = suggest_intro(words, onset)
     if not intro:
         intro, intro_why = series_intro(title, data["date"])
     clap = applause_end(src, t_out, duration, peaks, out)
