@@ -57,7 +57,7 @@ def main():
         title = p["title"] + (f" ({p['scripture']})" if p.get("scripture") else "")
         cmd = [RENDER, p["source"], "--in", f"{p['suggested_in']:.2f}", "--out", f"{p['suggested_out']:.2f}",
                "--intro", str(intro), "--title", title, "--description", f"Pastor {p['intro']}\n{CHURCH_LINE}",
-               "-o", str(mp3)]
+               "--fade-out", f"{p.get('suggested_fade_out') or 3:g}", "-o", str(mp3)]
         if p.get("source_start_epoch"):
             cmd += ["--start-epoch", str(p["source_start_epoch"])]
         log(f"{date}: {title} (in {p['suggested_in']:.1f}, out {p['suggested_out']:.1f}, intro {p['intro']})")

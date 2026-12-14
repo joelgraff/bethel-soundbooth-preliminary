@@ -278,8 +278,9 @@ def first_slide(show_id, start_epoch, duration):
 
 # ---- transcript ---------------------------------------------------------------------------------------
 
-def transcribe(src, w0, w1, workdir):
-    """Words [[t0, t1, text], ...] in source seconds for [w0, w1], or None. Stops if the relay goes live."""
+def transcribe(src, w0, w1, workdir, labels=False):
+    """Words [[t0, t1, text], ...] in source seconds for [w0, w1], or None. Stops if the relay goes live.
+    labels=True: whole segments instead of words, keeping whisper's sound labels like "(audience applauding)"."""
     model = WHISPER_DIR / "models" / f"ggml-{WHISPER_MODEL}.bin"
     fake = "PODCAST_WHISPER_CMD" in os.environ
     if not fake and not (Path(WHISPER_CMD).is_file() and model.is_file()):
@@ -291,7 +292,7 @@ def transcribe(src, w0, w1, workdir):
                    check=True, preexec_fn=nice)
     out = workdir / ".transcript"
     cmd = [WHISPER_CMD, "-m", str(model), "-f", str(wav), "-t", str(min(os.cpu_count() or 4, 6)),
-           "-ml", "1", "-sow", "-oj", "-of", str(out), "-np"]
+           *([] if labels else ["-ml", "1", "-sow"]), "-oj", "-of", str(out), "-np"]
     log(f"transcribing {R.fmt(w0)} -> {R.fmt(w1)} ({(w1 - w0) / 60:.0f} min of audio)...")
     p = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, preexec_fn=nice)
     try:
@@ -312,7 +313,7 @@ def transcribe(src, w0, w1, workdir):
     words = []
     for seg in data.get("transcription", []):
         w = seg.get("text", "").strip().lstrip("-").strip()   # "- " = whisper's speaker-turn mark
-        if not w or w.startswith(("[", "(", "♪")):
+        if not w or (not labels and w.startswith(("[", "(", "♪"))):
             continue
         o = seg["offsets"]
         words.append([round(w0 + o["from"] / 1000, 2), round(w0 + o["to"] / 1000, 2), w])
@@ -443,6 +444,36 @@ def make_proxy(src, dest):
         log(f"  listening copy failed: {r.stderr.strip()[-200:]}")
         return
     os.replace(tmp, dest)
+
+
+APPLAUSE = re.compile(r"applau|cheer|clapp", re.I)
+
+
+def applause_end(src, t_out, last, peaks, workdir):
+    """(applause start, applause end) right after the closing song, or None.
+
+    The operator keeps the applause after the band finishes and fades out with it. The automatic end
+    (where the music stops) cut it off (2026-12-13). Whisper labels it "(audience applauding)"; its times are
+    rough, so the end is where the 1 s peak level falls back to the chatter after it (+4 dB)."""
+    w0, w1 = max(t_out - 20, 0), min(t_out + 40, last)
+    segs = transcribe(src, w0, w1, workdir, labels=True) if w1 - w0 > 10 else None
+    if not segs or segs == "interrupted":
+        return None
+    hits = [s for s in segs if APPLAUSE.search(s[2])]
+    if not hits:
+        return None
+    a0 = hits[0][0]
+    a1 = max(s[1] for s in hits if s[0] - a0 < 30)
+    sec = [max(peaks[k * PEAKS_PER_SEC:(k + 1) * PEAKS_PER_SEC] or [-120]) for k in range(int(last) + 1)]
+    after = sorted(sec[int(a1) + 5:int(a1) + 25]) or [-120]
+    floor = after[len(after) // 2]
+    end = None
+    for k in range(int(a0) + 1, min(int(a1) + 9, len(sec) - 2)):
+        if max(sec[k:k + 2]) < floor + 4:
+            end = float(k)
+            break
+    end = end if end is not None else min(a1 + 1, last)
+    return a0, end
 
 
 def recheck_onset(src, words, i, workdir):
@@ -601,6 +632,13 @@ def prep(src, force=False, with_transcript=True, start_epoch=None, label=None):
     intro, intro_why = suggest_intro(words, onset)
     if not intro:
         intro, intro_why = series_intro(title, data["date"])
+    clap = applause_end(src, t_out, duration, peaks, out)
+    if clap:
+        a0, a1 = clap
+        end = min(a1 + 1.0, duration)
+        data.update({"suggested_out": round(end, 2), "suggested_fade_out": round(min(max(end - a0, 3), 8), 1),
+                     "out_reason": f"after the applause ({R.fmt(a0)} to {R.fmt(a1)}), fading out with it"})
+        log(f"  end: after the applause, {R.fmt(end)} (fade {data['suggested_fade_out']} s)")
     data.update({
         "status": "ready", "suggested_in": round(t_in, 2), "in_reason": why,
         "first_words": " ".join(w[2] for w in words[i:i + 12]),

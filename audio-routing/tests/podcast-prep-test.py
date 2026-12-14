@@ -279,6 +279,19 @@ i, why = pp.choose_start(ws, None, 0)
 check(f"'Thank you, <name>, for that prayer' found with no pause before it ({ws[i][2]!r}: {why})",
       ws[i][2] == "Thank" and ws[i - 1][2] == "Amen.")
 check("not matched near the end (closing thanks)", pp.prayer_thanks(ws[:20]) == [])
+# Applause after the closing song: song -15 dB to 100 s, applause -16 to 106 s, then chatter -30 dB.
+pk = []
+for k in range(160):
+    pk += [-15.0 if k < 100 else -16.0 if k < 106 else -30.0] * pp.PEAKS_PER_SEC
+_real = pp.transcribe
+pp.transcribe = lambda *a, **kw: [[90.0, 99.0, "(upbeat music)"], [100.5, 103.0, "(audience applauding)"],
+                                  [120.0, 125.0, "(audience chattering)"]]
+clap = pp.applause_end("x", 100.0, 160.0, pk, W)
+pp.transcribe = lambda *a, **kw: [[90.0, 99.0, "(upbeat music)"]]
+none = pp.applause_end("x", 100.0, 160.0, pk, W)
+pp.transcribe = _real
+check(f"applause found after the song and ends where it falls to the chatter ({clap})",
+      clap is not None and 100 <= clap[0] <= 101 and clap[1] == 106.0 and none is None)
 lv = [-90.0] * 100 + [-30.0] * 50   # 100 ms frames: mic down for 10 s, then talking
 check("start in silence moves to where talking begins", pp.speech_onset(lv, 3.0) == 10.0)
 check("start already in talking stays", pp.speech_onset(lv, 11.0) is None)

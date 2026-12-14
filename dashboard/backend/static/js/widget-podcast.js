@@ -85,7 +85,7 @@
     $("desc").value = draft.description ?? last.description ?? defaultDesc(intro.value);
     S.descAuto = draft.description == null && last.description == null;
     $("fade-in").value = draft.fade_in ?? last.fade_in ?? 1.5;
-    $("fade-out").value = draft.fade_out ?? last.fade_out ?? 3;
+    $("fade-out").value = draft.fade_out ?? last.fade_out ?? p.suggested_fade_out ?? 3;
     $("why-in").textContent = p.in_reason ? `start suggested from ${p.in_reason}` : "";
     $("why-in").title = [p.in_reason, p.out_reason].filter(Boolean).join("\n");
 
@@ -268,16 +268,32 @@
   });
   for (const which of ["in", "out"]) {
     // Click or drag: the line follows the pointer; the waveform stays put unless the line is pulled past an edge.
+    // Moves are tracked on the window (not just the canvas) and drawn once per frame.
     const cv = $(`z-${which}`);
     const at = (e) => {
       const r = cv.getBoundingClientRect();
       return S.view[which] - ZOOM_HALF + (e.clientX - r.left) / r.width * ZOOM_HALF * 2;
     };
-    cv.addEventListener("pointerdown", (e) => { cv.setPointerCapture(e.pointerId); cv.dataset.drag = "1"; setMark(which, at(e), true); });
-    cv.addEventListener("pointermove", (e) => { if (cv.dataset.drag) setMark(which, at(e), true); });
-    const end = () => { delete cv.dataset.drag; };
-    cv.addEventListener("pointerup", end);
-    cv.addEventListener("pointercancel", end);
+    let pending = null, frame = 0;
+    const onMove = (e) => {
+      pending = e;
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; if (pending) setMark(which, at(pending), true); });
+    };
+    const onUp = (e) => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      if (e && e.type === "pointerup") setMark(which, at(e), true);
+      pending = null;
+    };
+    cv.addEventListener("pointerdown", (e) => {
+      if (!S || e.button !== 0) return;
+      e.preventDefault();
+      setMark(which, at(e), true);
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+    });
     $(`w-${which}`).addEventListener("click", (e) => {
       const t = e.target.dataset && e.target.dataset.t;
       if (t == null) return;
@@ -301,7 +317,10 @@
   $("set-in").addEventListener("click", () => setMark("in", player.currentTime));
   $("set-out").addEventListener("click", () => setMark("out", player.currentTime));
   $("reset-in").addEventListener("click", () => setMark("in", S.sugIn));
-  $("reset-out").addEventListener("click", () => setMark("out", S.sugOut));
+  $("reset-out").addEventListener("click", () => {
+    if (S.prep.suggested_fade_out) $("fade-out").value = S.prep.suggested_fade_out;
+    setMark("out", S.sugOut);
+  });
   player.addEventListener("timeupdate", () => {
     if (stopAt != null && player.currentTime >= stopAt) { player.pause(); stopAt = null; }
     redraw();
