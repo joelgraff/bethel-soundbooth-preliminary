@@ -408,6 +408,10 @@ into the web control dashboard's own HDMI preview tiles (`dashboard/`,
 `audio-routing/scripts/hdmi-preview-capture.py` +
 `start-hdmi-preview-dp4.sh`). `booth-multiview.py`/`start-booth-multiview.sh` were deleted 2026-11-08 (recover from git history if ever wanted).
 
+- **`/api/health` is a shared cache (2026-12-15):** at most one `soundbooth-health.sh --json` run at a time, reused for 10 s
+  (`DASHBOARD_HEALTH_MAX_AGE_SEC`) by every page/widget, and cleared after any successful dashboard write (POST/PUT/DELETE
+  under `/api/`). A run costs ~4.7 s / ~1.7 CPU-s / ~300 processes; before this every poller (8–15 s, several pages) started its
+  own, so the dashboard service burned ~74% of a core around the clock; now ~29%. Code: `dashboard/backend/app/health.py`.
 - **Sway (primary):** `~/.config/sway/config` `exec ~/bin/start-booth-dashboard-view.sh`; the `for_window [title="^Soundbooth Control$"]` rule puts it on workspace `dash` (DP-1). Health `session-apps` checks the sway config launches it and the window is on DP-1.
 - **GNOME fallback only:** XDG autostart `soundbooth-dashboard.desktop` → `~/bin/start-booth-dashboard-view.sh` (Vivaldi `--app=http://127.0.0.1:8420/`, own profile `~/.config/vivaldi-dashboard`)
 - Manual start: `~/bin/start-booth-dashboard-view.sh`

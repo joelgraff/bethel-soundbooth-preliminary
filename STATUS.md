@@ -5,6 +5,17 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
 
 ## Open items (current; keep this list short and true)
 
+- [ ] **CPU review 2026-12-15 (read-only, off-hours) + one fix.** Sundays 12-06/12-13: encode 1.0x, 0 drops, idle ~40% avg,
+      but 09:23–09:31 (pre-service) the box sits at 6–19% idle, load ~25: capture ~500% + **FreeShow ~260%** (12-06 also
+      ~450% at 09:36). **Done:** dashboard `/api/health` shared cache (see SYSTEM-STATE "Control dashboard"): dashboard
+      service 74% -> 29% of a core, installed (dashboard restarted 04:12, not live). **Next, in order:** (1) what FreeShow
+      plays at 09:23 (loop video? lighter file / still loop); (2) TV leg -> `h264_vaapi` on the WX 3200 (VAAPI H.264 High encode
+      confirmed by `vainfo`; stream leg stays x264 `medium`), weekday test for quality/latency/lip-sync; (3) ffplay
+      `-hwaccel` + `-enable_vulkan` (present in this build, untested on Polaris), off-hours. **Unexplained:** user `systemd`
+      manager ~16–18% of a core constantly (unchanged by the cache fix; ~90 new processes/s at idle); needs root `perf`
+      (`perf_event_paranoid`=4) to attribute. Not worth it: power setting (already amd-pstate-epp `balance_performance`),
+      a faster stream preset, the Deckard FFmpeg fork (playback-focused, LGPL-only = no libx264).
+
 - [x] **Booth tiles came up wrong after the 2026-12-05 16:42 reboot** (FreeShow 2173 | Spotify 634 | widgets 317; cause
       unknown, no error logged). `sway-booth-layout.sh` now checks sizes, retries and logs; installed to `~/bin` the same day.
       **Checked 2026-12-06: the 08:22 boot came up right, no `wrong sizes` lines, widgets re-placed.** Reopen if it recurs.

@@ -32,6 +32,7 @@ from . import podcast as podcast_mod
 from .auth import check_local_token, check_pin, require_session
 from .calibrate import CalibrationError
 from .config import load_settings
+from . import health as health_mod
 from .health import HealthCheckError
 from .systemctl_client import SystemctlError
 from .units import ActionNotAllowedError, UnknownUnitError, load_groups, load_quick_actions
@@ -40,6 +41,23 @@ settings = load_settings()
 
 app = FastAPI(title="Soundbooth Dashboard")
 app.add_middleware(SessionMiddleware, secret_key=settings.session_secret or "dev-only-insecure-secret")
+
+
+@app.middleware("http")
+async def _invalidate_health_after_writes(request: Request, call_next):
+    # /api/health is served from a shared cache (see app/health.py). Any write
+    # action (restart/start/stop, recording, schedule, ...) can change what the
+    # health check reports, and the UI reloads health right after one, so the
+    # next request must run fresh.
+    response = await call_next(request)
+    if (
+        request.method in ("POST", "PUT", "DELETE")
+        and request.url.path.startswith("/api/")
+        and not request.url.path.startswith(("/api/login", "/api/logout"))
+        and response.status_code < 400
+    ):
+        health_mod.invalidate_health_cache()
+    return response
 
 
 class LoginBody(BaseModel):
@@ -89,7 +107,7 @@ def api_session(request: Request):
 @app.get("/api/health")
 def api_health(_: None = Depends(require_session)):
     try:
-        return agent_tools.get_health_status(health_script=settings.health_script)
+        return health_mod.get_health_status_cached(settings.health_script)
     except HealthCheckError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
