@@ -12,8 +12,10 @@ is made. Entries before then were written in the claude.ai project; their `claud
   run unattended over SSH from an answers file (`autoinstall.yaml`), with Windows kept in the boot menu. The stick's
   boot signature was cleared as the install's last step so the BIOS skips it. The NAS login reached the media PC
   only after Joel confirmed it a second time (Claude Code's safety check had stopped the first try).
-- **Admin:** `mediaroom` with passwordless sudo and key-only SSH from the booth; Tailscale installed, waiting for
-  Joel to approve `mediaroom`.
+- **Admin:** `mediaroom` with passwordless sudo and key-only SSH from the booth. Tailscale approved by Joel
+  (`mediaroom`, 100.65.40.118). Tailscale SSH turned off: the tailnet's SSH policy puts it in "check" mode (browser
+  login every few hours), so admin is OpenSSH over the tailnet with the booth's key (`ssh mediaroom` from the booth).
+  Replaces "Tailscale SSH" in the set-up entry below.
 - **New:** `media-room/SYSTEM-STATE.md`, the truth about the media PC (hardware, disk, access, NAS, the stick).
 - **Docs updated:** `kiosk-plan.md` (build status), `media-room/AGENTS.md`.
 

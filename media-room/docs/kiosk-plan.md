@@ -185,7 +185,7 @@ more mics: the PreSonus if it gives one track per mic and volunteers can leave i
 bought where returns are easy, then G1 again.
 
 **G2: the old Windows PC** (decided; this is its acceptance test). One script, `deploy/bench.sh`, run over
-Tailscale SSH on the dual-boot install (`docs/runbooks/kiosk-pc-install.md` has the steps that need hands). Criteria from the log: fan noise, two display outputs, USB for
+SSH over Tailscale on the dual-boot install (`docs/runbooks/kiosk-pc-install.md` has the steps that need hands). Criteria from the log: fan noise, two display outputs, USB for
 the interface and capture, RAM, GPU for whisper.
 - Both outputs at 1080p at once (kiosk monitor + TV); hotplug the TV and check nothing else moves.
 - Audio interface and C1's capture dongle **recording at the same time** for 30 min, on separate USB
@@ -213,7 +213,7 @@ phone preview).
 ### The build (bench at the booth now; the room once G1–G3 pass)
 
 1. **Bench build** at the booth (from 2026-12-15): Ubuntu 26.04 beside Windows on the old Windows PC, user
-   `mediaroom` (admin, passwordless sudo: Claude Code's administrator account, reached by Tailscale SSH), installed
+   `mediaroom` (admin, passwordless sudo: Claude Code's administrator account, reached by SSH over Tailscale with a key), installed
    by Claude Code over SSH from the live USB session (runbook `docs/runbooks/kiosk-pc-install.md`); then a separate
    `kiosk` account with no admin rights, autologin into Sway, `deploy/setup.sh` (idempotent; modelled on the repo's `replicability/provision/install.sh`).
 2. **Displays:** kiosk monitor and TV pinned by connector name, in a Sway config built from the booth's.
@@ -227,7 +227,7 @@ phone preview).
 5. **Services** (systemd user units, restart on failure): `mediaroom-web`, `mediaroom-worker`,
    `mediaroom-recorder`, `mediaroom-health.timer`, `mediaroom-backup.timer` (nightly SQLite + config to
    the NAS).
-6. **Remote and alerts:** Tailscale SSH. Alerts to Joel with the booth's Pushover/Telegram sender pattern
+6. **Remote and alerts:** SSH over Tailscale with a key (Tailscale SSH is in "check" mode on this tailnet). Alerts to Joel with the booth's Pushover/Telegram sender pattern
    (copied, own config); volunteers get email (preview link, approval); daily digest by email.
 7. **Updates:** releases are git tags; setup installs one into `~/media-room/releases/<tag>` and flips a
    `current` symlink; rollback flips it back. Only from the admin screen, only when idle, self-test after,

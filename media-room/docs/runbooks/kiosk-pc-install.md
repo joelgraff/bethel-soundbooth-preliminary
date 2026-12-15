@@ -77,7 +77,8 @@ Leave the PC on the Ubuntu desktop with the stick in.
    menu.
 7. Puts the PC on **Tailscale** (`mediaroom`) and gives you a login link: open it and approve the machine
    with the same account as the booth (`joelgraff@`). From then on it reaches the PC as
-   `mediaroom@mediaroom` from anywhere, and runs the scripted parts of G2 (`bench.sh info`, `whisper`,
+   `ssh mediaroom` from the booth (OpenSSH over Tailscale with the booth's key; Tailscale SSH is off because the
+   tailnet puts it in "check" mode), and runs the scripted parts of G2 (`bench.sh info`, `whisper`,
    `render`).
 
 ## 5. G2 parts that need you there

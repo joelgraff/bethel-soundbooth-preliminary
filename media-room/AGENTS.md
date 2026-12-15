@@ -69,7 +69,7 @@ Details and dates in `docs/decisions-log.md`.
 2. **Build order:** decided. M0, M2, M3 (audio, 1–3 mics), M5, M4, M6.
 3. **Media PC:** decided. The old Windows PC running Ubuntu, for now. An Intel NUC later only if justified. No N150.
    Dual-boot until the demo (Windows records Test A and the demo), then Windows comes off. Being set up at the booth
-   from 2026-12-15; reached over Tailscale SSH as `mediaroom@mediaroom`, where Claude Code has administrator control
+   from 2026-12-15; reached from the booth by `ssh mediaroom` (OpenSSH over Tailscale, key only), where Claude Code has administrator control
    (passwordless sudo, Joel 2026-12-15); the kiosk screen runs as a separate `kiosk` account without admin. A NAS on the booth's subnet may take its
    backups and raw copies (G3).
 4. **Audio interface:** not decided. The floor is the Focusrite Scarlett 2i2 (two channels): everything must work with
