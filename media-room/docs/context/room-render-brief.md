@@ -1,6 +1,6 @@
 # Media Room — Render Brief (storage room, Option B)
 
-Everything known about the room's geometry and the current layout, for drawings or a 3D model. Updated 2026-11-29: ceiling light positions added; C2 and C3 moved onto grid runners; VO script tablet. Earlier (2026-11-24): media production (table mode), room TV on the kitchen wall, fixed camera mounts. Sources: Joel's tape measurements and panoramas, `claude/decisions-log.md`.
+Everything known about the room's geometry and the current layout, for drawings or a 3D model. Updated 2026-11-29: ceiling light positions added; C2 and C3 moved onto grid runners; VO script tablet. Earlier (2026-11-24): media production (table mode), room TV on the kitchen wall, fixed camera mounts. Sources: Joel's tape measurements and panoramas, `media-room/docs/decisions-log.md`.
 
 ## Shell
 - **Shape:** right trapezoid. Door wall 19'1" and back wall 12'3" are parallel, 12'6" apart. The set wall is square to both. The kitchen wall angles between the far ends (about 14'3", calculated).

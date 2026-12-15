@@ -1,5 +1,40 @@
 # Media Room — Decisions Log
 
+This log is the master record (since 2026-12-15, evening): it lives in the repo and is updated in the session a decision
+is made. Entries before then were written in the claude.ai project; their `claude/<name>.md` paths mean `context/<name>.md`
+(or `context/older/<name>.md`), and their claude.ai links to the development plan and wizard design now mean
+`development-plan.md` and `wizard-design.md` in this folder.
+
+## 2026-12-15 (evening): the repo becomes the master; Joel's answers on hardware, audio, render engine, AI, casting
+- **Master copy (Joel):** this repo is now the master for the media room's hardware and software. The decisions log,
+  development plan and wizard design moved from `docs/context/` to `media-room/docs/` and are edited here; the
+  claude.ai docs for them are no longer updated. The rest of `docs/context/` (README, demo plan, render brief, mockups,
+  older plans) stays as background on the room and the demo. Working rules in `media-room/AGENTS.md`: log each decision
+  in the session it's made, update any plan it changes, keep build status in `kiosk-plan.md`, commit and push when a
+  chunk of work is done.
+- **Media PC (Joel):** the old Windows PC, running Ubuntu, for now. An Intel NUC later, only if justified (G2 results or
+  load in real use). The N150 is no longer planned; the budget sheet's N150 line can come out.
+- **Audio interface (Joel):** not determined. The floor is the Focusrite Scarlett 2i2 (two channels, on hand):
+  everything must work with it, so M3 is built and tested on it with 2 mics. The PreSonus portable mixer and the P4next
+  stay candidates for three or more mics (G1).
+- **Render engine (Joel):** no preference. The build session picks MLT or editly in M0 by the trial in `kiosk-plan.md`
+  and logs why.
+- **AI route (Joel):** a church API key, most likely. No local-model path unless there's a reason.
+- **Casting (Joel):** no casting to the church's TVs. The media PC is not a casting relay, so "which machine relays"
+  is closed for the media room, and the reserved `cast/` service and the WebRTC network ask are dropped. The room TV is
+  the only screen the media PC drives; its TV page, display-control API and "room busy" hold stay because the wizard
+  needs them. Supersedes the casting line of the 2026-12-15 (later) entry. *Read by Claude Code as: wireless casting
+  into the room isn't planned either; the laptop at the table uses the HDMI hookup. Joel to correct if wrong.*
+- **Recorder chunks (Joel):** 1 minute is fine (as the third entry). Make them shorter only if CPU load shows chunking
+  more often costs little; G2 measures it.
+- **Booth pieces (Joel):** the booth dashboard can serve as a back-end prototype, but not as the layout model (it was
+  built for diagnostics; the screens follow the mockups). Health checks are critical. The booth's Sway setup is the
+  ideal base for the kiosk session.
+- **Docs updated:** `development-plan.md` (open decisions, stack, health, working method, M3 on the 2i2, no `cast/`),
+  `wizard-design.md` (media PC, AI route, no casting, architecture in words), `kiosk-plan.md`, `media-room/AGENTS.md`.
+- **Out of date now:** the budget sheet's N150 and Display Cast Pro lines; `context/README.md` (casting, N150, local
+  model, "live docs are the source of truth"); `context/demo-plan.md` is unaffected.
+
 ## 2026-12-15 (third entry): build order, power-cut limit and card reader settled
 - **Build order accepted (Joel):** M0, M2, M3 widened to 1–3 mics, M5, M4, M6.
 - **Power-cut limit (Joel):** a minute or a few seconds doesn't matter, so the kiosk plan's 1-minute chunks stand. A power cut may lose up to the last minute of a take.

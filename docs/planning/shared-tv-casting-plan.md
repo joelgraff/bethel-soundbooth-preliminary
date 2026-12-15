@@ -6,9 +6,8 @@ Pi per TV → TVs' own Chromecast (operator wanted no extra boxes) → **back to
 dedicated server**, accepted by the operator *as long as every receiver is deployed identically*.
 The TV-only design is kept below as the fallback.
 
-Media room (2026-12-15): the kiosk is built with casting plumbed in but not built: a receiver page on the
-room TV, a display-control API and a reserved `media-room/cast/` service. See `media-room/docs/kiosk-plan.md`,
-"Casting: plumbed, not built".
+Media room (2026-12-15, evening): no casting to the church's TVs from the media room; its PC drives only the
+room's own TV. See `media-room/docs/decisions-log.md`.
 
 ## Goal (operator's words)
 

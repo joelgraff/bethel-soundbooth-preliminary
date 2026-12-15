@@ -5,13 +5,11 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
 
 ## Open items (current; keep this list short and true)
 
-- [ ] **Media room kiosk: planning started 2026-12-15** (`media-room/docs/kiosk-plan.md`; rules in `media-room/AGENTS.md`;
-      claude.ai project snapshot in `media-room/docs/context/`). Decided: sermons stay on Spotify via the booth wizard (M1
-      dropped); media room publishes to Subsplash (podcasts too); casting plumbed in, not built. Nothing bought or built.
-      Master log carries the repo decisions (context refreshed 2026-12-15). **Open (Joel):** how much of a take a power cut
-      may lose, which sets the recorder's chunk length; don't build it before. **Next:** demo mixer Test A + gate G1 (raw
-      ALSA, 2 h soak); demo date/audience; M0 skeleton (old Linux laptop); G2 on the old Windows PC after the demo; G3
-      (Ethernet drop in the storage room?).
+- [ ] **Media room kiosk: planning started 2026-12-15.** This repo is now the master for it: `media-room/AGENTS.md`
+      (rules), `media-room/docs/decisions-log.md` (decisions), `media-room/docs/kiosk-plan.md` (**build status**, gates).
+      Decided: old Windows PC as the media PC; Focusrite 2i2 as the audio floor; church API key; no casting to the
+      church's TVs; 1-minute recorder chunks; build order M0, M2, M3, M5, M4, M6; card reader yes, UPS back burner.
+      Nothing bought or built. **Next:** demo Test A + G1 (2i2, then PreSonus); demo date; M0 on the old Linux laptop.
 
 - [ ] **CPU review 2026-12-15 (read-only, off-hours) + one fix.** Sundays 12-06/12-13: encode 1.0x, 0 drops, idle ~40% avg,
       but 09:23–09:31 (pre-service) the box sits at 6–19% idle, load ~25: capture ~500% + **FreeShow ~260%** (12-06 also

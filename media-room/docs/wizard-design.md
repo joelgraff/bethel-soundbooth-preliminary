@@ -1,4 +1,4 @@
-> Exported 2026-12-15 from the live doc, which is the source of truth: https://claude.ai/artifact/PLPRRbuWfJUPxU3d1ooMf1
+> **Master copy** since 2026-12-15 (moved into the repo from the claude.ai doc, which is no longer updated). Decisions behind it: `decisions-log.md`. Build milestones: `development-plan.md`; hardware and build status: `kiosk-plan.md`.
 
 # Media Room Production Wizard — Design
 
@@ -93,7 +93,7 @@ Auphonic does the heavy audio work through its API. Open-source tools on the med
 | Camera switching | Loudest mic picks the camera; wide shot on crosstalk or long holds; minimum shot length | Own script on the per-mic tracks |
 | Titles | Title card, name lower-thirds from step 1, intro and outro | ffmpeg and templates |
 | Slideshow assembly | Each slide held for its narration; crossfades; slow pan on photos | ffmpeg |
-| Write-up | Title, description, chapters, show notes, thumbnail text | AI (church API key or local model), from the transcript |
+| Write-up | Title, description, chapters, show notes, thumbnail text | AI (church API key), from the transcript |
 | Render | Video MP4, podcast MP3, captions, optional 60-second clip | ffmpeg |
 | Editable trail | Timeline of the final edit that Joel can open if needed | Kdenlive project (auto-editor export) |
 
@@ -124,23 +124,28 @@ Software checks everything before a person sees it. Approving then comes down to
 
 ## How it's built
 
-The wizard is a small local web app on the N150 media PC, with a job queue behind it. The kiosk, tablets and phones are all just browsers pointed at it.
+The wizard is a small local web app on the media PC (the old Windows PC running Ubuntu), with a job queue behind it. The kiosk, tablets and phones are all just browsers pointed at it.
 
-*Diagram: People touch the ends; the media PC runs everything between (wizard architecture · inputs, app, workers, services)*
+The architecture, top to bottom (the original diagram didn't survive the move):
+
+- **People touch:** the kiosk screen and the room TV (Sway and a browser, clicker, pedal); phones and tablets (QR upload, script view, review); the audio interface and cameras (Focusrite 2i2 at minimum, PreSonus or P4next for more mics; C1; ATEM ISO in Phase 2).
+- **Wizard web app on the media PC:** one decision per screen; holds project state.
+- **Job workers on the media PC:** ingest, sync, clean, cut, transcribe, switch cameras, titles, render, check.
+- **Workers reach:** the church NAS (raw and finished files); the Auphonic API (cleanup, cuts, sync); the AI API (write-ups, edit lists); admins by email (publish to Subsplash).
 
 Read top to bottom: people work only in the top row. The app turns their choices into jobs, and the workers call the NAS and the two cloud services.
 
 - **App:** Python web service (FastAPI or similar) with plain HTML screens. Each project is a state machine: every step is saved, so a crash or power loss resumes where it stopped.
-- **Queue and workers:** SQLite job table plus systemd services. Every job can be re-run safely; casting takes priority over production jobs.
+- **Queue and workers:** SQLite job table plus systemd services. Every job can be re-run safely; production jobs pause while a take is recording. There is no casting to the church's TVs (2026-12-15).
 - **Cloud services:** the Auphonic API for audio and the LLM API for text tasks only. If the internet is down, jobs fall back to local ffmpeg, auto-editor and whisper.cpp, and the write-up waits.
 - **LLM guardrails:** it sees transcripts and notes, returns structured output (write-up fields, edit operations), and has no access to files or publishing.
 - **Notifications:** email for preview-ready, approval requests and failures.
 
 **AI engine (2026-12-02):** most editing needs no AI while it runs. Transitions, title cards and channel balancing are ffmpeg recipes. AI helps write them once, and the wizard reuses them. At run time AI only writes the write-ups and turns plain-words change requests into edit operations.
 
-The church prefers a subscription, but Anthropic says services built for other people should use an API key, not a personal Pro or Max login. So the wizard uses a church API key with a low spending limit, or a local model on the media PC (to test). Joel's own subscription stays for building the app and for his manual fixes.
+The church prefers a subscription, but Anthropic says services built for other people should use an API key, not a personal Pro or Max login. So the wizard uses a church API key with a low spending limit (decided 2026-12-15; no local model unless there's a reason). Joel's own subscription stays for building the app and for his manual fixes.
 
-**Diagnostics:** one set of health checks feeds a status light on every screen (green, yellow or red, with plain fixes), an admin screen behind a PIN (service restarts, job queue, logs, full self-test, send diagnostics to Joel) and a daily email digest. Failure handling, testing and the build milestones are in [Media Room Wizard — Development Plan](https://claude.ai/artifact/AEE8xAUjGhWgZUHYMwqjcf).
+**Diagnostics:** one set of health checks feeds a status light on every screen (green, yellow or red, with plain fixes), an admin screen behind a PIN (service restarts, job queue, logs, full self-test, send diagnostics to Joel) and a daily email digest. Health checks are critical (Joel, 2026-12-15). Failure handling, testing and the build milestones are in `development-plan.md`.
 
 ## Human touchpoints and how to shrink them
 
@@ -148,7 +153,7 @@ Six touchpoints remain. Each can be made smaller. The creator's approval and the
 
 | Touchpoint | Why a person | How to shrink it |
 | --- | --- | --- |
-| Mic gain on the PreSonus mixer | Analog knobs | Tape marks for each mode. The wizard asks only when a level is out of range. A recorder or interface with saved settings removes this step (cost). |
+| Mic gain on the audio interface (2i2, PreSonus or P4next) | Analog knobs | Tape marks for each mode. The wizard asks only when a level is out of range. A recorder or interface with saved settings removes this step (cost). |
 | Room mode (table, gobos) | Physical setup | Table mode stays set up by default. Floor tape marks, plus a diagram on screen. |
 | Pressing record and pacing | The talker's call | One button and the clicker; recording stops on its own after a long silence. |
 | Creator approval | Project rule; they know what they meant | One tap from a phone, with the automated report and flags. |
@@ -179,7 +184,7 @@ Podcasting comes first, following the development plan's milestones. The soundbo
 
 1. **Foundations (M0):** project file, job runner that resumes after a crash, health checks, setup script. Runs on the old Linux laptop.
 2. **Kiosk shell and diagnostics (M2):** home screen, status light, room check, admin screen, TV page.
-3. **Audio, 1–3 mics (M3):** conversation audio and Record my voice, with the script view, consent, AI write-ups, quality report, phone preview, approval and the Subsplash package. Test the mixer's multitrack USB on Ubuntu first.
+3. **Audio, 1–3 mics (M3):** conversation audio and Record my voice, with the script view, consent, AI write-ups, quality report, phone preview, approval and the Subsplash package. Built on the Focusrite 2i2 (2 mics); test a bigger interface's multitrack USB on Ubuntu (G1) for 3.
 4. **Conversation video and Add media (M5):** single-camera video from C1, and photos or clips added on the storyboard.
 5. **Video from photos and clips (M4):** upload, sorting, title cards, storyboard, render.
 6. **Performance and multi-camera (M6):** ATEM ISO ingest, automatic camera switching and Kdenlive project export. Needs Phase 2 hardware.
@@ -196,7 +201,7 @@ All code and configuration live in the media-room folder of the soundbooth git r
 - [ ] Release form wording, especially for minors. A: Can be a digital form
 - [ ] Is the PreSonus mixer an ARc model (USB multitrack)? Test it on Ubuntu. A: It’s an older portable model that supports USB.
 - [ ] Can phones reach the wizard over church Wi-Fi, or only the kiosk? (IT manager.) A: We can set up Wi-Fi
-- [ ] Transcripts: local whisper.cpp or Auphonic's speech recognition? Test speed on the N150. A: either.
+- [ ] Transcripts: local whisper.cpp or Auphonic's speech recognition? Test speed on the media PC (G2). A: either.
 - [ ] Also, I have successfully used Cll l side to build a video from iPhone selfie videos, transitioning between, adding intro / exit cards, and fixing channel balancing when the voice was recorded off center.  Seems like much could be handled locally with the AI?
 
 ## Sources

@@ -1,3 +1,5 @@
+> **Background snapshot** (claude.ai project, 2026-12-15). Not kept current. The master copies are in `media-room/docs/`: `decisions-log.md`, `kiosk-plan.md`, `development-plan.md`, `wizard-design.md`; where this page disagrees, they win.
+
 # Church Media Room — Start Here
 
 A self-serve media room in the church basement where volunteers can record a podcast, a performance or a voiceover, or produce a narrated slideshow or video, and leave with a finished file. Joel plans it, builds the acoustic treatment himself and runs it at first. It has to be documented well enough that others can use it, maintain it and rebuild it.
@@ -18,7 +20,7 @@ A self-serve media room in the church basement where volunteers can record a pod
 - **Layout:** Option B: one set with the guests' backs to the 12'6" paneled set wall, facing the kitchen wall. Three physical modes: table (podcast and narration), performance, VO booth. A 55–65" TV on the kitchen wall with C1 just above it; C2 and C3 on ceiling-grid mounts; kiosk edit desk on the kitchen wall. Joel's 8 panels go on the walls; 3–4 rolling gobos for the VO booth. A script display (tablet on a mic-stand mount plus a silent foot pedal) is proposed for VO.
 - **Gear on hand:** Focusrite 2-channel interface, an older portable PreSonus mixer with USB (model to confirm), spare mics, an old Linux laptop (pilot kiosk), a TV from an unused room, Joel's 8 panels. Also an old Windows PC with a strong processor, to be evaluated as the Ubuntu kiosk.
 - **Budget (estimate, 2026-12-15):** see the budget sheet. Pilot (6 months, on-hand gear) $0–200; Phase 1 (treatment, computer, camera C1, lights, mounts, card reader) $1,492–2,201, held to a $2,000 cap; Phase 2 (two more cameras and the video switcher) $1,065–1,359; maintenance about $170–190/yr. Not yet in the sheet: an AI API key (church account, low spending limit), Canva for Nonprofits (free), a small UPS (on the back burner), and savings if the Windows PC replaces the N150.
-- **Software:** a production wizard on the media PC with a storyboard (not a timeline), a Canva door for one-off designs, and diagnostics on every screen. Design doc: https://claude.ai/artifact/PLPRRbuWfJUPxU3d1ooMf1. Development plan (milestones M0–M6 without M1, robustness first): https://claude.ai/artifact/AEE8xAUjGhWgZUHYMwqjcf.
+- **Software:** a production wizard on the media PC with a storyboard (not a timeline), a Canva door for one-off designs, and diagnostics on every screen. Design doc: `media-room/docs/wizard-design.md`. Development plan (milestones M0–M6 without M1, robustness first): `media-room/docs/development-plan.md`.
 - **Publishing:** everything made in the media room, podcasts included, goes to Subsplash. Creators approve their own projects; designated admins decide what is published to Subsplash and upload it by hand (Subsplash's API is enterprise-level, about $800/month).
 - **Room swap:** proposed to the church: move the stored items into the large room so no storage is lost.
 - **Pilot:** runs on gear already on hand, before any money is approved. A free trial run in the storage room needs only the existing panels. The demo is the Pilot's first step.
@@ -31,11 +33,11 @@ Live docs are the source of truth. Files under `claude/` are snapshots and may l
 
 | What | Where | Holds |
 | --- | --- | --- |
-| Decisions log | `claude/decisions-log.md` | Every decision so far, what's superseded, test results, next steps. Read first. |
+| Decisions log | `media-room/docs/decisions-log.md` (moved; master) | Every decision so far, what's superseded, test results, next steps. Read first. |
 | Budget sheet (live) | https://claude.ai/artifact/AgAc4X7e6gorJuzqSzM5rZ | Line-item cost estimate by phase, each line marked Quoted or Estimate (Nov 2026 prices) |
 | Planning doc (live) | https://claude.ai/artifact/HQTgSCcBkTUF2mTMZgHoaN | Purpose, use cases, equipment, post-production pipeline, media computer, software stack, kiosk screens, phasing, open questions. **Room section, budget, equipment list, use cases and kiosk flow are out of date.** |
-| Production wizard design (live) | https://claude.ai/artifact/PLPRRbuWfJUPxU3d1ooMf1 | Home screen and routes, storyboard, wizard screens, what's automated, QC and approval, architecture, AI engine, diagnostics, human touchpoints, scope guardrails |
-| Development plan (live) | https://claude.ai/artifact/AEE8xAUjGhWgZUHYMwqjcf | Milestones M0–M6 with "done when" tests, failure handling table, repo and stack, testing, deployment and rebuild, diagnostics, working method, open decisions |
+| Production wizard design | `media-room/docs/wizard-design.md` (moved; master) | Home screen and routes, storyboard, wizard screens, what's automated, QC and approval, architecture, AI engine, diagnostics, human touchpoints, scope guardrails |
+| Development plan | `media-room/docs/development-plan.md` (moved; master) | Milestones M0–M6 with "done when" tests, failure handling table, repo and stack, testing, deployment and rebuild, diagnostics, working method, open decisions |
 | Kiosk build plan (repo) | `media-room/docs/kiosk-plan.md` in the soundbooth repo | Hardware gates G1–G3, deployment steps, build order, casting plumbing, what's reused from the booth |
 | Planning doc (snapshot) | `claude/media-room-planning-doc.md` | Condensed copy of the planning doc (out of date; no software stack or wizard) |
 | Acoustic plan (live) | https://claude.ai/artifact/6qjjBfkRZmZAFGFjdAg7NP | **Written for the large room; out of date.** Panel build and re-measuring steps still apply. |

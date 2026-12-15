@@ -89,11 +89,16 @@ document, update this list. Plan for the whole documentation effort: `docs/plann
 
 ## Media room (separate system, `media-room/`)
 
+This repo is the master for the media room's hardware and software (since 2026-12-15).
+
 | File | What it's for |
 |------|---------------|
-| `media-room/AGENTS.md` | Rules for media room work: read order, what doesn't bend, what's still undecided |
-| `media-room/docs/kiosk-plan.md` | Build plan: decisions since the export, publishing, casting plumbing, hardware gates G1–G3, deployment, milestones |
-| `media-room/docs/context/` | Snapshots (2026-12-15) of the claude.ai project: README, decisions log, development plan, wizard design, demo plan, render brief, mockups. Don't edit; re-export |
+| `media-room/AGENTS.md` | Rules for media room work: read order, working rules, what's decided and open |
+| `media-room/docs/decisions-log.md` | Every media room decision, newest first (the master record) |
+| `media-room/docs/kiosk-plan.md` | Build status, hardware gates G1–G3, deployment, the room TV, reuse from the booth, render engine trial |
+| `media-room/docs/development-plan.md` | Milestones (M0, M2, M3, M5, M4, M6), failure table, stack, testing, definition of done |
+| `media-room/docs/wizard-design.md` | The production wizard: tiles and routes, storyboard, screens, pipeline, approval, AI limits, architecture |
+| `media-room/docs/context/` | Background snapshots from the claude.ai project (README, demo plan, render brief, mockups, older plans); not kept current |
 
 ## Tutorial build files
 
