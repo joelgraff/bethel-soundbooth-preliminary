@@ -12,15 +12,21 @@ is made. Entries before then were written in the claude.ai project; their `claud
 - **Dual-boot (Joel):** Ubuntu 26.04 goes on beside Windows, booting Ubuntu by default. Windows stays for demo
   Test A and the demo (PreSonus Capture), and comes off after the demo. Replaces "Ubuntu replaces Windows only
   after the demo" in the kiosk plan's G2.
-- **Remote set-up (Joel):** the PC joins the tailnet (`mediaroom`, Tailscale SSH), and Claude Code on the booth
-  runs the G2 tests and the setup over SSH while Joel does the cables, screens and listening. During the bench
+- **Remote set-up (Joel):** Claude Code on the booth does the install itself over the booth's subnet
+  (192.168.2.0/24): Joel prepares Windows (BitLocker key, Fast Startup off), boots the PC from an Ubuntu USB
+  stick into the live session and turns on SSH; Claude Code checks the disk, shrinks Windows, installs Ubuntu
+  and puts the PC on the tailnet (`mediaroom`, Tailscale SSH). It then runs the G2 tests and the setup over SSH
+  while Joel does the cables, screens and listening. A network (PXE) install was considered and not chosen: it
+  needs a boot server on the booth PC answering on the church network (an IT-manager question), and would resize
+  Windows unseen, to save one USB stick. Not yet known: whether the 26.04 desktop installer can be driven from
+  SSH; if not, Joel clicks through it with the disk already prepared. During the bench
   period `mediaroom` has passwordless sudo so this can run unattended; M0's setup script revisits it (separate
   admin and kiosk users).
 - **NAS (Joel):** there is a NAS on the booth's subnet that could be used for the raw-file copies and nightly
   backups the plan already assumes. Still to find out (G3): whether the storage room reaches that subnet, and
   a share, its own account, and how much space it has.
-- **Built for it:** `docs/runbooks/kiosk-pc-install.md` (Joel's steps: Windows prep, BIOS, install beside
-  Windows, Tailscale), `deploy/bench.sh` (the scripted parts of G2; tried on the booth: info, a 2-minute
+- **Built for it:** `docs/runbooks/kiosk-pc-install.md` (Joel's steps: Windows prep, boot the stick, turn on
+  SSH; then what Claude Code does), `deploy/bench.sh` (the scripted parts of G2; tried on the booth: info, a 2-minute
   render, record with a test input, whisper on a 1-minute clip at 4.3x real time on the booth's 3600X),
   `deploy/install-whisper-cpp.sh` (copied from the booth's provision script).
 - **Docs updated:** `kiosk-plan.md` (build status, G2, G3, the build, next steps), `media-room/AGENTS.md`,

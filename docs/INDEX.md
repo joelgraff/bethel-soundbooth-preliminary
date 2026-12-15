@@ -98,7 +98,7 @@ This repo is the master for the media room's hardware and software (since 2026-1
 | `media-room/docs/kiosk-plan.md` | Build status, hardware gates G1–G3, deployment, the room TV, reuse from the booth, render engine trial |
 | `media-room/docs/development-plan.md` | Milestones (M0, M2, M3, M5, M4, M6), failure table, stack, testing, definition of done |
 | `media-room/docs/wizard-design.md` | The production wizard: tiles and routes, storyboard, screens, pipeline, approval, AI limits, architecture |
-| `media-room/docs/runbooks/kiosk-pc-install.md` | Joel's steps to put Ubuntu beside Windows on the media PC and onto Tailscale |
+| `media-room/docs/runbooks/kiosk-pc-install.md` | Installing Ubuntu beside Windows on the media PC: Joel's steps at the PC, then what Claude Code does over SSH |
 | `media-room/deploy/bench.sh` | G2 acceptance test for the media PC (hardware info, whisper, render, recording, load) |
 | `media-room/docs/context/` | Background snapshots from the claude.ai project (README, demo plan, render brief, mockups, older plans); not kept current |
 

@@ -213,7 +213,8 @@ phone preview).
 ### The build (bench at the booth now; the room once G1–G3 pass)
 
 1. **Bench build** at the booth (from 2026-12-15): Ubuntu 26.04 beside Windows on the old Windows PC, user
-   `mediaroom`, on Tailscale (runbook `docs/runbooks/kiosk-pc-install.md`); then autologin into Sway, `deploy/setup.sh` (idempotent; modelled on the repo's `replicability/provision/install.sh`).
+   `mediaroom`, on Tailscale, installed by Claude Code over SSH from the live USB session (runbook
+   `docs/runbooks/kiosk-pc-install.md`); then autologin into Sway, `deploy/setup.sh` (idempotent; modelled on the repo's `replicability/provision/install.sh`).
 2. **Displays:** kiosk monitor and TV pinned by connector name, in a Sway config built from the booth's.
    Kiosk browser full-screen on the monitor and always holding focus (the clicker's keys go to the focused
    window); a second, never-focused browser window on the TV showing `/tv`.
@@ -314,8 +315,9 @@ Never change booth services or configs for media room work.
 
 ## Next steps
 
-1. **Media PC install** (today, at the booth): Ubuntu beside Windows and onto Tailscale, by
-   `docs/runbooks/kiosk-pc-install.md`.
+1. **Media PC install** (today, at the booth): Joel preps Windows and boots the Ubuntu stick with SSH on;
+   Claude Code shrinks Windows, installs Ubuntu beside it and puts it on Tailscale
+   (`docs/runbooks/kiosk-pc-install.md`).
 2. **G2** over SSH: `bench.sh info`, `whisper`, `render`; then the parts that need hands (outputs, dongles,
    fan noise). **G1** on the same PC: the 2i2 first, then the PreSonus. Record the PreSonus model.
 3. Demo mixer **Test A** on the same PC's Windows side; demo date and audience (still open in the demo plan).
