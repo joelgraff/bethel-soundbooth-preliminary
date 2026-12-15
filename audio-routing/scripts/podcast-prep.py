@@ -901,7 +901,7 @@ def import_files():
 
 
 def prep_imports():
-    """Prepare files dropped in the import folder (one per date). Start time is not known: 09:30 that day."""
+    """Prepare the next file dropped in the import folder (one per run). Start time is not known: 09:30 that day."""
     for date, f, label in import_files():
         pj = PREP_ROOT / label / "prep.json"
         if time.time() - f.stat().st_mtime < 120:  # still being copied
@@ -912,6 +912,7 @@ def prep_imports():
             epoch = datetime.strptime(f"{date} 09:30", "%Y-%m-%d %H:%M").timestamp()
             if prep(str(f), start_epoch=epoch, label=label) == "live":
                 return 0
+            return 0  # one per run: the timer's run is limited to 45 min, a long service takes ~20
         except (Exception, SystemExit) as e:
             log(f"{f.name}: failed: {e}")
             (PREP_ROOT / label).mkdir(parents=True, exist_ok=True)
