@@ -26,7 +26,7 @@ Updated whenever a gate or milestone moves. Nothing is built or bought yet.
 |---|---|---|
 | Demo | Planned | Date and audience not set (`context/demo-plan.md`) |
 | G1 audio interfaces | Not started | 2i2 first, then the PreSonus; right after demo Test A |
-| G2 media PC (old Windows PC) | In progress | ASUS Z97-A, i7-4790K, 16 GB, 500 GB SSD, 2× GT 720. Whisper: 30 min in 405 s (pass). Windows files backed up to the NAS and cleared, then Ubuntu beside Windows (`docs/runbooks/kiosk-pc-install.md`). Next: render, outputs, audio, dongles, fan noise |
+| G2 media PC (old Windows PC) | In progress | ASUS Z97-A, i7-4790K, 16 GB, 500 GB SSD, 2× GT 720. Whisper: 30 min in 405 s (pass). Windows files backed up to the NAS; Ubuntu 26.04.1 installed beside Windows 2026-12-15, reached by SSH (see `SYSTEM-STATE.md`). Next: Tailscale approval, render, outputs, audio, dongles, fan noise |
 | G3 network | Not started | First question: is there an Ethernet drop in the storage room |
 | M0 Foundations | Not started | Can start now; built and tested on the media PC once it's on Tailscale |
 | M2 Kiosk shell + diagnostics | Not started | Needs G1 (2i2), G2 |

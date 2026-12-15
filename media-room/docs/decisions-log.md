@@ -5,6 +5,18 @@ is made. Entries before then were written in the claude.ai project; their `claud
 (or `context/older/<name>.md`), and their claude.ai links to the development plan and wizard design now mean
 `development-plan.md` and `wizard-design.md` in this folder.
 
+## 2026-12-15 (media PC installed): Ubuntu beside Windows, done remotely
+- **Done (Claude Code, as Joel decided earlier today):** the Windows user folders were backed up to the NAS and the
+  copy checked by hash (294 GB, identical); Videos, Downloads and the Recycle Bin were deleted from Windows; Windows
+  was shrunk to 285 GB (38 GB free); Ubuntu 26.04.1 was installed into the freed 214 GB by Ubuntu's own installer,
+  run unattended over SSH from an answers file (`autoinstall.yaml`), with Windows kept in the boot menu. The stick's
+  boot signature was cleared as the install's last step so the BIOS skips it. The NAS login reached the media PC
+  only after Joel confirmed it a second time (Claude Code's safety check had stopped the first try).
+- **Admin:** `mediaroom` with passwordless sudo and key-only SSH from the booth; Tailscale installed, waiting for
+  Joel to approve `mediaroom`.
+- **New:** `media-room/SYSTEM-STATE.md`, the truth about the media PC (hardware, disk, access, NAS, the stick).
+- **Docs updated:** `kiosk-plan.md` (build status), `media-room/AGENTS.md`.
+
 ## 2026-12-15 (media PC install): what the PC is, the disk, the backup, admin control
 - **The PC:** ASUS Z97-A/USB3.1 board, Intel i7-4790K (4 cores, 8 threads), 16 GB RAM, one 500 GB WD Blue SATA SSD
   (SMART healthy, 4,108 hours), DVD drive. Boots in **legacy BIOS mode**, disk MBR (Windows: System Reserved, C:,

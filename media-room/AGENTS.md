@@ -15,6 +15,7 @@ other volunteers must be able to run and rebuild it.
 | 2 | `docs/kiosk-plan.md` | Build status, hardware gates, deployment, the room TV, reuse from the booth |
 | 3 | `docs/development-plan.md` | Milestones, failure table, stack, testing, definition of done |
 | 4 | `docs/wizard-design.md` | Screens, routes, storyboard, pipeline, AI limits, architecture |
+| 5 | `SYSTEM-STATE.md` | The media PC as it is: hardware, disk, accounts, access, NAS |
 
 Background, as needed, in `docs/context/` (snapshots from the claude.ai project, 2026-12-15, not kept current):
 `README.md` (church context, the room, gear on hand), `demo-plan.md` (the demo and the mixer test), `room-render-brief.md`
