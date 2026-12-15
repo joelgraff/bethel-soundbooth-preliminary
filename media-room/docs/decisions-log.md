@@ -5,6 +5,15 @@ is made. Entries before then were written in the claude.ai project; their `claud
 (or `context/older/<name>.md`), and their claude.ai links to the development plan and wizard design now mean
 `development-plan.md` and `wizard-design.md` in this folder.
 
+## 2026-12-15 (late night): laptop through the media PC; two screens kept
+- **Laptop on the room TV (Joel):** option 1, through the media PC. The laptop's HDMI goes into a second USB capture
+  dongle; the kiosk shows it on the TV as the display API's `laptop` source and can record it with a take. The HDMI
+  switch is not planned. Built in M5. Adds a second capture dongle (roughly $20–40, not priced) to Phase 1.
+- **Kiosk monitor (Joel):** two screens, as planned. The room TV is the room's monitor for the people at the table; the
+  kiosk desk keeps its own monitor for the controls (admin, PIN, room check). The Phase 1 kiosk monitor line stays.
+- **Docs updated:** `kiosk-plan.md` (laptop section, room table, Phase 1, still open), `development-plan.md` (open
+  decisions), `wizard-design.md`, `media-room/AGENTS.md`.
+
 ## 2026-12-15 (night): the room TV is the room's monitor; laptop hookup wanted; change requests assigned
 - **Room TV (Joel):** the media PC drives the room TV directly over HDMI, and the TV is the room's monitor: what people
   at the table see (narration view, playback, recording monitor, remote guest) comes from the kiosk. This is what the

@@ -136,7 +136,7 @@ The architecture, top to bottom (the original diagram didn't survive the move):
 Read top to bottom: people work only in the top row. The app turns their choices into jobs, and the workers call the NAS and the two cloud services.
 
 - **App:** Python web service (FastAPI or similar) with plain HTML screens. Each project is a state machine: every step is saved, so a crash or power loss resumes where it stopped.
-- **Queue and workers:** SQLite job table plus systemd services. Every job can be re-run safely; production jobs pause while a take is recording. There is no casting to the church's TVs (2026-12-15). The media PC drives the room TV directly; it's the room's monitor, and a laptop at the table reaches it through the media PC (proposed).
+- **Queue and workers:** SQLite job table plus systemd services. Every job can be re-run safely; production jobs pause while a take is recording. There is no casting to the church's TVs (2026-12-15). The media PC drives the room TV directly; it's the room's monitor, and a laptop at the table reaches it through the media PC (a second capture dongle, M5). The kiosk desk keeps its own monitor for the controls.
 - **Cloud services:** the Auphonic API for audio and the LLM API for text tasks only. If the internet is down, jobs fall back to local ffmpeg, auto-editor and whisper.cpp, and the write-up waits.
 - **LLM guardrails:** it sees transcripts and notes, returns structured output (write-up fields, edit operations), and has no access to files or publishing.
 - **Notifications:** email for preview-ready, approval requests and failures.

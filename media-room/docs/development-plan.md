@@ -139,8 +139,8 @@ Joel builds with Claude Code in the soundbooth repo, one issue at a time. Heavy 
 - [ ] **Render engine:** MLT or editly. Joel has no preference; the build session settles it with the M0 trial in `kiosk-plan.md` and logs why.
 - [x] **AI route:** a church API key with a spending limit (the limit is the church's to set).
 - [x] **Casting:** none to the church's TVs. The media PC drives only the room TV, directly over HDMI; the TV is the room's monitor (2026-12-15 night).
-- [ ] **Laptop on the room TV:** wanted (Joel). Recommendation: through the media PC with a second capture dongle, shown and recorded as a display-API source (`kiosk-plan.md`); an HDMI switch is the alternative. Built in M5.
-- [ ] **TV as the only screen:** does the room TV replace the kiosk monitor? Recommendation: keep both.
+- [x] **Laptop on the room TV:** through the media PC, with a second capture dongle, shown and recorded as a display-API source (`kiosk-plan.md`). Built in M5 (2026-12-15 late night).
+- [x] **Screens:** two. The room TV is the room's monitor; the kiosk desk keeps its own monitor for the controls (2026-12-15 late night).
 - [x] **Repository host:** Joel's GitHub account, in the soundbooth repo's `media-room/` folder (a church organization account may matter later for handing off).
 - [ ] **Second maintainer:** who.
 - [ ] **Audio interface for 3+ mics:** the Focusrite 2i2 is the floor (2 mics) and M3 is built on it. For three or more: the PreSonus portable mixer if it records one track per mic on Ubuntu and volunteers can leave it alone (G1), else the P4next.

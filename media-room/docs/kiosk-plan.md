@@ -98,9 +98,9 @@ built for it:
 3. **One "room busy" hold with priorities:** a recording first, then production jobs. Jobs pause during a
    take (whisper and renders must not cause dropouts).
 
-### A laptop on the TV (wanted; how is Joel's choice)
+### A laptop on the TV (decided: through the media PC)
 
-**Recommended: through the media PC.**
+Joel chose this over an HDMI switch at the TV (decisions log, 2026-12-15 late night).
 - The laptop's HDMI (the table hookup, along the baseboard) goes into a **second USB capture dongle** on
   the media PC; C1 has the first. A UVC dongle that takes 1080p30 with the HDMI sound is roughly $20–40
   (estimate, not priced).
@@ -118,10 +118,9 @@ built for it:
   cable, then on Windows press Win+P → Duplicate; on a Mac, Displays → Mirror." Health checks: dongle
   present (when plugged in, the picture isn't black).
 
-**Alternative: an HDMI switch in front of the TV** (roughly $15–30, estimate). No software, and it works
-when the media PC is down. But while the laptop is on, the kiosk can't show the record light, timer or
-busy messages, nothing from the laptop is recorded, and an auto-switching model can take the TV away when
-a laptop is plugged in. It could still be added later as a manual fallback.
+**Not chosen: an HDMI switch in front of the TV.** It needs no software and works when the media PC is
+down, but while the laptop is on, the kiosk can't show the record light, timer or busy messages, nothing
+from the laptop is recorded, and an auto-switching model can take the TV away when a laptop is plugged in.
 
 Wireless casting into the room or to other TVs stays out (decisions log, 2026-12-15 evening). If it's ever
 wanted, it plugs in as one more source of the display API.
@@ -139,7 +138,7 @@ kitchen wall. What the media PC connects to, and where:
 | Room TV, 55"–65", tilting mount | Kitchen wall, centered across from the set (y ≈ 6'8") | HDMI, second display output (short run) |
 | Camera C1 (camcorder, clean HDMI) | Kitchen wall just above the TV, ≈ 5'4" | HDMI → USB capture dongle (Phase 1) |
 | Audio interface: Focusrite 2i2 at minimum (2 mics); PreSonus or P4next for 3 + a VO condenser | Table / set, x ≈ 14'7" | USB, run along the back-wall baseboard |
-| Laptop hookup (HDMI + power) | On the table | HDMI along the same baseboard run → second USB capture dongle (recommended; or an HDMI switch at the TV) |
+| Laptop hookup (HDMI + power) | On the table | HDMI along the same baseboard run → second USB capture dongle (laptop on the TV) |
 | Handheld clicker (start, next, pause, retake) | Table | USB RF receiver on the media PC |
 | Script tablet + silent Bluetooth pedal | VO mic stand | Wi-Fi: browser on the script-view page (pedal pairs with the tablet) |
 | C2, C3 (Phase 2) | Ceiling-grid tees | ATEM Mini Pro ISO records them; files ingested later |
@@ -156,7 +155,7 @@ reduction handles it; the local fallback recipe is an 80–100 Hz high-pass plus
 
 - **Pilot (6 months, $0–200):** on-hand gear. Starts with the demo. The old Linux laptop is the pilot kiosk.
 - **Phase 1 ($1,492–2,201 with the card reader, held to $2,000):** gobos and door seals, mic arms, headphones, kiosk monitor,
-  keyboard and clicker, TV wall mount and laptop hookup (with a second capture dongle if the laptop goes through the media PC), script tablet mount and pedal, camera C1 with
+  keyboard and clicker, TV wall mount and laptop hookup (with a second capture dongle, roughly $20–40, not priced and not yet in the totals), script tablet mount and pedal, camera C1 with
   capture, 2-light kit. The media PC line drops: it's the old Windows PC (Joel, 2026-12-15 evening).
 - **Phase 2 ($1,065–1,359):** ATEM Mini Pro ISO, C2 and C3, ceiling mounts, HDMI runs, SSD.
 - **Optional:** P4next (or another interface for 3+ mics), church-owned tablet, grid clamps. Display Cast
@@ -307,8 +306,6 @@ Never change booth services or configs for media room work.
 | Question | Recommendation | Decided by |
 |---|---|---|
 | Interface for 3+ mics | PreSonus if G1 passes and volunteers can leave it alone, else P4next. The 2i2 covers 2 mics meanwhile | G1, then Joel |
-| Laptop on the TV: how | Through the media PC with a second capture dongle (see the room TV section); an HDMI switch is the no-software alternative | Joel |
-| Does the TV replace the kiosk monitor? | Keep both: the kiosk screen holds controls (admin, PIN, room check) that shouldn't sit on the TV the guests face | Joel |
 | Render engine | Chosen in M0 by the trial above | Build session (Joel has no preference) |
 | AI spending limit | Set on the church key; measure real cost in M3 | Church |
 | Intel NUC | Only if G2 or real use justifies it | Joel |
