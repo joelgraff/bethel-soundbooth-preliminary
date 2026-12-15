@@ -26,7 +26,7 @@ Updated whenever a gate or milestone moves. Nothing is built or bought yet.
 |---|---|---|
 | Demo | Planned | Date and audience not set (`context/demo-plan.md`) |
 | G1 audio interfaces | Not started | 2i2 first, then the PreSonus; right after demo Test A |
-| G2 media PC (old Windows PC) | In progress | Ubuntu beside Windows (dual-boot), at the booth from 2026-12-15: `docs/runbooks/kiosk-pc-install.md`; scripted tests in `deploy/bench.sh` |
+| G2 media PC (old Windows PC) | In progress | ASUS Z97-A, i7-4790K, 16 GB, 500 GB SSD, 2× GT 720. Whisper: 30 min in 405 s (pass). Windows files backed up to the NAS and cleared, then Ubuntu beside Windows (`docs/runbooks/kiosk-pc-install.md`). Next: render, outputs, audio, dongles, fan noise |
 | G3 network | Not started | First question: is there an Ethernet drop in the storage room |
 | M0 Foundations | Not started | Can start now; built and tested on the media PC once it's on Tailscale |
 | M2 Kiosk shell + diagnostics | Not started | Needs G1 (2i2), G2 |
@@ -205,7 +205,7 @@ only if that can't be done, or real use later shows the load justifies it. Ubunt
 Windows (dual-boot, 2026-12-15); Windows comes off after the demo, which records on it.
 
 **G3: the network** (one conversation with the IT manager): Ethernet drop in the storage room (or a run);
-fixed address; NAS share with its own account (a NAS is on the booth's subnet: can the room reach it,
+fixed address; NAS share with its own account (the NAS is a WD My Cloud Pro at 192.168.1.20: can the room reach it,
 and how much space can the media room have?); outbound HTTPS (Auphonic, AI API); Tailscale for remote
 admin (as the booth); phones and tablets on church Wi-Fi reaching the media PC (QR upload, script view,
 phone preview).
@@ -213,8 +213,9 @@ phone preview).
 ### The build (bench at the booth now; the room once G1–G3 pass)
 
 1. **Bench build** at the booth (from 2026-12-15): Ubuntu 26.04 beside Windows on the old Windows PC, user
-   `mediaroom`, on Tailscale, installed by Claude Code over SSH from the live USB session (runbook
-   `docs/runbooks/kiosk-pc-install.md`); then autologin into Sway, `deploy/setup.sh` (idempotent; modelled on the repo's `replicability/provision/install.sh`).
+   `mediaroom` (admin, passwordless sudo: Claude Code's administrator account, reached by Tailscale SSH), installed
+   by Claude Code over SSH from the live USB session (runbook `docs/runbooks/kiosk-pc-install.md`); then a separate
+   `kiosk` account with no admin rights, autologin into Sway, `deploy/setup.sh` (idempotent; modelled on the repo's `replicability/provision/install.sh`).
 2. **Displays:** kiosk monitor and TV pinned by connector name, in a Sway config built from the booth's.
    Kiosk browser full-screen on the monitor and always holding focus (the clicker's keys go to the focused
    window); a second, never-focused browser window on the TV showing `/tv`.

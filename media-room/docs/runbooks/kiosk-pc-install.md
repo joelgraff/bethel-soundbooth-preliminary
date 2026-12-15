@@ -62,17 +62,20 @@ Leave the PC on the Ubuntu desktop with the stick in.
 
 1. Connects as `ubuntu@<address>` from the booth.
 2. **Looks before touching:** the disks and partitions, whether Windows is encrypted or hibernated, how
-   much space Windows uses. It reports what it found and the sizes it plans to use before changing
-   anything.
-3. **Shrinks Windows** (Windows keeps at least 60 GB free; Ubuntu gets 200 GB or more), or uses a spare
+   much space Windows uses, the disk's health (SMART) and a trial resize. It reports what it found and the
+   sizes it plans to use before changing anything.
+3. **Backs up** the Windows user folders to the NAS (`Soundbooth/Backups/`, one tar file plus a file list),
+   reading Windows read-only, and checks the NAS copy by hash. If Windows is too full to shrink enough,
+   it clears what Joel agrees to (on 2026-12-15: Videos, Downloads, the Recycle Bin), only after the check.
+4. **Shrinks Windows** (Windows keeps at least 60 GB free; Ubuntu gets 200 GB or more), or uses a spare
    second drive if there is one.
-4. **Installs Ubuntu** into the free space: computer name `mediaroom`, user `mediaroom`, with
-   passwordless sudo for the bench period (M0's setup script revisits that). It drives the installer from
+5. **Installs Ubuntu** into the free space: computer name `mediaroom`, user `mediaroom` with passwordless
+   sudo (Claude Code's administrator account; the kiosk screen gets its own `kiosk` account without admin). It drives the installer from
    SSH if the 26.04 installer allows it; if not, it tells you exactly what to click in the installer, and
    the disk step is already done, so it's "install in the free space".
-5. Tells you when to **remove the stick and restart**. Ubuntu boots by default; Windows stays in the boot
+6. Tells you when to **remove the stick and restart**. Ubuntu boots by default; Windows stays in the boot
    menu.
-6. Puts the PC on **Tailscale** (`mediaroom`) and gives you a login link: open it and approve the machine
+7. Puts the PC on **Tailscale** (`mediaroom`) and gives you a login link: open it and approve the machine
    with the same account as the booth (`joelgraff@`). From then on it reaches the PC as
    `mediaroom@mediaroom` from anywhere, and runs the scripted parts of G2 (`bench.sh info`, `whisper`,
    `render`).

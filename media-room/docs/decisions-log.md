@@ -5,6 +5,31 @@ is made. Entries before then were written in the claude.ai project; their `claud
 (or `context/older/<name>.md`), and their claude.ai links to the development plan and wizard design now mean
 `development-plan.md` and `wizard-design.md` in this folder.
 
+## 2026-12-15 (media PC install): what the PC is, the disk, the backup, admin control
+- **The PC:** ASUS Z97-A/USB3.1 board, Intel i7-4790K (4 cores, 8 threads), 16 GB RAM, one 500 GB WD Blue SATA SSD
+  (SMART healthy, 4,108 hours), DVD drive. Boots in **legacy BIOS mode**, disk MBR (Windows: System Reserved, C:,
+  recovery). Graphics: **two NVIDIA GeForce GT 720** cards (Kepler, `nouveau` driver; each has DVI, HDMI and VGA, so
+  six outputs; 1080p offered). No VAAPI H.264 encode on them; the CPU's Intel HD 4600 might give Quick Sync if enabled
+  in the BIOS (untested). USB: two separate xHCI controllers (Intel, and an ASMedia USB 3.1), so the audio interface
+  and the capture dongles can sit on different controllers.
+- **G2 first result:** whisper.cpp `small.en`, 8 threads, nice 15, on 30 minutes of a sermon: **405 s (4.4× real
+  time)**. Target met (well under 30 min). The GPUs won't help whisper (Kepler). Render test still to run.
+- **Disk (finding):** Windows had 395 of 465 GB used, mostly the `Church` user's files (Videos 104 GB, Documents
+  46 GB, Downloads 42 GB, Desktop 39 GB, Google Drive folders ~18 GB) plus 23 GB in the Recycle Bin: only ~70 GB
+  could be freed by shrinking, not enough for Ubuntu (200 GB+) and Windows' own free space.
+- **Back up and clear (Joel):** back up the Windows files to the NAS and make the space a full Ubuntu install needs.
+  The NAS is a WD My Cloud Pro at **192.168.1.20** (reachable from the booth's subnet); the booth uses its
+  `Soundbooth` and `Sunday Sermons` shares; `Soundbooth` is the backup target (needs a login; guest is refused). The
+  backup is `C:\Users\Church` and `C:\Users\Public` as one tar file with a file list, in
+  `Soundbooth/Backups/media-pc-windows-2026-12-15/`, sent through the booth's mounted share and checked by hash
+  before anything is deleted. Then Videos, Downloads and the Recycle Bin (~170 GB) come out of Windows; Documents,
+  Desktop and the Google Drive folders stay (deleting synced files could delete them in the cloud).
+- **Administrator control (Joel):** Claude Code has administrator control of the media PC, permanently: the
+  `mediaroom` account, reached by Tailscale SSH from the booth, with passwordless sudo. The kiosk screen runs as a
+  separate `kiosk` account with no admin rights, so the volunteer-facing browser can't reach admin. Replaces "during
+  the bench period ... M0's setup script revisits it" in the set-up entry below.
+- **Docs updated:** `kiosk-plan.md` (build status, the build), runbook, `media-room/AGENTS.md`.
+
 ## 2026-12-15 (media PC set-up): set it up now, dual-boot, Tailscale SSH, the booth subnet's NAS
 - **Set up the media PC now (Joel):** the old Windows PC is set up next, at the booth (Joel is there today). It
   moves to the room and connects to the TV for testing once the room is ready. So G2 runs now, ahead of the
