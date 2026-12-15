@@ -293,7 +293,7 @@ Design + findings: `docs/planning/sermon-podcast-wizard.md`. All under `~/Record
 - Back catalog: `podcast-prep.py --auto --since DATE` (board FLACs), `--atem-since DATE` (ATEM files without a board
   prep; read-only FTP GET, skipped Sun 07-13, Wed 17-21 (a guess: no regular midweek service; only 11-25 Thanksgiving eve) and while live), `SOURCE --start-epoch --label` (any file).
   Titles of weeks without a PDF: `~/Recordings/podcast/titles.json` (typed from FreeShow's page-1 images; optional
-  "intro" = preacher's intro when the transcript has no cue).
+  "intro" = preacher's intro when the transcript has no cue). A typed title wins over the PDF / show name.
   `podcast-drafts.py`: a draft episode (suggestions as-is) for every prepared day without one.
   `podcast-drafts.py --redo-before 'YYYY-MM-DD HH:MM'` re-makes its own older drafts (never one saved from the wizard later).
 - Downloaded services: `~/Recordings/podcast/import/` (any audio/video file with YYYY-MM-DD in the name) → prep

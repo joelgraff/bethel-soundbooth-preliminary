@@ -477,3 +477,30 @@ baptisms), 09-06 ("Have a great week", recorder ran on) and 11-08/11-15/11-29/11
 
 09-20: the ATEM recording starts at 09:58 (mid-prayer, sermon complete); communion (with ~10 min of music) comes
 right after the sermon and is inside the episode — shorten in the wizard if wanted.
+
+### Subsplash downloads (2026-12-15)
+
+The operator downloaded the Sundays missing from the booth and the ATEM (Subsplash live archive, `Live_<date>_…mp3`;
+08-30 as a 2:42 MP4, audio copied out). Copied to `~/Recordings/podcast/import/<date>.*`; the 2-min timer prepares
+one per run (its run is limited to 45 min). What the files hold and what had to change:
+- **08-02:** the file stops at 54:27, during the elder's prayer before the sermon. No sermon: no draft.
+- **10-11:** stops mid-sermon at 1:11:13 ("When Naomi speaks of the Lord as her God…"); the ATEM's 277 MB 10-11
+  file may be the end (not checked: ATEM off).
+- **07-19:** stream audio muted for the last 22 min (−79 dB) → the fade-out search covers the whole file.
+- **08-30:** ~1.5 h of rehearsal before the service (whisper looped one line for 20 min); start cue "Thank you,
+  Rob. Appreciate that prayer" added.
+- **08-16:** Ron preached; no prayer-thanks, the sermon opens with "Morning." after the elder's prayer. The pause
+  rule now ignores whisper's sound labels inside the pause, and a pause right after a prayer that asks for "the
+  message" scores higher. Intro cues: surnames ("Pastor Kennedy and his preparation"), "as he come/gives".
+  Its show-name title lost to the typed title (typed titles now always win).
+- **07-19:** "thank you, Ron" was timed 0.4 s before the re-checked start → the thank-you window opens 10 s earlier.
+
+| Episode | Title | Intro | Length | Source start → end |
+|--|--|--|--|--|
+| 07-19 | Church History 101: Healing Power (Acts 3:11-16) | Nathan Kennedy | 40:58 | 30:03 → 1:10:30 |
+| 07-26 | Church History 101: I Told You So (Acts 3:17-26) | Nathan Kennedy | 41:26 | 1:02:17 → 1:43:12 (2¾ min closing music) |
+| 08-16 | Christians on Display: Salt & Light (Matthew 5:13-16) | Ron West | 41:53 | 31:37 → 1:12:59 |
+| 08-30 | Jesus Compares Anger with Murder (Matthew 5:21-26) | Nathan Kennedy | 45:53 | 1:44:36 → 2:29:58 |
+| 10-11 | An Unexpected Harvest: You’re God will be My God (Ruth 1:8-22) | Nathan Kennedy | 30:36 | 41:03 → 1:11:09 (**file ends mid-sermon**) |
+
+Whisper check: all five start on the preacher's first words (08-16 on "I heard a story", one word after "Morning.").

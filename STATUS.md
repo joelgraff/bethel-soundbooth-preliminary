@@ -52,19 +52,17 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
       record-to-disk still works. TO DO (operator, after service): link lights on the ATEM's Ethernet port + switch port /
       cable; if lit, check the IP in ATEM Software Control > Network (static .252 vs DHCP). (Not needed: see fix above.)
 
-- [ ] **Sermon podcast wizard (2026-12-13): Phases 0-3 done and INSTALLED; back catalog drafted (16 episodes).**
-      Doc: `docs/planning/sermon-podcast-wizard.md` (table of episodes at the end); volunteer page `portal/content/podcast.md`.
-      Wizard = bar **Podcast** / **Super+P** over FreeShow's slot. Drafts in `~/Recordings/podcast/<date>/` for 08-09,
-      08-23, 09-06, 09-13, 09-20, 09-27, 10-04, 10-18 (ATEM) and 10-25 … 12-13 (board); all checked by whisper: start
-      on the preacher's "Thank you, … for that prayer", end after the closing song + applause (faded with it).
-      Not made: 11-25 (Thanksgiving-eve testimonies). Not on the ATEM: 07-19, 07-26, 08-02, 08-16, 08-30 (10-11 only a
-      fragment) → operator may download them (Subsplash) into `~/Recordings/podcast/import/` (date in the name; the
-      prep timer picks them up), then `podcast-drafts.py --since 2026-07-13 --skip 2026-11-25`.
-      Check by ear: 09-20 (recording starts mid-prayer; communion with music sits inside the episode, 56 min);
-      09-06 ends on "Have a great week" (recorder ran 70 min on, cut at the last words); 08-09 ends before the baptisms.
-      Preacher typed in `titles.json` ("intro") for 09-13, 09-20. Dashboard not restarted ("[download]" tag after the
-      next restart).
-      **Operator:** listen to the drafts (start/end) in the wizard; upload to Spotify for Creators; which device uploads?
+- [ ] **Sermon podcast wizard (2026-12-13): Phases 0-3 done and INSTALLED; back catalog drafted (21 episodes).**
+      Doc: `docs/planning/sermon-podcast-wizard.md` (episode tables at the end); volunteer page `portal/content/podcast.md`.
+      Wizard = bar **Podcast** / **Super+P** over FreeShow's slot. Drafts in `~/Recordings/podcast/<date>/` for every
+      Sunday 07-19 … 12-13 except: 08-02 (Subsplash download stops before the sermon: find a 2nd part / sermon video),
+      11-25 (Thanksgiving eve, no sermon). Sources: board 10-25…12-13, ATEM 08-09…11-22, Subsplash downloads (12-15,
+      `~/Recordings/podcast/import/`) 07-19, 07-26, 08-16, 08-30, 10-11. All checked by whisper (start = preacher's
+      first words). **Check by ear:** 10-11 (download ends mid-sermon at 1:11:13; the ATEM's 277 MB 10-11 file may be
+      the missing end: switch the ATEM on and ask), 07-26 (2¾ min of closing music after "God bless": trim?),
+      09-20 (communion inside, 56 min), 09-06 (ends on "Have a great week"), 11-01 (intro = series guess),
+      10-11 title is the PDF's "You’re God will be My God" (Ruth 1:16 reads "your God"): fix in the wizard if wanted.
+      **Operator:** upload to Spotify for Creators (or move hosting to Subsplash: 301 redirect); which device uploads?
       **Next Sunday, check:** slide log has the sermon show, `channels/.../ch24.flac` exists, prep ready ~10 min after the
       stream. ATEM FTP audio copy works (8 Sundays pulled). Nathan Kennedy intro: fixed copy in `intros/`; the
       one in `~/Music` is still polarity-inverted (renderer fixes it either way).
