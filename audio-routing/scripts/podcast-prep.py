@@ -350,14 +350,20 @@ def prayer_thanks(words):
 def handovers(words):
     """Candidate sermon starts: index of the first word after a pause of 5 s or more, with a score."""
     out = []
-    for i in range(1, len(words)):
-        gap = words[i][0] - words[i - 1][1]
+    # whisper's sound labels ("murmuring)", "(applause)") sit inside pauses: measure from the last real word
+    real = [i for i, w in enumerate(words) if re.search(r"[A-Za-z0-9]", w[2]) and not re.search(r"[()\[\]]", w[2])]
+    for k in range(1, len(real)):
+        i = real[k]
+        gap = words[i][0] - words[real[k - 1]][1]
         if gap < 5:
             continue
         before = " ".join(w[2] for w in words[max(0, i - 6):i])
         after = " ".join(w[2] for w in words[i:i + 40])
         score = 1 + 3 * bool(CUE_BEFORE.search(before)) + 3 * bool(CUE_AFTER.search(after))
         score += 2 * ((words[-1][1] - words[i][0]) >= 900)  # 15 min or more of talking follows
+        # the prayer just before asks for the message (2026-08-16: "be with Pastor Ron as he gives this message")
+        prayer = " ".join(w[2] for w in words[max(0, i - 400):i] if w[0] >= words[i][0] - 90)
+        score += 2 * bool(re.search(r"(?i)\b(message|sermon|preach)", prayer))
         out.append((i, score, gap))
     return out
 
@@ -400,7 +406,7 @@ def suggest_intro(words, t_in):
     # from 10 s before: the start re-check / talking snap can put t_in just after the "thank you" word times
     post = " ".join(w[2] for w in words if t_in - 10 <= w[0] < t_in + 60).lower()
     preacher = {first[n] for n in first if re.search(rf"pray(ing)? for pastor {n}\b|pastor {n}\b[^.]{{0,40}}\b(message|preparation|sermon|preaching)|"
-                                              rf"through (pastor )?{n}\b|(hear|listen) (from|to) pastor {n}\b|pastor {n},? as he (brings|preaches|shares|comes|has prepared)", pre)}
+                                              rf"through (pastor )?{n}\b|(hear|listen) (from|to) pastor {n}\b|pastor {n},? as he (brings|preaches|shares|comes?|gives|has prepared)", pre)}
     thanked = {first[n] for n in first if re.search(rf"thank(s| you),? (pastor )?{n}\b", post)}
     if len(preacher) == 1:
         who = preacher.pop()
