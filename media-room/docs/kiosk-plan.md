@@ -2,18 +2,15 @@
 
 Status: **planning** (started 2026-12-15, revised the same day against the claude.ai project export in
 `docs/context/`). Nothing bought, nothing built. This is the repo-side build plan. It doesn't repeat the
-design; it links to it, records the decisions made in repo sessions since the export, and turns the
-development plan into concrete hardware and build steps.
-
-**Precedence** (extends `../AGENTS.md`): the "Decisions since the export" section below wins over
-`docs/context/` until the master decisions log on claude.ai carries those entries. After that, the master
-log wins as usual.
+design; it links to it and turns the development plan into concrete hardware and build steps. Decisions
+live in the master decisions log (snapshot: `docs/context/decisions-log.md`); the ones made in repo sessions
+are its "2026-12-15 (later)" entry.
 
 ## Sources
 
 | Read | For |
 |---|---|
-| `docs/context/README.md`, `decisions-log.md` | Status, every decision (newest first) |
+| `docs/context/README.md`, `decisions-log.md` | Status, every decision (newest first; the 2026-12-15 (later) entry is this plan's) |
 | `docs/context/development-plan.md` | Milestones M0–M6, failure table, stack, testing, definition of done |
 | `docs/context/wizard-design.md` | Tiles and routes, storyboard, eight wizard steps, pipeline, approval, AI limits |
 | `docs/context/room-render-brief.md` | Storage room geometry, Option B layout, cameras, lights, outlets |
@@ -23,11 +20,6 @@ log wins as usual.
 | Repo root `docs/planning/sermon-podcast-wizard.md`, SYSTEM-STATE "Sermon podcast" | The booth's sermon podcast, built |
 | Repo root `docs/planning/shared-tv-casting-plan.md` | Casting to the building's TVs |
 
-## Decisions since the export (2026-12-15, Joel, in the soundbooth repo session)
-
-Carry these to the master decisions log, then re-export. Written in the log's style so they can be pasted.
-
-```
 ## 2026-12-15 (later): sermon podcast settled, publishing, casting plumbed, repo plan
 - **Sermon podcast (Joel): the booth wizard stands.** Sunday sermons publish to Spotify for Creators from
   the booth (built: soundbooth repo docs/planning/sermon-podcast-wizard.md). M1 is dropped from the media
@@ -53,7 +45,7 @@ Carry these to the master decisions log, then re-export. Written in the log's st
 
 ## What the booth already settles or teaches
 
-1. **Sermon podcast is built at the booth** (see above), so the media room reuses its pieces instead of
+1. **Sermon podcast is built at the booth** (decided 2026-12-15: it stays there and M1 is dropped), so the media room reuses its pieces instead of
    building M1.
 2. **Booth lessons about Linux and USB audio** that apply to the media PC, each tested by a gate below:
    - PreSonus over USB on this kernel: autosuspend and bridge restarts silence it, and can freeze the PC.
@@ -240,9 +232,9 @@ preview); a TLS hostname and the WebRTC UDP range for casting later.
 - **FastAPI** (pinned, venv) with server-rendered HTML and htmx; works on the kiosk, the TV, tablets, phones.
 - **SQLite (WAL)**: projects and a job table. Each job step is idempotent and records its state, so a
   restart resumes from the last finished step.
-- **Recorder**, its own service: raw ALSA → ffmpeg segment muxer writing 1-minute FLAC chunks of all
-  channels to local disk; per-mic WAVs split out afterward; ingest copies raw files to the NAS before
-  anything else. A crash or power cut loses at most the current chunk. Level meters come from the same
+- **Recorder**, its own service: raw ALSA → ffmpeg segment muxer writing short FLAC chunks of all
+  channels to local disk (**chunk length not decided**: see "Still open"; don't build it until Joel answers); per-mic WAVs split out afterward; ingest copies raw files to the NAS before
+  anything else. A crash or power cut loses at most the current chunk, so the chunk length is the loss limit. Level meters come from the same
   process over a local socket, so the web app never opens the audio device. C1 is recorded alongside from
   the capture dongle (Phase 1).
 - **Worker** runs job steps at nice 15 and pauses under the "room busy" hold.
@@ -266,7 +258,7 @@ preview); a TLS hostname and the WebRTC UDP range for casting later.
 | `booth-notify.sh` spool + dedupe | Alerts to Joel |
 | Sway config and app-window launchers | Kiosk session |
 
-### Build order (development plan milestones; order and scope changed as proposed above)
+### Build order (development plan milestones; this order and M3's wider scope are a proposal in the log)
 
 | Milestone | Delivers | Done when | Needs |
 |---|---|---|---|
@@ -274,7 +266,7 @@ preview); a TLS hostname and the WebRTC UDP range for casting later.
 | **M0 Foundations** | Skeleton, setup script, job runner, project file schema, health framework, structured logs, CI (unit tests); MLT vs editly trial | A job killed mid-run resumes; a fresh install builds with one command | Nothing (can start now, on the old Linux laptop) |
 | ~~M1 Sermon pipeline~~ | Dropped: built at the booth | | |
 | **M2 Kiosk shell + diagnostics** | Sway kiosk, home screen (one tile live), status light, room check, admin screen (PIN), self-test, send-diagnostics; TV receiver page, display API, busy hold (test stream) | Unplugging the mixer, a camera, the network or the TV shows the right plain message within 10 s and clears on replug | G1, G2 |
-| **M3 Record audio (1–3 mics)** | Recorder, names per seat, level check, clicker, script view, record/retake, ingest, Auphonic multitrack (ffmpeg fallback), transcript, write-up, consent, phone preview, approve, Subsplash package | Three volunteers finish a 3-person audio conversation and a solo voiceover without help; a power cut mid-take loses ≤ 1 minute | M2 |
+| **M3 Record audio (1–3 mics)** | Recorder, names per seat, level check, clicker, script view, record/retake, ingest, Auphonic multitrack (ffmpeg fallback), transcript, write-up, consent, phone preview, approve, Subsplash package | Three volunteers finish a 3-person audio conversation and a solo voiceover without help; a power cut mid-take loses no more than the agreed limit (open: seconds or up to 1 minute) | M2 |
 | **M5 Conversation video + Add media** | C1 recording, camera sync to the mixer (cross-correlation, clap as backup), titles and lower thirds, MP4, media inserts on the storyboard | A 3-person, 30-minute session goes from record to approved with no touch from Joel | M3 |
 | **M4 Media video** | QR upload, sorting, title cards, storyboard, render, Canva door | Three volunteers finish a 3–5 minute video; the render opens in Shotcut | M3 |
 | **M6 Performance + multi-camera** | ATEM ISO ingest, auto camera switching | Camera cuts judged watchable on three sessions | Phase 2 |
@@ -295,8 +287,9 @@ Never change booth services or configs for media room work.
 | Render engine | MLT (opens in Shotcut); editly if MLT stalls | M0 trial |
 | AI route | Church API key with a spending cap | Church; cost measured in M3 |
 | Casting server | Media PC (README) or dedicated (repo casting plan); plumbing works for both | After M3 and the casting receiver test |
-| Build order | As above (proposal) | Joel, then the master log |
-| UPS, card reader | Add to the Phase 1 sheet | Joel |
+| Build order | M0, M2, M3 (1–3 mics), M5, M4, M6 (proposal in the log) | Joel |
+| How much of a take a power cut may lose | Not decided (log, 2026-12-15 later): the development plan says the last few seconds, this plan had 1 minute. Sets the recorder's chunk length; nothing is built until Joel answers. A UPS makes it rare either way | Joel |
+| UPS, card reader | Add to the Phase 1 sheet (proposal in the log) | Joel |
 | Second maintainer | Does the rebuild drill before launch | Joel |
 
 ## Next steps
@@ -306,4 +299,4 @@ Never change booth services or configs for media room work.
 3. **M0** in this folder: skeleton, setup script, job runner with the resume test, CI, on the old laptop.
 4. **G2** on the old Windows PC after the demo; buy the N150 only if it fails.
 5. **G3** with the IT manager, starting with whether the storage room has an Ethernet drop.
-6. Carry "Decisions since the export" to the master log and re-export `docs/context/`.
+6. Joel: decide how much of a take a power cut may lose (sets the recorder's chunk length, needed in M3).

@@ -8,7 +8,8 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
 - [ ] **Media room kiosk: planning started 2026-12-15** (`media-room/docs/kiosk-plan.md`; rules in `media-room/AGENTS.md`;
       claude.ai project snapshot in `media-room/docs/context/`). Decided: sermons stay on Spotify via the booth wizard (M1
       dropped); media room publishes to Subsplash (podcasts too); casting plumbed in, not built. Nothing bought or built.
-      **Next:** Joel carries the plan's "Decisions since the export" to the master log; demo mixer Test A + gate G1 (raw
+      Master log carries the repo decisions (context refreshed 2026-12-15). **Open (Joel):** how much of a take a power cut
+      may lose, which sets the recorder's chunk length; don't build it before. **Next:** demo mixer Test A + gate G1 (raw
       ALSA, 2 h soak); demo date/audience; M0 skeleton (old Linux laptop); G2 on the old Windows PC after the demo; G3
       (Ethernet drop in the storage room?).
 

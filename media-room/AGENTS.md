@@ -15,7 +15,7 @@ other volunteers must be able to run and rebuild it.
 | 2 | `docs/context/decisions-log.md` | Every decision, newest first, with what each one replaced |
 | 3 | `docs/context/development-plan.md` | Milestones M0-M6, failure table, stack, testing, definition of done |
 | 4 | `docs/context/wizard-design.md` | Screens, routes, storyboard, pipeline, AI limits |
-| 5 | `docs/kiosk-plan.md` | Repo-side build plan: hardware gates, deployment, build order, **decisions made here since the export** |
+| 5 | `docs/kiosk-plan.md` | Repo-side build plan: hardware gates, deployment, build order, casting plumbing, reuse from the booth |
 
 As needed: `demo-plan.md` (the demo that comes before any software, and the mixer test), `room-render-brief.md` (room
 layout, cameras, seats), `mockups/` (home, storyboard and diagnostics screens; HTML source to read, they don't run on
@@ -61,6 +61,8 @@ master log gets updated, then re-export. Paths written as `claude/<name>.md` ins
    `docs/planning/shared-tv-casting-plan.md` calls for a dedicated server. Which box relays is still open.
    **Decided 2026-12-15 (Joel):** casting is plumbed in, not built (receiver TV page, display-control API, busy
    hold, reserved `cast/` service; see `docs/kiosk-plan.md`). Don't build the forwarder or multi-TV casting.
+7. **How much of a take a power cut may lose** (decisions log, 2026-12-15 later): seconds (development plan) or up to
+   a minute (kiosk plan). It sets the recorder's chunk length. Don't build the chunking until Joel answers.
 
 The next step for the project is a live demo with a printed run card in place of the kiosk. It needs no software.
 
