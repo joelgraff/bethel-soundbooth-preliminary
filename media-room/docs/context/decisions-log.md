@@ -1,10 +1,21 @@
 # Media Room — Decisions Log
 
+## 2026-12-15 (later): sermon podcast settled, publishing, casting plumbed, repo plan
+Carried over from the repo session (`media-room/docs/kiosk-plan.md`, commit 752e43a).
+- **Sermon podcast (Joel): the booth wizard stands.** Sunday sermons publish to Spotify for Creators from the booth (built: soundbooth repo `docs/planning/sermon-podcast-wizard.md`). M1 is dropped from the media room plan; the wizard design's Pilot A is superseded. Resolves the open conflict in the entry below.
+- **Publishing (Joel):** everything from the media room, podcasts included, goes to Subsplash through the admins, as designed. Two podcast destinations is a known fragmentation; putting media room podcasts on the church's Spotify would mean rebuilding that account as an RSS target, which isn't necessary now. The wizard's package stays destination-neutral (media file plus one metadata file) so this can change later.
+- **Casting (Joel):** not an immediate need, but plumbed in partially so the path exists: the room TV page is a receiver from day one, one display-control API, a "room busy" priority hold, a reserved casting service, and the network ask covers it. The forwarder, login, TV picker and other TVs are not built. Whether the media PC relays to the building's TVs (README) or a dedicated server does (repo casting plan) stays open.
+- **Code:** the `media-room/` folder of the soundbooth repo; the context pack lives at `media-room/docs/context/`; the repo-side build plan is `media-room/docs/kiosk-plan.md` (hardware gates G1–G3, deployment steps).
+- **Build order (proposal):** M0, M2, M3 widened to 1–3-mic audio (conversation audio plus Record my voice: the recorder is the same code), then M5 (conversation video, add media), M4 (media video), M6. Gets podcasting, leadership's interest, first.
+- **Added to hardware (proposal):** a small UPS for the media PC and mixer (about $60–90, estimate) and a card reader (about $15, estimate). Not in the budget sheet until accepted.
+- **Open: how much a power cut may lose.** The development plan's M3 test allows "the last few seconds"; the kiosk plan records in 1-minute chunks and allows up to 1 minute. Not decided. The proposed UPS would make it rare either way.
+- **Out of date now:** the development plan's M1, its milestone order and its repository section; the wizard design's Pilot A and its build order.
+
 ## 2026-12-15: code goes in the soundbooth repo, demo cameras, sermon podcast overlap
 - **Repository (Joel):** the Claude Code project is creating a media room subfolder in the private soundbooth repo, `joelgraff/bethel-soundbooth-preliminary`. This settles the development plan's "Repository host" question for now and replaces its separate `mediaroom/` repository. The subfolder wasn't on GitHub yet when checked today.
 - **Demo cameras (from the demo doc, marked settled by Joel on Dec 15):** his DJI Osmo Action (wide) and iPhone SE (angle), each recording its own file, synced by a clap. No capture gear needed. Demo doc: https://claude.ai/artifact/AMAzppdoVNNT6QZ6EzmmLY (gear, run card, mixer test). The council brief and the development plan gained a demo section the same day.
 - **Context pack:** this log, the README, the render brief, the wizard design, the development plan, the demo plan and the kiosk mockups were exported for the Claude Code project. This log stays the master; the repo copies are snapshots.
-- **Open conflict: two sermon podcast plans.** The soundbooth repo's `docs/planning/sermon-podcast-wizard.md` (Dec 8, findings Dec 13) makes it a booth feature: an operator confirms each step on the booth PC, ffmpeg renders, and a person uploads to Spotify for Creators. Milestone M1 here has it unattended: NAS folder, Auphonic, package emailed to the Subsplash admins. Not decided which one stands.
+- **Open conflict: two sermon podcast plans.** The soundbooth repo's `docs/planning/sermon-podcast-wizard.md` (Dec 8, findings Dec 13) makes it a booth feature: an operator confirms each step on the booth PC, ffmpeg renders, and a person uploads to Spotify for Creators. Milestone M1 here has it unattended: NAS folder, Auphonic, package emailed to the Subsplash admins. Not decided which one stands. *(Resolved later the same day: the booth wizard stands; see above.)*
 - **Out of date now:** the development plan's "Repository and tech stack" section and its "Repository host" question; possibly M1 and the wizard design's Pilot A, depending on the conflict above.
 
 ## 2026-12-09: leadership response, demo first (proposal)

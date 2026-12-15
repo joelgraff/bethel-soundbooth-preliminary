@@ -21,8 +21,7 @@ As needed: `demo-plan.md` (the demo that comes before any software, and the mixe
 layout, cameras, seats), `mockups/` (home, storyboard and diagnostics screens; HTML source to read, they don't run on
 their own). `older/` holds early plans for a room that was dropped; use it only for background.
 
-**When files disagree:** the "Decisions since the export" section of `docs/kiosk-plan.md` wins until the master log
-carries it; then the newest decisions-log entry wins, then the development plan, then the wizard design, then
+**When files disagree:** the newest decisions-log entry wins, then the development plan, then the wizard design, then
 everything else.
 
 **These are snapshots from 2026-12-15.** The masters are in the "Church media room" project on claude.ai and the live
