@@ -611,10 +611,9 @@ def prep(src, force=False, with_transcript=True, start_epoch=None, label=None):
 
     show_id, show_name = sermon_show(day)
     title, scripture, pdf = pdf_title(show_name)
-    if not title:
-        typed = known_title(day.strftime("%Y-%m-%d"))
-        if typed:
-            title, scripture = typed.get("title"), typed.get("scripture")
+    typed = known_title(day.strftime("%Y-%m-%d"))
+    if typed and typed.get("title"):  # typed by hand wins (2026-08-16: the show name made a poor title)
+        title, scripture = typed["title"], typed.get("scripture") or scripture
     slide = first_slide(show_id, start, duration)
     podium = podium_region(stem, start, t_out)
     region = speech_region(rms100, t_out)
