@@ -291,7 +291,7 @@ Design + findings: `docs/planning/sermon-podcast-wizard.md`. All under `~/Record
 - Sermon start: the preacher's "Thank you, <name>, for that prayer" (phrase cue, every Sunday Oct–Dec 2026), else a
   pause hand-over, else the last long talk; slide log anchors it when present.
 - Back catalog: `podcast-prep.py --auto --since DATE` (board FLACs), `--atem-since DATE` (ATEM files without a board
-  prep; read-only FTP GET, skipped Sun 07-13 / Wed 17-21 and while live), `SOURCE --start-epoch --label` (any file).
+  prep; read-only FTP GET, skipped Sun 07-13, Wed 17-21 (a guess: no regular midweek service; only 11-25 Thanksgiving eve) and while live), `SOURCE --start-epoch --label` (any file).
   Titles of weeks without a PDF: `~/Recordings/podcast/titles.json` (typed from FreeShow's page-1 images; optional
   "intro" = preacher's intro when the transcript has no cue).
   `podcast-drafts.py`: a draft episode (suggestions as-is) for every prepared day without one.
