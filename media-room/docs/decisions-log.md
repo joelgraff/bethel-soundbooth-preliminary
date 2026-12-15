@@ -5,6 +5,12 @@ is made. Entries before then were written in the claude.ai project; their `claud
 (or `context/older/<name>.md`), and their claude.ai links to the development plan and wizard design now mean
 `development-plan.md` and `wizard-design.md` in this folder.
 
+## 2026-12-15 (Tailscale SSH): check mode off, Tailscale SSH on for the media PC
+- **Joel:** changed the tailnet's SSH policy from "check" to "accept" and asked to leave Tailscale SSH on. The media
+  PC runs Tailscale SSH again (`ssh mediaroom` from the booth, no browser login). Replaces "Tailscale SSH turned off"
+  in the media PC installed entry below. Key-only OpenSSH stays as the local-network fallback. Trade-off noted to Joel:
+  with "accept", any signed-in device on his tailnet can open a shell on these machines without re-authenticating.
+
 ## 2026-12-15 (media PC installed): Ubuntu beside Windows, done remotely
 - **Done (Claude Code, as Joel decided earlier today):** the Windows user folders were backed up to the NAS and the
   copy checked by hash (294 GB, identical); Videos, Downloads and the Recycle Bin were deleted from Windows; Windows

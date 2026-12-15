@@ -44,9 +44,10 @@ Partition table before the shrink: `sda1 start 2048 size 1024000; sda2 start 102
   password is Joel's to keep (not in git).
 - **`kiosk`:** not created yet (the setup script makes it, without admin).
 - **Tailscale:** 1.106.6, host `mediaroom` (100.65.40.118) on the `joelgraff@` tailnet, approved by Joel 2026-12-15.
-  **Tailscale SSH is off** (`tailscale set --ssh=false`): the tailnet's SSH policy puts it in "check" mode (a browser
-  login every few hours), which unattended admin can't do. Admin is ordinary OpenSSH over the tailnet with the
-  booth's key: from the booth, `ssh mediaroom` (entry in the booth's `~/.ssh/config`).
+  **Tailscale SSH is on** (`tailscale set --ssh=true`). Joel changed the tailnet's SSH policy from "check" to
+  "accept" (2026-12-15), so there's no browser login. From the booth: `ssh mediaroom` (entry in the booth's
+  `~/.ssh/config`); over the tailnet Tailscale SSH answers and the key isn't used. Fallback on the local network:
+  OpenSSH, key only, `ssh -i ~/.ssh/mediaroom_ed25519 mediaroom@192.168.2.11`.
 
 ## NAS
 
