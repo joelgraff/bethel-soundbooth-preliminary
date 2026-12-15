@@ -895,7 +895,7 @@ def import_files():
     out = []
     for f in sorted(IMPORT_DIR.glob("*")) if IMPORT_DIR.is_dir() else []:
         m = re.search(r"(\d{4}-\d{2}-\d{2})", f.name)
-        if f.is_file() and m and f.suffix.lower() in IMPORT_EXT:
+        if f.is_file() and m and f.suffix.lower() in IMPORT_EXT and not f.name.startswith("."):  # . = being written
             out.append((m.group(1), f, f"import-{m.group(1)}"))
     return out
 
