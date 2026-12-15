@@ -592,7 +592,7 @@ def prep(src, force=False, with_transcript=True, start_epoch=None, label=None):
             stop, stop_from = duration, "ATEM file end"
             # audio faded out but the recorder ran on (2026-09-20: -87 dB for the last 2 min, above "digital
             # silence", so the snap saw it as room sound and the applause pass looked in the wrong place)
-            look0 = max(duration - 600, 0)
+            look0 = 0.0  # the whole file: 2026-07-19's download is muted for its last 22 min
             heard = [i for i, db in enumerate(R.second_levels(src, look0, duration - look0)) if db > FADED_OUT_DB]
             if heard and duration - (look0 + heard[-1] + 1) > 5:
                 stop, stop_from = look0 + heard[-1] + 1, "ATEM: where the sound fades out before the file end"
