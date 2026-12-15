@@ -66,4 +66,8 @@ from the booth (`~/Downloads/ubuntu-26.04.1-desktop-amd64.iso`, Disk Image Write
 ## G2 results so far
 
 - whisper.cpp `small.en`, 8 threads, nice 15: 30 min of sermon in 405 s (4.4× real time), from the live session.
-- Still to run: render, both outputs, audio interface, dongles, load, fan noise (`deploy/bench.sh`).
+- Render (`bench.sh render 10`, installed system): 10 min of 1080p30 with nine crossfades and caption cards, x264
+  medium CRF 20, nice 15: **224 s (2.7× real time)**; for scale, the booth's Ryzen 3600X runs the same test at about
+  3.1×. So a 30-minute conversation video renders in roughly 11 minutes. No hardware H.264 encode (GT 720s). CPU
+  package 58–59 °C under load (warning level 80 °C).
+- Still to run: both outputs, audio interface, dongles, load (recording during whisper + render), fan noise.
