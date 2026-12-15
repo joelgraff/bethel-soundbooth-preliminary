@@ -67,6 +67,9 @@ Details and dates in `docs/decisions-log.md`.
    Media room output, podcasts included, goes to Subsplash.
 2. **Build order:** decided. M0, M2, M3 (audio, 1–3 mics), M5, M4, M6.
 3. **Media PC:** decided. The old Windows PC running Ubuntu, for now. An Intel NUC later only if justified. No N150.
+   Dual-boot until the demo (Windows records Test A and the demo), then Windows comes off. Being set up at the booth
+   from 2026-12-15; reached over Tailscale SSH as `mediaroom@mediaroom`. A NAS on the booth's subnet may take its
+   backups and raw copies (G3).
 4. **Audio interface:** not decided. The floor is the Focusrite Scarlett 2i2 (two channels): everything must work with
    it, and M3 is built on it. A PreSonus portable mixer or P4next for three or more mics, after G1.
 5. **Render engine:** Joel has no preference. Choose MLT or editly in M0 by the trial in `docs/kiosk-plan.md` and log why.

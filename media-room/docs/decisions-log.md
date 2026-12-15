@@ -5,6 +5,27 @@ is made. Entries before then were written in the claude.ai project; their `claud
 (or `context/older/<name>.md`), and their claude.ai links to the development plan and wizard design now mean
 `development-plan.md` and `wizard-design.md` in this folder.
 
+## 2026-12-15 (media PC set-up): set it up now, dual-boot, Tailscale SSH, the booth subnet's NAS
+- **Set up the media PC now (Joel):** the old Windows PC is set up next, at the booth (Joel is there today). It
+  moves to the room and connects to the TV for testing once the room is ready. So G2 runs now, ahead of the
+  demo, and M0 can be built and tested on the media PC itself instead of the old Linux laptop.
+- **Dual-boot (Joel):** Ubuntu 26.04 goes on beside Windows, booting Ubuntu by default. Windows stays for demo
+  Test A and the demo (PreSonus Capture), and comes off after the demo. Replaces "Ubuntu replaces Windows only
+  after the demo" in the kiosk plan's G2.
+- **Remote set-up (Joel):** the PC joins the tailnet (`mediaroom`, Tailscale SSH), and Claude Code on the booth
+  runs the G2 tests and the setup over SSH while Joel does the cables, screens and listening. During the bench
+  period `mediaroom` has passwordless sudo so this can run unattended; M0's setup script revisits it (separate
+  admin and kiosk users).
+- **NAS (Joel):** there is a NAS on the booth's subnet that could be used for the raw-file copies and nightly
+  backups the plan already assumes. Still to find out (G3): whether the storage room reaches that subnet, and
+  a share, its own account, and how much space it has.
+- **Built for it:** `docs/runbooks/kiosk-pc-install.md` (Joel's steps: Windows prep, BIOS, install beside
+  Windows, Tailscale), `deploy/bench.sh` (the scripted parts of G2; tried on the booth: info, a 2-minute
+  render, record with a test input, whisper on a 1-minute clip at 4.3x real time on the booth's 3600X),
+  `deploy/install-whisper-cpp.sh` (copied from the booth's provision script).
+- **Docs updated:** `kiosk-plan.md` (build status, G2, G3, the build, next steps), `media-room/AGENTS.md`,
+  repo `STATUS.md`.
+
 ## 2026-12-15 (late night): laptop through the media PC; two screens kept
 - **Laptop on the room TV (Joel):** option 1, through the media PC. The laptop's HDMI goes into a second USB capture
   dongle; the kiosk shows it on the TV as the display API's `laptop` source and can record it with a take. The HDMI
