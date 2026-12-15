@@ -1,0 +1,226 @@
+# Media Room — Decisions Log
+
+## 2026-12-15: code goes in the soundbooth repo, demo cameras, sermon podcast overlap
+- **Repository (Joel):** the Claude Code project is creating a media room subfolder in the private soundbooth repo, `joelgraff/bethel-soundbooth-preliminary`. This settles the development plan's "Repository host" question for now and replaces its separate `mediaroom/` repository. The subfolder wasn't on GitHub yet when checked today.
+- **Demo cameras (from the demo doc, marked settled by Joel on Dec 15):** his DJI Osmo Action (wide) and iPhone SE (angle), each recording its own file, synced by a clap. No capture gear needed. Demo doc: https://claude.ai/artifact/AMAzppdoVNNT6QZ6EzmmLY (gear, run card, mixer test). The council brief and the development plan gained a demo section the same day.
+- **Context pack:** this log, the README, the render brief, the wizard design, the development plan, the demo plan and the kiosk mockups were exported for the Claude Code project. This log stays the master; the repo copies are snapshots.
+- **Open conflict: two sermon podcast plans.** The soundbooth repo's `docs/planning/sermon-podcast-wizard.md` (Dec 8, findings Dec 13) makes it a booth feature: an operator confirms each step on the booth PC, ffmpeg renders, and a person uploads to Spotify for Creators. Milestone M1 here has it unattended: NAS folder, Auphonic, package emailed to the Subsplash admins. Not decided which one stands.
+- **Out of date now:** the development plan's "Repository and tech stack" section and its "Repository host" question; possibly M1 and the wizard design's Pilot A, depending on the conflict above.
+
+## 2026-12-09: leadership response, demo first (proposal)
+- **Leadership response (Joel):** generally well received and called "innovative." Joel had hoped to tie it to current ministry needs, but leadership's interest centers on podcasting. Working assumption: podcasting is the need to demo.
+- **Next step: a demo** before the kiosk software or the full room remodel, which are too big for the short term. Joel can set up now: kiosk computer, TV, panels, audio gear, cameras, lights. The demo is the first step of the Pilot (on-hand gear), not a new phase.
+- **Three demo uses (proposal), all on the table set so the room never changes mode:**
+  1. **Round-table conversation** (2–3 people, video): the anchor. Record a real short episode, e.g. the pastor and a Bible study leader on this week's passage.
+  2. **Solo devotional or announcement** (1 person, 2–3 minutes, to camera): weekly content one person can make alone.
+  3. **Remote guest** (missionary on the TV via video call, recorded into the conversation): ties to missions. Stretch, needs a mix-minus on the mixer. Fallback: "one recording, four outputs" (full video, audio podcast for Subsplash, two short clips).
+- **Software is faked for the demo:** a laminated run card replaces the kiosk; Joel does post-production by hand (Auphonic plus a quick edit) to show what the automated pipeline will produce. Show raw versus finished side by side.
+- **Minimum setup:** clear only the set end and the walkway; hang the 8 panels per Option B; 3 dynamic mics into the PreSonus mixer; C1 wide plus one cross-angle; 2 stand lights matched to about 5,000 K, shutter at 1/60; OBS recording; TV as a confidence monitor. Spend within the Pilot's $0–200 (estimate).
+- **Biggest risk:** the PreSonus mixer's USB multitrack on Ubuntu is untested. For the demo, the Windows PC can run as-is with PreSonus's own software; Ubuntu comes later. Test first.
+- **Waiting on:** which cameras are on hand (camcorders with HDMI, webcams or phones), which decides the capture path; the mixer model.
+- **Out of date now:** the council brief (no demo step); the development plan (the demo sits before M2 and uses manual post-production); the budget sheet if demo items are bought; project instructions still name the old 1A/1B/2 phases.
+
+## 2026-12-02 (night): use cases, kiosk home screen, development plan
+- **Use cases (Joel):** the older use cases are still valid. They become the kiosk's home-screen tiles, each running on one of three underlying routes:
+  - Have a conversation (podcast, Bible study companion, pastor Q&A) → podcast route.
+  - Record my voice (voiceover, devotional, reading) → audio route.
+  - Record a performance (singing, skit; audio, video optional) → audio route plus cameras.
+  - Make a video from photos and clips (narrated slideshow, memorial, trip video) → media video route.
+  - Add media to a recording (photos or clips over a finished podcast) → storyboard on an existing project.
+  - The home screen also has My projects, Help and the status light.
+- **The three routes (Joel's description):**
+  1. **Media video:** videos, images and audio made into a video, with title cards at the start, the end or anywhere between; the creator records narration to go with it. Main work: identifying and sorting the media, choosing title cards and where they go, timing media to the audio, transitions and effects.
+  2. **Audio:** a simple recording with post-production.
+  3. **Podcast:** with optional media; the same technique adds media to a podcast after the fact.
+- **Storyboard, not a timeline (proposal):** one project file shared by all routes; AI drafts it (sorting by photo date and location, grouping by content, flagging duplicates and blurry shots, suggesting title cards, timing visuals to narration); the volunteer adjusts it in a storyboard of ordered cards.
+- **Storyboard, editly and Canva are not three equal options.** editly and MLT are engines with no screen; they sit behind the storyboard and are never shown to volunteers (choice to be settled by a trial in M0). Canva is a separate web editor the wizard can't control. The media-video tile offers two doors: "Build it for me" (storyboard) and "I'll design it myself in Canva" (the wizard still sorts media, cleans narration and writes card text, hands over a download bundle, and takes the Canva export back for archiving and the admins). Apply for Canva for Nonprofits (free Canva Pro, up to 50 users).
+- **Diagnostics (Joel: robust problem handling is crucial):** one set of health checks feeds a status light on every screen, an admin screen behind a PIN (service restarts, job queue, logs, full self-test, send diagnostics to Joel) and a daily email digest. Same pattern as the planned soundbooth dashboard, so the health module can be shared.
+- **Development plan:** new doc https://claude.ai/artifact/AEE8xAUjGhWgZUHYMwqjcf. Robustness first; milestones M0 Foundations, M1 Sermon pipeline, M2 Kiosk shell and diagnostics, M3 Record my voice, M4 Media video, M5 Conversation and Add media, M6 Performance and multi-camera, each with a "done when" test. It also has a failure table (detection, automatic response, what the volunteer sees), the repo layout and stack, five kinds of tests, deployment and rebuild, a working method with a definition of done, and open decisions (kiosk hardware, render engine, AI route, repo host, second maintainer, mixer).
+- **Docs updated:** wizard design doc (home-screen table, two doors, step 1, scope guardrail rule 1, diagnostics paragraph, "Scope guardrails" section added earlier the same night).
+- **Out of date now:** the planning doc's Use cases and Kiosk interface sections (no home-screen tiles, two doors or status light); the planning doc snapshot; the budget sheet if Canva Pro is approved (free, but worth listing).
+
+## 2026-12-02 (later): Joel's answers on the wizard design
+- **Approval:** creators approve their own projects. Designated admins decide what gets published to Subsplash and upload it. This replaces the single-approver step in the entry below.
+- **Subsplash API:** it exists but is enterprise-level at about $800/month (Joel). Not an option, so the admins keep uploading by hand.
+- **Cloud AI:** acceptable if needed; the church would rather use an AI subscription. However, Claude Code's legal page says products and services built for other people should use API-key authentication, and third parties may not route requests through Pro/Max credentials on their users' behalf. So the wizard uses a church API key with a low spending limit, or a local model on the media PC (to test). Joel's own subscription stays for building the app and for his manual fixes.
+- **Release form:** a digital form inside the wizard.
+- **PreSonus mixer:** an older portable model with USB (exact model not confirmed). Test its multitrack USB on Ubuntu.
+- **Wi-Fi:** can be set up, so phones can reach the wizard.
+- **Transcripts:** whisper.cpp or Auphonic, either is fine.
+- **Joel's experience:** he used Claude to build a video from iPhone selfie clips (transitions, intro and exit cards, channel balancing for an off-center voice). Takeaway: those are ffmpeg recipes. AI helps write them once and the wizard reuses them, so at run time AI only handles write-ups and change requests.
+- **Kiosk hardware:** Joel has an old Windows PC with a strong processor to evaluate as the Ubuntu kiosk, instead of (or before) buying the N150. Criteria: fan noise in the room, two display outputs, USB for the mixer and capture, RAM, and a GPU for whisper and a local model. Specs pending.
+- **Next:** a prototype app Joel can test (scope to be agreed).
+- **Docs updated:** wizard design doc (people, approval, touchpoints, AI engine, diagram labels).
+- **Out of date now:** the budget sheet (no LLM API line; the N150 line changes if the Windows PC is used) and the planning doc's Software stack row "LLM API (provider to be chosen)".
+
+## 2026-12-02: software stack and production wizard (proposal)
+- **Goal (Joel):** a wizard that steps a volunteer through a media project and produces it with AI and open-source tools, keeping human involvement as low as is feasible.
+- **Software stack (proposal):** Ubuntu throughout, mostly free and open source.
+  - Kiosk: Sway plus a browser in kiosk mode.
+  - Wizard: own Python web app with SQLite and systemd.
+  - Audio capture: own script writing one WAV per mic. PreSonus Capture and Studio One don't run on Linux; the mixer's USB multitrack on Ubuntu still needs a test.
+  - Video capture: OBS Studio as a Flatpak for C1 (OBS 33 dropped .deb packages for Ubuntu 24.04). In Phase 2 the ATEM ISO records on its own; ATEM Software Control needs a Windows or Mac laptop for setup.
+  - Processing: Auphonic API (multitrack cleanup, sync, automatic cutting of silence, filler words and coughs, which now works on video too), whisper.cpp, ffmpeg, auto-editor as the local fallback, and an own camera-switching script driven by the per-mic tracks.
+  - LLM API (provider not chosen) for write-ups and plain-words change requests, limited to a fixed set of edit operations.
+  - Kdenlive, Shotcut, Audacity and Ardour for Joel's manual fixes only.
+  - Paid: Auphonic only (about $132/yr, already in the budget). LLM API cost not yet estimated.
+- **Wizard flow (proposal):** start, bring content, consent, room setup with automatic level and camera checks, record, produce (unattended), review on a phone with plain-words changes, approve and deliver. Automated QC (loudness, clipping, dead air, black or frozen frames, caption check) and an LLM content screen (children's names, private prayer or health details, contact info, possibly copyrighted music) run before anyone looks.
+- **Human touchpoints kept:** the creator (content, recording), one approver (project rule), the Subsplash admin (Subsplash only documents manual dashboard upload), and Joel for failures. Options to shrink them: tape-marked mixer gains, optional creator review, self-approval for trusted roles (church decision), and asking Subsplash about an API. *(Later the same day: creators approve their own projects; the Subsplash API is out at about $800/month.)*
+- **Build order:** Pilot A, the sermon podcast through the Auphonic API with an approval email and a Subsplash package; Pilot B, wizard v0 on the old laptop with the mixer; Phase 1, the N150 kiosk with the slideshow, VO and script view, LLM write-ups, QC, consent and C1; Phase 2, ATEM ingest, auto camera switching and Kdenlive export. *(Superseded by the development plan's M0–M6 milestones.)*
+- **Docs:** new design doc https://claude.ai/artifact/PLPRRbuWfJUPxU3d1ooMf1. A "Software stack" section was added to the live planning doc (before Kiosk interface).
+- **Out of date now:** the planning doc's Kiosk interface section (it has no consent step, automatic checks or review screen) and its post-production diagram (no LLM change requests or QC step). The `claude/media-room-planning-doc.md` snapshot has neither the software stack nor the wizard.
+
+## 2026-11-30: gear on hand, new phases, Subsplash, council brief rework
+- **Gear the church already has (Joel):** a 2-channel Focusrite USB interface, a portable PreSonus mixer (8/12 channel), plenty of spare mics, an old Linux laptop that can stand in as the kiosk, and a TV that can come from an unused room.
+- **Phases redefined (supersedes 1A/1B/2):**
+  - **Pilot (6 months):** on-hand gear only. About $0–200 for cables, stands or adapters if needed.
+  - **Phase 1:** gobos and door seals, mic arms, headphones, N150 mini PC with kiosk monitor/keyboard/clicker, TV wall mount and laptop hookup, script tablet mount and pedal, camera C1 with capture, 2-light kit. $1,477–2,186, held to a $2,000 cap.
+  - **Phase 2:** ATEM Mini Pro ISO, cameras C2 and C3, ceiling mounts, HDMI runs, SSD. $1,065–1,359.
+  - **Optional:** P4next recorder (only if the PreSonus mixer is too complex for volunteers), microSD, Display Cast Pro, church-owned tablet, grid clamps.
+  - **Maintenance:** Auphonic about $132/yr plus about $50/yr of spares.
+  - All figures are estimates; the budget sheet is updated to match.
+- **Publishing:** finished media can be published on the church's Subsplash site, which is also reachable in the church app. Per Joel's FAQ edit, media goes to a site admin to review and publish. This is the publish target for the post-production pipeline: the approval step hands files to that admin. Not yet designed.
+- **Council brief reworked:**
+  - Joel's new intro (room adjacent to the kitchen, previously the young moms' Bible study room).
+  - The "How it helps" table is now a bullet list, plus a Subsplash line.
+  - New three-step cost table, and maintenance costs.
+  - "Questions" renamed FAQ.
+  - Joel also edited the FAQ answers and the "asking for today" section directly, and removed the presenter notes.
+- **Out of date now:** the live planning doc (equipment list, phases, budget, publishing target); project instructions (phase names); README status.
+
+## 2026-11-29: ceiling lights (Joel's photos from the two set-wall corners)
+- **What's there:** recessed 2x4 troffers with prismatic lenses in the dark-brown 2x4 tile grid, cool white (about 4,000–5,000 K by eye). Through the lenses you can see bright bands that look like linear tubes (2–3 per fixture). Joel confirmed: four fixtures, LED, one switch (details below).
+- **What it means for video (proposal):**
+  - The troffers stay on as soft overhead fill. The two stand lights are the key and set the look.
+  - Set the stand lights' color temperature to match the troffers (bi-color panels go to about 5,000 K), so skin tones don't go two colors.
+  - Lock the camera shutter at 1/60 (30p) or 1/120 (60p) to avoid 60 Hz flicker banding from tubes.
+  - Frame C1 below the ceiling line so a lit lens isn't in the shot.
+  - Audio-only sessions are unaffected: the lights made no measurable noise difference in this room.
+- **Mounts:** C2 and C3 clips, and any later grid light clamps, must land on the grid tees, not on a troffer frame.
+- **Joel's answers (same day):** LED, four fixtures, all on one switch. Tile counts from the door wall are 1, 2.5 and 4. From the set wall they are 3, 1, and 0 / 2 (two fixtures in the last row). The fixtures' long sides run parallel to the door wall (confirmed), so the tiles are 2 ft along y and 4 ft along x. Approximate spans:
+  - **L1:** x 3'1"–7'1", y 2'–4'.
+  - **L2:** x 11'1"–15'1", y 5'–7'. It covers the kitchen-side half of the table: high front light on the back seat.
+  - **L3:** x 15'1"–19'1", y 8'–10'. It's against the set wall, so it's top/back light on the back seat and side seat 2, but not on side seat 1.
+  - **L4:** x 7'1"–11'1", y 8'–10'.
+- **Decisions (proposal):**
+  - The troffers stay on as fill, since one switch means all or nothing. The stand lights must be brighter than the troffers.
+  - **C2** moves to about x 7'1", y 10'8", and **C3** to about x 11'1", y 4'2". Both go onto grid runners, about 1 ft from the earlier spots, so they don't clip onto a fixture or a mid-tile.
+  - If the top light from L2 and L3 looks uneven on video, a later option is a second switch for those two (electrician, cost unknown).
+- **Walls confirmed by Joel:** door wall painted cinder block; kitchen wall drywall; back and set walls wood paneling. This matches the render brief.
+- **Drawings updated (same day):** both storage-room boards and the three shareable PNGs now show the ceiling lights (dashed yellow), C2 and C3 at their new spots, and the VO script tablet and pedal. All four lights are now in the cutaways too (2026-11-30, at Joel's request). L1, near the kitchen-door corner, has dashed drop lines to its floor footprint so it reads as overhead. The plan views also gained the TV, with C1 above it; they had still shown C1 on the floor at the old spot.
+- **Out of date now:** the live planning doc (lighting says the overheads are off when recording; the equipment list has no script display).
+
+## 2026-11-24 (later): church context and anchor use
+- **Church size (Joel):** about 170–200 attending, one Sunday service, weekly Bible studies.
+- **Framing for the pitch:** a dedicated media room is uncommon at this size (most church studios found are at larger churches or have a specific community mission). This church is well above the U.S. median congregation (about 70 weekly in 2025) but has no staffed media department. The pitch: uncommon, but cheap and tied to existing ministry.
+- **Proposed anchor use:** a weekly Bible study companion (recorded lesson or short follow-up) so the room is booked every week. Secondary: devotionals, pastor Q&A, missionary updates, announcement videos, testimonies, member media projects. Community use later. Not yet confirmed with study leaders.
+- **Updated the same day:** project instructions (Joel pasted new text) and the ministry council brief. The brief changes: media production in "The idea"; a church-size paragraph; Bible study and member-video rows; Phase 1 at $1,560–2,170 with a donated TV (a new TV adds about $250–300), held to a $2,000 cap; Phase 2 at about $1,500–2,000; a "Do other churches our size do this?" FAQ; "classroom next door" changed to "purple-wall classroom" (location not verified).
+- **Correction:** Phase 1A with a donated TV is $1,560–2,170, not the $1,570–2,090 said in chat earlier.
+
+## 2026-11-24 (later): script display for voiceover and narration (proposal)
+- **Gap Joel found:** VO talent needs to see the script; the TV isn't the right place for it in booth mode.
+- **VO booth:** a tablet on a mic-stand clamp mount, just below and slightly to one side of the mic, tilted back so it doesn't face the capsule. It runs in dark mode with notifications off, and a silent Bluetooth foot pedal turns pages. That means no paper rustle and no reaching for the screen mid-read.
+- **Script source = the kiosk.** The script is uploaded with the project. The N150 serves a simple "script view" web page (large text, one page or paragraph at a time, pedal advances), so any tablet with a browser works: church-owned or brought from home. This is a software item, with no hardware cost.
+- **Table mode:** the narration view on the TV adds the current slide's script line (like speaker notes). The TV sits right under C1, so narrators reading it keep a near-camera eyeline. A beam-splitter teleprompter on C1 isn't needed now; it's a later option.
+- **Costs (added to the budget sheet):** in 1A, a tablet mount at $40–82 and a pedal at $46–100 (quoted). Optional: a church-owned tablet, iPad A16 at $350–449 (quoted) or Android at about $150–230 (estimate). Phase 1A is now $1,812–2,468 and Phase 1 $2,257–3,078 (estimates).
+- **Out of date now:** the VO booth cutaway and legend (no script tablet shown), the render brief, the live planning doc (equipment list, kiosk flow needs "upload script" and the script view), and the README budget line.
+
+## 2026-11-24 (later): updated cost estimate
+- **Budget sheet (new source of truth for costs):** https://claude.ai/artifact/AgAc4X7e6gorJuzqSzM5rZ. November 24 web prices; each line is marked Quoted (a current listing) or Estimate; tax and shipping are not included.
+- **Phases (all totals are estimates):**
+  - **1A, audio, room and screen,** $1,726–2,286: P4next recorder, 3 dynamic mics with arms and cables, 4 headphones, DIY gobos (2 bags of Rockwool plus frames), door seals, N150 mini PC with kiosk monitor, keyboard and clicker, 55" TV with a tilt mount, laptop hookup, power strips. The 8 existing panels cost $0.
+  - **1B, video basics,** $445–610: camera C1 (a camcorder with clean HDMI), its mount, a USB capture dongle, and a 2-light LED kit.
+  - **Phase 1 total** $2,171–2,896; with 10% contingency $2,388–3,186.
+  - **Phase 2, multi-camera,** $1,065–1,359: ATEM Mini Pro ISO, cameras C2 and C3, ceiling mounts, HDMI runs, recording SSD.
+  - **Optional** $313: Display Cast Pro and grid light clamps. **Recurring:** Auphonic $132/yr.
+- **Phase 1 is now over the $1,000–2,000 ask.** The TV is bought instead of assumed donated, and a camera and lights were added for media production. Levers: TV donated (−$248–300); move 1B to Phase 2 (−$445–610); 3 headphones instead of 4; cheaper dynamic mics. With the TV donated and 1B deferred, Phase 1A is about $1,480–1,990 (estimate). Which levers to use is not decided.
+- **Superseded:** the "media additions about $300–450" line in the entry below.
+- **Out of date now:** the live planning doc's budget table (Phase 1 ~$1,560–2,160, TV assumed donated); the README status budget line; the council brief's cost line.
+
+## 2026-11-24
+- **Fourth use case: media production.** Someone brings images and/or video clips and turns them into a narrated slideshow or video: upload the media, choose title cards and transitions, ask for audio fixes (channel balancing, noise reduction), narrate, then get the render by cloud link or at the kiosk. The pipeline's details are separate from the room; this entry covers how the room serves it. Target difficulty: learnable like a moderately complex video game, more than Super Mario Bros., less than Cities: Skylines.
+- **No separate layout: "table mode" = podcast + media narration.** Joel's call: media production is materially the same as the podcast setup, with the mics and cameras already in place. The room now has three physical modes: table (podcast and narration), performance, VO booth. One narrator uses the back seat; two narrators use the back seat and one side seat, both turned toward the TV.
+- **Room TV on the kitchen wall,** centered across from the set (about y 6'8"), on a tilting mount angled a few degrees down so screen reflections go to the carpet. The kitchen wall is bare drywall, so the TV adds no meaningful reflection. Uses: slides and video playback for narration, a stage view of slides for podcasts, and a recording monitor. Size: 55" minimum, 65" easier to read from the set at 12–13 ft. The TV now in the large room looks smaller than 55", so probably too small. 55" 4K TVs were about $250–300 at retail in November 2026 (estimate).
+- **Fixed camera mounts, no tripods:**
+  - **C1** on the kitchen wall just above the TV, about 5'4" high. Narrators looking at the TV are looking nearly into the lens.
+  - **C2** (about x 8'4", y 10'8") and **C3** (about x 10'0", y 4'2") clipped to the ceiling grid, each with a safety wire to the structure above. T-bar clips cost about $5; sturdier X-clamp mounts about $44 and may need support wires (estimates). The 7'3" ceiling makes their view steeper, which is fine for the cross-angles.
+  - Lights stay on stands for now; drop-ceiling light clamps (about $17, estimate) are an option later to clear the floor.
+- **Panel moves:** the kitchen-wall panel goes below the TV (it was behind C1's tripod).
+- **Edit station:** the kiosk desk on the kitchen wall toward the back corner, past the TV. Upload, arranging, cards, transitions, audio fixes, render requests and review happen there. Nobody records at the desk.
+- **Narration controls:** a handheld clicker (start, next, pause, retake) at the table; the kiosk drives a narration view on the TV (current slide or video, record light, timer, what's next). Slides record one slide at a time so a retake is one slide. When narrating over video, the narrator wears closed-back headphones for the program audio so it doesn't leak into the mic.
+- **Laptop hookup** (HDMI and power) at the table, cabled along the back wall's baseboard to the kiosk. Wireless casting through the casting relay still works.
+- **Cost of the media additions (estimate):** about $300–450 including a TV, plus HDMI cabling; phase not yet decided (could join Phase 2 with the cameras).
+- **Drawings updated:** concept canvas "Storage room, Option B (current)" board (podcast cutaway now shows the TV, C1 above it and the ceiling cameras; legend items 9–10 added) and the performance/VO modes board. Shareable PNGs regenerated.
+- **Out of date now:** the live planning doc (use cases, equipment list: room TV, mounts, laptop hookup, headphones; kiosk screens need a media production flow); the ministry council brief doesn't mention media production; project instructions still describe the old room.
+
+## 2026-11-23 (decision)
+- **ROOM CHANGED: the media room moves to the basement storage room.** Joel chose it after the clap and noise tests below. Supersedes the purple-wall classroom and "Layout 2, revised".
+  - **Why:** echo about 0.5 s vs 1.8 s; unaffected by the furnace (vs +17–18 dB in the voice range); no outside wall, so the landscaper and driveway traffic can't reach it; lower hum; treatment likely covered by Joel's 8 existing panels plus a few gobos.
+  - **Room swap (proposal for the church):** move the stored items into the large purple-wall room, keeping the furnace room door and the exit path clear, so the church loses no storage. The large room stays available for occasional larger video shoots.
+- **Storage room geometry (Joel's tape measurements, 2026-11-23):** a right trapezoid.
+  - **Door wall:** 19'1", painted block, faces the basement hallway. Two 32 in hallway doors: **D1** starts 22 in from the kitchen-wall corner and swings out into the hallway; **D2** ends 16 in from the set-wall corner and swings into the room (hinge on the set-wall side). Either can be the main entrance. Light switches beside the doors. Outlet in the middle of this wall.
+  - **Back wall:** 12'3", painted paneling, parallel to the door wall. Possible outlet in the middle (not confirmed).
+  - **Set wall:** 12'6", painted paneling, square to the door and back walls (this is also the room's depth). Floor vent about 2 ft from the back wall; its lever is closed and no air came out with the furnace running.
+  - **Kitchen wall:** angled, about 14'3" (calculated), drywall, shared with the kitchen. A 24 in door into the kitchen sits in the corner next to D1; it swings out into the kitchen and is normally blocked, not needed. Outlet in the middle of this wall.
+  - **Ceiling:** 7'3", drop ceiling with fissured tiles and fluorescent troffers. Floor: carpet. About 196 sq ft, about 1,420 cu ft (calculated).
+  - **Positions convention:** x along the door wall from the kitchen-wall corner (0 to 19'1"); y from the door wall toward the back wall (0 to 12'6").
+- **CHOSEN LAYOUT: Option B (set on the set wall).** One set used in three modes, guests' backs to the 12'6" paneled set wall, facing the kitchen wall.
+  - **Podcast:** round table about 40 in across, centered at about x 14'7", y 6'8". Back seat against the set wall; two side seats at about y 4'3" and y 9'1". Three dynamic mics on arms.
+  - **Cameras:** C1 wide straight on near the kitchen wall at about x 5'2", y 6'8" (about 12 ft from the back seat). C2 cross-angle near the back wall at about x 8'4", y 10'8". C3 cross-angle at about x 10'0", y 4'2", tucked off the walkway from D1. *(2026-11-24: C1 moves to the wall above the TV; C2 and C3 go on ceiling-grid mounts.)*
+  - **Panels (Joel's 8):** 3 on the set wall behind the guests (backdrop, y about 3'8"–9'8"), 2 on the back wall (x about 10'–14'), 2 on the door wall between the doors (x about 9'2"–14'7"), 1 on the kitchen wall behind C1 *(2026-11-24: now below the TV)*. Mount 2 in off the wall.
+  - **Performance (1–3):** table out, performers at the set spot in front of the backdrop panels.
+  - **VO booth:** mic in front of the backdrop, 2–3 rolling gobos behind the talker. Plan to build 3–4 gobos instead of 8 gobos plus a cloud; the tile ceiling does the cloud's job.
+  - **Clear in every mode:** D2's in-swing plus a walkway along the door wall from D1 to the set.
+  - **Power:** set gear from the back-wall outlet if it exists (cord along the baseboard); otherwise from the door-wall outlet with a flat cord cover across the walkway, or a new outlet on the set wall later (properties commission and an electrician). C1 from the kitchen-wall outlet. Recorder and computer on one strip to avoid ground-loop hum; keep light cords apart from mic cables.
+  - **Lights:** on stands at about 6.5 ft, angled down; lightweight fixtures could clip to the ceiling grid later. Overhead fluorescents off for audio-only recordings.
+- **Open items for this room:** confirm the back-wall outlet; find out what heats the room and whether it stays warm in winter (properties commission); hallway door leaks (large undercut on D1's side, the big hallway grille possibly opening above the ceiling tiles; both may be the return-air path, so check with HVAC before sealing); hallway talking test with and without a towel at the gap; REW sweeps and calibrated noise in this room; clearing the stored items.
+- **Out of date now:** the concept drawings' "Layout 2, revised" board (large room); the live planning doc's room section and budget; the live acoustic plan (measurements, targets and treatment stages are for the large room); `claude/media-room-planning-doc.md` and `claude/media-room-acoustics.md` snapshots. `claude/room-render-brief.md` and the README were updated for the new room.
+
+## 2026-11-23 (later)
+- **Noise test results (iPhone Voice Memos, phone at the talker seat, 2026-11-23 ~11:40–12:10):** levels in dB relative to the large room's quiet baseline (earlier lights test, furnace probably off). Every file shows the same phone noise floor at 4–12 kHz (about −75.5 dBFS), which suggests the phone's gain stayed fixed, so comparing across files is reasonable. Estimates, not calibrated levels.
+
+  | Condition | 20–80 Hz | 80–250 Hz | 250–1,000 Hz | 1–4 kHz |
+  | --- | --- | --- | --- | --- |
+  | Large room, furnace off (baseline) | 0 dB | 0 dB | 0 dB | 0 dB |
+  | Large room, furnace first ~30 s | +4.9 | +5.5 | +10.0 | +2.4 |
+  | Large room, furnace after ~100 s | +10.7 | +13.6 | +17.9 | +5.8 |
+  | Large room, furnace full blast, both floor vents open | — | +14.1 | +18.1 | +6.9 |
+  | Large room, full blast, both vents closed or covered | — | +12.4 | +16.2 | +5.8 |
+  | Storage room, furnace full blast, fridge off | +1.2 | −3.0 | −0.5 | −0.8 |
+  | Storage room, kitchen fridge running (furnace on or off) | +10 to +11 | +3.4 to +6.1 | +0.2 to +2.2 | −0.3 to −0.8 |
+
+  - **Furnace:** it steps up in roughly three stages over about 2 minutes (two-stage or variable-speed). At full output it raises the large room's noise in the main voice range by about 17–18 dB, and it adds 60 and 120 Hz hum (+6–15 dB).
+  - **Large room floor vents:** two floor registers on the window wall, one near the exit (has a working lever) and one near the podcast table (lever doesn't close). Closing or covering both cut the furnace noise by only 2–3 dB, so most of it comes another way: through the furnace room door and wall, or from the ductwork itself.
+  - **Kitchen fridge (storage room):** its compressor puts out a strong tone at about 58 Hz with a harmonic at about 116 Hz (a motor tone, just under the 60 Hz line frequency). It adds about 10 dB below 80 Hz, 3–6 dB at 80–250 Hz, and almost nothing in the main voice range. An 80–100 Hz low-cut in post removes most of it; the 116 Hz harmonic can be notched or handled by Auphonic's hum reduction. Optional: pads under the fridge or moving it off the shared wall. The fridge cycles, so recordings will sometimes catch it and sometimes not.
+  - **Storage room heat:** unaffected by this furnace. Its one floor vent had its lever closed; opened, no air came out, so it isn't fed by this furnace or the duct is shut off.
+  - **Correction to the clap-test hum note:** the hum "stood out more" in the storage room only because that room's background is quieter. In actual level, the storage room's 120 Hz hum is about 10 dB lower when the fridge is off.
+  - **Lights:** in the large room, the fluorescent lights add faint tones at about 120 and 180 Hz (+5–8 dB over the surrounding noise); the 60 Hz hum is not from the lights. In the storage room the lights made no measurable difference.
+- **Clap test results (iPhone Voice Memos, Lossless; phone across the room; 5–7 real claps per position; T20, median):**
+
+  | Position | 250 Hz | 500 Hz | 1 kHz | 2 kHz | 4 kHz |
+  | --- | --- | --- | --- | --- | --- |
+  | Large (purple-wall) room, talker seat | 1.95 s | 1.77 s | 1.42 s | 1.05 s | 0.83 s |
+  | Large room, center | 1.89 s | 1.74 s | 1.46 s | 1.11 s | 0.83 s |
+  | Storage room, talker seat | 0.57 s | 0.53 s | 0.58 s | 0.55 s | 0.53 s |
+  | Storage room, center | 0.52 s | 0.50 s | 0.51 s | 0.54 s | 0.49 s |
+
+  - Large room matches the earlier ~1.9 s test and is bass-heavy. Storage room is already about 0.5 s, flat across the voice range, against a 0.3–0.4 s target.
+  - **Rough absorption estimate (Sabine, estimate):** the storage room (about 1,420 cu ft) needs roughly 40–60 more sabins at 500 Hz to reach 0.35–0.4 s, about what Joel's 8 existing 2x4 Rockwool panels provide.
+  - Below 250 Hz isn't measurable from claps; the REW corner sweep covers it.
+- **Outside noise in the large room (Joel, on site):** a landscaping business next door can be heard during the day; cars on the driveway can be heard when people leave the parking lot. Both come in through the window and the exterior exit door.
+- **Measurement plan:** clap test and phone noise tests done (above). Remaining in the storage room: hallway talking with and without a towel at the door gap; the room's own heat running; REW sweeps (speaker in a corner for bass, and at seated talker head height for speech) with the mic at the set, exported as 24-bit WAV impulse responses; REW RTA for calibrated noise.
+- **Outside of the building (Joel's photos):** the large room's window wall faces the back driveway; the furnace room, three AC condensers and a downturned galvanized hood (probably the furnace's outside combustion-air intake) sit behind its coat-rack wall. Several white PVC pipes on the roof may be furnace or plumbing vents; not confirmed.
+- **Large room's coat-rack wall door is the furnace room ("Furnace Room 2"),** swinging into the large room. If the large room becomes storage: keep the furnace door's swing plus about 3 ft in front of it clear, and nothing is stored in the furnace room itself.
+
+## 2026-11-23
+- **Worship album (proposal, not decided):** worship leaders doubt the media room can record album tracks. Proposed hybrid: record the full band live in the sanctuary on the StudioLive 32SX (multitrack over USB), do vocals and overdubs in the media room's booth mode, and hire an outside engineer (possibly the leaders' friend's studio) to mix and master. Start with a one-song pilot. Music use needs extra treatment plus ~$650–900 of extra gear (estimate), outside the Phase 1 ask. Doc: https://claude.ai/artifact/XRD9nXb8M47M3K1V7NouuG. "No band in the media room" still holds; the band records in the sanctuary.
+
+## 2026-11-22
+- **Permanence:** ideally a fully dedicated room; realistically mostly dedicated (set stays, floor may need to clear occasionally).
+- **Format priority:** one round-table podcast setup. Seats 3 people, occasionally 4, with no more than 3 mics.
+- **Studio zone:** for voiceover, singers and performers, 1 to 3 people. Mainly audio, but video of performances is wanted too. Nothing loud; no band. A closed, condenser-mic VO booth is wanted but will see much less use.
+- **Camera switching:** record every camera separately on the video switcher and auto-cut afterward from the recorder's per-mic tracks (wide shot on crosstalk). A live volunteer operator may be added later.
+- **Cameras:** three: one wide straight on, two cross-angle. No fourth camera.
+- **Existing panels:** 8 DIY 2x4 ft panels, 3.5 in Rockwool, light beige duck cloth in slightly different shades. Treat the cotton with flame retardant; check that the cloth passes air; mount 2 in off the wall.
+- ~~**CHOSEN LAYOUT: Layout 2, revised (one set, three modes)** in the 26 x 13 x 10 ft purple-wall classroom, with 8 gobos and a cloud, est. $600–950 treatment, Phase 1 roughly $1,660–2,310.~~ Superseded 2026-11-23: the media room moved to the storage room (Option B, above).
+- **Drawings:** canvas https://claude.ai/artifact/Dfnb1P4tHJarQYCc2apboZ. "Layout 2, revised" and all earlier boards are for the large room and are superseded.

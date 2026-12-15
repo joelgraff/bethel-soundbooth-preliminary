@@ -5,11 +5,12 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
 
 ## Open items (current; keep this list short and true)
 
-- [ ] **Media room kiosk: planning started 2026-12-15** (`docs/planning/media-room-kiosk-plan.md`). Code will live in
-      `mediaroom/` in this repo (operator OK'd keeping it here). Decided: media room publishes to Subsplash (podcasts
-      too; sermons stay on Spotify); casting plumbed in (TV receiver page, display API), not built. Nothing bought or built. **Next:** demo mixer Test A +
-      gate G1 (mixer on Ubuntu, raw ALSA, 2 h soak); demo date/audience; K0 skeleton (no hardware needed); G2 on the old
-      Windows PC after the demo; G3 with the IT manager.
+- [ ] **Media room kiosk: planning started 2026-12-15** (`media-room/docs/kiosk-plan.md`; rules in `media-room/AGENTS.md`;
+      claude.ai project snapshot in `media-room/docs/context/`). Decided: sermons stay on Spotify via the booth wizard (M1
+      dropped); media room publishes to Subsplash (podcasts too); casting plumbed in, not built. Nothing bought or built.
+      **Next:** Joel carries the plan's "Decisions since the export" to the master log; demo mixer Test A + gate G1 (raw
+      ALSA, 2 h soak); demo date/audience; M0 skeleton (old Linux laptop); G2 on the old Windows PC after the demo; G3
+      (Ethernet drop in the storage room?).
 
 - [ ] **CPU review 2026-12-15 (read-only, off-hours) + one fix.** Sundays 12-06/12-13: encode 1.0x, 0 drops, idle ~40% avg,
       but 09:23–09:31 (pre-service) the box sits at 6–19% idle, load ~25: capture ~500% + **FreeShow ~260%** (12-06 also

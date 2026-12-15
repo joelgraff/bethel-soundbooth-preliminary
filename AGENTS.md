@@ -25,6 +25,7 @@ Do **not** invent alternate audio policies or display assignments. If reality di
 | Investigation notes | `docs/` |
 | Cross-session progress | `STATUS.md` |
 | Architecture truth | `SYSTEM-STATE.md` |
+| Media room kiosk (separate system, other computer) | `media-room/` — read its own `AGENTS.md` first |
 
 ## Audio / video policies (summary)
 

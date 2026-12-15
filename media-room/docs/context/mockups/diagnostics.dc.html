@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin diagnostics</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B5FA5}a:hover{color:#08467A}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; box-sizing: border-box; background: #F3F4F6; font-family: Inter, system-ui, sans-serif; color: #111827; display: flex; flex-direction: column; padding: 24px; gap: 16px">
+  <header style="display: flex; align-items: center; gap: 12px">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600">Admin · Diagnostics</div>
+    <span style="padding: 6px 12px; border-radius: 14px; background: #FEF3C7; color: #78350F; font-size: 14px; font-weight: 600">1 item needs attention</span>
+    <button type="button" style="margin-left: auto; height: 44px; padding: 0 18px; border-radius: 22px; border: none; background: #0B5FA5; color: #FFFFFF; font: 600 15px Inter, sans-serif">Run full self-test</button>
+    <button type="button" style="height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid #9CA3AF; background: #FFFFFF; font: 600 15px Inter, sans-serif">Send diagnostics to Joel</button>
+    <a href="Main.dc.html" style="display: flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid #9CA3AF; background: #FFFFFF; color: #111827; text-decoration: none; font-weight: 600; font-size: 15px">Exit admin</a>
+  </header>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; flex-grow: 1; min-height: 0">
+    <section style="display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #D1D5DB">
+      <h2 style="margin: 0 0 8px; font-size: 17px">Room checks</h2>
+      <sc-for list="{{checks}}" as="c" hint-placeholder-count="8">
+        <div style="display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid #E5E7EB">
+          <sc-if value="{{c.ok}}" hint-placeholder-val="{{true}}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5" role="img" aria-label="OK" style="flex-shrink: 0"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>
+          </sc-if>
+          <sc-if value="{{c.warn}}" hint-placeholder-val="{{false}}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2.5" role="img" aria-label="Needs attention" style="flex-shrink: 0"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>
+          </sc-if>
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 15px; font-weight: 600">{{c.name}}</span>
+            <span style="font-size: 13px; color: {{c.detailColor}}; line-height: 1.4">{{c.detail}}</span>
+          </div>
+        </div>
+      </sc-for>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #D1D5DB">
+      <h2 style="margin: 0 0 8px; font-size: 17px">Services</h2>
+      <sc-for list="{{services}}" as="s" hint-placeholder-count="4">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #E5E7EB">
+          <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
+            <span style="font-size: 15px; font-weight: 600">{{s.name}}</span>
+            <span style="font-size: 13px; color: #4B5563">{{s.state}}</span>
+          </div>
+          <button type="button" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #9CA3AF; background: #FFFFFF; font: 600 14px Inter, sans-serif">Restart</button>
+        </div>
+      </sc-for>
+      <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid #E5E7EB">
+        <span style="font-size: 14px; color: #374151">Software version [v0.0] · updates only when no recording or job is running</span>
+        <div style="display: flex; gap: 8px">
+          <button type="button" style="flex: 1; height: 44px; border-radius: 8px; border: 1px solid #9CA3AF; background: #FFFFFF; font: 600 14px Inter, sans-serif">Check for update</button>
+          <button type="button" style="flex: 1; height: 44px; border-radius: 8px; border: 1px solid #9CA3AF; background: #FFFFFF; font: 600 14px Inter, sans-serif">Roll back</button>
+        </div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #D1D5DB">
+      <div style="display: flex; align-items: baseline; justify-content: space-between">
+        <h2 style="margin: 0 0 8px; font-size: 17px">Job queue</h2>
+        <a href="#" style="font-size: 14px">View logs</a>
+      </div>
+      <sc-for list="{{jobs}}" as="j" hint-placeholder-count="4">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #E5E7EB">
+          <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+            <span style="font-size: 15px; font-weight: 600">{{j.name}}</span>
+            <span style="font-size: 13px; color: {{j.color}}; font-weight: {{j.weight}}">{{j.state}}</span>
+          </div>
+          <sc-if value="{{j.action}}" hint-placeholder-val="{{true}}">
+            <button type="button" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #9CA3AF; background: #FFFFFF; font: 600 14px Inter, sans-serif">{{j.action}}</button>
+          </sc-if>
+        </div>
+      </sc-for>
+      <div style="margin-top: auto; padding: 12px; border-radius: 10px; background: #F9FAFB; border: 1px solid #E5E7EB; font-size: 13px; color: #374151; line-height: 1.5">
+        A failed job retries once, then tries the local fallback, then lands here and in Joel's daily email. Raw files are never deleted.
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ok = (name, detail) => ({ name, detail, ok: true, warn: false, detailColor: '#4B5563' });
+    return {
+      checks: [
+        ok('Mixer', 'Connected; all channels found'),
+        { name: 'Camera C1', detail: 'No signal. Check the HDMI cable at the TV wall.', ok: false, warn: true, detailColor: '#78350F' },
+        ok('Room TV', 'Connected'),
+        ok('Disk space', 'Enough free space for recording'),
+        ok('Church NAS', 'Reachable; last nightly backup finished'),
+        ok('Internet', 'Connected'),
+        ok('Auphonic', 'Reachable'),
+        ok('AI service', 'Reachable')
+      ],
+      services: [
+        { name: 'Wizard app', state: 'Running' },
+        { name: 'Job worker', state: 'Running' },
+        { name: 'Recorder', state: 'Idle, ready' },
+        { name: 'Kiosk display', state: 'Running' }
+      ],
+      jobs: [
+        { name: '[Project] · Cleanup', state: 'Running at Auphonic', color: '#4B5563', weight: 400, action: 'Cancel' },
+        { name: '[Project] · Render', state: 'Failed after retry and fallback', color: '#991B1B', weight: 600, action: 'Retry' },
+        { name: '[Project] · Transcript', state: 'Waiting in line', color: '#4B5563', weight: 400, action: '' },
+        { name: '[Project] · Package', state: 'Done; sent to admins', color: '#14532D', weight: 400, action: '' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

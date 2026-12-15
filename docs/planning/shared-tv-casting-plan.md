@@ -7,8 +7,8 @@ dedicated server**, accepted by the operator *as long as every receiver is deplo
 The TV-only design is kept below as the fallback.
 
 Media room (2026-12-15): the kiosk is built with casting plumbed in but not built: a receiver page on the
-room TV, a display-control API and a reserved `mediaroom/cast/` service. See `docs/planning/media-room-kiosk-plan.md`,
-"Decision: casting".
+room TV, a display-control API and a reserved `media-room/cast/` service. See `media-room/docs/kiosk-plan.md`,
+"Casting: plumbed, not built".
 
 ## Goal (operator's words)
 

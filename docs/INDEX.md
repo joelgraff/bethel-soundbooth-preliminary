@@ -81,12 +81,19 @@ document, update this list. Plan for the whole documentation effort: `docs/plann
 
 | File | What it's for |
 |------|---------------|
-| `docs/planning/media-room-kiosk-plan.md` | Media room kiosk: hardware gates (mixer, computer, network), deployment, app build order K0–K5, links to the Claude design docs (plan) |
 | `docs/planning/sermon-podcast-wizard.md` | Sermon podcast wizard: design note, Phase 0 findings, operator decisions, Phases 1-3 as built (render script, prep job, wizard panel), back catalog |
 | `docs/planning/shared-tv-casting-plan.md` | Casting to TVs around the building |
 | `docs/planning/subsplash-notifications-api.md` | Subsplash push notifications for volunteer alerts |
 | `docs/planning/telegram-troubleshooting-bot.md` | Telegram group bot that diagnoses booth problems; per-user rights, approved actions (plan) |
 | `docs/planning/operator-enablement.md` | Pointer (moved into the continuity plan) |
+
+## Media room (separate system, `media-room/`)
+
+| File | What it's for |
+|------|---------------|
+| `media-room/AGENTS.md` | Rules for media room work: read order, what doesn't bend, what's still undecided |
+| `media-room/docs/kiosk-plan.md` | Build plan: decisions since the export, publishing, casting plumbing, hardware gates G1–G3, deployment, milestones |
+| `media-room/docs/context/` | Snapshots (2026-12-15) of the claude.ai project: README, decisions log, development plan, wizard design, demo plan, render brief, mockups. Don't edit; re-export |
 
 ## Tutorial build files
 
