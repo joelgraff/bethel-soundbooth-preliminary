@@ -280,6 +280,8 @@ check(f"intro from 'Thank you, Ann, for the prayer' = the other one (got {pp.sug
 check(f"'thank you, Ann' timed just before the start still counts (got {pp.suggest_intro(_w, 2.5)[0]!r})",
       pp.suggest_intro(_w, 2.5)[0] == "Bob Example")
 _w = [[i, i + 0.4, w] for i, w in enumerate("so as we hear from pastor ann now we pray that you'd guide his words as he brings our message amen".split())]
+check("'Thank you, Rob. Appreciate that prayer' is the prayer-thanks cue",
+      bool(pp.PRAYER_THANKS.match("thank you rob appreciate that prayer this morning leading us in that")))
 check(f"intro from 'as we hear from Pastor Ann now' (got {pp.suggest_intro(_w, 30)[0]!r})", pp.suggest_intro(_w, 30)[0] == "Ann Example")
 _w = [[0, 1, "go"], [1, 2, "in"], [2, 3, "peace."], [5, 600, "(people"], [600, 1200, "chattering)"]]
 check(f"recorder left running: end at the last words (got {pp.chatter_tail(_w, 1200)})", pp.chatter_tail(_w, 1200) == 3)

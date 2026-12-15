@@ -330,8 +330,8 @@ CUE_AFTER = re.compile(r"\b(thank you|thanks|turn with me|turn to|open (up )?you
 # preacher's first words on every Sunday checked (Oct-Dec 2026). Whisper's word times often show no pause
 # before it, so it is matched as a phrase, not as a pause.
 EARLIEST_SERMON = 1200  # s into the recording (sermons began 30-46 min in, Aug-Dec 2026)
-PRAYER_THANKS = re.compile(r"^thank(s| you) (\w+ ){0,3}?for (sharing |leading (us )?(in )?|praying )?"
-                           r"((that|the|your|this|our) )?(\w+ )?prayer")
+PRAYER_THANKS = re.compile(r"^thank(s| you) (\w+ ){0,3}?(for|appreciate) (sharing |leading (us )?(in )?|praying )?"
+                           r"((that|the|your|this|our) )?(\w+ )?prayer")  # 08-30: "thank you rob appreciate that prayer"
 
 
 def prayer_thanks(words):
