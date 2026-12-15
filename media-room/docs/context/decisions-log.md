@@ -1,14 +1,23 @@
 # Media Room — Decisions Log
 
+## 2026-12-15 (third entry): build order, power-cut limit and card reader settled
+- **Build order accepted (Joel):** M0, M2, M3 widened to 1–3 mics, M5, M4, M6.
+- **Power-cut limit (Joel):** a minute or a few seconds doesn't matter, so the kiosk plan's 1-minute chunks stand. A power cut may lose up to the last minute of a take.
+- **UPS (Joel):** back-burner. Not in the budget sheet. The recorder can't count on one.
+- **Card reader:** accepted, added to Phase 1 at $15 (estimate). Phase 1 is now $1,492–2,201 (estimate), still held to the $2,000 cap.
+- **Docs updated:** the development plan (six milestones without M1, the new order, M3 and M5 scope, the repo section), the wizard design (build order) and the budget sheet.
+- **Not assigned yet:** which milestone gets plain-words change requests. The wizard design had them in Phase 1; no milestone names them.
+- **Out of date now:** the council brief's Phase 1 cost, by $15.
+
 ## 2026-12-15 (later): sermon podcast settled, publishing, casting plumbed, repo plan
 Carried over from the repo session (`media-room/docs/kiosk-plan.md`, commit 752e43a).
 - **Sermon podcast (Joel): the booth wizard stands.** Sunday sermons publish to Spotify for Creators from the booth (built: soundbooth repo `docs/planning/sermon-podcast-wizard.md`). M1 is dropped from the media room plan; the wizard design's Pilot A is superseded. Resolves the open conflict in the entry below.
 - **Publishing (Joel):** everything from the media room, podcasts included, goes to Subsplash through the admins, as designed. Two podcast destinations is a known fragmentation; putting media room podcasts on the church's Spotify would mean rebuilding that account as an RSS target, which isn't necessary now. The wizard's package stays destination-neutral (media file plus one metadata file) so this can change later.
 - **Casting (Joel):** not an immediate need, but plumbed in partially so the path exists: the room TV page is a receiver from day one, one display-control API, a "room busy" priority hold, a reserved casting service, and the network ask covers it. The forwarder, login, TV picker and other TVs are not built. Whether the media PC relays to the building's TVs (README) or a dedicated server does (repo casting plan) stays open.
 - **Code:** the `media-room/` folder of the soundbooth repo; the context pack lives at `media-room/docs/context/`; the repo-side build plan is `media-room/docs/kiosk-plan.md` (hardware gates G1–G3, deployment steps).
-- **Build order (proposal):** M0, M2, M3 widened to 1–3-mic audio (conversation audio plus Record my voice: the recorder is the same code), then M5 (conversation video, add media), M4 (media video), M6. Gets podcasting, leadership's interest, first.
-- **Added to hardware (proposal):** a small UPS for the media PC and mixer (about $60–90, estimate) and a card reader (about $15, estimate). Not in the budget sheet until accepted.
-- **Open: how much a power cut may lose.** The development plan's M3 test allows "the last few seconds"; the kiosk plan records in 1-minute chunks and allows up to 1 minute. Not decided. The proposed UPS would make it rare either way.
+- **Build order (proposal):** M0, M2, M3 widened to 1–3-mic audio (conversation audio plus Record my voice: the recorder is the same code), then M5 (conversation video, add media), M4 (media video), M6. Gets podcasting, leadership's interest, first. *(Accepted the same day; see above.)*
+- **Added to hardware (proposal):** a small UPS for the media PC and mixer (about $60–90, estimate) and a card reader (about $15, estimate). Not in the budget sheet until accepted. *(Same day: card reader accepted, UPS on the back burner.)*
+- **Open: how much a power cut may lose.** The development plan's M3 test allows "the last few seconds"; the kiosk plan records in 1-minute chunks and allows up to 1 minute. Not decided. The proposed UPS would make it rare either way. *(Settled the same day: up to a minute is fine.)*
 - **Out of date now:** the development plan's M1, its milestone order and its repository section; the wizard design's Pilot A and its build order.
 
 ## 2026-12-15: code goes in the soundbooth repo, demo cameras, sermon podcast overlap

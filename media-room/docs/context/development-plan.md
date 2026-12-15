@@ -6,7 +6,7 @@ Dec 2, 2026 · @Joel Graff
 
 ## Approach
 
-Build the wizard in seven milestones, robustness first. Each milestone ships with its failure tests, diagnostics and run book, not after them. The design is in [Media Room Production Wizard — Design](https://claude.ai/artifact/PLPRRbuWfJUPxU3d1ooMf1).
+Build the wizard in six milestones, robustness first. Each milestone ships with its failure tests, diagnostics and run book, not after them. The design is in [Media Room Production Wizard — Design](https://claude.ai/artifact/PLPRRbuWfJUPxU3d1ooMf1).
 
 **Principles:**
 
@@ -19,17 +19,16 @@ Build the wizard in seven milestones, robustness first. Each milestone ships wit
 
 ## Milestones
 
-Seven milestones, in order of payoff. A milestone is done only when its test passes, not when its code is written. The timing targets below are proposals to adjust after M0.
+Six milestones, in build order: M0, M2, M3, M5, M4, M6, so podcasting comes first. There is no M1: the soundbooth makes the Sunday sermon podcast itself. A milestone is done only when its test passes, not when its code is written. The timing targets below are proposals to adjust after M0.
 
 | Milestone | Delivers | Done when |
 | --- | --- | --- |
 | Demo (before M0, no software) | A printed run card in place of the kiosk; round-table, solo devotional and (stretch) remote guest at one table; mixer recorded on the Windows PC with PreSonus Capture; Joel's DJI and iPhone SE as cameras; post-production by hand with Auphonic. Plan in the media room podcast demo doc. | Leadership sees and hears a recorded episode and a raw-versus-cleaned comparison, on gear the church already owns, within the Pilot's $0–200 |
 | M0 Foundations | Repo, dev setup, CI, project-file schema, job runner, health-check framework, structured logs, setup script | CI passes; a test job killed mid-run resumes on restart; a fresh Ubuntu install builds with one command |
-| M1 Sermon pipeline (Pilot A) | NAS watch folder, Auphonic, transcript, write-up, package emailed to admins | Four Sundays in a row with no touch from Joel |
-| M2 Kiosk shell and diagnostics | Sway kiosk, home screen, status light, room check, admin screen (PIN), self-test, "send diagnostics to Joel" | Unplugging the mixer, a camera or the network shows the right plain message within 10 seconds and clears on replug |
-| M3 Record my voice | Record, retake, script view, cleanup, phone preview, approve, deliver | Three volunteers finish without help; a power cut mid-take loses no more than the last few seconds |
+| M2 Kiosk shell and diagnostics | Sway kiosk, home screen, status light, room check, admin screen (PIN), self-test, "send diagnostics to Joel"; TV page the server controls, display-control API and "room busy" hold, ready for casting later | Unplugging the mixer, a camera, the TV or the network shows the right plain message within 10 seconds and clears on replug |
+| M3 Record audio, 1–3 mics (conversation audio and Record my voice) | Names per seat, level check, record, retake, clicker, script view, consent, cleanup, transcript, write-up, phone preview, approve, Subsplash package | Three volunteers finish a 3-person audio conversation and a solo voiceover without help; a power cut mid-take loses no more than the last minute |
+| M5 Conversation video, and Add media to a recording | C1 video synced to the mics, auto-trim, titles and name captions, media inserts on the storyboard | A 3-person, 30-minute session goes from record to approved with no touch from Joel |
 | M4 Make a video from photos and clips | Media upload, AI sorting and title cards, storyboard, render, Canva bundle door | Three volunteers finish a 3–5 minute video; the render opens in Shotcut |
-| M5 Have a conversation, and Add media to a recording | Multi-mic recording, C1 video, auto-trim, media inserts on the storyboard | A 3-person, 30-minute session goes from record to approved with no touch from Joel |
 | M6 Record a performance, and multi-camera | ATEM ISO ingest, auto camera switching (Phase 2 hardware) | Camera cuts judged watchable on three sessions |
 
 Runbooks and volunteer how-to pages are written inside each milestone, not at the end.
@@ -54,15 +53,17 @@ Every known failure has a detection, an automatic response and a plain message. 
 
 ## Repository and tech stack
 
-One private git repository holds the code, the configuration, the setup script, the tests and the runbooks.
+The media-room folder of the private soundbooth repository (joelgraff/bethel-soundbooth-preliminary) holds the code, the configuration, the setup script, the tests and the runbooks. It installs and runs without the booth's files.
 
 ```
-mediaroom/
-  app/          web app: screens, project file, storyboard
+media-room/
+  app/          web app: screens, project file, storyboard, TV page
   jobs/         job steps: ingest, cleanup, transcript, render, package
+  recorder/     multichannel capture to 1-minute files; level meters
   recipes/      ffmpeg and MLT templates (cards, transitions, loudness)
   health/       checks shared by the status light, admin screen and digest
   devices/      mixer, camera and display detection
+  cast/         reserved for casting; interface only
   deploy/       setup script, systemd units, kiosk session
   tests/        unit, render, fault-injection; small sample media
   docs/         runbooks and volunteer how-tos
@@ -136,6 +137,6 @@ Joel builds with Claude Code on his Ubuntu desktop, one issue at a time. Each ch
 - [ ] **Kiosk hardware:** the old Windows PC (after the Ubuntu live-USB test and a fan-noise check) or the N150 mini PC.
 - [ ] **Render engine:** MLT or editly. Settle with a one-day trial of each in M0.
 - [ ] **AI route:** church API key with a spending limit, or a local model on the kiosk. Decide after the hardware test.
-- [ ] **Repository host:** Joel's GitHub account or a church organization account (matters for handing off).
+- [x] **Repository host:** Joel's GitHub account or a church organization account (matters for handing off).
 - [ ] **Second maintainer:** who.
 - [ ] **Mixer:** exact PreSonus model, and whether it records multitrack on Ubuntu. Gates M3 and M5. The demo's mixer test (Windows first, then Ubuntu) answers both.

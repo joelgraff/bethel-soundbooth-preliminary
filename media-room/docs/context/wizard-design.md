@@ -169,25 +169,24 @@ Automate the repeatable path, not judgment. The main risk is the amount of custo
 
 1. **Few project types, fixed templates.** Five home-screen tiles on three routes (media video, audio, podcast), each with set recipes. Edits happen in the storyboard, not a timeline.
 2. **Do it by hand first.** Automate a step only after doing it manually a few times, so "right" is known.
-3. **Build in order of payoff.** Sermon podcast, then the weekly Bible study companion, then everything else.
+3. **Build in order of payoff.** Audio conversations such as the weekly Bible study companion, then conversation video, then everything else.
 4. **Always an escape hatch.** "Send to Joel" hands over the raw files and an editable timeline.
 5. **Count interventions.** Log every time Joel steps in. If one step keeps needing him, simplify it or make it manual on purpose.
 
 ## Build order
 
-Build the back end first, then the screens. The sermon pilot proves the hardest parts (ingest, Auphonic, approval email, the Subsplash package) before any money is spent.
+Podcasting comes first, following the development plan's milestones. The soundbooth makes the Sunday sermon podcast itself, so the wizard doesn't.
 
-1. **Pilot A, sermon podcast ($0):** a NAS watch folder feeds Auphonic through its API, then an approval email, then the Subsplash package. No wizard screens yet.
-2. **Pilot B, conversation on gear we have:** wizard v0 on the old laptop with the PreSonus mixer (start, names, level check, record, produce). Test the mixer's multitrack USB on Ubuntu first.
-3. **Phase 1:** move to the N150 kiosk and add:
-   - the narrated slideshow flow
-   - the VO flow with the script view
-   - LLM write-ups and plain-words change requests
-   - the quality report and the consent step
-   - single-camera video from C1
-4. **Phase 2:** ATEM ISO ingest, automatic camera switching, and Kdenlive project export.
+1. **Foundations (M0):** project file, job runner that resumes after a crash, health checks, setup script. Runs on the old Linux laptop.
+2. **Kiosk shell and diagnostics (M2):** home screen, status light, room check, admin screen, TV page.
+3. **Audio, 1–3 mics (M3):** conversation audio and Record my voice, with the script view, consent, AI write-ups, quality report, phone preview, approval and the Subsplash package. Test the mixer's multitrack USB on Ubuntu first.
+4. **Conversation video and Add media (M5):** single-camera video from C1, and photos or clips added on the storyboard.
+5. **Video from photos and clips (M4):** upload, sorting, title cards, storyboard, render.
+6. **Performance and multi-camera (M6):** ATEM ISO ingest, automatic camera switching and Kdenlive project export. Needs Phase 2 hardware.
 
-All code and configuration live in a git repository with a setup script, so the system can be rebuilt on new hardware.
+Plain-words change requests aren't assigned to a milestone yet.
+
+All code and configuration live in the media-room folder of the soundbooth git repository with a setup script, so the system can be rebuilt on new hardware.
 
 ## Open questions
 
