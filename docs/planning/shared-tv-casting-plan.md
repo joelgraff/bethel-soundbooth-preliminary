@@ -6,6 +6,10 @@ Pi per TV → TVs' own Chromecast (operator wanted no extra boxes) → **back to
 dedicated server**, accepted by the operator *as long as every receiver is deployed identically*.
 The TV-only design is kept below as the fallback.
 
+Media room (2026-12-15): the kiosk is built with casting plumbed in but not built: a receiver page on the
+room TV, a display-control API and a reserved `mediaroom/cast/` service. See `docs/planning/media-room-kiosk-plan.md`,
+"Decision: casting".
+
 ## Goal (operator's words)
 
 > Be able to cast to one or any number of TVs from any source without the soundbooth.

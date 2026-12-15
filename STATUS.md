@@ -5,11 +5,22 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
 
 ## Open items (current; keep this list short and true)
 
+- [ ] **Media room kiosk: planning started 2026-12-15** (`docs/planning/media-room-kiosk-plan.md`). Code will live in
+      `mediaroom/` in this repo (operator OK'd keeping it here). Decided: media room publishes to Subsplash (podcasts
+      too; sermons stay on Spotify); casting plumbed in (TV receiver page, display API), not built. Nothing bought or built. **Next:** demo mixer Test A +
+      gate G1 (mixer on Ubuntu, raw ALSA, 2 h soak); demo date/audience; K0 skeleton (no hardware needed); G2 on the old
+      Windows PC after the demo; G3 with the IT manager.
+
 - [ ] **CPU review 2026-12-15 (read-only, off-hours) + one fix.** Sundays 12-06/12-13: encode 1.0x, 0 drops, idle ~40% avg,
       but 09:23–09:31 (pre-service) the box sits at 6–19% idle, load ~25: capture ~500% + **FreeShow ~260%** (12-06 also
       ~450% at 09:36). **Done:** dashboard `/api/health` shared cache (see SYSTEM-STATE "Control dashboard"): dashboard
-      service 74% -> 29% of a core, installed (dashboard restarted 04:12, not live). **Next, in order:** (1) what FreeShow
-      plays at 09:23 (loop video? lighter file / still loop); (2) TV leg -> `h264_vaapi` on the WX 3200 (VAAPI H.264 High encode
+      service 74% -> 29% of a core, installed (dashboard restarted 04:12, not live). **Next, in order:** (1) FreeShow at 09:23 =
+      the looping "Announcement Slides.mp4" (operator). File is light (1080p30 H.264 CB, 3.2 Mbit/s; one software decode
+      = ~6% of a core, measured), GPU busy only 0–8% then, so not decode. **Likely cause (not yet proven):** the Stage
+      output (DP-3, pulpit monitor) uses stage layout "worship" whose only item is `current_output`, a live mirror of
+      Primary: FreeShow must grab every Primary frame and redraw it on Stage, 30x/s during a video (cheap for still
+      slides, which fits ~5% normally). Test off-hours: loop the video, measure FreeShow CPU with Stage on vs off. Fix
+      options after that: Stage as a plain 2nd output instead of a mirror layout, or the video at 15 fps; (2) TV leg -> `h264_vaapi` on the WX 3200 (VAAPI H.264 High encode
       confirmed by `vainfo`; stream leg stays x264 `medium`), weekday test for quality/latency/lip-sync; (3) ffplay
       `-hwaccel` + `-enable_vulkan` (present in this build, untested on Polaris), off-hours. **Unexplained:** user `systemd`
       manager ~16–18% of a core constantly (unchanged by the cache fix; ~90 new processes/s at idle); needs root `perf`
