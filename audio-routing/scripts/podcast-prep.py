@@ -395,19 +395,19 @@ def suggest_intro(words, t_in):
     intros = R.list_intros()
     if not words or not intros:
         return None, None
-    first = {i.stem.split()[0].lower(): i.stem for i in intros}
+    first = {n.lower(): i.stem for i in intros for n in i.stem.split()}  # first and last name ("Pastor Kennedy")
     pre = " ".join(w[2] for w in words if t_in - 300 <= w[0] < t_in).lower()
     # from 10 s before: the start re-check / talking snap can put t_in just after the "thank you" word times
     post = " ".join(w[2] for w in words if t_in - 10 <= w[0] < t_in + 60).lower()
-    preacher = {n for n in first if re.search(rf"pray(ing)? for pastor {n}\b|pastor {n}\b[^.]{{0,40}}\bmessage|"
+    preacher = {first[n] for n in first if re.search(rf"pray(ing)? for pastor {n}\b|pastor {n}\b[^.]{{0,40}}\b(message|preparation|sermon|preaching)|"
                                               rf"through (pastor )?{n}\b|(hear|listen) (from|to) pastor {n}\b|pastor {n},? as he (brings|preaches|shares|comes|has prepared)", pre)}
-    thanked = {n for n in first if re.search(rf"thank(s| you),? (pastor )?{n}\b", post)}
+    thanked = {first[n] for n in first if re.search(rf"thank(s| you),? (pastor )?{n}\b", post)}
     if len(preacher) == 1:
-        n = preacher.pop()
-        return first[n], f"the prayer before the sermon asks for Pastor {first[n].split()[0]} as he preaches"
-    others = [n for n in first if n not in thanked]
-    if thanked and len(others) == 1:
-        return first[others[0]], f"the preacher thanks Pastor {first[thanked.pop()].split()[0]} at the start"
+        who = preacher.pop()
+        return who, f"the prayer before the sermon asks for Pastor {who.split()[0]} as he preaches"
+    others = sorted(set(first.values()) - thanked)
+    if len(thanked) == 1 and len(others) == 1:
+        return others[0], f"the preacher thanks Pastor {thanked.pop().split()[0]} at the start"
     return None, None
 
 
