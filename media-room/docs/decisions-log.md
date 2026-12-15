@@ -5,6 +5,21 @@ is made. Entries before then were written in the claude.ai project; their `claud
 (or `context/older/<name>.md`), and their claude.ai links to the development plan and wizard design now mean
 `development-plan.md` and `wizard-design.md` in this folder.
 
+## 2026-12-15 (night): the room TV is the room's monitor; laptop hookup wanted; change requests assigned
+- **Room TV (Joel):** the media PC drives the room TV directly over HDMI, and the TV is the room's monitor: what people
+  at the table see (narration view, playback, recording monitor, remote guest) comes from the kiosk. This is what the
+  plan already had, and it settles the italic note in the evening entry: no casting in the room either. Still open:
+  whether the TV also replaces the separate kiosk monitor at the desk (Joel).
+- **Laptop at the table (Joel):** a user's laptop connection is wanted; Joel isn't sure how to build it. Proposed in
+  `kiosk-plan.md` ("A laptop on the TV"): the laptop's HDMI goes into a second USB capture dongle on the media PC, and
+  the kiosk puts it on the TV through the display API as a `laptop` source, so the kiosk stays in charge of the TV and
+  the laptop's screen and sound can be recorded with a take. The alternative is an HDMI switch in front of the TV (no
+  software, but the kiosk loses the TV while the laptop is on). Joel to choose. Built in M5, with C1's capture.
+- **Plain-words change requests (Joel):** yes to the recommendation. The text operations (change a title, re-run the
+  write-up, fix a caption, cut or restore a range) come in M3; switch camera comes in M5.
+- **Docs updated:** `kiosk-plan.md` (room TV section, laptop design, room table, Phase 1, G2, devices, build order,
+  still open), `development-plan.md` (M3, M5, open decisions), `wizard-design.md` (build order), `media-room/AGENTS.md`.
+
 ## 2026-12-15 (evening): the repo becomes the master; Joel's answers on hardware, audio, render engine, AI, casting
 - **Master copy (Joel):** this repo is now the master for the media room's hardware and software. The decisions log,
   development plan and wizard design moved from `docs/context/` to `media-room/docs/` and are edited here; the
@@ -24,7 +39,7 @@ is made. Entries before then were written in the claude.ai project; their `claud
   is closed for the media room, and the reserved `cast/` service and the WebRTC network ask are dropped. The room TV is
   the only screen the media PC drives; its TV page, display-control API and "room busy" hold stay because the wizard
   needs them. Supersedes the casting line of the 2026-12-15 (later) entry. *Read by Claude Code as: wireless casting
-  into the room isn't planned either; the laptop at the table uses the HDMI hookup. Joel to correct if wrong.*
+  into the room isn't planned either; the laptop at the table uses the HDMI hookup. Confirmed in the night entry.*
 - **Recorder chunks (Joel):** 1 minute is fine (as the third entry). Make them shorter only if CPU load shows chunking
   more often costs little; G2 measures it.
 - **Booth pieces (Joel):** the booth dashboard can serve as a back-end prototype, but not as the layout model (it was

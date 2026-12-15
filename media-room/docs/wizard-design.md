@@ -136,7 +136,7 @@ The architecture, top to bottom (the original diagram didn't survive the move):
 Read top to bottom: people work only in the top row. The app turns their choices into jobs, and the workers call the NAS and the two cloud services.
 
 - **App:** Python web service (FastAPI or similar) with plain HTML screens. Each project is a state machine: every step is saved, so a crash or power loss resumes where it stopped.
-- **Queue and workers:** SQLite job table plus systemd services. Every job can be re-run safely; production jobs pause while a take is recording. There is no casting to the church's TVs (2026-12-15).
+- **Queue and workers:** SQLite job table plus systemd services. Every job can be re-run safely; production jobs pause while a take is recording. There is no casting to the church's TVs (2026-12-15). The media PC drives the room TV directly; it's the room's monitor, and a laptop at the table reaches it through the media PC (proposed).
 - **Cloud services:** the Auphonic API for audio and the LLM API for text tasks only. If the internet is down, jobs fall back to local ffmpeg, auto-editor and whisper.cpp, and the write-up waits.
 - **LLM guardrails:** it sees transcripts and notes, returns structured output (write-up fields, edit operations), and has no access to files or publishing.
 - **Notifications:** email for preview-ready, approval requests and failures.
@@ -189,7 +189,7 @@ Podcasting comes first, following the development plan's milestones. The soundbo
 5. **Video from photos and clips (M4):** upload, sorting, title cards, storyboard, render.
 6. **Performance and multi-camera (M6):** ATEM ISO ingest, automatic camera switching and Kdenlive project export. Needs Phase 2 hardware.
 
-Plain-words change requests aren't assigned to a milestone yet.
+Plain-words change requests: the text operations (change a title, re-run the write-up, fix a caption, cut or restore a range) come with M3, switch camera with M5. A laptop shown on the room TV comes with M5.
 
 All code and configuration live in the media-room folder of the soundbooth git repository with a setup script, so the system can be rebuilt on new hardware.
 

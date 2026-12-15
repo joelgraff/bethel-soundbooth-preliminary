@@ -84,20 +84,47 @@ an RSS feed or a Spotify upload can each be filled from. Delivery is one job ste
 second destination is a new step, not a rework. Revisit if media room podcasts need to sit in the same
 show as the sermons, or Subsplash's podcast distribution falls short.
 
-## The room TV (no casting to the church's TVs)
+## The room TV (the room's monitor; no casting)
 
-The media PC drives one TV, the room's own, and nothing else in the building. What's built for it:
+The media PC drives one TV, the room's own, directly over HDMI, and nothing else in the building. The TV
+is the room's monitor: what people at the table see comes from the kiosk (Joel, 2026-12-15 night). What's
+built for it:
 
 1. **One TV page, `/tv`,** whose state the server sets over server-sent events: idle, narration view
    (slide, script line, record light, timer, what's next), playback, recording monitor, remote guest.
 2. **One display-control API** (`POST /api/displays/{id}/show` with a state and a source). Every screen
-   that puts something on the TV goes through it, so the TV's behaviour lives in one place.
+   that puts something on the TV goes through it, so the TV's behaviour lives in one place. Sources: the
+   TV page and, from M5, the laptop.
 3. **One "room busy" hold with priorities:** a recording first, then production jobs. Jobs pause during a
    take (whisper and renders must not cause dropouts).
 
-A laptop at the table reaches the TV by the wired hookup (HDMI to the capture dongle). Wireless casting,
-into the room or to other TVs, is not planned (decisions log, 2026-12-15 evening). If it's ever wanted, the TV page
-and display API are where it would plug in.
+### A laptop on the TV (wanted; how is Joel's choice)
+
+**Recommended: through the media PC.**
+- The laptop's HDMI (the table hookup, along the baseboard) goes into a **second USB capture dongle** on
+  the media PC; C1 has the first. A UVC dongle that takes 1080p30 with the HDMI sound is roughly $20–40
+  (estimate, not priced).
+- A volunteer taps **Show my laptop** on the kiosk or tablet, and the display API puts source `laptop` on
+  the TV: one ffmpeg process reads the dongle and plays it full-screen on the TV output, the booth's
+  capture-once pattern (`ffmpeg-capture` → `ffplay` on DP-4). **Stop** returns to the TV page. Picture
+  and sound come through the same dongle, so they stay in sync; the small delay behind the laptop's own
+  screen (about a tenth of a second or two with cheap dongles; measure in G2) is fine for slides, web
+  pages and video.
+- **Sound:** plays from the TV speakers. During a take it's muted on the speakers so it doesn't bleed into
+  the mics, and recorded from the dongle as its own track instead.
+- **Recording:** a take can record the laptop's screen alongside the mics and C1, so slides shown during a
+  conversation can be cut in later.
+- **Help on the TV:** with no picture from the dongle, the TV says "No picture from the laptop: check the
+  cable, then on Windows press Win+P → Duplicate; on a Mac, Displays → Mirror." Health checks: dongle
+  present (when plugged in, the picture isn't black).
+
+**Alternative: an HDMI switch in front of the TV** (roughly $15–30, estimate). No software, and it works
+when the media PC is down. But while the laptop is on, the kiosk can't show the record light, timer or
+busy messages, nothing from the laptop is recorded, and an auto-switching model can take the TV away when
+a laptop is plugged in. It could still be added later as a manual fallback.
+
+Wireless casting into the room or to other TVs stays out (decisions log, 2026-12-15 evening). If it's ever
+wanted, it plugs in as one more source of the display API.
 
 ## Part 1: hardware deployment
 
@@ -112,7 +139,7 @@ kitchen wall. What the media PC connects to, and where:
 | Room TV, 55"–65", tilting mount | Kitchen wall, centered across from the set (y ≈ 6'8") | HDMI, second display output (short run) |
 | Camera C1 (camcorder, clean HDMI) | Kitchen wall just above the TV, ≈ 5'4" | HDMI → USB capture dongle (Phase 1) |
 | Audio interface: Focusrite 2i2 at minimum (2 mics); PreSonus or P4next for 3 + a VO condenser | Table / set, x ≈ 14'7" | USB, run along the back-wall baseboard |
-| Laptop hookup (HDMI + power) | On the table | HDMI along the same baseboard run → capture |
+| Laptop hookup (HDMI + power) | On the table | HDMI along the same baseboard run → second USB capture dongle (recommended; or an HDMI switch at the TV) |
 | Handheld clicker (start, next, pause, retake) | Table | USB RF receiver on the media PC |
 | Script tablet + silent Bluetooth pedal | VO mic stand | Wi-Fi: browser on the script-view page (pedal pairs with the tablet) |
 | C2, C3 (Phase 2) | Ceiling-grid tees | ATEM Mini Pro ISO records them; files ingested later |
@@ -129,7 +156,7 @@ reduction handles it; the local fallback recipe is an 80–100 Hz high-pass plus
 
 - **Pilot (6 months, $0–200):** on-hand gear. Starts with the demo. The old Linux laptop is the pilot kiosk.
 - **Phase 1 ($1,492–2,201 with the card reader, held to $2,000):** gobos and door seals, mic arms, headphones, kiosk monitor,
-  keyboard and clicker, TV wall mount and laptop hookup, script tablet mount and pedal, camera C1 with
+  keyboard and clicker, TV wall mount and laptop hookup (with a second capture dongle if the laptop goes through the media PC), script tablet mount and pedal, camera C1 with
   capture, 2-light kit. The media PC line drops: it's the old Windows PC (Joel, 2026-12-15 evening).
 - **Phase 2 ($1,065–1,359):** ATEM Mini Pro ISO, C2 and C3, ceiling mounts, HDMI runs, SSD.
 - **Optional:** P4next (or another interface for 3+ mics), church-owned tablet, grid clamps. Display Cast
@@ -163,7 +190,8 @@ live USB first, then on the real install. Criteria from the log: fan noise, two 
 the interface and capture, RAM, GPU for whisper.
 - Both outputs at 1080p at once (kiosk monitor + TV); hotplug the TV and check nothing else moves.
 - Audio interface and C1's capture dongle **recording at the same time** for 30 min, on separate USB
-  controllers (`lsusb -t`); no dropouts on either.
+  controllers (`lsusb -t`); no dropouts on either. Then again with the laptop dongle added (all three at
+  once), and measure the laptop's delay on the TV.
 - whisper.cpp `small.en` on a 30-minute file. Target: well under 30 min (for scale, the booth's Ryzen
   3600X does a whole service recording in ~6 min at nice 15). Note whether the GPU helps.
 - ffmpeg: a 10-minute 1080p30 render with crossfades and title cards, x264 and VAAPI if present.
@@ -189,7 +217,7 @@ phone preview).
 2. **Displays:** kiosk monitor and TV pinned by connector name, in a Sway config built from the booth's.
    Kiosk browser full-screen on the monitor and always holding focus (the clicker's keys go to the focused
    window); a second, never-focused browser window on the TV showing `/tv`.
-3. **Devices:** udev rules for the audio interface (autosuspend off, stable name), capture dongle,
+3. **Devices:** udev rules for the audio interface (autosuspend off, stable name), capture dongles (C1, laptop; each by a stable name),
    clicker; card reader automount to a known path. The recorder names the interface by ALSA card **name**,
    never number.
 4. **Power:** BIOS "power on after AC loss"; no UPS (back burner), so the recorder, the job runner and the
@@ -225,7 +253,7 @@ room's screens follow the mockups.
   else. Level meters come from the same process over a local socket, so the web app never opens the audio
   device. C1 is recorded alongside from the capture dongle (Phase 1).
 - **Worker** runs job steps at nice 15 and pauses under the "room busy" hold.
-- **Displays:** the TV page, the display-control API, and the script view for tablets.
+- **Displays:** the TV page, the display-control API (TV page or laptop as the source), and the script view for tablets.
 - **Health (critical):** every device, service, disk, NAS, network and cloud dependency has a check with a
   plain fix. One JSON run, cached and shared by every screen (the booth's `/api/health` lesson), feeds the
   status light on every screen, the room check before every take, the admin screen and the daily digest.
@@ -262,8 +290,8 @@ choice and the measurements in `decisions-log.md`, here and in `SYSTEM-STATE.md`
 | **M0 Foundations** | Skeleton, setup script, job runner, project file schema, health framework, structured logs, CI (unit tests); render engine trial and choice | A job killed mid-run resumes; a fresh install builds with one command | Nothing (can start now, on the old Linux laptop) |
 | ~~M1 Sermon pipeline~~ | Dropped: built at the booth | | |
 | **M2 Kiosk shell + diagnostics** | Sway kiosk, home screen (one tile live), status light, room check, admin screen (PIN), self-test, send-diagnostics; TV page, display API, busy hold | Unplugging the audio interface, a camera, the network or the TV shows the right plain message within 10 s and clears on replug | G1 (2i2), G2 |
-| **M3 Record audio (2 mics on the 2i2; 3 with a bigger interface)** | Recorder, names per seat, level check, clicker, script view, record/retake, ingest, Auphonic multitrack (ffmpeg fallback), transcript, write-up, consent, phone preview, approve, Subsplash package | Three volunteers finish a 2-person audio conversation and a solo voiceover without help; a power cut mid-take loses no more than one chunk (1 minute) | M2 |
-| **M5 Conversation video + Add media** | C1 recording, camera sync to the audio (cross-correlation, clap as backup), titles and lower thirds, MP4, media inserts on the storyboard | A 30-minute conversation (as many people as the interface allows) goes from record to approved with no touch from Joel | M3 |
+| **M3 Record audio (2 mics on the 2i2; 3 with a bigger interface)** | Recorder, names per seat, level check, clicker, script view, record/retake, ingest, Auphonic multitrack (ffmpeg fallback), transcript, write-up, consent, phone preview, plain-words change requests (title, write-up, caption fix, cut or restore a range), approve, Subsplash package | Three volunteers finish a 2-person audio conversation and a solo voiceover without help; a power cut mid-take loses no more than one chunk (1 minute) | M2 |
+| **M5 Conversation video + Add media** | C1 recording, camera sync to the audio (cross-correlation, clap as backup), titles and lower thirds, MP4, media inserts on the storyboard, change request "switch camera", laptop on the TV | A 30-minute conversation (as many people as the interface allows) goes from record to approved with no touch from Joel | M3 |
 | **M4 Media video** | QR upload, sorting, title cards, storyboard, render, Canva door | Three volunteers finish a 3–5 minute video; the render opens in Shotcut | M3 |
 | **M6 Performance + multi-camera** | ATEM ISO ingest, auto camera switching | Camera cuts judged watchable on three sessions | Phase 2 |
 
@@ -279,7 +307,8 @@ Never change booth services or configs for media room work.
 | Question | Recommendation | Decided by |
 |---|---|---|
 | Interface for 3+ mics | PreSonus if G1 passes and volunteers can leave it alone, else P4next. The 2i2 covers 2 mics meanwhile | G1, then Joel |
-| Plain-words change requests: which milestone | Text operations (title, write-up, caption fix, cut a range) in M3; camera switching in M5 | Joel |
+| Laptop on the TV: how | Through the media PC with a second capture dongle (see the room TV section); an HDMI switch is the no-software alternative | Joel |
+| Does the TV replace the kiosk monitor? | Keep both: the kiosk screen holds controls (admin, PIN, room check) that shouldn't sit on the TV the guests face | Joel |
 | Render engine | Chosen in M0 by the trial above | Build session (Joel has no preference) |
 | AI spending limit | Set on the church key; measure real cost in M3 | Church |
 | Intel NUC | Only if G2 or real use justifies it | Joel |

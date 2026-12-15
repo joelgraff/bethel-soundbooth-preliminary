@@ -71,12 +71,15 @@ Details and dates in `docs/decisions-log.md`.
    it, and M3 is built on it. A PreSonus portable mixer or P4next for three or more mics, after G1.
 5. **Render engine:** Joel has no preference. Choose MLT or editly in M0 by the trial in `docs/kiosk-plan.md` and log why.
 6. **AI route:** a church API key. Don't build a local-model path unless asked.
-7. **TV casting:** decided. None to the church's TVs; the media PC drives only the room TV (TV page, display API,
-   busy hold). Don't build casting.
+7. **TV casting:** decided. None to the church's TVs; the media PC drives only the room TV, directly over HDMI, and
+   the TV is the room's monitor (TV page, display API, busy hold). Don't build casting. A laptop at the table on the
+   TV is wanted; how is not decided (recommended: second capture dongle through the media PC, in M5). Not decided
+   either: whether the TV replaces the kiosk monitor.
 8. **Power cut and recorder chunks:** decided. Losing up to the last minute of a take is fine: 1-minute chunks, shorter
    only if CPU measurements show it costs little.
 9. **Hardware:** card reader accepted (Phase 1). UPS on the back burner: the recorder must not depend on one.
-10. **Plain-words change requests:** not assigned to a milestone yet.
+10. **Plain-words change requests:** decided. Text operations (title, write-up, caption fix, cut or restore a range)
+    in M3; switch camera in M5.
 
 The next step for the project is a live demo with a printed run card in place of the kiosk. It needs no software.
 
