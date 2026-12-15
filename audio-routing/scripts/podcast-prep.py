@@ -397,7 +397,8 @@ def suggest_intro(words, t_in):
         return None, None
     first = {i.stem.split()[0].lower(): i.stem for i in intros}
     pre = " ".join(w[2] for w in words if t_in - 300 <= w[0] < t_in).lower()
-    post = " ".join(w[2] for w in words if t_in <= w[0] < t_in + 60).lower()
+    # from 10 s before: the start re-check / talking snap can put t_in just after the "thank you" word times
+    post = " ".join(w[2] for w in words if t_in - 10 <= w[0] < t_in + 60).lower()
     preacher = {n for n in first if re.search(rf"pray(ing)? for pastor {n}\b|pastor {n}\b[^.]{{0,40}}\bmessage|"
                                               rf"through (pastor )?{n}\b|(hear|listen) (from|to) pastor {n}\b|pastor {n},? as he (brings|preaches|shares|comes|has prepared)", pre)}
     thanked = {n for n in first if re.search(rf"thank(s| you),? (pastor )?{n}\b", post)}

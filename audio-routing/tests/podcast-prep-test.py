@@ -277,6 +277,8 @@ check(f"intro from 'speak through Bob as he has prepared' (got {pp.suggest_intro
 _w = [[i, i + 0.4, w] for i, w in enumerate("amen thank you, ann, for the prayer. we are finishing the book".split())]
 check(f"intro from 'Thank you, Ann, for the prayer' = the other one (got {pp.suggest_intro(_w, 1)[0]!r})",
       pp.suggest_intro(_w, 1)[0] == "Bob Example")
+check(f"'thank you, Ann' timed just before the start still counts (got {pp.suggest_intro(_w, 2.5)[0]!r})",
+      pp.suggest_intro(_w, 2.5)[0] == "Bob Example")
 _w = [[i, i + 0.4, w] for i, w in enumerate("so as we hear from pastor ann now we pray that you'd guide his words as he brings our message amen".split())]
 check(f"intro from 'as we hear from Pastor Ann now' (got {pp.suggest_intro(_w, 30)[0]!r})", pp.suggest_intro(_w, 30)[0] == "Ann Example")
 _w = [[0, 1, "go"], [1, 2, "in"], [2, 3, "peace."], [5, 600, "(people"], [600, 1200, "chattering)"]]
