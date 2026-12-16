@@ -30,7 +30,6 @@ freeshow
 arandr
 ardour
 audacity
-autorandr
 bridge-utils
 bsdutils
 build-essential

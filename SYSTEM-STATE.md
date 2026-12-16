@@ -646,6 +646,5 @@ Livestream: https://dashboard.subsplash.com/-d/#/media/live
 
 - GoFanco HDMI-over-Cat is a reliability weak point (~200 ft longest); upgrade plan = HDBaseT (e.g. Blackbird) on existing Cat, fiber where pullable.
 - (VLC-era items removed 2026-10-08: no VLC units exist and nothing serves `:8081`; the program path is FFmpeg only.)
-- `autorandr.service` (system unit, enabled, no profiles) runs on every hotplug and does nothing; disabling it needs root: `sudo systemctl disable autorandr.service`.
 - Default sink is **Mixer**; if a reboot reverts to motherboard analog, run `~/bin/ensure-audio-routes.sh` or `pactl set-default-sink Mixer`.
 - VP9/webm not HW-accelerated on this GPU.
