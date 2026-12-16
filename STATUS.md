@@ -22,6 +22,11 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
       (6) sshd allows passwords on 0.0.0.0:22, ufw inactive; (7) `spotify.list` and `spotify.sources` both active
       (duplicate apt source); (8) 4126 kernel "cannot submit urb" lines = USB 5-1 during the 2026-12-13 08:xx ATEM hang.
       (9) DONE 2026-12-16 09:27 (operator): `autorandr` purged (+ its deps). X11-only, no profiles, did nothing under Sway or the Wayland GNOME fallback; its udev rule started it on every hotplug and it failed `start-limit-hit` at boot. Removed from `apt-packages.txt`.
+      **Fixes for (1), (5), (6), (7) and libvirt: script WRITTEN, NOT YET RUN** (operator approved 12-16; needs sudo):
+      `replicability/provision/audit-fixes-2026-12-16.sh` (`--check` shows what is left, no root). ufw.conf was set to
+      disabled 10-04. The firewall step opens Tailscale, 8420 and 5510 and turns itself off after 5 min unless confirmed
+      with `keep-firewall`. After it runs: fix the ufw line in SYSTEM-STATE "Remote access", check a phone on the booth
+      Wi-Fi reaches the dashboard and RemoteShow, then `machine-audit run` + `approve`.
       Tue 03:00 audit overlaps `apt-daily-upgrade` (Mon–Sat 03:00).
 - [ ] **Media room kiosk: planning started 2026-12-15.** This repo is now the master for it: `media-room/AGENTS.md`
       (rules), `media-room/docs/decisions-log.md` (decisions), `media-room/docs/kiosk-plan.md` (**build status**, gates).

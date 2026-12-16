@@ -78,8 +78,6 @@ libpinyin15
 libreoffice
 libsdl2-2.0-0
 libsndfile1-dev
-libvirt-clients
-libvirt-daemon-system
 linux-generic-hwe-26.04
 login
 m17n-db
@@ -95,7 +93,6 @@ pipewire-jack
 pipewire-pulse
 pulseaudio-utils
 python3-netifaces
-qemu-system-x86
 qjackctl
 qpwgraph
 samba
@@ -106,7 +103,6 @@ ubuntu-restricted-addons
 ubuntu-standard
 ubuntu-wallpapers
 v4l-utils
-virt-manager
 vlc
 wbritish
 wireplumber

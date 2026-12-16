@@ -44,7 +44,8 @@ replicability/provision/root-setup.sh --check     # read-only; also safe on a ru
 - [ ] BIOS: "Restore on AC/Power Loss" = **Power On** (`docs/ups-plan.md`).
 - [ ] Tailscale: `sudo tailscale up --ssh`, sign in to the church tailnet, then disable key expiry for
       the booth (or tag it) in the admin console.
-- [ ] Firewall: `ufw` was active on the old box; allow nothing extra unless a doc says so.
+- [ ] SSH keys only + firewall (after Tailscale works): `sudo replicability/provision/audit-fixes-2026-12-16.sh ssh firewall`,
+      then its `keep-firewall` step within 5 minutes. The script header lists the open ports.
 - [ ] Log in once to the **Sway** session at the login screen (autologin uses the last choice).
 
 ## 4. Restore user configuration
