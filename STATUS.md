@@ -5,6 +5,17 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
 
 ## Open items (current; keep this list short and true)
 
+- [ ] **machine-audit kit (2026-12-16): media room installed; booth WAITING on the operator's sudo password.**
+      Weekly read-only audit + Tuesday Claude review of both machines (kit README in `~/machine-audit/`). Media room:
+      done, see `media-room/SYSTEM-STATE.md` "Machine audit". Booth: one command, from any terminal on the booth (SSH ok):
+      `sudo bash ~/soundbooth-project/replicability/provision/machine-audit-booth-setup.sh` (verifies the kit, installs
+      `--with-review`, apt debsums/smartmontools/shellcheck, sets PROJECT_DIRS/PEERS/REQUIRED_UNITS, first run, review
+      test; refuses while the stream relay runs). Approved REQUIRED_UNITS: `NetworkManager systemd-resolved gdm user@1000
+      tailscaled` (.service). **Limit:** the kit checks system units only, so the user-level stack (`soundbooth.target`)
+      is not watched by it; `soundbooth-health.sh` still is. Then: operator reads both inventories and runs
+      `sudo machine-audit approve` on each. After the booth install, add the timers to SYSTEM-STATE.md. Note: the booth's
+      Tue 03:00 audit overlaps `apt-daily-upgrade` (Mon–Sat 03:00).
+
 - [ ] **Media room kiosk: planning started 2026-12-15.** This repo is now the master for it: `media-room/AGENTS.md`
       (rules), `media-room/docs/decisions-log.md` (decisions), `media-room/docs/kiosk-plan.md` (**build status**, gates).
       Decided: old Windows PC as the media PC; Focusrite 2i2 as the audio floor; church API key; no casting to the

@@ -62,6 +62,17 @@ Partition table before the shrink: `sda1 start 2048 size 1024000; sda2 start 102
   `http://192.168.2.11:8000`, made with `qrencode`); only requests from the PC itself may change the flow. State is
   in memory. Firewall (ufw) is inactive. Guide: `prototype/README.md`.
 
+## Machine audit (2026-12-16)
+
+- **machine-audit kit** (operator's, sha256 `7b407eed…c50f04`), installed `--intermittent`: `/usr/local/bin/machine-audit`,
+  `machine-audit.timer` every 20 min runs `machine-audit run --if-due` (a report once it's over 6 days old; never Sat/Sun).
+  Read-only; reports in `/var/lib/machine-audit` (group `adm`; `mediaroom` is in `adm`). Kit copy in `~/machine-audit`.
+- `/etc/machine-audit.conf` (backup `.orig`): `REQUIRED_UNITS="mediaroom-prototype.service greetd.service
+  tailscaled.service ssh.service NetworkManager.service"`. **Change it when UI-2 replaces `mediaroom-prototype`.**
+- Added for it: `debsums smartmontools shellcheck` (smartmontools enabled `smartd`, its package default).
+- The booth fetches the report hourly over SSH and Claude reviews both on Tuesdays (booth side: repo-root `STATUS.md`).
+  **Baseline not approved yet** (operator approves after reading `latest/inventory/`).
+
 ## Kiosk session (deploy/setup.sh, 2026-12-15)
 
 - **Login:** `greetd` (display manager) starts `/usr/local/lib/mediaroom/kiosk-session.sh` as `kiosk` at boot on
