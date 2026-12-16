@@ -5,6 +5,30 @@ is made. Entries before then were written in the claude.ai project; their `claud
 (or `context/older/<name>.md`), and their claude.ai links to the development plan and wizard design now mean
 `development-plan.md` and `wizard-design.md` in this folder.
 
+## 2026-12-15 (screens): seamless panels, same screen on both, admin mode to GNOME
+- **Joel:** wants the booth's seamless, windowless panels; "just the framework" for now, because he wants to
+  design the screens himself. Both screens should perhaps show the same screen. The kiosk monitor needs a way into
+  an admin mode: a regular GNOME desktop.
+- **Built (Claude Code):** `kiosk-panels.py` lays each screen out from `/etc/mediaroom/panels.json` as panels, each
+  its own borderless window (web page or program) at an exact rectangle. It keeps them running, follows TV hotplug,
+  applies an edited file live and puts back panels whose size drifts. Default: the kiosk placeholder as one panel,
+  and `"tv": {"same_as": "kiosk"}`, so the TV shows the same panels as separate copies at its own resolution. Admin
+  mode: **Ctrl+Alt+Shift+A** at the kiosk ends the kiosk session; a text login (tuigreet) offers the GNOME desktop
+  as `mediaroom`; "Return to kiosk" in GNOME, or 3 minutes with nobody logged in, brings the kiosk back.
+  Guide: `deploy/kiosk/README.md`.
+- **Build choices:** panels are floating windows placed by rectangle, not tiled, because Sway's tiling resize didn't
+  converge on exact sizes at the booth. The same screen is shown as copies, not mirrored, because `wl-mirror` hung on
+  this PC's graphics. GDM stays disabled: the admin login is greetd's own, so there's one display manager.
+- **Found while testing:** greetd starts the kiosk only once per boot (`/run/greetd.run`), so `return-to-kiosk`
+  replaces `systemctl restart greetd`. Leftovers of an ended kiosk session opened windows in the next one;
+  `kiosk-session.sh` now kills them at start.
+- **Graphics cards (Joel asked if the two GT 720s are enough):** Claude Code's recommendation, not yet decided:
+  buy nothing. The GT 720s only run on the open-source driver here (the NVIDIA driver for them is no longer
+  supported), with no video decode, no encode and low clocks, and two separate cards make Sway copy between them (GNOME, in admin mode, can't use the second card at all).
+  The CPU's own Intel HD 4600 (off in the BIOS now) is likely better: solid driver, H.264 decode and encode, and
+  DisplayPort that can drive 4K at 60 Hz. Next visit: test the motherboard outputs with both cards out; else one
+  GT 720 for both screens; buy a card (about $100: Arc A310 or RX 6400) only if both fail.
+
 ## 2026-12-15 (kiosk mode): the media PC boots into the kiosk
 - **Joel:** set Ubuntu up for kiosk mode now. Done by `deploy/setup.sh` (first part of M0's setup script; M2's kiosk
   session): a `kiosk` account with no admin rights; greetd starts Sway as `kiosk` at boot; two Vivaldi app windows

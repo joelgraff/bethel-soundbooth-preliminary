@@ -14,7 +14,11 @@ Last verified: 2026-12-15, at the booth (bench), by Claude Code over SSH.
   loss" not yet set.
 - **Graphics:** two NVIDIA GeForce GT 720 (Kepler, `nouveau`), each with DVI-D, HDMI and VGA (outputs `DVI-D-1`,
   `HDMI-A-1`, `VGA-1` on card0; `DVI-D-2`, `HDMI-A-2`, `VGA-2` on card1). 1080p offered. No VAAPI H.264 encode.
-  The CPU's Intel HD 4600 is not enabled (BIOS); untested for Quick Sync.
+  1 GB each. No video decode either: the kernel log has `msvld: init failed` (missing `nv106_fuc084` firmware).
+  NVIDIA's own driver no longer supports Kepler on current kernels. `wl-mirror` hangs at "configuring wayland
+  window" (also with software GL), probably the two-card setup. The CPU's Intel HD 4600 is not enabled (BIOS; not
+  in `lspci`); the Z97-A has its HDMI, DP, DVI and VGA outputs. Recommended next visit: test those with both
+  cards out (decisions log, 2026-12-15 screens). GNOME (admin mode) can't drive card1 at all.
 - **USB:** two xHCI controllers (Intel, bus 1/3; ASMedia USB 3.1, bus 5/6), plus Intel EHCI hubs. Put the audio
   interface and the capture dongles on different controllers.
 - **Network:** `eno1`, DHCP on the booth's subnet (192.168.2.11 at the bench).
@@ -57,20 +61,38 @@ Partition table before the shrink: `sda1 start 2048 size 1024000; sda2 start 102
   without autologin (rollback: `sudo systemctl disable greetd && sudo systemctl enable gdm`). Why not GDM: it
   started its own login screen ~10 s after auto-logging in Sway and took the display.
 - **Sway** (`/home/kiosk/.config/sway/config`, from `deploy/kiosk/sway.config`): workspace `kiosk` on the kiosk
-  monitor, `tv` on the TV; no bar, no exit key, cursor hides after 8 s, no idle blanking.
-- **Browsers:** `/usr/local/lib/mediaroom/kiosk-browser.sh kiosk|tv` keeps one Vivaldi app window per role open
-  (reopens it within seconds), places it by process ID, full screen; the kiosk window is marked `kiosk` and keeps
-  focus. Profiles in `~kiosk/.local/share/mediaroom/browser-*`, logs in `~kiosk/.local/state/mediaroom/`.
+  monitor, `tv` on the TV; no bar, cursor hides after 8 s, no idle blanking. One key: Ctrl+Alt+Shift+A (admin mode).
+- **Panels** (guide: `deploy/kiosk/README.md`): `/usr/local/lib/mediaroom/kiosk-panels.py` lays out each screen
+  from `/etc/mediaroom/panels.json` as borderless floating windows (Vivaldi app windows or programs) at exact
+  rectangles, placed by process ID. It restarts closed panels, follows TV hotplug, applies an edited
+  `panels.json` live and puts back drifted panels every 2 s. Now: the kiosk placeholder as one full-screen panel;
+  the TV `same_as` the kiosk. Profiles in `~kiosk/.local/share/mediaroom/browser-<screen>-<panel>`, logs in
+  `~kiosk/.local/state/mediaroom/` (`panels.log`, `panel-*.log`).
 - **Settings:** `/etc/mediaroom/kiosk.conf`: `KIOSK_OUTPUT=HDMI-A-1` (the AOC 2060W3 monitor at the bench),
-  `TV_OUTPUT=HDMI-A-2` (a guess until a TV is connected), and the two URLs (placeholder pages in
-  `/usr/local/share/mediaroom/placeholder/` until the app exists). Re-run `setup.sh` after editing.
+  `TV_OUTPUT=HDMI-A-2` (a guess until a TV is connected). Re-run `setup.sh` after editing. What the screens show
+  is in `panels.json` (setup creates it once, never overwrites it).
+- **Admin mode:** Ctrl+Alt+Shift+A ends the kiosk session (`kiosk-admin.sh`; `kiosk-session.sh` sees the flag and
+  exits). greetd's `default_session` is then `admin-greeter.sh`: tuigreet offering only the Ubuntu (GNOME) session
+  (`/usr/local/share/mediaroom/admin-sessions/`), log in as `mediaroom`. Back to the kiosk: "Return to kiosk" in
+  GNOME, or 3 min at the login screen with nobody logged in, or `sudo return-to-kiosk` over SSH. That command
+  removes `/run/greetd.run` (greetd's once-per-boot marker for the kiosk) and restarts greetd; `_greetd` may run
+  it via `/etc/sudoers.d/91-mediaroom-greeter`. `kiosk-session.sh` kills leftovers of earlier kiosk sessions
+  at start (they had opened windows in the new Sway).
 - **Power and boot:** sleep, suspend and hibernate masked; `GRUB_RECORDFAIL_TIMEOUT=5`, so after a power cut the
   boot menu doesn't wait forever.
 - **Tested 2026-12-15:** boots into the kiosk twice in a row; a killed browser reopens full screen with no
-  "restore pages" prompt; a killed Sway comes back with both windows. Not yet tested: a real TV on the second
-  output (hotplug).
-- **Admin:** `sudo systemctl stop greetd` stops the kiosk (start to resume); screenshot over SSH:
-  `sudo -u kiosk XDG_RUNTIME_DIR=/run/user/1001 WAYLAND_DISPLAY=wayland-1 grim -o HDMI-A-1 /tmp/k.png`.
+  "restore pages" prompt; a killed Sway comes back with both windows (with the earlier single-window keeper).
+  Panels: a three-panel layout saved live applied in ~1 s, edge to edge; at a cold start one panel drifted to its
+  tiled size and the size check put it back; a virtual TV output (`swaymsg create_output`, named as `TV_OUTPUT` for
+  the test) got its panels when plugged and lost them when unplugged, the kiosk unmoved. Admin mode, end to end (the
+  key's command run over SSH, the login typed into the console): the kiosk session ended cleanly, the login
+  screen offered Ubuntu only, `mediaroom` got a GNOME Wayland session on seat0, "Return to kiosk"'s command
+  brought the kiosk back; the 3-minute timeout also brought it back. GNOME could not use the second card
+  (`Failed to open gpu '/dev/dri/card1': No suitable mode setting backend found`), so in admin mode a TV on
+  card1 stays dark. Not yet tested: a real TV; the key pressed on the real keyboard.
+- **Over SSH:** `sudo return-to-kiosk` restarts the kiosk; `sudo systemctl stop greetd` blanks the screens.
+  Screenshot: `sudo -u kiosk XDG_RUNTIME_DIR=/run/user/1001 WAYLAND_DISPLAY=wayland-1 grim -o HDMI-A-1 /tmp/k.png`
+  (Sway's socket for `swaymsg`: the newest `/run/user/1001/sway-ipc.*.sock`; older ones are stale).
 
 ## NAS
 

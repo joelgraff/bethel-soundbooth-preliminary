@@ -26,10 +26,10 @@ Updated whenever a gate or milestone moves. Nothing is built or bought yet.
 |---|---|---|
 | Demo | Planned | Date and audience not set (`context/demo-plan.md`) |
 | G1 audio interfaces | Not started | 2i2 first, then the PreSonus; right after demo Test A |
-| G2 media PC (old Windows PC) | In progress | ASUS Z97-A, i7-4790K, 16 GB, 500 GB SSD, 2× GT 720. Whisper: 30 min in 405 s (pass). Render: 10 min of 1080p in 224 s, CPU only (pass). Windows files backed up to the NAS; Ubuntu 26.04.1 installed beside Windows 2026-12-15, reached by SSH (see `SYSTEM-STATE.md`). Next (needs Joel there): outputs, audio (G1), dongles, load, fan noise |
+| G2 media PC (old Windows PC) | In progress | ASUS Z97-A, i7-4790K, 16 GB, 500 GB SSD, 2× GT 720. Whisper: 30 min in 405 s (pass). Render: 10 min of 1080p in 224 s, CPU only (pass). Windows files backed up to the NAS; Ubuntu 26.04.1 installed beside Windows 2026-12-15, reached by SSH (see `SYSTEM-STATE.md`). Graphics: the GT 720s work for display only (no video decode or encode on their driver); recommended: try the CPU's own Intel graphics first (decisions log, screens). Next (needs Joel there): graphics/outputs, audio (G1), dongles, load, fan noise |
 | G3 network | Not started | First question: is there an Ethernet drop in the storage room |
 | M0 Foundations | Not started | Can start now; built and tested on the media PC once it's on Tailscale |
-| M2 Kiosk shell + diagnostics | Started | Kiosk session done on the media PC (2026-12-15, `deploy/setup.sh`): greetd → Sway → two Vivaldi windows, placeholder pages. App, status light, room check, admin screen still to build; needs G1 (2i2) |
+| M2 Kiosk shell + diagnostics | Started | Kiosk session done on the media PC (2026-12-15, `deploy/setup.sh`): greetd → Sway → panels from `panels.json` (seamless, Joel designs the screens; TV shows the same), admin key to a GNOME desktop; guide `deploy/kiosk/README.md`. App, status light, room check, admin screen still to build; needs G1 (2i2) |
 | M3 Record audio | Not started | |
 | M5 Conversation video + Add media | Not started | |
 | M4 Media video | Not started | |
@@ -219,8 +219,11 @@ phone preview).
    lost the display), all by `deploy/setup.sh` (idempotent, `--check`; modelled on the repo's
    `replicability/provision/root-setup.sh`). Done 2026-12-15; details in `SYSTEM-STATE.md`.
 2. **Displays:** kiosk monitor and TV pinned by connector name, in a Sway config built from the booth's.
-   Kiosk browser full-screen on the monitor and always holding focus (the clicker's keys go to the focused
-   window); a second, never-focused browser window on the TV showing `/tv`.
+   Each screen is laid out as seamless panels from `/etc/mediaroom/panels.json` (`kiosk-panels.py`, done
+   2026-12-15; Joel designs the screens). One kiosk panel holds focus (the clicker's keys go to the focused
+   window); the TV is never focused and by default shows the same panels as the kiosk (`same_as`), as its own
+   copies; the app keeps them in step. Admin mode (Ctrl+Alt+Shift+A) leaves for a GNOME desktop as `mediaroom`.
+   Graphics: test the CPU's Intel graphics (motherboard outputs) before relying on the two GT 720s.
 3. **Devices:** udev rules for the audio interface (autosuspend off, stable name), capture dongles (C1, laptop; each by a stable name),
    clicker; card reader automount to a known path. The recorder names the interface by ALSA card **name**,
    never number.
@@ -314,6 +317,7 @@ Never change booth services or configs for media room work.
 | Render engine | Chosen in M0 by the trial above | Build session (Joel has no preference) |
 | AI spending limit | Set on the church key; measure real cost in M3 | Church |
 | Intel NUC | Only if G2 or real use justifies it | Joel |
+| Graphics | Buy nothing: test the CPU's Intel graphics with both GT 720s out; else one GT 720 for both screens; a ~$100 card only if both fail | Next visit, then Joel |
 | Second maintainer | Does the rebuild drill before launch | Joel |
 
 ## Next steps
@@ -321,8 +325,9 @@ Never change booth services or configs for media room work.
 1. **Media PC install** (today, at the booth): Joel preps Windows and boots the Ubuntu stick with SSH on;
    Claude Code shrinks Windows, installs Ubuntu beside it and puts it on Tailscale
    (`docs/runbooks/kiosk-pc-install.md`).
-2. **G2** over SSH: `bench.sh info`, `whisper`, `render`; then the parts that need hands (outputs, dongles,
-   fan noise). **G1** on the same PC: the 2i2 first, then the PreSonus. Record the PreSonus model.
+2. **G2** over SSH: `bench.sh info`, `whisper`, `render` (done); then the parts that need hands: graphics
+   (enable the Intel graphics in the BIOS, pull both GT 720s, monitor on the motherboard's HDMI or DVI and a TV
+   on DisplayPort or HDMI), the admin key on the real keyboard, dongles, fan noise. **G1** on the same PC: the 2i2 first, then the PreSonus. Record the PreSonus model.
 3. Demo mixer **Test A** on the same PC's Windows side; demo date and audience (still open in the demo plan).
 4. **M0** in this folder, built and tested on the media PC: skeleton, setup script, job runner with the
    resume test, CI, render engine trial.

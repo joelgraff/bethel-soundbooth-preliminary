@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Return to kiosk
+Comment=Close this desktop and start the media room kiosk again
+Exec=sudo -n /usr/local/sbin/return-to-kiosk
+Icon=view-fullscreen
+Terminal=false
+Categories=System;

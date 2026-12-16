@@ -6,13 +6,16 @@
 #   sudo deploy/setup.sh --check    report what differs from the repo, change nothing (exit 1 if anything does)
 #
 # What it does:
-#   1. packages: Sway, XWayland, grim, jq; Vivaldi from its own apt repo
+#   1. packages: Sway, XWayland, grim, jq, tuigreet; Vivaldi from its own apt repo
 #   2. the `kiosk` account: no admin rights, no password (it only ever logs in automatically)
-#   3. /etc/mediaroom/kiosk.conf: which output is the kiosk monitor and which the TV, and the two URLs
-#      (created once with defaults; edit it, then re-run this script)
-#   4. the kiosk files: browser keeper, placeholder pages, the kiosk's Sway config (root-owned, so the kiosk
-#      account can't change its own session)
-#   5. greetd starts the kiosk session as `kiosk` at boot (GDM stays installed, disabled, without autologin)
+#   3. /etc/mediaroom/kiosk.conf: which output is the kiosk monitor and which the TV (created once with
+#      defaults; edit it, then re-run this script); /etc/mediaroom/panels.json: what each screen shows (created
+#      once from deploy/kiosk/panels.json; edit it on the PC and save, the kiosk applies it live)
+#   4. the kiosk files: panel keeper (kiosk-panels.py), admin key script, placeholder pages, the kiosk's Sway
+#      config (root-owned, so the kiosk account can't change its own session)
+#   5. greetd starts the kiosk session as `kiosk` at boot; Ctrl+Alt+Shift+A on the kiosk ends it and shows the
+#      admin login (tuigreet: `mediaroom`, GNOME desktop), which returns to the kiosk if nobody logs in.
+#      GDM stays installed, disabled, without autologin.
 #   6. never sleeps; GRUB doesn't wait forever after a power cut
 # Pattern from the booth's replicability/provision/root-setup.sh (put_file, backups, --check).
 set -euo pipefail
@@ -57,7 +60,7 @@ if [[ ! -f "$VIVALDI_LIST" ]]; then
         apt-get update -qq; note "added the Vivaldi apt source"
     fi
 fi
-missing=$(need_pkgs sway xwayland grim jq fonts-dejavu-core vivaldi-stable greetd)
+missing=$(need_pkgs sway xwayland grim jq fonts-dejavu-core vivaldi-stable greetd tuigreet python3)
 if [[ -n "$missing" ]]; then
     if ((CHECK)); then drift "packages missing: $(echo $missing)"; else
         DEBIAN_FRONTEND=noninteractive apt-get install -y -qq $missing >/dev/null && note "installed: $(echo $missing)"
@@ -76,28 +79,43 @@ else
 fi
 
 echo "== 3. $CONF =="
-if [[ -f "$CONF" ]]; then note "ok (kept; edit it to change outputs or URLs)"
+if [[ -f "$CONF" ]]; then note "ok (kept; edit it to change which output is which screen)"
 elif ((CHECK)); then drift "$CONF missing"
 else
     mkdir -p "$(dirname "$CONF")"
     cat >"$CONF" <<'EOF'
-# Media room kiosk settings, read by setup.sh (outputs) and kiosk-browser.sh (URLs). Re-run setup.sh after editing.
-# Output names: `swaymsg -t get_outputs` as the kiosk user, or /sys/class/drm/card*-*/status.
+# Media room kiosk settings, read by setup.sh and kiosk-panels.py. Re-run setup.sh after editing.
+# Which output is which screen. Names: `swaymsg -t get_outputs` as the kiosk user, or /sys/class/drm/card*-*/status.
+# What the screens show is in /etc/mediaroom/panels.json.
 KIOSK_OUTPUT=HDMI-A-1
 TV_OUTPUT=HDMI-A-2
-# Placeholders until the app exists (M2 points these at the app: http://127.0.0.1:8000/ and /tv).
-KIOSK_URL=file:///usr/local/share/mediaroom/placeholder/kiosk.html
-TV_URL=file:///usr/local/share/mediaroom/placeholder/tv.html
 EOF
     note "created with defaults (kiosk monitor HDMI-A-1, TV HDMI-A-2)"
+fi
+if [[ -f "$CONF" ]] && grep -qE '^(KIOSK|TV)_URL=' "$CONF"; then
+    # the URLs moved to panels.json (2026-12-15)
+    if ((CHECK)); then drift "$CONF still has KIOSK_URL/TV_URL (now in panels.json)"; else
+        backup "$CONF"
+        sed -i -E '/^(KIOSK|TV)_URL=/d; /^# Placeholders until the app exists/d; s/and kiosk-browser.sh \(URLs\)/and kiosk-panels.py/' "$CONF"
+        note "removed the old URL lines (now in panels.json)"
+    fi
+fi
+PANELS=/etc/mediaroom/panels.json
+if [[ -f "$PANELS" ]]; then note "$PANELS ok (kept; it's the screen design, edit it on the PC)"
+elif ((CHECK)); then drift "$PANELS missing"
+else install -m 0644 "$HERE/kiosk/panels.json" "$PANELS"; note "created $PANELS (kiosk placeholder on both screens)"
 fi
 KIOSK_OUTPUT=HDMI-A-1; TV_OUTPUT=HDMI-A-2
 # shellcheck source=/dev/null
 [[ -f "$CONF" ]] && source "$CONF"
 
 echo "== 4. kiosk files =="
-put_file "$HERE/kiosk/kiosk-browser.sh" "$LIB/kiosk-browser.sh" 0755
+put_file "$HERE/kiosk/kiosk-panels.py" "$LIB/kiosk-panels.py" 0755
 put_file "$HERE/kiosk/kiosk-session.sh" "$LIB/kiosk-session.sh" 0755
+put_file "$HERE/kiosk/kiosk-admin.sh" "$LIB/kiosk-admin.sh" 0755
+if [[ -e "$LIB/kiosk-browser.sh" ]]; then   # replaced by kiosk-panels.py (2026-12-15)
+    if ((CHECK)); then drift "$LIB/kiosk-browser.sh left over"; else rm -f "$LIB/kiosk-browser.sh"; note "removed the old kiosk-browser.sh"; fi
+fi
 put_file "$HERE/kiosk/placeholder/kiosk.html" "$SHARE/placeholder/kiosk.html" 0644
 put_file "$HERE/kiosk/placeholder/tv.html" "$SHARE/placeholder/tv.html" 0644
 TMP=$(mktemp); trap 'rm -f "$TMP"' EXIT
@@ -113,6 +131,19 @@ fi
 
 echo "== 5. greetd starts the kiosk session =="
 put_file "$HERE/kiosk/greetd.toml" /etc/greetd/config.toml 0644
+put_file "$HERE/kiosk/admin-greeter.sh" "$LIB/admin-greeter.sh" 0755
+put_file "$HERE/kiosk/return-to-kiosk" /usr/local/sbin/return-to-kiosk 0755
+ADMIN_SESSIONS=$SHARE/admin-sessions   # the admin login offers only the GNOME desktop
+if [[ "$(readlink "$ADMIN_SESSIONS/ubuntu.desktop" 2>/dev/null)" == /usr/share/wayland-sessions/ubuntu.desktop ]]; then :
+elif ((CHECK)); then drift "$ADMIN_SESSIONS/ubuntu.desktop missing"
+else mkdir -p "$ADMIN_SESSIONS"; ln -sfn /usr/share/wayland-sessions/ubuntu.desktop "$ADMIN_SESSIONS/ubuntu.desktop"; note "admin login offers GNOME only"; fi
+put_file "$HERE/kiosk/return-to-kiosk.desktop" /usr/local/share/applications/mediaroom-return-to-kiosk.desktop 0644
+SUDOERS=/etc/sudoers.d/91-mediaroom-greeter
+if [[ -f "$SUDOERS" ]] && cmp -s "$HERE/kiosk/sudoers-greeter" "$SUDOERS"; then :
+elif ((CHECK)); then drift "$SUDOERS missing or differs"
+elif visudo -cf "$HERE/kiosk/sudoers-greeter" >/dev/null; then
+    install -m 0440 "$HERE/kiosk/sudoers-greeter" "$SUDOERS"; note "installed $SUDOERS (the greeter may run return-to-kiosk)"
+else drift "sudoers-greeter fails visudo -c; not installed"; fi
 GDM=/etc/gdm3/custom.conf
 if grep -qE '^\s*AutomaticLogin(Enable)?\s*=' "$GDM" 2>/dev/null; then
     # GDM is kept for rollback, but without autologin (its autologin into Sway lost the display, 2026-12-15)
@@ -147,5 +178,5 @@ echo
 if ((CHECK)); then
     ((DRIFTS == 0)) && echo "no drift" || { echo "$DRIFTS item(s) differ from the repo"; exit 1; }
 else
-    echo "done. Restart the kiosk with: sudo systemctl restart greetd (or reboot)"
+    echo "done. Restart the kiosk with: sudo return-to-kiosk (or reboot)"
 fi

@@ -1,0 +1,11 @@
+#!/bin/bash
+# return-to-kiosk — end whatever is on the media PC's screen (the admin login or the GNOME desktop) and start
+# the kiosk session again. Installed to /usr/local/sbin/return-to-kiosk by deploy/setup.sh; run as root
+# (`sudo return-to-kiosk`). The admin login screen runs it when nobody logs in, and "Return to kiosk" in GNOME.
+# greetd starts the kiosk (its initial_session) only once per boot: it leaves /run/greetd.run behind and, while
+# that file exists, a restart shows the login screen instead. So: remove it, then restart greetd.
+set -u
+[[ $EUID -eq 0 ]] || exec sudo -n "$0" "$@"
+logger -t return-to-kiosk "starting the kiosk session again (asked by ${SUDO_USER:-root})"
+rm -f /run/greetd.run
+exec systemctl restart greetd.service

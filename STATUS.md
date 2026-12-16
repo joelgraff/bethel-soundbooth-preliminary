@@ -11,7 +11,9 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
       church's TVs; 1-minute recorder chunks; build order M0, M2, M3, M5, M4, M6; card reader yes, UPS back burner.
       Nothing bought. **In progress (2026-12-15):** the media PC (old Windows PC) is being set up at the booth,
       Ubuntu beside Windows, on Tailscale as `mediaroom` (`media-room/docs/runbooks/kiosk-pc-install.md`); G2 by
-      `media-room/deploy/bench.sh` over SSH. **Next:** G2 + G1 on it; demo Test A on its Windows side; M0 on it.
+      `media-room/deploy/bench.sh` over SSH. Kiosk session with seamless panels and an admin key to GNOME
+      (`media-room/deploy/kiosk/README.md`). **Next:** G2 (graphics: try the CPU's Intel graphics) + G1 on it; demo
+      Test A on its Windows side; M0 on it.
 
 - [ ] **CPU review 2026-12-15 (read-only, off-hours) + one fix.** Sundays 12-06/12-13: encode 1.0x, 0 drops, idle ~40% avg,
       but 09:23–09:31 (pre-service) the box sits at 6–19% idle, load ~25: capture ~500% + **FreeShow ~260%** (12-06 also

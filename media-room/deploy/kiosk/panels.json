@@ -1,0 +1,11 @@
+{
+  "_about": "Media room screens. Edit /etc/mediaroom/panels.json on the media PC and save: the kiosk applies it within a second. Check it first with: /usr/local/lib/mediaroom/kiosk-panels.py --check. Format: deploy/kiosk/README.md (repo) or the top of kiosk-panels.py.",
+  "screens": {
+    "kiosk": {
+      "panels": [
+        {"name": "main", "url": "file:///usr/local/share/mediaroom/placeholder/kiosk.html", "focus": true}
+      ]
+    },
+    "tv": {"same_as": "kiosk"}
+  }
+}

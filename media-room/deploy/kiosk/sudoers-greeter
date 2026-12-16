@@ -1,0 +1,4 @@
+# Installed to /etc/sudoers.d/91-mediaroom-greeter by deploy/setup.sh.
+# The admin login screen (admin-greeter.sh, run by greetd as _greetd) may run return-to-kiosk and nothing else:
+# that is how it returns to the kiosk when nobody logs in.
+_greetd ALL=(root) NOPASSWD: /usr/local/sbin/return-to-kiosk
