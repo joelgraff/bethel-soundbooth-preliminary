@@ -5,6 +5,12 @@ is made. Entries before then were written in the claude.ai project; their `claud
 (or `context/older/<name>.md`), and their claude.ai links to the development plan and wizard design now mean
 `development-plan.md` and `wizard-design.md` in this folder.
 
+## 2026-12-16: look B dropped; A and C remain
+- **Joel**, after seeing the three looks for the room check: likes the other two styles more than "the plain one".
+  Taken as dropping **B, clear and bright** (white, one blue, left-aligned, nothing boxed in), the plainest of the
+  three. Still to choose: **A, warm and calm**, or **C, soft and friendly**, or a mix of the two.
+- The canvas's "three looks" row keeps B for reference; nothing is redrawn until Joel picks.
+
 ## 2026-12-16: UI roadmap approved; TV follows the kiosk; mouse; plain screens
 - **Joel:** likes the roadmap (`ui-roadmap.md`), taken as approving it with its consolidations: four tiles (Add media
   moves into My projects as "Add photos"), "Who's here" (start, consent and names per mic in one screen), a room

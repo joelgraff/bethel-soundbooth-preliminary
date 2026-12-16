@@ -323,7 +323,7 @@ Never change booth services or configs for media room work.
 
 ## Next steps
 
-0. **UI:** roadmap approved 2026-12-16 (`ui-roadmap.md`); Joel picks a look on the design canvas; then UI-1, a
+0. **UI:** roadmap approved 2026-12-16 (`ui-roadmap.md`); Joel picks a look on the design canvas (A or C; B is out); then UI-1, a
    clickable prototype of the M3 flow on the real kiosk, before M0 code.
 1. **Media PC install** (today, at the booth): Joel preps Windows and boots the Ubuntu stick with SSH on;
    Claude Code shrinks Windows, installs Ubuntu beside it and puts it on Tailscale

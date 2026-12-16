@@ -1,7 +1,7 @@
 # Media Room kiosk UI: screen map, look and roadmap
 
 > **Approved 2026-12-16** (Joel: the roadmap and its consolidations; the TV page that follows the kiosk; mouse and
-> keyboard; Joel owns the look and layouts). **Still open:** the look (below). Proposed 2026-12-15 by Claude Code. Joel asked for a start-to-finish plan
+> keyboard; Joel owns the look and layouts). **Still open:** the look, now A or C (below). Proposed 2026-12-15 by Claude Code. Joel asked for a start-to-finish plan
 > for the kiosk UI: are the wizard screens mapped, how it will look, cover every use case without redundant
 > screens, and make it friendly. The screens and the look are drawn on a design canvas Joel can edit and comment
 > on: **https://claude.ai/artifact/BvEX866FLTUyguS3isNtJ5** (private to Joel until he shares it). Decisions behind
@@ -93,10 +93,11 @@ The rule every screen is checked against. Each screen has:
 **Input:** mouse and keyboard at the kiosk table (Joel, 2026-12-16), no touch monitor. Targets stay large; Enter
 is the main button, Esc goes back; the clicker drives recording.
 
-## The look (open: three directions on the canvas)
+## The look (open: A or C)
 
-Joel is open to ideas. The canvas shows the same moment (the room check) in three looks; pick one, mix, or ask for
-others. The first, **warm and calm**, is drawn in full ("The look" artboard). In short:
+Joel is open to ideas. The canvas shows the same moment (the room check) in three looks. Joel prefers A (warm and
+calm) and C (soft and friendly: pale green, round name bubbles, purple) to B (clear and bright), the plainest; B is
+out (2026-12-16). The first, **warm and calm**, is drawn in full ("The look" artboard). In short:
 
 - **Colours:** warm paper `#FBF7F1` background, ink `#26211D`, one deep teal `#0E6B66` for "go" and selection,
   apricot `#FCE8D2` for friendly highlights, coral `#D9472B` only for recording. The TV uses a dark version.
@@ -127,8 +128,8 @@ UI-0 is done except the look.
 
 ## Open questions for Joel
 
-1. **The look:** warm and calm, clear and bright, or soft and friendly (the canvas's "three looks" row), a mix,
-   or something else. Colours and words can be changed right on the canvas.
+1. **The look:** warm and calm (A) or soft and friendly (C), or a mix of the two (the canvas's "three looks"
+   row). Clear and bright (B) is out. Colours and words can be changed right on the canvas.
 
 Decided 2026-12-16: the consolidations (approved with the roadmap), the TV page that follows the kiosk, mouse and
 keyboard, and the split (Joel owns the look and layouts; Claude Code builds and keeps the docs in step).
