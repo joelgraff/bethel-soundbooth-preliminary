@@ -11,7 +11,7 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
       `media-room/SYSTEM-STATE.md` "Machine audit". Next: operator reads both `latest/inventory/` and runs
       `sudo machine-audit approve` on each. **Kit limit:** system units only; the user-level stack is not watched by it.
       **Found by the first run (to decide, nothing changed):** (1) `logrotate.service` fails nightly: `cloud-init-base`
-      duplicates `/var/log/cloud-init.log` (26.04 upgrade leftover); (2) reboot pending, 198 updates (0 security);
+      duplicates `/var/log/cloud-init.log` (26.04 upgrade leftover); (2) REBOOTED 2026-12-16 08:37 (operator): now 7.0.0-48, services and Sway tiles came up clean; that boot only activated the kernel already installed 12-09 — the other ~220 updates (0 security; systemd 259.9, mesa, xwayland, Vivaldi, Tailscale; pipewire/wireplumber held) are still NOT installed: operator's call (`sudo apt upgrade`, then reboot);
       (3) DONE 2026-12-16 (operator): helper + sudo grant removed. Was: the 2026-11-17 USB-recovery removal never applied as root: `/usr/local/sbin/presonus-usb-reset` and
       `/etc/sudoers.d/presonus-usb-reset` still installed (`sudo replicability/provision/root-setup.sh` removes them);
       (4) postgresql-17 + redis PURGED 2026-12-16 (operator; no backup kept; `postgres` account left behind, harmless; autoremove
@@ -20,6 +20,7 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
       `~/.cache/ms-playwright` 1.3 GB (operator: abandoned earlier work); (5) dangling `/usr/local/{bin,sbin}/companion-*` symlinks from the Companion removal;
       (6) sshd allows passwords on 0.0.0.0:22, ufw inactive; (7) `spotify.list` and `spotify.sources` both active
       (duplicate apt source); (8) 4126 kernel "cannot submit urb" lines = USB 5-1 during the 2026-12-13 08:xx ATEM hang.
+      (9) `autorandr.service` (system, apt-installed 2026-04-13, X11-only: does nothing under Sway) fails `start-limit-hit` at boot (12-08 and 12-16 boots, not before): the monitors' hotplug burst triggers it too fast. Harmless; it is a failed system unit the audit will see. Option: `sudo apt purge autorandr`.
       Tue 03:00 audit overlaps `apt-daily-upgrade` (Mon–Sat 03:00).
 - [ ] **Media room kiosk: planning started 2026-12-15.** This repo is now the master for it: `media-room/AGENTS.md`
       (rules), `media-room/docs/decisions-log.md` (decisions), `media-room/docs/kiosk-plan.md` (**build status**, gates).
