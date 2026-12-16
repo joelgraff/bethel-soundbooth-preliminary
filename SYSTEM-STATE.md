@@ -3,7 +3,7 @@
 **Living document.** Update this when hardware, routing, displays, or services change.  
 All AI agent sessions should treat this as the source of truth for “how the system works now.”
 
-Last updated: 2026-12-13
+Last updated: 2026-12-16
 
 ---
 
@@ -162,6 +162,12 @@ more than ~90 s: never stop it to "reset"; a relay restart (seconds) is fine.
 - **Preview tiles** (`hdmi-preview-dp4/-livestream`): decode only keyframes of the :5002/:5001 tees (default since 2026-11-08; one update per 2 s, ~3% CPU each; `HDMI_PREVIEW_KEYFRAMES_ONLY=0` = full decode at 2 fps, ~35%), `-skip_loop_filter all`, fifo 100000. DP-2/DP-3 tiles: `hdmi-preview-grim` (full-size PPM → ImageMagick `-scale` 640x360, every 2 s).
 - **Scripts with `set -o pipefail`** must not use `cmd | grep -q` (SIGPIPE race → false not-found); use the `pipe_has` helper defined at the top of each such script.
 - **Service-day protection (2026-11-08):** snap auto-refresh only Mon–Fri 02:00–04:00; `apt-daily-upgrade.timer` drop-in `soundbooth-no-sunday.conf` = Mon–Sat 03:00; journald capped at 300M. Not installed/enabled any more: Docker/Open WebUI, Bitfocus Companion, libvirt, Samba, CUPS, ModemManager (`replicability/provision/system-cleanup-2026-11-08.sh`).
+- **machine-audit (2026-12-16):** operator's read-only audit kit, `/usr/local/bin/machine-audit`, config `/etc/machine-audit.conf`
+  (`PROJECT_DIRS` this repo, `PEERS="mediaroom"`, `REQUIRED_UNITS` = NetworkManager, systemd-resolved, gdm, user@1000, tailscaled).
+  System timers: `machine-audit.timer` Tue 03:00 (never Sat/Sun), `machine-audit-review.timer` Tue 06:00 (Claude, no tools,
+  writes `~/machine-audit-reviews/latest.md`), `machine-audit-fetch.timer` hourly :50 (copies the media room report over SSH).
+  Reports `/var/lib/machine-audit` (group adm). Checks **system** units only: the `soundbooth.target` user stack is not covered by it.
+  Setup: `replicability/provision/machine-audit-booth-setup.sh`. Remove: `sudo ~/machine-audit/install.sh --uninstall`.
 - **Tests:** `bash tests/run-all.sh` (`--quick`, `--live`) runs every automated suite; run before installing to `~/bin`.
 - **Gotcha:** ffmpeg's ALSA xrun warnings share a line with its `\r` progress output, so journald stores them as `[blob data]` — always `journalctl -a` (and `grep -a`) when counting them.
 - All 4 local tee legs are `onfail=ignore` — none of them can take capture down, and (since 2026-08-23) neither can a Subsplash outage, because SRT delivery no longer lives in this process at all.

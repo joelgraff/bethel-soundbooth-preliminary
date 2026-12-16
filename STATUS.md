@@ -5,17 +5,20 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
 
 ## Open items (current; keep this list short and true)
 
-- [ ] **machine-audit kit (2026-12-16): media room installed; booth WAITING on the operator's sudo password.**
-      Weekly read-only audit + Tuesday Claude review of both machines (kit README in `~/machine-audit/`). Media room:
-      done, see `media-room/SYSTEM-STATE.md` "Machine audit". Booth: one command, from any terminal on the booth (SSH ok):
-      `sudo bash ~/soundbooth-project/replicability/provision/machine-audit-booth-setup.sh` (verifies the kit, installs
-      `--with-review`, apt debsums/smartmontools/shellcheck, sets PROJECT_DIRS/PEERS/REQUIRED_UNITS, first run, review
-      test; refuses while the stream relay runs). Approved REQUIRED_UNITS: `NetworkManager systemd-resolved gdm user@1000
-      tailscaled` (.service). **Limit:** the kit checks system units only, so the user-level stack (`soundbooth.target`)
-      is not watched by it; `soundbooth-health.sh` still is. Then: operator reads both inventories and runs
-      `sudo machine-audit approve` on each. After the booth install, add the timers to SYSTEM-STATE.md. Note: the booth's
+- [ ] **machine-audit kit (2026-12-16): INSTALLED on both machines; baselines NOT approved (operator).**
+      Booth: `--with-review` via `replicability/provision/machine-audit-booth-setup.sh` (operator, over Tailscale SSH);
+      first run REVIEW 0 alerts / 3 warnings; review test wrote `~/machine-audit-reviews/latest.md`. Media room: see
+      `media-room/SYSTEM-STATE.md` "Machine audit". Next: operator reads both `latest/inventory/` and runs
+      `sudo machine-audit approve` on each. **Kit limit:** system units only; the user-level stack is not watched by it.
+      **Found by the first run (to decide, nothing changed):** (1) `logrotate.service` fails nightly: `cloud-init-base`
+      duplicates `/var/log/cloud-init.log` (26.04 upgrade leftover); (2) reboot pending, 198 updates (0 security);
+      (3) the 2026-11-17 USB-recovery removal was never applied as root: `/usr/local/sbin/presonus-usb-reset` and
+      `/etc/sudoers.d/presonus-usb-reset` still installed (`sudo replicability/provision/root-setup.sh` removes them);
+      (4) packages still installed but disabled: libvirt (2026-03-07), postgresql-17 + redis-server (2026-08-16, purpose
+      unrecorded: ask the operator); (5) dangling `/usr/local/{bin,sbin}/companion-*` symlinks from the Companion removal;
+      (6) sshd allows passwords on 0.0.0.0:22, ufw inactive; (7) `spotify.list` and `spotify.sources` both active
+      (duplicate apt source); (8) 4126 kernel "cannot submit urb" lines = USB 5-1 during the 2026-12-13 08:xx ATEM hang.
       Tue 03:00 audit overlaps `apt-daily-upgrade` (Mon–Sat 03:00).
-
 - [ ] **Media room kiosk: planning started 2026-12-15.** This repo is now the master for it: `media-room/AGENTS.md`
       (rules), `media-room/docs/decisions-log.md` (decisions), `media-room/docs/kiosk-plan.md` (**build status**, gates).
       Decided: old Windows PC as the media PC; Focusrite 2i2 as the audio floor; church API key; no casting to the
