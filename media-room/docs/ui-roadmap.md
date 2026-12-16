@@ -1,7 +1,7 @@
 # Media Room kiosk UI: screen map, look and roadmap
 
 > **Approved 2026-12-16** (Joel: the roadmap and its consolidations; the TV page that follows the kiosk; mouse and
-> keyboard; Joel owns the look and layouts). **Still open:** the look, now A or C (below). Proposed 2026-12-15 by Claude Code. Joel asked for a start-to-finish plan
+> keyboard; Joel owns the look and layouts). **Look:** C's layout (2026-12-16); colours open. Proposed 2026-12-15 by Claude Code. Joel asked for a start-to-finish plan
 > for the kiosk UI: are the wizard screens mapped, how it will look, cover every use case without redundant
 > screens, and make it friendly. The screens and the look are drawn on a design canvas Joel can edit and comment
 > on: **https://claude.ai/artifact/BvEX866FLTUyguS3isNtJ5** (private to Joel until he shares it). Decisions behind
@@ -93,28 +93,37 @@ The rule every screen is checked against. Each screen has:
 **Input:** mouse and keyboard at the kiosk table (Joel, 2026-12-16), no touch monitor. Targets stay large; Enter
 is the main button, Esc goes back; the clicker drives recording.
 
-## The look (open: A or C)
+## The look: C's layout (Joel, 2026-12-16)
 
-Joel is open to ideas. The canvas shows the same moment (the room check) in three looks. Joel prefers A (warm and
-calm) and C (soft and friendly: pale green, round name bubbles, purple) to B (clear and bright), the plainest; B is
-out (2026-12-16). The first, **warm and calm**, is drawn in full ("The look" artboard). In short:
+Joel's concern is **information load and layout**, not colour. Of the three looks drawn for the room check he picked
+**C's layout** (the "purple button" one) over A's (teal button) and B's (plain, left-aligned). Colours stay open: he
+is happy to vary them, and A's cream and C's pale green were too alike to tell apart. The whole flow on the canvas
+(Home, Who's here, Room check, Record, room TV, phone) is now drawn this way. C's layout:
 
-- **Colours:** warm paper `#FBF7F1` background, ink `#26211D`, one deep teal `#0E6B66` for "go" and selection,
-  apricot `#FCE8D2` for friendly highlights, coral `#D9472B` only for recording. The TV uses a dark version.
-- **Type:** Figtree, one family, **stored on the media PC** (the kiosk must look right with the internet down).
-  Body text at least 20 px on the kiosk and 36 px on the TV; headings 40–44 px.
-- **Size and reach:** buttons 64 px tall, the record button 88–132 px; nothing small enough to miss.
-- **Status:** words plus a shape (check, triangle, cross), never colour alone.
-- **Voice:** second person, warm, short. Every message says what happened, then what to do ("Mic 2 is a little
-  quiet. Turn knob 2 a quarter turn right, then say your name again."). No error codes on screen.
-- **Calm:** one decision per screen, one primary button, nothing that blinks except the REC light.
+- **One white panel** with rounded corners on a coloured ground; everything centred in one column.
+- **Top line only:** back link, "Step N of 4 · Stage", the status pill. Nothing else in the header.
+- **Faces, not forms:** each person is a round initial; a check means done, a ring means "you're next", a dashed
+  circle adds someone. Typing (name, email) happens after clicking a face, not on the main screen.
+- **Headline, one line, one big pill button**, centred under them. Secondary actions are outline pills.
+- **Home:** four round tiles with their name only (no descriptions); "My projects" is one pill below them.
+- **TV:** dark, the question large and centred, the seats as faces with a ring on whoever is speaking.
+- **Phone:** headline, video, the one thing to decide, "anything to change?", approve. No "we checked it" list.
+- Taken out of the main screens (they appear only when they apply, or one click away): tile descriptions, the
+  My projects list, the photo-upload QR (moves to My projects and Add photos), the email field, the under-18 note.
 
-This replaces the mockups' grey and blue (Inter, Space Grotesk) once approved; their layouts carry over.
+Working colours (C's, open to change): ground `#EEF3EC`, panel `#FFFFFF`, ink `#23302A`, muted `#5C6B63`, accent
+purple `#6B3FA0` (light `#EFE6F8`), done green `#2F7D4F`, coral `#D9472B` only for recording; TV `#1B211E`.
+**Type:** Nunito, stored on the media PC (the kiosk must look right with the internet down); body text at least
+20 px on the kiosk and 26 px on the TV, headlines 52–60 px.
+
+Kept from before: **status** in words plus a shape, never colour alone; **voice** second person, warm, short, saying
+what happened and then what to do, no error codes; nothing blinks except the REC light. A's full colour sheet stays
+on the canvas ("Look A's colours and type") in case Joel wants its colours with C's layout.
 
 ## Roadmap
 
 Each phase ends with people who haven't seen it trying it while nobody helps; every stall becomes an issue.
-UI-0 is done except the look.
+UI-0 is done: the look is C's layout; colours can change any time.
 
 | Phase | When | What | Done when |
 |---|---|---|---|
@@ -128,8 +137,7 @@ UI-0 is done except the look.
 
 ## Open questions for Joel
 
-1. **The look:** warm and calm (A) or soft and friendly (C), or a mix of the two (the canvas's "three looks"
-   row). Clear and bright (B) is out. Colours and words can be changed right on the canvas.
+1. **Colours** (optional): C's colours are the working set; Joel can change them on the canvas any time.
 
 Decided 2026-12-16: the consolidations (approved with the roadmap), the TV page that follows the kiosk, mouse and
 keyboard, and the split (Joel owns the look and layouts; Claude Code builds and keeps the docs in step).

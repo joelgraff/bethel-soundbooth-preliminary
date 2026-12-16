@@ -21,7 +21,7 @@ Background, as needed, in `docs/context/` (snapshots from the claude.ai project,
 `README.md` (church context, the room, gear on hand), `demo-plan.md` (the demo and the mixer test), `room-render-brief.md`
 (room layout, cameras, seats), `mockups/` (home, storyboard and diagnostics screens; HTML source to read, they don't run
 on their own; **the screens follow them**; a full screen map, a new look and a UI roadmap are proposed in
-`docs/ui-roadmap.md`, approved 2026-12-16 except the look), `older/` (plans for a room that was dropped). Where they disagree with the
+`docs/ui-roadmap.md`, approved 2026-12-16, look: C's layout), `older/` (plans for a room that was dropped). Where they disagree with the
 four files above, the four files win.
 
 **When files disagree:** the newest decisions-log entry wins, then the kiosk plan, then the development plan, then the

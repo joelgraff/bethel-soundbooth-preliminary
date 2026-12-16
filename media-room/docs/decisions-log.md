@@ -5,6 +5,19 @@ is made. Entries before then were written in the claude.ai project; their `claud
 (or `context/older/<name>.md`), and their claude.ai links to the development plan and wizard design now mean
 `development-plan.md` and `wizard-design.md` in this folder.
 
+## 2026-12-16: C's layout for every screen; colours open
+- **Joel:** "Colors aren't much of an issue and I'm more open to variation in them. Information load and layout are
+  my concern." He likes the purple-button layout (C, soft and friendly) rather than the green-button one (A, warm
+  and calm); A's and C's backgrounds were too similar to tell apart.
+- **So:** C's layout is the look (centred column on one rounded panel; faces instead of forms; headline, one line,
+  one pill button). Colours are C's for now and can change. B was already out.
+- **Claude Code** redrew the whole flow on the canvas in C's layout and took more off the main screens to keep the
+  load down: tile descriptions, the My projects list, the photo-upload QR, the email field, the under-18 note and
+  the phone's "we checked it" list. Each appears only when it applies or one click away (`ui-roadmap.md`, "The
+  look"). Joel can put any of them back.
+- Copies: `~/Pictures/media-room/` on the booth computer; https://claude.ai/artifact/2AHE9gesbxuUZ8fiPvjwdV
+- **Out of date now:** the Figtree and teal palette in older notes; the look is no longer an open question.
+
 ## 2026-12-16: look B dropped; A and C remain
 - **Joel**, after seeing the three looks for the room check: likes the other two styles more than "the plain one".
   Taken as dropping **B, clear and bright** (white, one blue, left-aligned, nothing boxed in), the plainest of the
