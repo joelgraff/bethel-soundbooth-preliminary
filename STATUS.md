@@ -14,8 +14,9 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
       duplicates `/var/log/cloud-init.log` (26.04 upgrade leftover); (2) reboot pending, 198 updates (0 security);
       (3) the 2026-11-17 USB-recovery removal was never applied as root: `/usr/local/sbin/presonus-usb-reset` and
       `/etc/sudoers.d/presonus-usb-reset` still installed (`sudo replicability/provision/root-setup.sh` removes them);
-      (4) packages still installed but disabled: libvirt (2026-03-07), postgresql-17 + redis-server (2026-08-16, purpose
-      unrecorded: ask the operator); (5) dangling `/usr/local/{bin,sbin}/companion-*` symlinks from the Companion removal;
+      (4) packages still installed but disabled: libvirt (2026-03-07), postgresql-17 + redis-server (2026-08-16; operator: likely an
+      abandoned push-notification setup; alerts use hosted Pushover/ntfy.sh and no code references either); root's
+      `~/.cache/ms-playwright` 1.3 GB (operator: abandoned earlier work); (5) dangling `/usr/local/{bin,sbin}/companion-*` symlinks from the Companion removal;
       (6) sshd allows passwords on 0.0.0.0:22, ufw inactive; (7) `spotify.list` and `spotify.sources` both active
       (duplicate apt source); (8) 4126 kernel "cannot submit urb" lines = USB 5-1 during the 2026-12-13 08:xx ATEM hang.
       Tue 03:00 audit overlaps `apt-daily-upgrade` (Mon–Sat 03:00).
