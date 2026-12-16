@@ -29,7 +29,7 @@ Updated whenever a gate or milestone moves. Nothing is built or bought yet.
 | G2 media PC (old Windows PC) | In progress | ASUS Z97-A, i7-4790K, 16 GB, 500 GB SSD, 2× GT 720. Whisper: 30 min in 405 s (pass). Render: 10 min of 1080p in 224 s, CPU only (pass). Windows files backed up to the NAS; Ubuntu 26.04.1 installed beside Windows 2026-12-15, reached by SSH (see `SYSTEM-STATE.md`). Next (needs Joel there): outputs, audio (G1), dongles, load, fan noise |
 | G3 network | Not started | First question: is there an Ethernet drop in the storage room |
 | M0 Foundations | Not started | Can start now; built and tested on the media PC once it's on Tailscale |
-| M2 Kiosk shell + diagnostics | Not started | Needs G1 (2i2), G2 |
+| M2 Kiosk shell + diagnostics | Started | Kiosk session done on the media PC (2026-12-15, `deploy/setup.sh`): greetd → Sway → two Vivaldi windows, placeholder pages. App, status light, room check, admin screen still to build; needs G1 (2i2) |
 | M3 Record audio | Not started | |
 | M5 Conversation video + Add media | Not started | |
 | M4 Media video | Not started | |
@@ -215,7 +215,9 @@ phone preview).
 1. **Bench build** at the booth (from 2026-12-15): Ubuntu 26.04 beside Windows on the old Windows PC, user
    `mediaroom` (admin, passwordless sudo: Claude Code's administrator account, reached by Tailscale SSH), installed
    by Claude Code over SSH from the live USB session (runbook `docs/runbooks/kiosk-pc-install.md`); then a separate
-   `kiosk` account with no admin rights, autologin into Sway, `deploy/setup.sh` (idempotent; modelled on the repo's `replicability/provision/install.sh`).
+   `kiosk` account with no admin rights, started into Sway at boot by greetd (not GDM: its autologin into Sway
+   lost the display), all by `deploy/setup.sh` (idempotent, `--check`; modelled on the repo's
+   `replicability/provision/root-setup.sh`). Done 2026-12-15; details in `SYSTEM-STATE.md`.
 2. **Displays:** kiosk monitor and TV pinned by connector name, in a Sway config built from the booth's.
    Kiosk browser full-screen on the monitor and always holding focus (the clicker's keys go to the focused
    window); a second, never-focused browser window on the TV showing `/tv`.

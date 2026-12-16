@@ -42,12 +42,35 @@ Partition table before the shrink: `sda1 start 2048 size 1024000; sda2 start 102
 - **`mediaroom`:** admin; Claude Code's account. Passwordless sudo (`/etc/sudoers.d/90-mediaroom-admin`). SSH
   with keys only (`allow-pw: false`); the booth's key is `~/.ssh/mediaroom_ed25519` on the booth. The console
   password is Joel's to keep (not in git).
-- **`kiosk`:** not created yet (the setup script makes it, without admin).
+- **`kiosk`:** created by `deploy/setup.sh` (2026-12-15): no admin rights, no password (locked), home 750. Its
+  Sway config is root-owned, so it can't change its own session.
 - **Tailscale:** 1.106.6, host `mediaroom` (100.65.40.118) on the `joelgraff@` tailnet, approved by Joel 2026-12-15.
   **Tailscale SSH is on** (`tailscale set --ssh=true`). Joel changed the tailnet's SSH policy from "check" to
   "accept" (2026-12-15), so there's no browser login. From the booth: `ssh mediaroom` (entry in the booth's
   `~/.ssh/config`); over the tailnet Tailscale SSH answers and the key isn't used. Fallback on the local network:
   OpenSSH, key only, `ssh -i ~/.ssh/mediaroom_ed25519 mediaroom@192.168.2.11`.
+
+## Kiosk session (deploy/setup.sh, 2026-12-15)
+
+- **Login:** `greetd` (display manager) starts `/usr/local/lib/mediaroom/kiosk-session.sh` as `kiosk` at boot on
+  VT 7, with no login screen; the script runs Sway and restarts it if it exits. GDM is installed but disabled,
+  without autologin (rollback: `sudo systemctl disable greetd && sudo systemctl enable gdm`). Why not GDM: it
+  started its own login screen ~10 s after auto-logging in Sway and took the display.
+- **Sway** (`/home/kiosk/.config/sway/config`, from `deploy/kiosk/sway.config`): workspace `kiosk` on the kiosk
+  monitor, `tv` on the TV; no bar, no exit key, cursor hides after 8 s, no idle blanking.
+- **Browsers:** `/usr/local/lib/mediaroom/kiosk-browser.sh kiosk|tv` keeps one Vivaldi app window per role open
+  (reopens it within seconds), places it by process ID, full screen; the kiosk window is marked `kiosk` and keeps
+  focus. Profiles in `~kiosk/.local/share/mediaroom/browser-*`, logs in `~kiosk/.local/state/mediaroom/`.
+- **Settings:** `/etc/mediaroom/kiosk.conf`: `KIOSK_OUTPUT=HDMI-A-1` (the AOC 2060W3 monitor at the bench),
+  `TV_OUTPUT=HDMI-A-2` (a guess until a TV is connected), and the two URLs (placeholder pages in
+  `/usr/local/share/mediaroom/placeholder/` until the app exists). Re-run `setup.sh` after editing.
+- **Power and boot:** sleep, suspend and hibernate masked; `GRUB_RECORDFAIL_TIMEOUT=5`, so after a power cut the
+  boot menu doesn't wait forever.
+- **Tested 2026-12-15:** boots into the kiosk twice in a row; a killed browser reopens full screen with no
+  "restore pages" prompt; a killed Sway comes back with both windows. Not yet tested: a real TV on the second
+  output (hotplug).
+- **Admin:** `sudo systemctl stop greetd` stops the kiosk (start to resume); screenshot over SSH:
+  `sudo -u kiosk XDG_RUNTIME_DIR=/run/user/1001 WAYLAND_DISPLAY=wayland-1 grim -o HDMI-A-1 /tmp/k.png`.
 
 ## NAS
 

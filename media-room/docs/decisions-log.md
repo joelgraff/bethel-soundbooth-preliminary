@@ -5,6 +5,17 @@ is made. Entries before then were written in the claude.ai project; their `claud
 (or `context/older/<name>.md`), and their claude.ai links to the development plan and wizard design now mean
 `development-plan.md` and `wizard-design.md` in this folder.
 
+## 2026-12-15 (kiosk mode): the media PC boots into the kiosk
+- **Joel:** set Ubuntu up for kiosk mode now. Done by `deploy/setup.sh` (first part of M0's setup script; M2's kiosk
+  session): a `kiosk` account with no admin rights; greetd starts Sway as `kiosk` at boot; two Vivaldi app windows
+  (kiosk monitor and TV) kept open and full screen; placeholder pages until the app exists; no sleep; GRUB doesn't
+  wait after a power cut.
+- **Build choices (Claude Code):** greetd instead of GDM, because GDM started its own login screen ~10 s after
+  auto-logging in Sway and took the display. Windows are placed by process ID, not page title, because at boot the
+  windows appeared before their titles loaded and the title rules lost the race. GDM stays installed, disabled.
+- **Not yet tested:** a TV on the second output; the TV output name (`HDMI-A-2`) is a guess until then.
+- **Docs updated:** `SYSTEM-STATE.md` (kiosk session), `kiosk-plan.md` (build status, the build).
+
 ## 2026-12-15 (Tailscale SSH): check mode off, Tailscale SSH on for the media PC
 - **Joel:** changed the tailnet's SSH policy from "check" to "accept" and asked to leave Tailscale SSH on. The media
   PC runs Tailscale SSH again (`ssh mediaroom` from the booth, no browser login). Replaces "Tailscale SSH turned off"

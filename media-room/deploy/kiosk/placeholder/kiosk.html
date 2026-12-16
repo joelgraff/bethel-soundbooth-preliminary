@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- Placeholder for the kiosk monitor until the app exists (M2 replaces it). Light, like the home mockup. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Media Room Kiosk</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #F9FAFB; color: #111827; font-family: "DejaVu Sans", system-ui, sans-serif;
+         display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none; cursor: default; }
+  h1 { font-size: 64px; margin: 0 0 16px; letter-spacing: -1px; }
+  p { font-size: 26px; color: #4B5563; margin: 6px 0; text-align: center; max-width: 900px; }
+  .badge { margin-top: 40px; padding: 10px 22px; border-radius: 999px; background: #E8F5EC; color: #1F6B3A;
+           font-size: 20px; border: 1px solid #A7D7B5; }
+  #clock { position: fixed; bottom: 28px; right: 36px; font-size: 22px; color: #4B5563; }
+</style>
+</head>
+<body>
+  <h1>Media Room</h1>
+  <p>The recording wizard is being built.</p>
+  <p>For now, ask Joel before using the room.</p>
+  <div class="badge">Kiosk is running</div>
+  <div id="clock"></div>
+<script>
+  function tick() {
+    document.getElementById("clock").textContent =
+      new Date().toLocaleString([], { weekday: "long", hour: "numeric", minute: "2-digit" });
+  }
+  tick(); setInterval(tick, 15000);
+  document.addEventListener("contextmenu", e => e.preventDefault());
+</script>
+</body>
+</html>
