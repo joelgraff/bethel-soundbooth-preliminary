@@ -5,6 +5,20 @@ is made. Entries before then were written in the claude.ai project; their `claud
 (or `context/older/<name>.md`), and their claude.ai links to the development plan and wizard design now mean
 `development-plan.md` and `wizard-design.md` in this folder.
 
+## 2026-12-15 (UI roadmap): screen map, look and roadmap proposed
+- **Joel:** asked for a start-to-finish plan for the kiosk UI: are the wizard screens mapped, how it will look, cover
+  every use case without redundant screens, make it friendly, and a roadmap.
+- **Proposed (Claude Code), not yet decided:** `ui-roadmap.md` and a design canvas
+  (https://claude.ai/artifact/BvEX866FLTUyguS3isNtJ5: screen map, the look, Home, Who's here, Room check, Record,
+  the TV while recording, phone review). One path for every project, tiles as presets; four tiles (Add media moves
+  into My projects); start, consent and names merged into "Who's here"; one self-running room check; no Produce
+  screen; review and approve on the phone; four stages shown instead of eight steps; a "warm and calm" look
+  (Figtree stored locally, paper, teal, apricot, coral for recording only). Roadmap UI-0 to UI-6, with a clickable
+  prototype on the real kiosk before M0 code.
+- **Waiting on Joel:** the consolidations, the TV (own `/tv` page that follows the kiosk, or the same screen), touch
+  monitor or mouse, the look, who designs what.
+- **Out of date if approved:** `wizard-design.md` (five tiles, eight steps), `context/mockups/` colours and fonts.
+
 ## 2026-12-15 (screens): seamless panels, same screen on both, admin mode to GNOME
 - **Joel:** wants the booth's seamless, windowless panels; "just the framework" for now, because he wants to
   design the screens himself. Both screens should perhaps show the same screen. The kiosk monitor needs a way into

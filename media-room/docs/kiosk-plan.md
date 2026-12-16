@@ -322,6 +322,8 @@ Never change booth services or configs for media room work.
 
 ## Next steps
 
+0. **UI-0:** Joel reviews the UI proposal (`ui-roadmap.md`, and its design canvas) and decides the open questions
+   there; then UI-1, a clickable prototype of the M3 flow on the real kiosk, before M0 code.
 1. **Media PC install** (today, at the booth): Joel preps Windows and boots the Ubuntu stick with SSH on;
    Claude Code shrinks Windows, installs Ubuntu beside it and puts it on Tailscale
    (`docs/runbooks/kiosk-pc-install.md`).
