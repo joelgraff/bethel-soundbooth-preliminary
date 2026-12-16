@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media Room: agree to be recorded</title>
+<link rel="stylesheet" href="/static/tokens.css">
+<link rel="stylesheet" href="/static/phone.css">
+</head>
+<body>
+<main class="card" id="card"><span class="brand">Media Room</span><p>One moment…</p></main>
+<script>
+'use strict';
+const card = document.getElementById('card');
+const seat = parseInt(new URLSearchParams(location.search).get('seat'), 10);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function show(html) { card.innerHTML = '<span class="brand">Media Room</span>' + html; }
+
+async function start() {
+  let st;
+  try { st = (await (await fetch('/api/state', { cache: 'no-store' })).json()).state; } catch (e) { }
+  const p = st && st.people && st.people[seat];
+  if (!p) return show('<h1>This code has expired.</h1><p>Ask for the code on the screen again.</p>');
+  const name = esc(p.name.trim().split(/\s+/)[0]);
+  if (p.agreed) return show(`<div class="done"><h1>You’re all set, ${name}.</h1><p>You can put your phone away.</p></div>`);
+  show(`<h1>Hi ${name}. Will you agree to be recorded?</h1>
+    <div class="release">I agree that Bethel may record me today and share the recording, once I’ve seen it, in its services, website and podcasts.</div>
+    <label class="tick"><input type="checkbox" id="u18"> I’m under 18</label>
+    <label id="pbox" hidden>A parent’s email<input type="email" id="parent" autocomplete="email"><p>We’ll ask them too. You can still record; we wait for their yes before sharing.</p></label>
+    <span class="error" id="err"></span>
+    <button class="main" id="yes">I agree</button>`);
+  const u18 = document.getElementById('u18');
+  u18.addEventListener('change', () => { document.getElementById('pbox').hidden = !u18.checked; });
+  document.getElementById('yes').addEventListener('click', async () => {
+    const parentEmail = document.getElementById('parent').value.trim();
+    if (u18.checked && !/.+@.+\..+/.test(parentEmail)) { document.getElementById('err').textContent = 'Please add a parent’s email.'; return; }
+    const r = await fetch('/api/agree', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ seat, under18: u18.checked, parentEmail }) });
+    if (!r.ok) return show('<h1>That didn’t go through.</h1><p>Please agree on the computer instead.</p>');
+    show(`<div class="done"><h1>Thanks, ${name}!</h1><p>You can put your phone away.</p></div>`);
+  });
+}
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+/* Media room look: C's layout (Joel, 2026-12-16). Colours are open: change them here, nowhere else.
+   Docs: docs/ui-roadmap.md, "The look". Nunito is stored here (fonts/, SIL OFL) so the kiosk needs no internet. */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: block;
+  src: url(/static/fonts/nunito-latin.woff2) format('woff2');
+}
+
+:root {
+  --font: 'Nunito', system-ui, sans-serif;
+
+  --ground: #EEF3EC;        /* behind the panel */
+  --panel: #FFFFFF;
+  --ink: #23302A;
+  --muted: #5C6B63;
+  --line: #D5DED7;          /* field borders, dashed "add" circles */
+
+  --accent: #6B3FA0;        /* the one "go" colour: main buttons, "you're next" */
+  --accent-dark: #52307B;
+  --accent-soft: #EFE6F8;
+  --accent-ring: #B79AD9;
+  --accent-line: #D8CCE8;
+
+  --done: #2F7D4F;          /* agreed, heard, ready */
+  --done-ink: #2F6B45;
+  --done-soft: #DCEBDF;
+  --done-pill: #E3F1E7;
+
+  --warn-ink: #6B4600;      /* a nudge: something to do, not a failure */
+  --warn-soft: #FDF1D8;
+
+  --rec: #D9472B;           /* recording only */
+  --rec-ink: #8C2414;
+  --rec-soft: #FBE3DD;
+  --rec-ring: #F6C9BE;
+
+  --tv-ground: #1B211E;
+  --tv-ink: #F3F6F2;
+  --tv-muted: #9AA79F;
+  --tv-face: #2C3430;
+  --tv-accent: #C9B2EA;
+
+  --radius-panel: 32px;
+  --radius-pill: 999px;
+}

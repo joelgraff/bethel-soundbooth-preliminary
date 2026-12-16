@@ -1,0 +1,19 @@
+# UI-1 clickable prototype (media-room/prototype): the kiosk, TV and phone pages on port 8000.
+# Installed by deploy/setup.sh. The app (UI-2) replaces it.
+[Unit]
+Description=Media room UI prototype: kiosk, TV and phone pages on port 8000
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/share/mediaroom/prototype/serve.py --port 8000
+DynamicUser=yes
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

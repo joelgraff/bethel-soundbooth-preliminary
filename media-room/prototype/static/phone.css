@@ -1,0 +1,28 @@
+/* Phone pages: one column, big targets, the same look as the kiosk. */
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--ground); }
+body { font-family: var(--font); color: var(--ink); padding: 16px; min-height: 100vh; }
+.card { max-width: 480px; margin: 0 auto; background: var(--panel); border-radius: 26px; padding: 24px 20px; display: flex; flex-direction: column; gap: 16px; }
+.brand { font-size: 15px; font-weight: 800; color: var(--accent); }
+h1 { margin: 0; font-size: 28px; line-height: 34px; font-weight: 800; }
+p { margin: 0; font-size: 17px; line-height: 24px; color: var(--muted); }
+.release { padding: 16px; border-radius: 18px; background: var(--accent-soft); color: var(--ink); font-size: 17px; line-height: 24px; }
+.video { height: 200px; border-radius: 18px; background: #2C3430; display: flex; align-items: center; justify-content: center; }
+.video span { width: 64px; height: 64px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; }
+.ask { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 18px; background: var(--accent-soft); }
+.ask span { font-size: 17px; line-height: 24px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+button { font-family: inherit; cursor: pointer; }
+.main { height: 58px; border: none; border-radius: 999px; background: var(--accent); color: #FFFFFF; font-size: 19px; font-weight: 800; }
+.choice { height: 46px; border: 2px solid var(--accent-line); border-radius: 999px; background: #FFFFFF; color: var(--ink); font-size: 16px; font-weight: 700; }
+.choice[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #FFFFFF; }
+label { display: flex; flex-direction: column; gap: 6px; font-size: 17px; font-weight: 700; }
+label.tick { flex-direction: row; align-items: center; gap: 10px; font-weight: 600; }
+label.tick input { width: 22px; height: 22px; accent-color: var(--accent); }
+input[type=email], textarea { padding: 12px 14px; border: 2px solid var(--line); border-radius: 16px; font: 500 17px var(--font); color: var(--ink); }
+textarea { height: 80px; resize: none; }
+.note { font-size: 14px; line-height: 20px; text-align: center; }
+.done { text-align: center; padding: 40px 0; }
+.error { color: var(--rec-ink); font-weight: 700; }
+[hidden] { display: none !important; }
+label p { font-weight: 500; }

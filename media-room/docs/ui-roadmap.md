@@ -123,7 +123,8 @@ on the canvas ("Look A's colours and type") in case Joel wants its colours with 
 ## Roadmap
 
 Each phase ends with people who haven't seen it trying it while nobody helps; every stall becomes an issue.
-UI-0 is done: the look is C's layout; colours can change any time.
+UI-0 is done: the look is C's layout; colours can change any time. **UI-1 is built and on the kiosk (2026-12-16,
+`../prototype/README.md`); its test with three people is next.**
 
 | Phase | When | What | Done when |
 |---|---|---|---|

@@ -6,7 +6,7 @@
 #   sudo deploy/setup.sh --check    report what differs from the repo, change nothing (exit 1 if anything does)
 #
 # What it does:
-#   1. packages: Sway, XWayland, grim, jq, tuigreet; Vivaldi from its own apt repo
+#   1. packages: Sway, XWayland, grim, jq, tuigreet, qrencode; Vivaldi from its own apt repo
 #   2. the `kiosk` account: no admin rights, no password (it only ever logs in automatically)
 #   3. /etc/mediaroom/kiosk.conf: which output is the kiosk monitor and which the TV (created once with
 #      defaults; edit it, then re-run this script); /etc/mediaroom/panels.json: what each screen shows (created
@@ -17,6 +17,8 @@
 #      admin login (tuigreet: `mediaroom`, GNOME desktop), which returns to the kiosk if nobody logs in.
 #      GDM stays installed, disabled, without autologin.
 #   6. never sleeps; GRUB doesn't wait forever after a power cut
+#   7. the UI-1 clickable prototype (prototype/) as mediaroom-prototype.service on port 8000; the kiosk and TV
+#      pages it serves are what panels.json shows (phones reach it on the room network for consent and review)
 # Pattern from the booth's replicability/provision/root-setup.sh (put_file, backups, --check).
 set -euo pipefail
 
@@ -60,7 +62,7 @@ if [[ ! -f "$VIVALDI_LIST" ]]; then
         apt-get update -qq; note "added the Vivaldi apt source"
     fi
 fi
-missing=$(need_pkgs sway xwayland grim jq fonts-dejavu-core vivaldi-stable greetd tuigreet python3)
+missing=$(need_pkgs sway xwayland grim jq fonts-dejavu-core vivaldi-stable greetd tuigreet python3 qrencode)
 if [[ -n "$missing" ]]; then
     if ((CHECK)); then drift "packages missing: $(echo $missing)"; else
         DEBIAN_FRONTEND=noninteractive apt-get install -y -qq $missing >/dev/null && note "installed: $(echo $missing)"
@@ -172,6 +174,27 @@ else
     backup /etc/default/grub
     sed -i '/^GRUB_RECORDFAIL_TIMEOUT=/d' /etc/default/grub; echo 'GRUB_RECORDFAIL_TIMEOUT=5' >>/etc/default/grub
     update-grub >/dev/null 2>&1; note "GRUB menu times out in 5 s after an unclean shutdown (power cut)"
+fi
+
+echo "== 7. UI prototype (UI-1) =="
+PROTO_SRC="$HERE/../prototype"
+PROTO=$SHARE/prototype
+tree_sum() { [[ -d "$1" ]] && (cd "$1" && find . -type f ! -path '*/__pycache__/*' -print0 | sort -z | xargs -0 -r sha256sum | sha256sum) || echo none; }
+before=$(tree_sum "$PROTO")
+while IFS= read -r -d '' f; do
+    rel=${f#"$PROTO_SRC"/}
+    put_file "$f" "$PROTO/$rel" 0644
+done < <(find "$PROTO_SRC" -type f ! -path '*/__pycache__/*' -print0 | sort -z)
+put_file "$HERE/systemd/mediaroom-prototype.service" /etc/systemd/system/mediaroom-prototype.service 0644
+if ((CHECK)); then
+    systemctl is-active --quiet mediaroom-prototype.service || drift "mediaroom-prototype.service not running"
+else
+    systemctl daemon-reload
+    if ! systemctl is-enabled --quiet mediaroom-prototype.service; then
+        systemctl enable --now mediaroom-prototype.service >/dev/null 2>&1 && note "enabled mediaroom-prototype.service"
+    elif [[ "$(tree_sum "$PROTO")" != "$before" ]] || ! systemctl is-active --quiet mediaroom-prototype.service; then
+        systemctl restart mediaroom-prototype.service && note "restarted mediaroom-prototype.service"
+    else note "ok"; fi
 fi
 
 echo

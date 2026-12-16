@@ -54,6 +54,14 @@ Partition table before the shrink: `sda1 start 2048 size 1024000; sda2 start 102
   `~/.ssh/config`); over the tailnet Tailscale SSH answers and the key isn't used. Fallback on the local network:
   OpenSSH, key only, `ssh -i ~/.ssh/mediaroom_ed25519 mediaroom@192.168.2.11`.
 
+## UI-1 prototype (2026-12-16)
+
+- **`mediaroom-prototype.service`** (system unit, `DynamicUser`, restarts on failure): `python3
+  /usr/local/share/mediaroom/prototype/serve.py --port 8000`, from `prototype/` in the repo via `deploy/setup.sh`.
+  Listens on all addresses so phones on the room network can open the consent and review pages (QR codes point at
+  `http://192.168.2.11:8000`, made with `qrencode`); only requests from the PC itself may change the flow. State is
+  in memory. Firewall (ufw) is inactive. Guide: `prototype/README.md`.
+
 ## Kiosk session (deploy/setup.sh, 2026-12-15)
 
 - **Login:** `greetd` (display manager) starts `/usr/local/lib/mediaroom/kiosk-session.sh` as `kiosk` at boot on
@@ -65,8 +73,9 @@ Partition table before the shrink: `sda1 start 2048 size 1024000; sda2 start 102
 - **Panels** (guide: `deploy/kiosk/README.md`): `/usr/local/lib/mediaroom/kiosk-panels.py` lays out each screen
   from `/etc/mediaroom/panels.json` as borderless floating windows (Vivaldi app windows or programs) at exact
   rectangles, placed by process ID. It restarts closed panels, follows TV hotplug, applies an edited
-  `panels.json` live and puts back drifted panels every 2 s. Now: the kiosk placeholder as one full-screen panel;
-  the TV `same_as` the kiosk. Profiles in `~kiosk/.local/share/mediaroom/browser-<screen>-<panel>`, logs in
+  `panels.json` live and puts back drifted panels every 2 s. Now (2026-12-16): one full-screen panel per screen from
+  the UI-1 prototype: kiosk `http://127.0.0.1:8000/kiosk`, TV `http://127.0.0.1:8000/tv` (on a hidden workspace while
+  no TV is connected). The previous layout is `/etc/mediaroom/panels.json.bak-20261216-040358`. Profiles in `~kiosk/.local/share/mediaroom/browser-<screen>-<panel>`, logs in
   `~kiosk/.local/state/mediaroom/` (`panels.log`, `panel-*.log`).
 - **Settings:** `/etc/mediaroom/kiosk.conf`: `KIOSK_OUTPUT=HDMI-A-1` (the AOC 2060W3 monitor at the bench),
   `TV_OUTPUT=HDMI-A-2` (a guess until a TV is connected). Re-run `setup.sh` after editing. What the screens show

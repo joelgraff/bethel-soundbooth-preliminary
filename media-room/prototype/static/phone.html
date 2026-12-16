@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media Room: review</title>
+<link rel="stylesheet" href="/static/tokens.css">
+<link rel="stylesheet" href="/static/phone.css">
+</head>
+<body>
+<main class="card" id="card">
+  <span class="brand">Media Room</span>
+  <div>
+    <h1>Watch, then approve.</h1>
+    <p style="margin-top: 6px">Thursday Bible study, week 7 · 31 min</p>
+  </div>
+  <div class="video" role="img" aria-label="Video preview (sample)"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="#23302A" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></span></div>
+  <div class="ask">
+    <span>A child’s full name is said at 14:02. Keep it, or bleep it?</span>
+    <div class="two"><button class="choice" aria-pressed="false" data-c="keep">Keep it</button><button class="choice" aria-pressed="false" data-c="bleep">Bleep it</button></div>
+  </div>
+  <label>Anything to change?<textarea placeholder="Say it plainly: “cut the part where I sneezed”"></textarea></label>
+  <button class="main" id="ok">Looks good: approve it</button>
+  <p class="note">Nothing goes public until the publishing team posts it.</p>
+</main>
+<script>
+'use strict';
+document.querySelectorAll('.choice').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.choice').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+}));
+document.getElementById('ok').addEventListener('click', async () => {
+  const change = document.querySelector('textarea').value.trim();
+  if (!change) { try { await fetch('/api/approve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch (e) { } }
+  document.getElementById('card').innerHTML = change
+    ? '<span class="brand">Media Room</span><div class="done"><h1>Got it.</h1><p>We’ll make that change and send you a new link, usually within the hour.</p></div>'
+    : '<span class="brand">Media Room</span><div class="done"><h1>Thank you!</h1><p>It’s on its way to the publishing team. We’ll email you the link when it’s posted.</p></div>';
+});
+</script>
+</body>
+</html>

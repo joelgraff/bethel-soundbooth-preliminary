@@ -53,8 +53,9 @@ designed surface with no window frames. You design the screens; the framework on
 | `focus` | The panel that gets the keyboard and the clicker (default: the first kiosk panel). |
 | `same_as` | Instead of `panels`: this screen shows the same panels as the named screen. |
 
-**Same screen on both (the default until the app's `/tv` page exists; Joel 2026-12-15, refined 2026-12-16: the TV
-then gets `/tv`, which follows the kiosk at room size):** `"tv": {"same_as": "kiosk"}`. The TV gets its own copy
+**The TV follows the kiosk (Joel, 2026-12-16):** the TV gets its own page, `/tv`, which shows the same moment as the
+kiosk at room size. The UI-1 prototype has it now (`prototype/`); the shipped `panels.json` uses it.
+**Same screen on both** is still possible with `"tv": {"same_as": "kiosk"}`. The TV gets its own copy
 of each panel, drawn at the TV's own resolution. They are separate copies of the page: what someone types on the
 kiosk appears on the TV only when the page keeps the two in step (the app will, through its server). Real screen
 mirroring (`wl-mirror`) hung on this PC's graphics, 2026-12-15.

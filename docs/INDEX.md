@@ -100,7 +100,8 @@ This repo is the master for the media room's hardware and software (since 2026-1
 | `media-room/docs/wizard-design.md` | The production wizard: tiles and routes, storyboard, screens, pipeline, approval, AI limits, architecture |
 | `media-room/docs/runbooks/kiosk-pc-install.md` | Installing Ubuntu beside Windows on the media PC: Joel's steps at the PC, then what Claude Code does over SSH |
 | `media-room/deploy/bench.sh` | G2 acceptance test for the media PC (hardware info, whisper, render, recording, load) |
-| `media-room/docs/ui-roadmap.md` | Media room kiosk UI: one path for every project, screen inventory, the look, roadmap UI-0 to UI-6 (proposal) |
+| `media-room/docs/ui-roadmap.md` | Media room kiosk UI: one path for every project, screen inventory, the look, roadmap UI-0 to UI-6 (approved; look: C's layout) |
+| `media-room/prototype/README.md` | Media room UI-1: the clickable prototype of the recording flow on the kiosk and TV; keys, what's pretend, the three-person test |
 | `media-room/deploy/kiosk/README.md` | Media room screens: designing the seamless panels (`panels.json`), admin mode to a GNOME desktop and back |
 | `media-room/docs/context/` | Background snapshots from the claude.ai project (README, demo plan, render brief, mockups, older plans); not kept current |
 

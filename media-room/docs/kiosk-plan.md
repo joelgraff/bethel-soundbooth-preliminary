@@ -29,7 +29,8 @@ Updated whenever a gate or milestone moves. Nothing is built or bought yet.
 | G2 media PC (old Windows PC) | In progress | ASUS Z97-A, i7-4790K, 16 GB, 500 GB SSD, 2× GT 720. Whisper: 30 min in 405 s (pass). Render: 10 min of 1080p in 224 s, CPU only (pass). Windows files backed up to the NAS; Ubuntu 26.04.1 installed beside Windows 2026-12-15, reached by SSH (see `SYSTEM-STATE.md`). Graphics: the GT 720s work for display only (no video decode or encode on their driver); recommended: try the CPU's own Intel graphics first (decisions log, screens). Next (needs Joel there): graphics/outputs, audio (G1), dongles, load, fan noise |
 | G3 network | Not started | First question: is there an Ethernet drop in the storage room |
 | M0 Foundations | Not started | Can start now; built and tested on the media PC once it's on Tailscale |
-| M2 Kiosk shell + diagnostics | Started | Kiosk session done on the media PC (2026-12-15, `deploy/setup.sh`): greetd → Sway → panels from `panels.json` (seamless, Joel designs the screens; TV shows the same), admin key to a GNOME desktop; guide `deploy/kiosk/README.md`. App, status light, room check, admin screen still to build; needs G1 (2i2) |
+| M2 Kiosk shell + diagnostics | Started | Kiosk session done on the media PC (2026-12-15, `deploy/setup.sh`): greetd → Sway → panels from `panels.json` (seamless, Joel designs the screens; the TV has its own page since UI-1), admin key to a GNOME desktop; guide `deploy/kiosk/README.md`. App, status light, room check, admin screen still to build; needs G1 (2i2) |
+| UI-1 clickable prototype | Built, on the kiosk | 2026-12-16: the M3 flow in C's layout with sample data (`prototype/`, `mediaroom-prototype.service`, port 8000); the kiosk and TV pages follow each other, phones agree and review by QR. Next: the three-person test (`prototype/README.md`), and a TV plugged in |
 | M3 Record audio | Not started | |
 | M5 Conversation video + Add photos | Not started | |
 | M4 Media video | Not started | |
@@ -323,8 +324,9 @@ Never change booth services or configs for media room work.
 
 ## Next steps
 
-0. **UI:** roadmap approved 2026-12-16 (`ui-roadmap.md`); the look is C's layout (Joel, 2026-12-16; colours open); then UI-1, a
-   clickable prototype of the M3 flow on the real kiosk, before M0 code.
+0. **UI:** roadmap approved 2026-12-16 (`ui-roadmap.md`); the look is C's layout (Joel, 2026-12-16; colours open). UI-1,
+   the clickable prototype of the M3 flow, is on the real kiosk (2026-12-16, `prototype/README.md`): next, three
+   people who haven't seen it walk it without help, with a TV connected; each stall becomes a fix.
 1. **Media PC install** (today, at the booth): Joel preps Windows and boots the Ubuntu stick with SSH on;
    Claude Code shrinks Windows, installs Ubuntu beside it and puts it on Tailscale
    (`docs/runbooks/kiosk-pc-install.md`).
