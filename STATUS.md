@@ -5,11 +5,12 @@ Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully map
 
 ## Open items (current; keep this list short and true)
 
-- [ ] **machine-audit kit (2026-12-16): INSTALLED on both machines; baselines NOT approved (operator).**
+- [ ] **machine-audit kit (2026-12-16): INSTALLED on both machines; baselines approved by the operator (media room 08:56, booth 09:21).**
       Booth: `--with-review` via `replicability/provision/machine-audit-booth-setup.sh` (operator, over Tailscale SSH);
       first run REVIEW 0 alerts / 3 warnings; review test wrote `~/machine-audit-reviews/latest.md`. Media room: see
-      `media-room/SYSTEM-STATE.md` "Machine audit". Next: operator reads both `latest/inventory/` and runs
-      `sudo machine-audit approve` on each. **Kit limit:** system units only; the user-level stack is not watched by it.
+      `media-room/SYSTEM-STATE.md` "Machine audit". Media room is done (taken after its upgrade,
+      0 warnings). **Next:** booth needs one more `sudo machine-audit run` + `approve`: its baseline is from the 09:17 run, mid-upgrade,
+      and still lists autorandr. The inventory records package names, not versions, so routine upgrades barely show. **Kit limit:** system units only; the user-level stack is not watched by it.
       **Found by the first run (to decide, nothing changed):** (1) `logrotate.service` fails nightly: `cloud-init-base`
       duplicates `/var/log/cloud-init.log` (26.04 upgrade leftover); (2) REBOOTED 2026-12-16 08:37 (operator): now 7.0.0-48, Sway tiles clean; ffmpeg-capture reports active but loops on `/dev/video0 missing` because the ATEM is off midweek (also before the reboot, last seen 12-13 18:46), not an update fault; that boot only activated the kernel already installed 12-09 — the other ~220 updates (0 security; systemd 259.9, mesa, xwayland, Vivaldi, Tailscale; pipewire/wireplumber held) — booth upgraded 12-16 (operator): only the 16 held pipewire/wireplumber packages remain, `dpkg --audit` clean. The first `apt upgrade` ran over Tailscale SSH; the tailscale package upgrade restarted `tailscaled` 09:12 and cut that session, leaving an orphan `apt` (its dpkg had finished); operator deleted the lock files and re-ran it 09:26; it completed (`dpkg --audit` clean), but the orphan kept a systemd shutdown inhibitor ("APT is installing or removing packages", mode block) so reboot was refused until it was killed. Rebooted 09:31, checked 09:32: no failed system or user units, Sway tiles clean, default sink Mixer, `dpkg --audit` clean, only the 16 held packages pending; ATEM still off (no DP-2, no `/dev/video0`). Media room: operator upgraded 12-16, checked 08:55: 0 pending, no reboot required, no failed units;
       (3) DONE 2026-12-16 (operator): helper + sudo grant removed. Was: the 2026-11-17 USB-recovery removal never applied as root: `/usr/local/sbin/presonus-usb-reset` and
