@@ -21,7 +21,7 @@ Background, as needed, in `docs/context/` (snapshots from the claude.ai project,
 `README.md` (church context, the room, gear on hand), `demo-plan.md` (the demo and the mixer test), `room-render-brief.md`
 (room layout, cameras, seats), `mockups/` (home, storyboard and diagnostics screens; HTML source to read, they don't run
 on their own; **the screens follow them**; a full screen map, a new look and a UI roadmap are proposed in
-`docs/ui-roadmap.md`, awaiting Joel), `older/` (plans for a room that was dropped). Where they disagree with the
+`docs/ui-roadmap.md`, approved 2026-12-16 except the look), `older/` (plans for a room that was dropped). Where they disagree with the
 four files above, the four files win.
 
 **When files disagree:** the newest decisions-log entry wins, then the kiosk plan, then the development plan, then the
@@ -78,7 +78,7 @@ Details and dates in `docs/decisions-log.md`.
 5. **Render engine:** Joel has no preference. Choose MLT or editly in M0 by the trial in `docs/kiosk-plan.md` and log why.
 6. **AI route:** a church API key. Don't build a local-model path unless asked.
 7. **TV casting:** decided. None to the church's TVs; the media PC drives only the room TV, directly over HDMI, and
-   the TV is the room's monitor (TV page, display API, busy hold). Don't build casting. A laptop at the table on the
+   the TV is the room's monitor (TV page `/tv` that follows the kiosk, display API, busy hold). Don't build casting. A laptop at the table on the
    TV goes through the media PC (second capture dongle, display-API `laptop` source, M5). Two screens: the kiosk desk
    keeps its own monitor for the controls.
 8. **Power cut and recorder chunks:** decided. Losing up to the last minute of a take is fine: 1-minute chunks, shorter

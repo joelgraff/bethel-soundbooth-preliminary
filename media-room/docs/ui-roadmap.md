@@ -1,6 +1,7 @@
 # Media Room kiosk UI: screen map, look and roadmap
 
-> **Proposal, 2026-12-15 (Claude Code, at Joel's request), not yet approved.** Joel asked for a start-to-finish plan
+> **Approved 2026-12-16** (Joel: the roadmap and its consolidations; the TV page that follows the kiosk; mouse and
+> keyboard; Joel owns the look and layouts). **Still open:** the look (below). Proposed 2026-12-15 by Claude Code. Joel asked for a start-to-finish plan
 > for the kiosk UI: are the wizard screens mapped, how it will look, cover every use case without redundant
 > screens, and make it friendly. The screens and the look are drawn on a design canvas Joel can edit and comment
 > on: **https://claude.ai/artifact/BvEX866FLTUyguS3isNtJ5** (private to Joel until he shares it). Decisions behind
@@ -73,16 +74,29 @@ TV page with a few states; the status light, Help and Admin overlays on every sc
 
 ## The room TV
 
-Joel's leaning (2026-12-15): both screens show the same screen. The panels default does that today
-(`"tv": {"same_as": "kiosk"}`). **Proposed refinement:** the TV gets its own page, `/tv`, that *follows* the
-kiosk: the same content, drawn room-sized (readable at 12–13 ft), and different only where the room needs it:
+Decided (Joel, 2026-12-16): the TV gets its own page, `/tv`, that *follows* the kiosk (refining 2026-12-15's
+"same screen on both", which the panels default `"tv": {"same_as": "kiosk"}` does until `/tv` exists): the same content, drawn room-sized (readable at 12–13 ft), and different only where the room needs it:
 the seat map during the room check, the prompter with a big REC light while recording, the preview when someone
 presses "Watch on the TV". The kiosk's buttons and forms never show on the TV. In `panels.json` that is
-`"tv": {"panels": [{"name": "main", "url": "http://127.0.0.1:8000/tv"}]}`. **Joel decides.**
+`"tv": {"panels": [{"name": "main", "url": "http://127.0.0.1:8000/tv"}]}`.
 
-## The look: warm and calm
+## Plain directions, not dashboards (Joel, 2026-12-16)
 
-Drawn on the canvas ("The look" artboard). In short:
+The rule every screen is checked against. Each screen has:
+
+- **one headline that says what to do now** ("Sam, say your name"), in words a first-timer understands;
+- **at most one line under it**, and only the thing to act on (a name, a field, a button);
+- **one main button**; a way back; nothing else competing;
+- **no meters, checklists or numbers unless the person must act on them.** Checks run quietly; a problem
+  appears as one plain instruction, then disappears when fixed. Details live behind the status light and in Admin.
+
+**Input:** mouse and keyboard at the kiosk table (Joel, 2026-12-16), no touch monitor. Targets stay large; Enter
+is the main button, Esc goes back; the clicker drives recording.
+
+## The look (open: three directions on the canvas)
+
+Joel is open to ideas. The canvas shows the same moment (the room check) in three looks; pick one, mix, or ask for
+others. The first, **warm and calm**, is drawn in full ("The look" artboard). In short:
 
 - **Colours:** warm paper `#FBF7F1` background, ink `#26211D`, one deep teal `#0E6B66` for "go" and selection,
   apricot `#FCE8D2` for friendly highlights, coral `#D9472B` only for recording. The TV uses a dark version.
@@ -99,6 +113,7 @@ This replaces the mockups' grey and blue (Inter, Space Grotesk) once approved; t
 ## Roadmap
 
 Each phase ends with people who haven't seen it trying it while nobody helps; every stall becomes an issue.
+UI-0 is done except the look.
 
 | Phase | When | What | Done when |
 |---|---|---|---|
@@ -112,10 +127,8 @@ Each phase ends with people who haven't seen it trying it while nobody helps; ev
 
 ## Open questions for Joel
 
-1. **The consolidations** above: approve, change or drop each one.
-2. **The TV:** its own `/tv` page that follows the kiosk, or literally the same screen?
-3. **Touch or mouse?** The kiosk monitor (AOC 2060W3) is not a touchscreen. The design works with a mouse, but a
-   touch monitor makes it friendlier for people who don't use computers. Buy one, or mouse plus the clicker?
-4. **The look:** warm and calm as drawn, or another direction? (Colours and words can be changed right on the canvas.)
-5. **Who designs what:** Joel wants to design screens. Proposed split: Joel owns the look and the screen layouts on
-   the canvas; Claude Code turns approved artboards into templates and keeps the canvas and this file in step.
+1. **The look:** warm and calm, clear and bright, or soft and friendly (the canvas's "three looks" row), a mix,
+   or something else. Colours and words can be changed right on the canvas.
+
+Decided 2026-12-16: the consolidations (approved with the roadmap), the TV page that follows the kiosk, mouse and
+keyboard, and the split (Joel owns the look and layouts; Claude Code builds and keeps the docs in step).

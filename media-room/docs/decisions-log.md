@@ -5,6 +5,24 @@ is made. Entries before then were written in the claude.ai project; their `claud
 (or `context/older/<name>.md`), and their claude.ai links to the development plan and wizard design now mean
 `development-plan.md` and `wizard-design.md` in this folder.
 
+## 2026-12-16: UI roadmap approved; TV follows the kiosk; mouse; plain screens
+- **Joel:** likes the roadmap (`ui-roadmap.md`), taken as approving it with its consolidations: four tiles (Add media
+  moves into My projects as "Add photos"), "Who's here" (start, consent and names per mic in one screen), a room
+  check that runs by itself, no Produce screen, review and approve on the phone, four stages instead of eight steps.
+  Joel can still drop any one.
+- **TV:** agreed. The TV gets its own page, `/tv`, that follows the kiosk: the same content drawn room-sized,
+  different only where the room needs it (seat map, prompter with the REC light, a preview). Refines "same screen on
+  both" (2026-12-15); `panels.json` keeps `same_as` until `/tv` exists.
+- **Input:** mouse and keyboard, no touch monitor. Joel expects people to sit at the table with the keyboard and mouse
+  for the non-podcast work. Screens are still drawn with large targets.
+- **Look:** open to other directions. Joel's rule: **simple, clear directions, not information-loaded panels that
+  look like diagnostics.** Claude Code redrew the room check and recording screens plainer and drew two more looks
+  on the canvas to compare.
+- **Who designs:** agreed. Joel owns the look and the screen layouts on the canvas; Claude Code turns approved
+  artboards into the app and keeps the canvas, `ui-roadmap.md` and `wizard-design.md` in step.
+- **Out of date now:** `wizard-design.md`'s five tiles and eight-step list (updated today); "Same screen on both"
+  in `deploy/kiosk/README.md` (now: until `/tv` exists); `context/mockups/` colours and fonts once a look is chosen.
+
 ## 2026-12-15 (UI roadmap): screen map, look and roadmap proposed
 - **Joel:** asked for a start-to-finish plan for the kiosk UI: are the wizard screens mapped, how it will look, cover
   every use case without redundant screens, make it friendly, and a roadmap.

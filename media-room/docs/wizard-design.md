@@ -17,13 +17,16 @@ The wizard takes one volunteer from an idea to a finished, approved file. People
 **Design rules:**
 
 - One decision per screen. Defaults are set so "Next" is always a safe choice.
+- Plain directions, not dashboards (Joel, 2026-12-16): one headline saying what to do now, one main button, no
+  meters or checklists unless the person must act on them. Details sit behind the status light and in Admin.
 - The wizard never asks a question the system can answer itself (levels, which mic is whose, which camera to use).
 - Every automatic step leaves an editable trail (cut list, timeline project), so a human fix is possible but never required.
 - Raw recordings are copied to the NAS before anything is processed or deleted.
 
 ## Use cases and the storyboard
 
-Volunteers pick from five home-screen tiles that run on three underlying routes. All three routes share one project file and one renderer. Volunteers edit a storyboard (an ordered list of cards), never a timeline.
+Volunteers pick from four home-screen tiles (five until 2026-12-16: "Add media to a recording" is now an "Add
+photos" button on a finished project in My projects) that run on three underlying routes. All three routes share one project file and one renderer. Volunteers edit a storyboard (an ordered list of cards), never a timeline.
 
 **Home screen (what the volunteer picks):**
 
@@ -33,9 +36,9 @@ Volunteers pick from five home-screen tiles that run on three underlying routes.
 | Record my voice | Voiceover, devotional, reading | Audio |
 | Record a performance | Singing, skit; audio, video optional | Audio plus cameras |
 | Make a video from photos and clips | Narrated slideshow, memorial, trip video | Media video |
-| Add media to a recording | Photos or clips over a finished podcast | Storyboard on an existing project |
 
-The home screen also has **My projects** (continue, preview, approve), **Help**, and the status light.
+The home screen also has **My projects** (continue, preview on the room TV, approve, **Add photos**: photos or clips
+over a finished recording, the storyboard on an existing project), **Help**, and the status light.
 
 **The routes underneath:**
 
@@ -65,6 +68,12 @@ Use case 3 inserts media with the same storyboard as use case 1, so adding media
 ## The wizard, screen by screen
 
 Eight steps. Steps 1–5 happen in the room. Step 6 runs unattended. Steps 7–8 happen on anyone's phone.
+
+**How the steps become screens (approved 2026-12-16; full map in `ui-roadmap.md`):** every tile runs the same six
+kiosk screens: Home, **Who's here** (steps 1, 3 and the names of 4), Bring content (only if needed), **Room check**
+(the rest of 4, running by itself), Record, All set. Step 6 has no screen. Steps 7 and 8 are one phone page.
+Volunteers see four stages: Get ready, Record, We finish it, You approve. The kiosk is used with a mouse and
+keyboard at the table (no touch); the room TV has its own page that follows the kiosk.
 
 1. **Start.** Pick a tile on the home screen (see Use cases and the storyboard). Enter a name and email (no accounts). A template loads the intro and outro, title-card style, loudness target, output formats and destination.
 2. **Bring content.** Upload by scanning a QR code with a phone, from USB, or from a laptop. Slides come in as PDF. Paste or upload a script or outline.
@@ -172,7 +181,7 @@ Automate the repeatable path, not judgment. The main risk is the amount of custo
 
 **Rules:**
 
-1. **Few project types, fixed templates.** Five home-screen tiles on three routes (media video, audio, podcast), each with set recipes. Edits happen in the storyboard, not a timeline.
+1. **Few project types, fixed templates.** Four home-screen tiles on three routes (media video, audio, podcast), each with set recipes. Edits happen in the storyboard, not a timeline.
 2. **Do it by hand first.** Automate a step only after doing it manually a few times, so "right" is known.
 3. **Build in order of payoff.** Audio conversations such as the weekly Bible study companion, then conversation video, then everything else.
 4. **Always an escape hatch.** "Send to Joel" hands over the raw files and an editable timeline.
@@ -185,7 +194,7 @@ Podcasting comes first, following the development plan's milestones. The soundbo
 1. **Foundations (M0):** project file, job runner that resumes after a crash, health checks, setup script. Runs on the old Linux laptop.
 2. **Kiosk shell and diagnostics (M2):** home screen, status light, room check, admin screen, TV page.
 3. **Audio, 1–3 mics (M3):** conversation audio and Record my voice, with the script view, consent, AI write-ups, quality report, phone preview, approval and the Subsplash package. Built on the Focusrite 2i2 (2 mics); test a bigger interface's multitrack USB on Ubuntu (G1) for 3.
-4. **Conversation video and Add media (M5):** single-camera video from C1, and photos or clips added on the storyboard.
+4. **Conversation video and Add photos (M5):** single-camera video from C1, and photos or clips added on the storyboard (from My projects).
 5. **Video from photos and clips (M4):** upload, sorting, title cards, storyboard, render.
 6. **Performance and multi-camera (M6):** ATEM ISO ingest, automatic camera switching and Kdenlive project export. Needs Phase 2 hardware.
 

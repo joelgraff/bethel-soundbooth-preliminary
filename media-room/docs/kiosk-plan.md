@@ -31,7 +31,7 @@ Updated whenever a gate or milestone moves. Nothing is built or bought yet.
 | M0 Foundations | Not started | Can start now; built and tested on the media PC once it's on Tailscale |
 | M2 Kiosk shell + diagnostics | Started | Kiosk session done on the media PC (2026-12-15, `deploy/setup.sh`): greetd → Sway → panels from `panels.json` (seamless, Joel designs the screens; TV shows the same), admin key to a GNOME desktop; guide `deploy/kiosk/README.md`. App, status light, room check, admin screen still to build; needs G1 (2i2) |
 | M3 Record audio | Not started | |
-| M5 Conversation video + Add media | Not started | |
+| M5 Conversation video + Add photos | Not started | |
 | M4 Media video | Not started | |
 | M6 Performance + multi-camera | Not started | Needs Phase 2 hardware |
 
@@ -90,7 +90,8 @@ The media PC drives one TV, the room's own, directly over HDMI, and nothing else
 is the room's monitor: what people at the table see comes from the kiosk (Joel, 2026-12-15 night). What's
 built for it:
 
-1. **One TV page, `/tv`,** whose state the server sets over server-sent events: idle, narration view
+1. **One TV page, `/tv`,** that follows the kiosk (Joel, 2026-12-16): the same content drawn room-sized, and
+   different only where the room needs it. Its state the server sets over server-sent events: idle, narration view
    (slide, script line, record light, timer, what's next), playback, recording monitor, remote guest.
 2. **One display-control API** (`POST /api/displays/{id}/show` with a state and a source). Every screen
    that puts something on the TV goes through it, so the TV's behaviour lives in one place. Sources: the
@@ -298,7 +299,7 @@ choice and the measurements in `decisions-log.md`, here and in `SYSTEM-STATE.md`
 | ~~M1 Sermon pipeline~~ | Dropped: built at the booth | | |
 | **M2 Kiosk shell + diagnostics** | Sway kiosk, home screen (one tile live), status light, room check, admin screen (PIN), self-test, send-diagnostics; TV page, display API, busy hold | Unplugging the audio interface, a camera, the network or the TV shows the right plain message within 10 s and clears on replug | G1 (2i2), G2 |
 | **M3 Record audio (2 mics on the 2i2; 3 with a bigger interface)** | Recorder, names per seat, level check, clicker, script view, record/retake, ingest, Auphonic multitrack (ffmpeg fallback), transcript, write-up, consent, phone preview, plain-words change requests (title, write-up, caption fix, cut or restore a range), approve, Subsplash package | Three volunteers finish a 2-person audio conversation and a solo voiceover without help; a power cut mid-take loses no more than one chunk (1 minute) | M2 |
-| **M5 Conversation video + Add media** | C1 recording, camera sync to the audio (cross-correlation, clap as backup), titles and lower thirds, MP4, media inserts on the storyboard, change request "switch camera", laptop on the TV | A 30-minute conversation (as many people as the interface allows) goes from record to approved with no touch from Joel | M3 |
+| **M5 Conversation video + Add photos** | C1 recording, camera sync to the audio (cross-correlation, clap as backup), titles and lower thirds, MP4, media inserts on the storyboard, change request "switch camera", laptop on the TV | A 30-minute conversation (as many people as the interface allows) goes from record to approved with no touch from Joel | M3 |
 | **M4 Media video** | QR upload, sorting, title cards, storyboard, render, Canva door | Three volunteers finish a 3–5 minute video; the render opens in Shotcut | M3 |
 | **M6 Performance + multi-camera** | ATEM ISO ingest, auto camera switching | Camera cuts judged watchable on three sessions | Phase 2 |
 
@@ -322,8 +323,8 @@ Never change booth services or configs for media room work.
 
 ## Next steps
 
-0. **UI-0:** Joel reviews the UI proposal (`ui-roadmap.md`, and its design canvas) and decides the open questions
-   there; then UI-1, a clickable prototype of the M3 flow on the real kiosk, before M0 code.
+0. **UI:** roadmap approved 2026-12-16 (`ui-roadmap.md`); Joel picks a look on the design canvas; then UI-1, a
+   clickable prototype of the M3 flow on the real kiosk, before M0 code.
 1. **Media PC install** (today, at the booth): Joel preps Windows and boots the Ubuntu stick with SSH on;
    Claude Code shrinks Windows, installs Ubuntu beside it and puts it on Tailscale
    (`docs/runbooks/kiosk-pc-install.md`).
