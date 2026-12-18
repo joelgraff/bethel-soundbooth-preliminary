@@ -1,0 +1,22 @@
+[Unit]
+Description=Livestream one-time start (special event)
+Documentation=file:///home/soundbooth/soundbooth-project/SYSTEM-STATE.md
+# Fired only by livestream-once.timer, which ~/bin/livestream-schedule.sh --once
+# writes to ~/.config/systemd/user/ (the dashboard's one-time start calls that).
+# Deliberately no [Install] section: enabling this unit on its own would start a
+# livestream at every boot.
+#
+# Why the timer is a real file and not a `systemd-run` transient unit (2026-12-17):
+# transient units live in /run and vanish at shutdown, and the Sunday checklist
+# shuts the booth PC down, so a special-event start set days ahead was silently lost.
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/bin:/usr/local/bin:/usr/bin:/bin
+# Same job the weekly timer runs, so the camera wait applies. --no-block: that job
+# can wait up to 20 min for the camera, and this unit only has to hand it off.
+ExecStart=/usr/bin/systemctl --user start --no-block livestream-autostart.service
+# Then delete the timer (disable, remove the file, daemon-reload): it was for one
+# date only. "-" = a failed cleanup must not mark the start as failed; a leftover
+# timer with a past date never fires again and --once-clear removes it.
+ExecStartPost=-%h/bin/livestream-schedule.sh --once-clear --quiet

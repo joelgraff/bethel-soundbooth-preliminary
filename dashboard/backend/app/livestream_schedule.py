@@ -30,8 +30,9 @@ from pathlib import Path
 
 TIMER_UNIT = "livestream-autostart.timer"
 RELAY_UNIT = "ffmpeg-srt-relay.service"
-# One-time start (special event): a transient timer that starts the same autostart job
-# (camera wait included). Independent of the recurring timer and its armed state.
+# One-time start (special event): a saved timer (written by livestream-schedule.sh --once,
+# survives shutdown) that starts the same autostart job (camera wait included).
+# Independent of the recurring timer and its armed state.
 ONCE_UNIT = "livestream-once.timer"
 _ONCE_RE = re.compile(r"^\d{4}-\d\d-\d\d \d\d:\d\d$")
 
@@ -180,8 +181,14 @@ def set_armed(*, armed: bool, script: Path) -> dict:
     return get_schedule()
 
 
-def set_once(*, when: str) -> dict:
-    """Schedule a single start at local 'YYYY-MM-DD HH:MM' (replaces any earlier one-time start)."""
+def set_once(*, when: str, script: Path) -> dict:
+    """Schedule a single start at local 'YYYY-MM-DD HH:MM' (replaces any earlier one-time start).
+
+    Validated here so the API can 400 cleanly; livestream-schedule.sh --once checks again
+    and writes ~/.config/systemd/user/livestream-once.timer. A real unit file, not a
+    `systemd-run` transient timer: transient units live in /run and were lost whenever the
+    booth PC was shut down between setting the start and the event (2026-12-17).
+    """
     when = (when or "").strip()
     if not _ONCE_RE.match(when):
         raise ScheduleError("one-time start must look like 2026-10-21 18:30")
@@ -194,22 +201,14 @@ def set_once(*, when: str) -> dict:
         raise ScheduleError("that time has already passed")
     if ts > now + 366 * 86400:
         raise ScheduleError("more than a year away — check the date")
-    cancel_once()
-    proc = _run(
-        [
-            "systemd-run", "--user", f"--unit={ONCE_UNIT.removesuffix('.timer')}",
-            f"--on-calendar={when}:00", "--timer-property=AccuracySec=1s",
-            "--description=Livestream one-time start",
-            "systemctl", "--user", "start", "--no-block", "livestream-autostart.service",
-        ],
-        timeout=20,
-    )
+    proc = _run([str(_script(script)), "--once", when], timeout=30)
     if proc.returncode != 0:
         raise ScheduleError(f"failed to set one-time start: {(proc.stderr or proc.stdout).strip()}")
     return get_schedule()
 
 
-def cancel_once() -> dict:
-    _run(["systemctl", "--user", "stop", ONCE_UNIT], timeout=20)
-    _run(["systemctl", "--user", "reset-failed", "livestream-once.service"], timeout=20)
+def cancel_once(*, script: Path) -> dict:
+    proc = _run([str(_script(script)), "--once-clear", "--quiet"], timeout=30)
+    if proc.returncode != 0:
+        raise ScheduleError(f"failed to clear one-time start: {(proc.stderr or proc.stdout).strip()}")
     return get_schedule()

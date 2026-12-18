@@ -128,7 +128,7 @@ async function refreshRecording() {
 }
 
 // Countdown to the next auto-start: the recurring timer (livestream-autostart.timer) or a one-time
-// event start (transient livestream-once.timer), whichever is sooner. The server supplies epoch
+// event start (saved livestream-once.timer), whichever is sooner. The server supplies epoch
 // seconds; ticking is local so it stays smooth between 30 s refreshes. "Change" edits both.
 // schedule.js (shared with the Schedule card) supplies SCHED_DAYS / parseSimpleSpec / buildSpec.
 let schedule = null;

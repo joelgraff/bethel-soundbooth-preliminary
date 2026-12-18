@@ -322,14 +322,19 @@ def api_schedule_set(body: ScheduleSetBody, _: None = Depends(require_session)):
 @app.post("/api/livestream/schedule/once")
 def api_schedule_once(body: ScheduleOnceBody, _: None = Depends(require_session)):
     try:
-        return schedule_mod.set_once(when=body.when)
+        return schedule_mod.set_once(
+            when=body.when, script=settings.livestream_schedule_script
+        )
     except schedule_mod.ScheduleError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.delete("/api/livestream/schedule/once")
 def api_schedule_once_cancel(_: None = Depends(require_session)):
-    return schedule_mod.cancel_once()
+    try:
+        return schedule_mod.cancel_once(script=settings.livestream_schedule_script)
+    except schedule_mod.ScheduleError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
 @app.post("/api/livestream/schedule/arm")

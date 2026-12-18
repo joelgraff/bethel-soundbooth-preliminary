@@ -30,7 +30,8 @@ organizer (or have them fill in the event request form, when it exists) and get 
   `convert-for-freeshow.sh` (ask Claude if unsure).
 - **Streaming (if requested):** make an **unlisted Subsplash landing page** for the event (information,
   media, an unlisted live stream), and set a **one-time start** in the livestream widget (**Change** → one-time
-  start). The weekly Sunday schedule is not affected. **Schedule the Subsplash event long enough:** the expected
+  start). The weekly Sunday schedule is not affected. It is saved, so shutting the booth PC down before the event
+  is fine, but the PC must be on at the start time: if it's off then, the start is skipped. **Schedule the Subsplash event long enough:** the expected
   length plus 30–60 minutes. Subsplash ends an event at its scheduled end even while the stream is still
   running, and it can't be restarted (Thanksgiving Eve 2026-11-25 was scheduled for 1 hour and ended mid-service).
 - **Weddings:** charge the **wireless headsets** you use to talk with the coordinators, and agree the cue words
@@ -68,7 +69,7 @@ often break a Sunday):
 - [ ] Board back to the **Sunday baseline** scene (once it exists; until then, undo every change you made and note it)
 - [ ] Wireless mic and headset batteries: out, on the charger
 - [ ] FreeShow: the event show closed; Sunday's show ready (if known)
-- [ ] Stream ended (**Stop Livestream**); the one-time start cleared
+- [ ] Stream ended (**Stop Livestream**). The one-time start clears itself once it has run (if the event was cancelled, **Clear** it)
 - [ ] ATEM recording stopped; the event's file copied off
 - [ ] Screens and overflow TVs back to normal; TV volume sensible
 - [ ] Power off: camera, then the rest as on a Sunday

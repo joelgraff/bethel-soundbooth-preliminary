@@ -346,10 +346,18 @@ daemon. **Live schedule: every Sunday 09:23** local (`America/Chicago`).
 - **Widget countdown + editor (2026-10-18):** the livestream widget shows a large countdown to the next start
   (soonest of the weekly timer and a one-time start; symbol ↻ weekly / ① one-time; "Starting…" while the job waits
   for the camera; hidden while live) and a **Change** button: weekly days/time + arm/disarm, and a **one-time start**
-  (special event). One-time start = transient user timer `livestream-once.timer` (made with `systemd-run --user
-  --on-calendar`) that starts `livestream-autostart.service`, so the camera wait applies; independent of the weekly
-  timer's armed state; gone after it fires or on Clear. API: `/api/livestream/schedule` also returns `next_run_epoch`,
+  (special event). API: `/api/livestream/schedule` also returns `next_run_epoch`,
   `once_epoch`, `autostart_running`; `POST|DELETE /api/livestream/schedule/once`.
+- **One-time start (special event) survives shutdown (2026-12-17).** `livestream-schedule.sh --once "YYYY-MM-DD HH:MM"`
+  (the widget's one-time Set calls it; `--once-clear` = Clear) writes a real unit file
+  `~/.config/systemd/user/livestream-once.timer` (enabled, `WantedBy=timers.target`, `AccuracySec=1s`,
+  **`Persistent=false`**: if the PC is off at that minute the start is missed, never run late) →
+  `livestream-once.service` (repo unit, no `[Install]`) → `systemctl --user start --no-block livestream-autostart.service`
+  (camera wait applies), then `ExecStartPost` runs `--once-clear` to delete the timer. Independent of the weekly
+  timer's armed state; `livestream-schedule.sh` with no args shows it. **Before 2026-12-17 it was a `systemd-run`
+  transient timer in /run**, lost at every shutdown — and the Sunday checklist shuts the PC down, so a special-event
+  start set days ahead silently vanished. One timer at a time; setting a new one replaces it. The timer file is
+  runtime state, not in the repo (the installer neither installs nor flags it).
 - Tuning: `~/.config/soundbooth/livestream-schedule.conf`
   (template `audio-routing/livestream-schedule.conf.example`) —
   `LIVESTREAM_AUTOSTART_DISABLE`, `…_REQUIRE_CAMERA`, `…_CAMERA_WAIT_SEC`,

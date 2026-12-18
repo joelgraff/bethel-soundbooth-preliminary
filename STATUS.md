@@ -1,6 +1,6 @@
 # Soundbooth Project — Cross-Session Status
 
-Updated: 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully mapped in `docs/mixer-channel-map.yaml`, architecture-docs design + signal-chain reconciled, PipeWire packages held); previously 2026-11-22 (ch 21 speech cancellation found + fixed in repo; board recorder failure); previously 2026-11-15 (camera widget centred after boot; continuity-plan doc gaps); previously 2026-11-08 (system analysis follow-through; earlier: capture audio wedge + xrun check); previously 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
+Updated: 2026-12-17 (livestream one-time start now survives shutdown; Christmas Eve start moved over); previously 2026-11-22 late (ch 21 verified at the board + trim set, 32SX fully mapped in `docs/mixer-channel-map.yaml`, architecture-docs design + signal-chain reconciled, PipeWire packages held); previously 2026-11-22 (ch 21 speech cancellation found + fixed in repo; board recorder failure); previously 2026-11-15 (camera widget centred after boot; continuity-plan doc gaps); previously 2026-11-08 (system analysis follow-through; earlier: capture audio wedge + xrun check); previously 2026-10-25 (operator clarifications); previously 2026-10-18 (cockpit/stream/PTZ session; see the 2026-10-18 section). Previously: 2026-10-04 night (remote follow-ups; see first section). Earlier: (handoff to remote session; graphical-session.target unit fix; widget's undecorated-launch position fixed: was landing under GNOME's top bar)
 
 
 ## Open items (current; keep this list short and true)
@@ -300,6 +300,21 @@ done or overtaken later; check before acting on one, and move anything still rea
       a stream and for photographers who want the board's audio. Today `stream-audio-follow` records it only while
       the stream is live.
 - [ ] Overflow-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
+
+## 2026-12-17 — One-time livestream start survives shutdown
+
+- **Bug:** the widget's one-time start (special event) was a `systemd-run` transient timer in /run, so any shutdown
+  or restart between setting it and the event deleted it silently. The Sunday checklist shuts the PC down, so the
+  Christmas Eve start (set today for Thu 2026-12-24 16:56) would have been lost after Sunday 12-20.
+- **Fix (installed + tested):** `livestream-schedule.sh --once "YYYY-MM-DD HH:MM"` / `--once-clear` writes/removes a
+  real, enabled `~/.config/systemd/user/livestream-once.timer` (`Persistent=false`) → new repo unit
+  `livestream-once.service` → starts `livestream-autostart.service` (camera wait), then deletes the timer. Dashboard
+  `set_once`/`cancel_once` call the script. Lingering is on, so it fires even with nobody logged in.
+  Tested with dummy units: fires on the second and removes itself (also from inside a unit); a past date never fires.
+  The real fire path was not triggered (it would start the actual autostart job).
+- **Christmas Eve start migrated:** the old transient timer was replaced by the saved one, Thu 2026-12-24 16:56:00 CST.
+- [ ] **Check on 12-24:** the widget countdown shows ① 16:56 before the service; after it fires,
+  `ls ~/.config/systemd/user/livestream-once.timer` should be gone (self-cleanup on the real unit).
 
 ## 2026-11-22 (afternoon/evening) — ch 21 verified, board mapped, architecture design
 - **Ch 21 at the board (operator):** a spoken Piper clip played to Mixer is clear on ch 21 with the original stereo cable back in (the loopback puts the
