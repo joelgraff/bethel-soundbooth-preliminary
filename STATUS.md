@@ -313,7 +313,7 @@ done or overtaken later; check before acting on one, and move anything still rea
   Tested with dummy units: fires on the second and removes itself (also from inside a unit); a past date never fires.
   The real fire path was not triggered (it would start the actual autostart job).
 - **Christmas Eve start migrated:** the old transient timer was replaced by the saved one, Thu 2026-12-24 16:56:00 CST.
-- [ ] **Check on 12-24:** the widget countdown shows ① 16:56 before the service; after it fires,
+- [ ] **Check on 12-24:** the widget countdown shows "One-time · Thu, Dec 24, 4:56 PM" before the service; after it fires,
   `ls ~/.config/systemd/user/livestream-once.timer` should be gone (self-cleanup on the real unit).
 
 ## 2026-11-22 (afternoon/evening) — ch 21 verified, board mapped, architecture design

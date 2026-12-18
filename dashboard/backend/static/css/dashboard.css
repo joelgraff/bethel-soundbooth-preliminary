@@ -145,7 +145,8 @@ button { font-family: inherit; cursor: pointer; }
 .widget-countdown-main { flex: 1; min-width: 0; }
 .widget-countdown-time { font-family: "IBM Plex Mono", monospace; font-size: 42px; line-height: 1.05; font-weight: 700; color: var(--countdown); white-space: nowrap; }
 .widget-countdown .brand-sub { font-size: 14px; margin-top: 4px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.widget-countdown-kind { font-size: 24px; color: var(--countdown); cursor: default; }
+.widget-countdown-side { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.widget-countdown-side .btn { white-space: nowrap; padding: 9px 14px; font-size: 13px; line-height: 1.25; text-align: center; }
 .widget-rec-row { padding-top: 12px; border-top: 1px solid var(--border-soft); }
 .widget-rec-label { font-size: 13.5px; font-weight: 700; }
 .tally-lamp.live {

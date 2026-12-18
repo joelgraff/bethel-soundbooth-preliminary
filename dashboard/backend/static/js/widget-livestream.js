@@ -129,7 +129,7 @@ async function refreshRecording() {
 
 // Countdown to the next auto-start: the recurring timer (livestream-autostart.timer) or a one-time
 // event start (saved livestream-once.timer), whichever is sooner. The server supplies epoch
-// seconds; ticking is local so it stays smooth between 30 s refreshes. "Change" edits both.
+// seconds; ticking is local so it stays smooth between 30 s refreshes. "Edit schedule" edits both.
 // schedule.js (shared with the Schedule card) supplies SCHED_DAYS / parseSimpleSpec / buildSpec.
 let schedule = null;
 let relayLive = false;
@@ -154,10 +154,11 @@ function fmtCountdown(sec) {
   return h > 0 ? `${h}:${p2(m)}:${p2(s)}` : `${p2(m)}:${p2(s)}`;
 }
 
-// Epoch seconds -> "Sunday, October 18, 9:23 AM" (browser local time = booth time).
-function whenText(epoch) {
+// Epoch seconds -> "Sunday, October 18, 9:23 AM" ("Sun, Oct 18, 9:23 AM" with "short")
+// (browser local time = booth time).
+function whenText(epoch, width = "long") {
   const d = new Date(epoch * 1000);
-  const day = d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  const day = d.toLocaleDateString("en-US", { weekday: width, month: width, day: "numeric" });
   const t = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
   return `${day}, ${t}`;
 }
@@ -180,9 +181,6 @@ function renderCountdown() {
   const box = document.getElementById("relay-countdown");
   const time = document.getElementById("countdown-time");
   const sub = document.getElementById("countdown-sub");
-  const kindEl = document.getElementById("countdown-kind");
-  kindEl.textContent = "";
-  kindEl.title = "";
   if (!schedule || !schedule.installed || relayLive) { box.hidden = true; return; }
   box.hidden = false;
   if (schedule.autostart_running) {
@@ -198,9 +196,8 @@ function renderCountdown() {
   }
   const left = Math.max(0, n.epoch - Math.floor(Date.now() / 1000));
   time.textContent = fmtCountdown(left);
-  sub.textContent = whenText(n.epoch);
-  kindEl.textContent = n.kind === "one-time" ? "①" : "↻";
-  kindEl.title = n.kind === "one-time" ? "One-time start (special event)" : "Recurring weekly start";
+  // Kind in words: a bare ↻ / ① symbol read as a refresh button (2026-12-17).
+  sub.textContent = `${n.kind === "one-time" ? "One-time" : "Weekly"} · ${whenText(n.epoch, "short")}`;
 }
 
 // ---- schedule editor (modal) ----
@@ -306,7 +303,7 @@ async function refreshCameraAlert() {
 
 (async function init() {
   await bootstrapLocalToken();
-  // Schedule/countdown first: the DP-output grid can be slow to load and must not delay "Change".
+  // Schedule/countdown first: the DP-output grid can be slow to load and must not delay "Edit schedule".
   document.getElementById("countdown-edit").addEventListener("click", openScheduleEditor);
   document.getElementById("rec-btn").addEventListener("click", handleRecClick);
   refreshCountdownSchedule();

@@ -344,8 +344,8 @@ daemon. **Live schedule: every Sunday 09:23** local (`America/Chicago`).
   `livestream-camera-watch` then killed ~75s later — a stream that "won't stay up"
   for no visible reason. On timeout it does **not** start, and logs a WARNING.
 - **Widget countdown + editor (2026-10-18):** the livestream widget shows a large countdown to the next start
-  (soonest of the weekly timer and a one-time start; symbol ↻ weekly / ① one-time; "Starting…" while the job waits
-  for the camera; hidden while live) and a **Change** button: weekly days/time + arm/disarm, and a **one-time start**
+  (soonest of the weekly timer and a one-time start; the date line starts "Weekly ·" or "One-time ·" — was a ↻ / ① symbol until 2026-12-17, which read as a refresh button; "Starting…" while the job waits
+  for the camera; hidden while live) and an **Edit schedule** button (renamed from "Change" 2026-12-17): weekly days/time + arm/disarm, and a **one-time start**
   (special event). API: `/api/livestream/schedule` also returns `next_run_epoch`,
   `once_epoch`, `autostart_running`; `POST|DELETE /api/livestream/schedule/once`.
 - **One-time start (special event) survives shutdown (2026-12-17).** `livestream-schedule.sh --once "YYYY-MM-DD HH:MM"`

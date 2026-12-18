@@ -29,7 +29,7 @@ organizer (or have them fill in the event request form, when it exists) and get 
   booth PC (FreeShow), including its sound level. Convert videos FreeShow can't play with
   `convert-for-freeshow.sh` (ask Claude if unsure).
 - **Streaming (if requested):** make an **unlisted Subsplash landing page** for the event (information,
-  media, an unlisted live stream), and set a **one-time start** in the livestream widget (**Change** → one-time
+  media, an unlisted live stream), and set a **one-time start** in the livestream widget (**Edit schedule** → one-time
   start). The weekly Sunday schedule is not affected. It is saved, so shutting the booth PC down before the event
   is fine, but the PC must be on at the start time: if it's off then, the start is skipped. **Schedule the Subsplash event long enough:** the expected
   length plus 30–60 minutes. Subsplash ends an event at its scheduled end even while the stream is still

@@ -16,7 +16,7 @@ looks the same every Sunday. If something is missing or in the wrong place, see 
 | 3 | **Spotify** | Music before and after the service. Its sound goes to the board on **channel 21**. |
 | 4 | **Camera** widget | Move the camera (arrows), zoom (slider), **Home**, and **presets** (Pulpit, Pulpit Mid, Pulpit Near, Worship, Baptistry, …). Says **Camera in standby** when the camera is off. |
 | 5 | **Ops** widget | Three tabs: **Health** (anything wrong, in plain words), **Services** (each part with a **Restart** button), **Troubleshooting** (logs). |
-| 6 | **Livestream** widget | Countdown to the next start (**Change** to edit it, or to set a one-time start for an event), the stream status (**Off air** / live) with **Start / Stop Livestream**, the ATEM recording line with **Start / Stop Recording**, and small previews of what each output is showing. |
+| 6 | **Livestream** widget | Countdown to the next start (**Edit schedule** to change it, or to set a one-time start for an event), the stream status (**Off air** / live) with **Start / Stop Livestream**, the ATEM recording line with **Start / Stop Recording**, and small previews of what each output is showing. |
 
 ## Keys worth knowing
 
