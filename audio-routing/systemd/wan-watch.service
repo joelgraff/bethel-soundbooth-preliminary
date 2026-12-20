@@ -1,5 +1,5 @@
 [Unit]
-Description=Log internet / router outages with their length (times stream drops; see wan-watch.sh)
+Description=Internet diagnostics when the livestream fails (no routine pinging; see wan-watch.sh)
 Documentation=file:///home/soundbooth/soundbooth-project/SYSTEM-STATE.md
 After=graphical-session.target
 PartOf=soundbooth.target

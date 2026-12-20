@@ -24,7 +24,7 @@
 # Env (optional, ~/.config/soundbooth/livestream-schedule.conf or Environment=):
 #   LIVESTREAM_AUTOSTART_DISABLE=1        no-op (kills the schedule without disabling the timer)
 #   LIVESTREAM_AUTOSTART_CAMERA_WAIT_SEC  how long to wait for a camera frame (default 1200 = 20 min)
-#   LIVESTREAM_AUTOSTART_POLL_SEC         poll interval while waiting (default 15)
+#   LIVESTREAM_AUTOSTART_POLL_SEC         poll interval while waiting (default 30; network usage limit)
 #   LIVESTREAM_AUTOSTART_REQUIRE_CAMERA   1 (default) = don't start without a frame; 0 = start anyway
 #   LIVESTREAM_AUTOSTART_PROBE_TIMEOUT_SEC  RTSP frame-probe timeout (default 6)
 #   CAMERA_NETWORK_IP                     camera IP (normally from camera.conf)
@@ -57,7 +57,7 @@ done
 CAMERA_NETWORK_IP="${_env_camera_ip:-${CAMERA_NETWORK_IP:-192.0.2.202}}"
 DISABLE="${_env_disable:-${LIVESTREAM_AUTOSTART_DISABLE:-0}}"
 CAMERA_WAIT="${_env_wait:-${LIVESTREAM_AUTOSTART_CAMERA_WAIT_SEC:-1200}}"
-POLL="${_env_poll:-${LIVESTREAM_AUTOSTART_POLL_SEC:-15}}"
+POLL="${_env_poll:-${LIVESTREAM_AUTOSTART_POLL_SEC:-30}}"
 REQUIRE_CAMERA="${_env_require:-${LIVESTREAM_AUTOSTART_REQUIRE_CAMERA:-1}}"
 PROBE_TIMEOUT="${_env_probe:-${LIVESTREAM_AUTOSTART_PROBE_TIMEOUT_SEC:-6}}"
 

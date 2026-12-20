@@ -34,7 +34,7 @@
 #
 # Env (optional, ~/.config/soundbooth/camera.conf or service Environment=):
 #   CAMERA_NETWORK_IP              camera IP to ping (default 192.0.2.202)
-#   LIVESTREAM_CAMERA_POLL_SEC     poll interval (default 15)
+#   LIVESTREAM_CAMERA_POLL_SEC     poll interval (default 30; network usage limit, 2026-12-20)
 #   LIVESTREAM_CAMERA_GRACE_SEC    seconds unreachable before ending stream (default 60)
 #   LIVESTREAM_CAMERA_WATCH_DISABLE=1   no-op loop (for testing)
 #   LIVESTREAM_CAMERA_PROBE_TIMEOUT_SEC RTSP frame-probe timeout (default 6)
@@ -51,7 +51,7 @@ if [[ -f "${HOME}/.config/soundbooth/camera.conf" ]]; then
 fi
 CAMERA_NETWORK_IP="${CAMERA_NETWORK_IP:-192.0.2.202}"
 
-POLL="${LIVESTREAM_CAMERA_POLL_SEC:-15}"
+POLL="${LIVESTREAM_CAMERA_POLL_SEC:-30}"
 GRACE="${LIVESTREAM_CAMERA_GRACE_SEC:-60}"
 PROBE_TIMEOUT="${LIVESTREAM_CAMERA_PROBE_TIMEOUT_SEC:-6}"
 PROTECT="${LIVESTREAM_CAMERA_PROTECT_SEC:-7200}"
@@ -62,6 +62,9 @@ STATE_FILE="${STATE_DIR}/camera-watch.json"
 log() { echo "[livestream-camera-watch $(date +%H:%M:%S)] $*"; }
 
 relay_live() { systemctl --user is-active --quiet ffmpeg-srt-relay.service 2>/dev/null; }
+
+# Network usage limits (operator 2026-12-20, SYSTEM-STATE "Network usage limits"): this watcher only
+# acts on a live stream, so it pings / pulls a frame ONLY while the relay is live, every 30 s.
 
 # write_state LEVEL MESSAGE  (level: ok | warn | fail | idle) — read by dashboard /api/camera-watch
 write_state() {
@@ -107,7 +110,7 @@ warned_for_this_outage=0
 live_since=0
 inactive_since=0
 
-log "watching camera ${CAMERA_NETWORK_IP} — camera loss ends the livestream after ${GRACE}s, except in the first $((PROTECT / 60)) min of a live session (alert only)"
+log "watching camera ${CAMERA_NETWORK_IP} every ${POLL}s while the stream is live — camera loss ends the livestream after ${GRACE}s, except in the first $((PROTECT / 60)) min of a live session (alert only)"
 
 while true; do
     sleep "$POLL"
@@ -126,6 +129,15 @@ while true; do
         live=0
         if [[ "$inactive_since" -eq 0 ]]; then inactive_since=$now; fi
         if [[ "$live_since" -ne 0 && $((now - inactive_since)) -ge "$SESSION_GAP" ]]; then live_since=0; fi
+    fi
+
+    if [[ $live -eq 0 ]]; then
+        # Not live: no probe. Forget any half-counted outage, keep the state file fresh
+        # (soundbooth-health FAILs "camera watcher STUCK" if it goes > 120 s without a report).
+        if [[ "$down_since" -ne 0 ]]; then log "stream not live: camera checks paused"; fi
+        down_since=0; ended_for_this_outage=0; warned_for_this_outage=0
+        write_state idle "not checking: the stream is not live"
+        continue
     fi
 
     if camera_reachable; then

@@ -301,6 +301,45 @@ done or overtaken later; check before acting on one, and move anything still rea
       the stream is live.
 - [ ] Overflow-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
 
+## 2026-12-20 — Network usage limits (IT objected to 2 s pinging)
+
+- **Operator: set limits on network usage that reflect responsible behaviour.** Policy table in SYSTEM-STATE
+  "Network usage limits", enforced in code (overrides can only make scripts quieter). INSTALLED 13:20 (stream off;
+  `wan-watch` + `livestream-camera-watch` restarted; health / autostart run fresh):
+  - `wan-watch` diagnostics: one check per 10 s (was 2 s), one ping per round unless it fails, hard cap 15 min
+    (was 30), 4 runs a day, one 3-cycle trace per run at most every 30 min. Test now 31 checks.
+  - Camera watcher: probes only while the stream is live (not in the 30 min before), every 30 s (was 15).
+  - Autostart camera wait: every 30 s (was 15). Health ATEM/camera pings: result reused for 60 s.
+  - Verified: watchers idle with the new limits logged; window test 27 checks; quick suite + drift check pass.
+
+## 2026-12-20 — Network checks only before / during a livestream
+
+- **Operator: limit any network checks to before / during a livestream.** New sourced helper
+  `livestream-window.sh` (relay up or restarting, scheduled-start job running, or next weekly/one-time start
+  within 30 min). INSTALLED 13:04 (stream off; `livestream-camera-watch` restarted; health and preflight run fresh).
+  - `livestream-camera-watch`: no ping / RTSP frame outside the window (was every 15 s, around the clock).
+  - `soundbooth-health.sh` `atem-net` / `camera-net`: PASS "not checked" outside the window (was ~every 10 s
+    while the dashboard is open, i.e. always).
+  - `booth-preflight`: now also sees one-time starts (**Christmas Eve 16:56 would have had no Ready alert**).
+  - Verified live: watcher idle + state fresh, health "not checked", 0 probe processes in a 30 s sample.
+    Test `livestream-window-test.sh` (23 checks); camera-watch, health-unit, booth-alerts suites still pass.
+- [ ] **12-24 ~16:26 on:** the window opens; camera/ATEM checks and the 16:41 Ready alert should appear.
+
+## 2026-12-20 — Internet drops: IT sees none; network watcher now runs only when the stream fails
+
+- **IT could not confirm any drops.** Booth evidence: 23 internet drops 12-13..12-20 (4-17 s, in clusters, a third at
+  3-6 AM), router 192.168.2.1 answering through all of them; on 12-20 the SRT relay failed 09:41:10 between two drops,
+  so real traffic failed. Path: router → Comcast 96.120.26.221. The ~29 s "router DOWN" entries were boots, not outages.
+  **Report for IT:** `docs/network/2026-12-20-internet-drops.md` (asks for the modem event log, router WAN log, Comcast).
+- **Operator: no routine pinging; 2 s checks only as diagnostics when the stream fails.** `wan-watch.sh` rewritten and
+  INSTALLED (service restarted 12:49, stream off): idle journal follower; on relay failure it runs ~5 min of
+  diagnostics (mtr path trace; router, next hop beyond it, 1.1.1.1/8.8.8.8, TCP 1.1.1.1:443 every 2 s) and logs where
+  it broke. Same log wording, so booth-alert-watch needs no change. `wan-watch.sh --diagnose [MIN]` by hand. Test
+  `audio-routing/tests/wan-watch-test.sh` (19 checks, stubs only). Live check: 6 s manual run traced the path and
+  cached the next hop. Trade-off: no more record of drops while nothing is streaming, and a drop that ends before the
+  stream notices (5-15 s) can be missed.
+- [ ] **IT:** send them the report; ask for the modem event log at those times.
+
 ## 2026-12-20 — Outside code review (DeepSeek) checked against the booth
 
 Review findings verified on the booth and acted on (repo only; nothing live changed):

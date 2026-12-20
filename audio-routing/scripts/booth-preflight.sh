@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Pre-service phone check, keyed to the livestream schedule (livestream-autostart.timer), so it follows
-# any schedule change by itself. Run every 5 min by booth-preflight.timer; acts at most once per start:
+# Pre-service phone check, keyed to the livestream schedule (weekly livestream-autostart.timer and a
+# one-time livestream-once.timer), so it follows any schedule change by itself. Its camera and
+# internet pings run only inside these windows (network checks only before / during a livestream). Run every 5 min by booth-preflight.timer; acts at most once per start:
 #   ~15 min before a scheduled start   one "Ready" / "NOT ready" alert listing board, ATEM, capture,
 #                                      camera, internet, disk and any health FAILs
 #   ~12 min after a scheduled start    "Stream not live yet" if the relay is not running
@@ -20,8 +21,21 @@ mkdir -p "$STATE"
 now="${BOOTH_PREFLIGHT_NOW:-$(date +%s)}"
 
 to_epoch() { [[ -n "$1" && "$1" != n/a && "$1" != 0 ]] && date -d "$1" +%s 2>/dev/null || echo 0; }
-next="${BOOTH_PREFLIGHT_NEXT:-$(to_epoch "$(systemctl --user show livestream-autostart.timer -p NextElapseUSecRealtime --value 2>/dev/null)")}"
-last="${BOOTH_PREFLIGHT_LAST:-$(to_epoch "$(systemctl --user show livestream-autostart.timer -p LastTriggerUSec --value 2>/dev/null)")}"
+# Next start = the sooner of the weekly timer and a one-time start (livestream-once.timer, e.g. a
+# Christmas Eve service); before 2026-12-20 only the weekly timer counted, so a special event got no
+# readiness alert. Last start = when the scheduled-start job last ran (both timers start
+# livestream-autostart.service; the one-time timer deletes itself after firing, so its own
+# LastTrigger can't be read afterwards).
+# shellcheck source=livestream-window.sh
+source "$(dirname "${BASH_SOURCE[0]}")/livestream-window.sh"
+next="${BOOTH_PREFLIGHT_NEXT:-$(livestream_next_start)}"
+if [[ -z "${BOOTH_PREFLIGHT_LAST:-}" ]]; then
+    last=$(to_epoch "$(systemctl --user show livestream-autostart.timer -p LastTriggerUSec --value 2>/dev/null)")
+    job=$(to_epoch "$(systemctl --user show livestream-autostart.service -p ExecMainStartTimestamp --value 2>/dev/null)")
+    (( job > last )) && last=$job
+else
+    last="$BOOTH_PREFLIGHT_LAST"
+fi
 
 readiness() {  # prints "<ok 0/1>\n<lines>"
     local ok=1 out="" cam_ip="" lsusb_out

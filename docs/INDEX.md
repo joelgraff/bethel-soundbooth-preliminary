@@ -42,6 +42,7 @@ document, update this list. Plan for the whole documentation effort: `docs/plann
 | `docs/podium-feedback.md` | Podium mic ringing: EQ cuts and sermon mutes that worked (2026-12-06), evidence, next steps |
 | `docs/house-eq.md` | House matrix EQ: settings that sounded right (2026-12-13), why the room may want extra top end, what to check |
 | `docs/piano-mics.md` | Stage piano mics (ch 15/16): current placement from photos, what the stream showed, what to try next |
+| `docs/network/2026-12-20-internet-drops.md` | For IT: the 23 short internet drops (12-13..12-20), proof the stream failed, the path to Comcast, what to check (modem event log) |
 | `docs/facebook-link.md` | Facebook link via Subsplash: silent disconnects, monthly check, how to reconnect (2026-12-06) |
 | `docs/planning/architecture-docs-design.md` | Design note (proposal): "head to toe" architecture docs as layers (overview, component, cable card, board, software) from the two YAML sources; decisions for the operator at the end |
 | `docs/architecture/README.md` | **Booth architecture, head to toe** (generated): components, cables still to verify; one page per component and one cable card per link, from `docs/signal-chain.yaml` + the channel map via `docs/tools/gen-architecture.py` |

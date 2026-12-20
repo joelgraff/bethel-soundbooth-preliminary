@@ -5,8 +5,8 @@
 #   - Software audio → Mixer / Presonus (default sink preference)
 #   - Program: FFmpeg SRT + ffplay on DP-4 / HDMI TV
 #   - ATEM capture device + USB
-#   - ATEM network control (ping ATEM_NETWORK_IP, default 192.0.2.252)
-#   - Camera network (ping CAMERA_NETWORK_IP, default 192.0.2.202)
+#   - ATEM network control (ping ATEM_NETWORK_IP, default 192.0.2.252)   } before / during a livestream
+#   - Camera network (ping CAMERA_NETWORK_IP, default 192.0.2.202)      } only (livestream-window.sh)
 #   - Program livestream audio path (ALSA capture + AAC in pipeline + journal xruns)
 #   - FOH graph: Mixer monitor → Presonus AUX0/1 (not only app → Mixer)
 #   - VLC must not run as a systemd service (manual media player only)
@@ -131,9 +131,18 @@ check_usb() {
     fi
 }
 
+# Network checks only before / during a livestream (operator 2026-12-20). The dashboard runs this
+# script every ~10 s, so without the window the ATEM and camera were pinged around the clock.
+# shellcheck source=livestream-window.sh
+source "$(dirname "${BASH_SOURCE[0]}")/livestream-window.sh"
+
 # Ping helper: section label, human name, IP. FAIL if unreachable.
 check_host_ping() {
     local section="$1" name="$2" ip="$3"
+    if ! in_livestream_window; then
+        log_result PASS "$section" "${name} not checked: no livestream now or within 30 min (network checks run only then)"
+        return
+    fi
     if [[ -z "$ip" ]]; then
         log_result WARN "$section" "${name}: IP empty; skip network check"
         return
@@ -142,11 +151,24 @@ check_host_ping() {
         log_result WARN "$section" "ping not available; skip ${name} network check (${ip})"
         return
     fi
-    # 2 probes, 1s timeout each — enough to confirm L3 reachability
-    if ping -c 2 -W 1 "$ip" >/dev/null 2>&1; then
-        log_result PASS "$section" "${name} reachable at ${ip} (ping)"
+    # Network usage limit (2026-12-20): the dashboard runs this script every ~10 s, so a ping result is
+    # reused for HEALTH_PING_CACHE_SEC (60) instead of pinging on every run. 2 probes, 1 s timeout each.
+    local dir="${HEALTH_STATE_DIR:-$HOME/.local/state/soundbooth}" ts="" rc="" cip="" now age note
+    local cache="${dir}/health-ping-${section}"
+    now=$(date +%s)
+    read -r ts rc cip < "$cache" 2>/dev/null || true
+    age=$(( now - ${ts:-0} ))
+    if [[ "$cip" == "$ip" && "$rc" =~ ^[01]$ ]] && (( age >= 0 && age < ${HEALTH_PING_CACHE_SEC:-60} )); then
+        note="ping, ${age}s ago"
     else
-        log_result FAIL "$section" "${name} not reachable at ${ip} (ping failed — check Ethernet/power/IP)"
+        if ping -c 2 -W 1 "$ip" >/dev/null 2>&1; then rc=0; else rc=1; fi
+        mkdir -p "$dir" 2>/dev/null && echo "$now $rc $ip" > "$cache" 2>/dev/null
+        note="ping"
+    fi
+    if (( rc == 0 )); then
+        log_result PASS "$section" "${name} reachable at ${ip} (${note})"
+    else
+        log_result FAIL "$section" "${name} not reachable at ${ip} (${note} failed — check Ethernet/power/IP)"
     fi
 }
 

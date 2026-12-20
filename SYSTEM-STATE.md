@@ -182,7 +182,15 @@ more than ~90 s: never stop it to "reset"; a relay restart (seconds) is fine.
   tuned to be quick: `RestartSec=2` backing off to 30 s (`RestartSteps=5`, `RestartMaxDelaySec`), no 2 s
   settle when capture is already running, `-analyzeduration 2.5 s` (`FFMPEG_SRT_RELAY_ANALYZE_US`).
   Measured start-to-video 12.4 s -> 7.9 s; total reconnect ~20 s -> ~10 s.
-  `wan-watch.service` logs every router / internet outage with its length: `journalctl --user -u wan-watch`.
+  `wan-watch.service` **is idle until the stream fails** (operator 2026-12-20: no routine pinging; it used to ping
+  1.1.1.1 every 2 s around the clock). It follows the relay's journal; on `Failed with result` / `SRT hang/failure
+  detected` it runs diagnostics within the **network usage limits** below (5 min, hard cap 15, 4 a day): one `mtr`
+  path trace ("path:" lines), then one check every 10 s: a ping to 1.1.1.1, and only if that fails 8.8.8.8, a TCP
+  connect to 1.1.1.1:443 (so lost pings alone aren't an outage), the router, and the next hop beyond it (Comcast
+  `96.120.26.221`, cached in `~/.local/state/soundbooth/wan-next-hop`). Lengths are accurate to ~10 s. Logs where it broke and for how long: `journalctl --user -u wan-watch`. Manual:
+  `wan-watch.sh --diagnose [MINUTES]`. It can miss a drop that is over before the stream notices (5-15 s).
+  History (always-on version): 23 internet drops 12-13..12-20, 4-17 s, in clusters, a third at 3-6 AM; the ~29 s
+  "router DOWN" entries at boot were the network coming up, not outages. IT report: `docs/network/2026-12-20-internet-drops.md`.
 - **NOT started at boot (changed 2026-09-13).** It has no `[Install]` section
   (`UnitFileState=static`), and `ffmpeg-srt-watch.service` no longer `Wants=` it.
   It starts exactly three ways, all deliberate:
@@ -214,7 +222,7 @@ more than ~90 s: never stop it to "reset"; a relay restart (seconds) is fine.
   confirmed operators power the camera off well before the booth PC/ATEM, so
   `/dev/video0` never disappears in the normal end-of-service sequence and
   can't be used as the "camera off" signal. Instead this watcher pings the
-  camera every 15s (`LIVESTREAM_CAMERA_POLL_SEC`); after 60s
+  camera every 30s, **only while the stream is live** (`LIVESTREAM_CAMERA_POLL_SEC`; 15 s before 2026-12-20); after 60s
   (`LIVESTREAM_CAMERA_GRACE_SEC`) of sustained unreachability it runs
   `stop-live-stream.sh` automatically (once per outage — doesn't spam).
   Deliberately **one-directional**: never restarts the stream when the
@@ -232,6 +240,32 @@ more than ~90 s: never stop it to "reset"; a relay restart (seconds) is fine.
   **Probe hang fixed 2026-11-29:** with the camera's encoder off, the RTSP probe ignored SIGTERM and the
   watcher hung from 2026-11-24 03:59 for 5 days (service "active", nothing watched). Probe now uses ffmpeg
   `-timeout` + `timeout -k 2`; health section `camera-watch` FAILs if the state file is > 120 s old.
+  **Network usage limits (2026-12-20):** it pings / pulls a frame only while the stream is live, every 30 s; otherwise
+  it writes `idle` "not checking" every poll so the state file stays fresh.
+
+#### Network usage limits (operator 2026-12-20)
+
+**Policy.** Church IT objected to the booth pinging every 2 s, so network checks are limited to what a livestream
+needs, and the limits are enforced in code (overrides may only make a script quieter). When adding anything that
+probes the network, stay inside this table and add it here.
+
+| Check | Where | When | How much |
+|---|---|---|---|
+| Internet diagnostics (`wan-watch`) | internet | only after a stream failure, or by hand | one check per 10 s (1 ping; 8.8.8.8 / web / router only if it fails); 5 min, hard cap 15 min; 4 a day; one 3-cycle `mtr` per run, at most every 30 min |
+| Pre-service check (`booth-preflight`) | internet + camera | once, ~15 min before a start (weekly or one-time) | 2 pings each |
+| Scheduled start camera wait (`livestream-autostart`) | camera (LAN) | from the start time, up to 20 min | ping + one frame every 30 s |
+| Camera watcher (`livestream-camera-watch`) | camera (LAN) | only while the stream is live | ping + one frame every 30 s |
+| Health ATEM / camera (`soundbooth-health.sh`) | ATEM, camera (LAN) | only in the livestream window (below) | 2 pings each, result reused for 60 s |
+
+**Livestream window** (`~/bin/livestream-window.sh`, sourced): relay active/restarting, or
+`livestream-autostart.service` running (camera wait), or the next start (weekly or one-time timer) within 30 min
+(`LIVESTREAM_WINDOW_BEFORE_SEC`; `LIVESTREAM_WINDOW=1/0` forces it). Outside it the health sections `atem-net` /
+`camera-net` read PASS "not checked".
+**Before 2026-12-20:** `wan-watch` pinged 1.1.1.1 every 2 s around the clock (~43,000 a day), the camera watcher
+probed every 15 s around the clock, and the health check pinged the ATEM and camera on every dashboard refresh (~10 s).
+**Not checks, left as they are:** Spotify's one-time `wait-for-network` at boot, the PTZ widget's camera status
+(control traffic), the stream itself, alerts, Tailscale, apt.
+Tests: `audio-routing/tests/livestream-window-test.sh`, `audio-routing/tests/wan-watch-test.sh`.
 
 #### ATEM record-to-disk follows the livestream (`atem-record-follow.service`, 2026-10-11)
 
@@ -339,7 +373,7 @@ daemon. **Live schedule: every Sunday 09:23** local (`America/Chicago`).
   default would scatter the start time inside the minute.
 - **The trigger waits for the camera before starting the relay.** It polls for a real
   RTSP frame (same probe as `livestream-camera-watch.sh` — ping alone is not
-  trustworthy on this camera, see 2026-08-30) for up to 20 min, then starts. Without
+  trustworthy on this camera, see 2026-08-30) every 30 s (15 s before 2026-12-20) for up to 20 min, then starts. Without
   this, a 09:23 trigger with the camera still off would start a stream that
   `livestream-camera-watch` then killed ~75s later — a stream that "won't stay up"
   for no visible reason. On timeout it does **not** start, and logs a WARNING.
@@ -449,10 +483,12 @@ Pushover quiet hours).
   or Sunday 08:30-11:59, quiet otherwise. Failed sends (internet down) are spooled
   (`~/.local/state/soundbooth/notify-spool`) and resent marked "(delayed, HH:MM)".
 - `booth-alert-watch.service`: follows the user journal; alerts on stream live / NOT started / dropped ->
-  reconnected (seconds) / ended (duration, why) / relay gave up; internet or router down/back (wan-watch);
+  reconnected (seconds) / ended (duration, why) / relay gave up; internet or router down/back (wan-watch, so only
+  during its diagnostics after a stream failure since 2026-12-20);
   capture watchdog restarts; ATEM not recording while live; FreeShow GPU exits. Flushes the spool every minute.
-- `booth-preflight.timer` (every 5 min) -> `booth-preflight.sh`: keyed to `livestream-autostart.timer`, so it
-  follows schedule changes. ~15 min before a start: "Ready" / "NOT ready" with board, ATEM, capture, camera,
+- `booth-preflight.timer` (every 5 min) -> `booth-preflight.sh`: keyed to the next start of the weekly timer **or a
+  one-time start** (`livestream-once.timer`; added 2026-12-20, before that special events got no readiness
+  alert), so it follows schedule changes; "last start" = when `livestream-autostart.service` last ran. ~15 min before a start: "Ready" / "NOT ready" with board, ATEM, capture, camera,
   internet, disk, health FAILs. ~12 min after a start with no stream: "Stream not live yet".
   `booth-preflight.sh --now` sends a readiness check immediately (manual test).
 - Tests: `audio-routing/tests/booth-alerts-test.sh` (dry-run; nothing sent).
