@@ -301,6 +301,23 @@ done or overtaken later; check before acting on one, and move anything still rea
       the stream is live.
 - [ ] Overflow-TV glass-to-glass latency measurement (phone filming a clock on camera + TV).
 
+## 2026-12-20 — Outside code review (DeepSeek) checked against the booth
+
+Review findings verified on the booth and acted on (repo only; nothing live changed):
+- **Test hermeticity:** `health-check-unit-tests.sh` failed 7 sway checks when run from a GNOME shell (inherited
+  `XDG_CURRENT_DESKTOP`); the sway block now pins `XDG_CURRENT_DESKTOP=sway`. 52/52 with it unset, sway or GNOME.
+- **New test `audio-routing/tests/livestream-once-test.sh`** (in `run-all.sh`): hermetic `--once` / `--once-clear`
+  lifecycle with a stub systemctl (47 checks); the real timer is never touched. Christmas Eve timer survived the
+  09:22 reboot today (still Thu 2026-12-24 16:56).
+- **Docs drift fixed:** `AGENTS.md` audio summary (ch 21 line-out is the default, USB return secondary; program
+  path vs SRT livestream separated; "house silent" steps), root `README.md`, `portal/README.md` (no TiddlyWiki),
+  `dashboard/README.md` (deployed as a service; preview tiles are services; sway places the widgets),
+  SYSTEM-STATE ufw line (it said "active"; it is off) and Mixer bullet; `docs/INDEX.md` gains `portal/README.md`.
+- **Still open (not done here):** the security fixes (`audit-fixes-2026-12-16.sh --check` on 12-20: ssh passwords,
+  firewall off, spotify sources, companion links, libvirt, logrotate dup — all TODO; needs the operator with sudo,
+  not during a service); trimming this Open items list; `run-all.sh` SKIP-vs-FAIL for missing local tools;
+  Field Guide republish (already listed).
+
 ## 2026-12-17 — One-time livestream start survives shutdown
 
 - **Bug:** the widget's one-time start (special event) was a `systemd-run` transient timer in /run, so any shutdown

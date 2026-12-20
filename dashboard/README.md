@@ -13,7 +13,8 @@ Claude Design canvas — `backend/static/` is the real, wired-up build of it.
 
 Backend + frontend both work end-to-end against the real system (PIN login,
 live health/services/logs, restart/start/stop with confirmation) and have
-been smoke-tested locally. Not deployed as a service yet.
+runs on the booth as `soundbooth-dashboard.service` (user unit, enabled at boot, port 8420); the sway
+session opens it on the `dash` workspace (`start-booth-dashboard-view.sh`).
 
 Working:
 - PIN-gated session auth (`backend/static/login.html`)
@@ -54,8 +55,12 @@ Working:
 
 ## HDMI preview capture
 
-Two independent, small capture processes (not started/enabled yet — see
-"Running it locally"), writing to `/dev/shm/soundbooth-dashboard/*.jpg`:
+**Now (sway session):** the tiles come from user services that are installed and enabled:
+`hdmi-preview-grim` (DP-2/DP-3 screenshots), `hdmi-preview-dp4` and `hdmi-preview-livestream` (keyframes of
+the :5002 / :5001 UDP tees); see SYSTEM-STATE "Preview tiles". The GNOME capture described below is
+`hdmi-preview.service`, which runs only in the GNOME fallback session.
+
+The original design: two independent, small capture processes, writing to `/dev/shm/soundbooth-dashboard/*.jpg`:
 
 - **`hdmi-preview-capture.py`** (`audio-routing/scripts/`, installed as
   `hdmi-preview.service`) — DP-2 (FreeShow Primary) + DP-3 (FreeShow Stage),
@@ -162,7 +167,8 @@ stays small enough to pin on DP-1 (replaces CMP for day-to-day moves; see
 `docs/dp1-desktop-cockpit-plan.md`).
 
 - Page: `static/widget-camera.html` + `js/widget-camera.js`. Launcher: `~/bin/start-widget-camera.sh &`
-  (own Vivaldi profile; deliberately **not positioned** — tile it by hand until the DP-1 zones are decided).
+  (own Vivaldi profile). Placed by sway: assigned to the `booth` workspace and tiled in the right-hand column
+  by `sway-booth-layout.sh` (Super+Shift+L rebuilds the layout).
 - Backend: `app/ptz.py` speaks **VISCA over TCP :5678** straight to the camera (IP from
   `~/.config/soundbooth/camera.conf`). Endpoints: `GET /api/ptz/status`, `POST /api/ptz/move|zoom|home`,
   `POST /api/ptz/presets` (name a slot, optionally store the camera's current view in it),
@@ -187,7 +193,8 @@ stays small enough to pin on DP-1 (replaces CMP for day-to-day moves; see
 - **Subsplash live-status window** — `~/bin/start-widget-subsplash.sh &` opens
   `dashboard.subsplash.com/-d/#/media/live` in its own Vivaldi profile. **Needs a one-time Subsplash login at
   the booth** (nothing is stored in the repo); the profile then keeps it. No dashboard code involved.
-- Neither launcher positions its window; tile by hand until the DP-1 zones are decided.
+- Not launched by the sway session or placed by the layout: start it by hand when wanted. (The booth web
+  browser, which the operator also uses for Subsplash, sits on the `web` workspace.)
 
 ## Reference Docs page (`docs.html`)
 
@@ -348,8 +355,8 @@ cp dashboard.conf.example ~/.config/soundbooth/dashboard.conf   # then edit it
 ```
 
 For real HDMI tiles (not the "not available" placeholder), the preview
-capture scripts need to be running too — neither is installed as a service
-yet, run them directly to try it:
+capture scripts need to be running too. On the booth they are user services
+(see "HDMI preview capture"); on another machine, run them directly to try it:
 
 ```
 ~/bin/hdmi-preview-capture.py &          # or audio-routing/scripts/ path if not yet deployed to ~/bin

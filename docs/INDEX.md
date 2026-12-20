@@ -17,6 +17,7 @@ document, update this list. Plan for the whole documentation effort: `docs/plann
 
 | File | What it's for |
 |------|---------------|
+| `portal/README.md` | What is in `portal/`: the pages, the Field Guide, the front page |
 | `portal/content/quick-reference.md` | A normal Sunday, the booth screen, the fix-it ladder, key commands |
 | `portal/content/sunday-checklist.md` | Before / during / after the service, for the sound operator and the computer operator (draft) |
 | `portal/content/glossary.md` | Shared glossary: every word the pages and videos use |

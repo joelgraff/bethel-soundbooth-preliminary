@@ -29,11 +29,16 @@ Do **not** invent alternate audio policies or display assignments. If reality di
 
 ## Audio / video policies (summary)
 
-- Software audio → **Presonus 32SX** (Mixer virtual / WirePlumber → AUX0/1).
-- **Program exception** → FFmpeg SRT + **ffplay on DP-4** (HDMI TV audio, not Mixer).
+- Software audio → **Mixer** virtual sink → **board channel 21 over the PC's analog line-out**
+  (`lineout-fallback.service`, mono sum on the left wire: ch 21 is balanced). This is the regular path.
+  The same Mixer also feeds the **PreSonus USB return 1–2** (`presonus-foh-bridge`), which is **secondary**.
+- **Program exception** → `ffmpeg-capture` (ATEM) → local UDP → **ffplay on DP-4** (overflow TVs, HDMI audio, not Mixer).
+  The **livestream** is a separate leg: `ffmpeg-srt-relay` → SRT → Subsplash. Don't conflate the two.
 - FreeShow Stage vs Primary vs program TV (DP-4) are **different outputs** — do not conflate them.
 - Prefer `systemctl --user` for FFmpeg stack / qpwgraph / `ensure-audio-routes`; no VLC services.
-- FOH silent with apps on Mixer → `~/bin/ensure-audio-routes.sh` (Mixer→Presonus links).
+- House silent with apps on Mixer → board **channel 21** fader/mute first; then `soundbooth-health.sh` section
+  `lineout` (`~/bin/lineout-topology.sh` checks the wiring, `--fix` repairs it; `lineout-fallback.service`).
+  `~/bin/ensure-audio-routes.sh` repairs app→Mixer and the secondary USB return (Mixer→PreSonus AUX0/1).
 
 ## Session modes
 

@@ -1,35 +1,40 @@
 # Soundbooth Project
 
-This directory contains the organized work for making the church soundbooth computer stable, replicable, and usable by staff/volunteers.
+Setup, scripts and documentation for the church soundbooth computer: how it routes audio and video,
+runs the livestream, and is rebuilt from a fresh Ubuntu install, plus the pages volunteers use.
 
-## Focus Areas (in priority order)
+**Start with `SYSTEM-STATE.md`** (how the booth works now) and **`STATUS.md`** (open items, then a dated log).
+Every other document is listed with one line each in **`docs/INDEX.md`**.
 
-1. **audio-routing/** — Automatic routing of all software audio sources to the Presonus 32SX (VLC exception for HDMI TVs).
-2. **replicability/** — From-fresh-Ubuntu provisioning scripts + the seed of the "soundbooth-setup" system (with future source/sink discovery and auto-config).
-3. **portal/** — Local-only wiki/portal (TiddlyWiki or static) for non-expert users. Future AI-assist possible.
+## Layout
 
-## Quick Start (on this machine)
+| Directory | What's in it |
+|-----------|--------------|
+| `audio-routing/` | Live scripts (installed to `~/bin`), systemd user units, PipeWire/WirePlumber config, tests |
+| `dashboard/` | Web control dashboard (FastAPI backend, cockpit widgets, livestream schedule, PTZ) |
+| `replicability/` | Rebuild a booth from scratch (`REBUILD.md`), provisioning and backup scripts |
+| `portal/` | Volunteer pages (`content/*.md`), the illustrated Field Guide (`field-guide.html`), front page (`index.html`) |
+| `docs/` | Investigations, plans, equipment notes, handoffs; `docs/INDEX.md` lists them all |
+| `tests/` | `run-all.sh` runs every automated test (hermetic by default; `--live` adds a smoke test on this machine) |
+| `media-room/` | The separate media room kiosk (another computer); read its own `AGENTS.md` first |
 
-- See `replicability/REBUILD.md` for full from-scratch instructions.
-- Audio rules and scripts live under `audio-routing/`.
-- Portal content and site are under `portal/`.
-- Run helpers from `scripts/` or the subdirs.
+## In short
 
-## Structure
+- Software audio (Spotify, FreeShow, browsers) → **Mixer** → board **channel 21** over the PC's analog line-out.
+- Program video: ATEM → `ffmpeg-capture` → **ffplay on DP-4** (overflow TVs) and, when started, the
+  **livestream** relay to Subsplash (manual, dashboard button, weekly timer or a one-time start).
+- Installed copies: `bash audio-routing/scripts/install-soundbooth-system.sh` (`--check` reports drift only).
+- Run the tests before installing changes: `bash tests/run-all.sh`.
 
-See the master plan (copied here) for the full intended layout.
-
-All artifacts created for these initiatives should land here so the entire "setup system" can be versioned (git recommended) and deployed to a fresh machine.
-
-## Status & shared knowledge (multi-session)
+## Shared knowledge (multi-session)
 
 | File | Purpose |
 |------|---------|
-| **`SYSTEM-STATE.md`** | Canonical “how the system works” — every session should read this |
-| **`STATUS.md`** | Progress / next steps across sessions |
+| **`SYSTEM-STATE.md`** | Canonical “how the system works”; every session reads this |
+| **`STATUS.md`** | Progress and next steps across sessions |
 | **`AGENTS.md`** | Rules an AI agent session loads for this project |
 | **`docs/MULTI-SESSION.md`** | How to run diagnostics vs troubleshooting vs feature sessions |
 
-## License / Notes
+## Notes
 
-Internal church soundbooth tooling. Keep sensitive show content out of this tree.
+Internal church soundbooth tooling. Keep sensitive show content and large media out of this tree.

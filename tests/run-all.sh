@@ -47,6 +47,7 @@ run ptz-visca             0 "$R/dashboard/backend" "$R/$PY" tests/ptz-visca-test
 run signal-chain-layout   0 "$R/dashboard/backend" "$R/$PY" tests/signal-chain-layout-check.py
 run architecture-docs     0 "$R" bash -c 'python3 -I docs/tools/gen-architecture.py --check && python3 -I docs/tools/gen-mixer-channel-map.py --check'
 run schedule-ui           0 "$R" node dashboard/tests/livestream-schedule-ui-test.js
+run livestream-once       0 "$R" bash audio-routing/tests/livestream-once-test.sh
 run ptz-widget-ui         0 "$R" node dashboard/tests/ptz-widget-ui-test.js
 run livestream-camera-watch 1 "$R" bash audio-routing/tests/livestream-camera-watch-test.sh
 run boot-gate             1 "$R" bash audio-routing/tests/boot-gate-test.sh

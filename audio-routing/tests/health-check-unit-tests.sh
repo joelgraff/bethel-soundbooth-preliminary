@@ -280,6 +280,9 @@ printf 'exec ~/bin/%s\n' start-booth-dashboard-view.sh start-freeshow.sh start-b
 echo 'exec ~/bin/wait-for-network.sh /usr/bin/spotify' >> "$SWAYCONF"
 
 reset_state; SWAY_CONFIG="$SWAYCONF"; export SWAYSOCK=/fake.sock
+# Pin the desktop: an inherited XDG_CURRENT_DESKTOP=*GNOME* (tests run from a GNOME shell) sends
+# check_booth_session_apps down its GNOME-fallback branch and every sway assertion below fails.
+export XDG_CURRENT_DESKTOP=sway
 mk_tree "${ALL_WINDOWS[@]}"
 check_booth_session_apps
 check "sway: all apps launched -> PASS"          assert_result PASS session-apps "launches spotify"
@@ -304,7 +307,7 @@ check "sway: app not launched by config -> WARN" assert_result WARN session-apps
 reset_state; SWAY_CONFIG="$SWAYCONF"; : > "${FAKEBIN}/tree.json"
 check_booth_session_apps
 check "sway: session unreachable -> WARN, no crash" assert_result WARN session-apps "not reachable"
-unset SWAYSOCK
+unset SWAYSOCK XDG_CURRENT_DESKTOP
 
 reset_state; FAKE_AUTOSTART="$(mktemp -d)"; mkdir -p "$FAKE_AUTOSTART/autostart"
 touch "$FAKE_AUTOSTART/autostart/soundbooth-"{spotify,freeshow,browser}.desktop
