@@ -45,7 +45,7 @@ for f in (W / "bin").iterdir():
 # ---- 1. slide listener against a fake RemoteShow -------------------------------------------------------
 print("== slide listener (fake FreeShow RemoteShow)")
 SHOW = {"id": "abc123", "name": "Sermon 2030-01-06", "category": "converted"}
-state = {"handshakes": 0, "pins": [], "queue": [], "wrong_once": True}
+state = {"handshakes": 0, "pins": [], "ids": [], "queue": [], "wrong_once": True}
 
 
 def pkt(channel, data):
@@ -75,10 +75,13 @@ class Fake(BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode()
-        if body.startswith("42"):
+        if body == "40":   # namespace connect: real socket.io acks with this client's socket id
+            state["queue"].append(['40{"sid":"n%d"}' % state["handshakes"]])
+        elif body.startswith("42"):
             msg = json.loads(body[2:])[1]
             if msg.get("channel") == "ACCESS":
                 state["pins"].append(msg.get("data"))
+                state["ids"].append(msg.get("id"))
                 if state["wrong_once"]:
                     state["wrong_once"] = False
                     state["queue"].append([pkt("ERROR", "wrongPass")])
@@ -115,6 +118,8 @@ srv.shutdown()
 rows = [json.loads(l) for f in sorted((st / "slides").glob("*.jsonl")) for l in f.read_text().splitlines()]
 outs = [r for r in rows if "slide" in r]
 check("sends the PIN from FreeShow's settings", state["pins"][:1] == ["4321"])
+check("PIN message carries this client's socket id (else FreeShow hides projects from phones)",
+      state["ids"][:1] == ["n1"])
 check("reconnects after a rejected PIN", state["handshakes"] >= 2 and "wrongPass" in out)
 check("logs the project id", any(r.get("project") == "proj1" for r in rows))
 check("logs each change once: clear, slide 0, slide 1, clear",

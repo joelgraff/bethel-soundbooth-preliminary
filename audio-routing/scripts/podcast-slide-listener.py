@@ -69,7 +69,23 @@ class Session:
         if not hs.startswith("0"):
             raise ConnectionError(f"unexpected handshake {hs[:60]!r}")
         self.url = f"{base}&sid={json.loads(hs[1:])['sid']}"
+        self._pending = []
+        self.id = None
         self._post("40")                      # connect to the default namespace
+        # The connect ack ("40{"sid": ...}") carries this client's socket id. Every message must carry it as
+        # "id", the way FreeShow's own remote does: the server does not add it. Without it FreeShow never
+        # marks this connection as past the PIN, and because this listener is the first remote to connect
+        # after FreeShow starts, FreeShow 1.6.7 then withholds the project list from every phone (its
+        # untargeted sends check the first connection's PIN state). Found 2026-12-20.
+        for _ in range(5):
+            for pkt in self._get(self.url).split("\x1e"):
+                if pkt.startswith("40"):
+                    self.id = json.loads(pkt[2:] or "{}").get("sid")
+                else:
+                    self._pending.append(pkt)
+            if self.id:
+                return
+        raise ConnectionError("no socket.io connect ack")
 
     @staticmethod
     def _get(url):
@@ -83,11 +99,15 @@ class Session:
             return r.read()
 
     def emit(self, event, data):
-        self._post("42" + json.dumps([event, data]))
+        self._post("42" + json.dumps([event, {"id": self.id, **data}]))
 
     def packets(self):
         """Block until the server has something (it holds the request up to its ping interval)."""
-        for pkt in self._get(self.url).split("\x1e"):
+        if self._pending:
+            batch, self._pending = self._pending, []
+        else:
+            batch = self._get(self.url).split("\x1e")
+        for pkt in batch:
             if pkt == "2":
                 self._post("3")               # ping -> pong
             elif pkt.startswith("1"):
