@@ -3,7 +3,7 @@
 **Living document.** Update this when hardware, routing, displays, or services change.  
 All AI agent sessions should treat this as the source of truth for “how the system works now.”
 
-Last updated: 2026-12-20
+Last updated: 2026-12-21
 
 ---
 
@@ -459,6 +459,7 @@ into the web control dashboard's own HDMI preview tiles (`dashboard/`,
   (`DASHBOARD_HEALTH_MAX_AGE_SEC`) by every page/widget, and cleared after any successful dashboard write (POST/PUT/DELETE
   under `/api/`). A run costs ~4.7 s / ~1.7 CPU-s / ~300 processes; before this every poller (8–15 s, several pages) started its
   own, so the dashboard service burned ~74% of a core around the clock; now ~29%. Code: `dashboard/backend/app/health.py`.
+- **Unit states for pollers** (preview tiles, services list) are cached 2 s (`get_status_cached`, 2026-12-21); action guards read fresh.
 - **Sway (primary):** `~/.config/sway/config` `exec ~/bin/start-booth-dashboard-view.sh`; the `for_window [title="^Soundbooth Control$"]` rule puts it on workspace `dash` (DP-1). Health `session-apps` checks the sway config launches it and the window is on DP-1.
 - **GNOME fallback only:** XDG autostart `soundbooth-dashboard.desktop` → `~/bin/start-booth-dashboard-view.sh` (Vivaldi `--app=http://127.0.0.1:8420/`, own profile `~/.config/vivaldi-dashboard`)
 - Manual start: `~/bin/start-booth-dashboard-view.sh`
@@ -485,7 +486,7 @@ Pushover quiet hours).
 - `booth-alert-watch.service`: follows the user journal; alerts on stream live / NOT started / dropped ->
   reconnected (seconds) / ended (duration, why) / relay gave up; internet or router down/back (wan-watch, so only
   during its diagnostics after a stream failure since 2026-12-20);
-  capture watchdog restarts; ATEM not recording while live; FreeShow GPU exits. Flushes the spool every minute.
+  capture watchdog restarts; ATEM not recording while live; FreeShow GPU exits; board USB not connecting (5 `presonus-foh-bridge` retries in a row while the ATEM is on or in the livestream window; once per outage, 2026-12-21). Flushes the spool every minute.
 - `booth-preflight.timer` (every 5 min) -> `booth-preflight.sh`: keyed to the next start of the weekly timer **or a
   one-time start** (`livestream-once.timer`; added 2026-12-20, before that special events got no readiness
   alert), so it follows schedule changes; "last start" = when `livestream-autostart.service` last ran. ~15 min before a start: "Ready" / "NOT ready" with board, ATEM, capture, camera,
@@ -510,6 +511,8 @@ guard and fixers and still drifted). Booth workspace, built as nested pairs so w
   the column rebuilt; `journalctl --user -b | grep sway-booth-layout` shows `wrong sizes` / `FAILED` and any Sway error.
 - Overlays still float over their column (`sway-slot.sh`): Web/Terminal over FreeShow, Claude over Spotify,
   **Files over the widget column (2500,36 940x1404)**.
+- The bar's **Hide** refuses the booth tiles (FreeShow, Spotify, the three widgets); if one is hidden anyway, **Windows** or
+  Super+Shift+L puts it back as a tile (2026-12-21).
 - The widgets are on the booth workspace only (no longer on every workspace); the dash/panels/web/term workspaces
   now use the full 3440 px width.
 - Under the **GNOME fallback** they still float (`widget-window-ctl.sh settle`, skipped under Sway).

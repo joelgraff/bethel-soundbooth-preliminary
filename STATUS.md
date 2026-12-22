@@ -5,6 +5,42 @@ Updated: 2026-12-17 (livestream one-time start now survives shutdown; Christmas 
 
 ## Open items (current; keep this list short and true)
 
+- [ ] **System analysis 2026-12-21: four fixes INSTALLED ~23:20 (25/25 suites, health 60/0/0); leftovers below.**
+      Done: (1) "Board USB not connecting" alert: the 12-20 version would have sent ~24 a day midweek (board off = ~1400 bridge
+      retries a day). Now only while the ATEM is on or in the livestream window, 5 tries in a row, once per outage;
+      `booth-alert-watch` restarted, so it is loaded. (2) **Tiles floating / hidden (12-20 item 2):** likely the bar's Hide + Windows
+      buttons (reproduced headless; who pressed them is not logged). Hide now refuses the booth tiles, Windows restores one as a
+      tile, and Super+Shift+L can bring back a hidden tile (it failed before). (3) Dashboard: unit states cached 2 s
+      (`get_status_cached`, pollers only); user `systemd` 15.6% -> 5.7% of a core. (4) Preview frames sent from one read (149
+      "Content-Length" crashes since 12-11).
+      **Left:** journal holds only ~10 days at 300M (bridge retries = half the lines; ffplay wakes `org.gnome.ScreenSaver` every ~30 s:
+      try `SDL_VIDEO_ALLOW_SCREENSAVER=1`; no back-off on `ffmpeg-capture`); backups (last config archive 2026-07-12, same disk,
+      omits `~/.config/{soundbooth,sway,waybar,freeshow}`). Stale below: `companion`/`testuser` accounts are gone; health finds
+      FreeShow Primary/Stage.
+- [ ] **Sunday 2026-12-20 service: five things found (USB, layout, internet/Facebook; RemoteShow is the item below).**
+      1. **Board USB (done, alert added):** PC rebooted 08:25; the 32SX did not enumerate until 08:51:56 (`error -71` x2 on 3-1) and
+         `presonus-foh-bridge` crash-looped 30x (`Broken pipe`) 08:22-08:52, then underran; operator rebooted the PC 09:22:03 and it was
+         clean after (clock valid, no USB errors). Known 32SX fault; trigger not visible in the logs. **New:** `booth-alert-watch.sh`
+         alerts "Board USB not connecting" on the bridge's 5th restart (test added). Reworked and loaded 12-21 (see above).
+      2. **Sway panels wrong after the 09:22 reboot (partly fixed, cause not proven):** `sway-booth-layout.sh` ran at 09:23:20 with no
+         error, yet FreeShow's main window and the Claude terminal ended up floating over the tiles and the Camera widget sat in
+         the scratchpad. Something floated FreeShow after the layout ran. **Fix (installed):** the rebuild now finds and tiles a
+         floating FreeShow/Spotify (`floating disable`); `sway-config-test.sh` floats FreeShow first. Likely cause fixed 12-21 (see above); no
+         post-login re-check yet. Operator fix by hand: Super+Shift+L. The `tools` workspace on DP-1 exists but is empty.
+      3. **Internet 09:40:54-09:41:00 (8 s) and 09:41:16-09:41:19 (5 s), ISP side, router fine (`wan-watch`):** the SRT relay to
+         Subsplash died 09:41:10 (`Error muxing a packet`), systemd restarted it, streaming again 09:41:36 (~26 s gap).
+         The existing drop/reconnect phone alerts covered this. **Facebook did not stream properly:** the booth cannot see Facebook
+         (Subsplash re-sends; see `docs/facebook-link.md`); `facebook-live-watch` is not set up (no `facebook.conf`). **Operator to
+         check:** the Facebook connection in the Subsplash dashboard, and whether the Page's live video stopped at ~09:41.
+- [x] **RemoteShow phones show no projects (found 2026-12-20; fix INSTALLED 09:29 that day, verified: a new remote gets all 56 projects at login).** Cause: our
+      `podcast-slide-listener` (since 12-13) sent messages without its socket id, so FreeShow never marked it past the
+      PIN. It is always the first remote to connect, and FreeShow 1.6.7 sends the project list without a target, checking
+      only the *first* connection's PIN state, so the list was withheld from every phone (shows/slides still worked).
+      Fix: listener reads the socket.io connect ack and sends `id` like FreeShow's own remote; test check added; verified live
+      (with the id FreeShow returns all 56 projects). Installed with `cp audio-routing/scripts/podcast-slide-listener.py ~/bin/` + `systemctl --user restart
+      podcast-slide-listener` (operator approved during service). Not a firewall problem: the phone connected the whole time.
+      Also seen that morning: an orderly reboot at 09:22:03 (logind "will reboot now"; no crash/OOM; requester not logged).
+
 - [ ] **machine-audit kit (2026-12-16): INSTALLED on both machines; baselines approved by the operator (media room 08:56, booth 09:21).**
       Booth: `--with-review` via `replicability/provision/machine-audit-booth-setup.sh` (operator, over Tailscale SSH);
       first run REVIEW 0 alerts / 3 warnings; review test wrote `~/machine-audit-reviews/latest.md`. Media room: see

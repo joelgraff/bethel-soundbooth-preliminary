@@ -10,6 +10,11 @@ is known to send a notice.
 - 2026-12-06 (operator): Facebook appeared to have disconnected us "a couple of weeks ago" (about late
   Nov 2026) with no notification. Suspected cause: Facebook's periodic revocation of third-party access.
   Not confirmed. The booth's logs can't show it (the link lives in Subsplash).
+- 2026-12-20 (operator): Facebook "did not livestream properly" during the Sunday service. The booth's SRT relay to Subsplash
+  dropped at 09:41:10 during two short ISP outages (8 s + 5 s; `wan-watch`) and was back at 09:41:36; the booth's own
+  stream was fine afterwards. Whether Subsplash resumed the Facebook broadcast after that gap is unknown from here.
+  Open: did the Page show the video before 09:41 and not after? (If yes: Subsplash does not rejoin a Facebook live after
+  an SRT reconnect; if no: the link itself was down, see "Check" below.)
 - Music licensing background: the digital CCLI licence was discontinued after YouTube/Facebook issued DMCA
   takedowns anyway; see `docs/planning/documentation-plan.md`.
 
