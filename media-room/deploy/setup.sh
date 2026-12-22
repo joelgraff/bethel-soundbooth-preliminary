@@ -19,6 +19,8 @@
 #   6. never sleeps; GRUB doesn't wait forever after a power cut
 #   7. the UI-1 clickable prototype (prototype/) as mediaroom-prototype.service on port 8000; the kiosk and TV
 #      pages it serves are what panels.json shows (phones reach it on the room network for consent and review)
+#   8. updates install themselves: Ubuntu, Vivaldi and Tailscale; a restart at 4 am only when a new kernel needs
+#      one, and the kiosk's browsers reopen at 4:20 if Vivaldi was updated
 # Pattern from the booth's replicability/provision/root-setup.sh (put_file, backups, --check).
 set -euo pipefail
 
@@ -195,6 +197,21 @@ else
     elif [[ "$(tree_sum "$PROTO")" != "$before" ]] || ! systemctl is-active --quiet mediaroom-prototype.service; then
         systemctl restart mediaroom-prototype.service && note "restarted mediaroom-prototype.service"
     else note "ok"; fi
+fi
+
+echo "== 8. automatic updates =="
+put_file "$HERE/updates/52mediaroom-upgrades" /etc/apt/apt.conf.d/52mediaroom-upgrades 0644
+put_file "$HERE/updates/kiosk-browser-refresh.sh" "$LIB/kiosk-browser-refresh.sh" 0755
+put_file "$HERE/systemd/mediaroom-browser-refresh.service" /etc/systemd/system/mediaroom-browser-refresh.service 0644
+put_file "$HERE/systemd/mediaroom-browser-refresh.timer" /etc/systemd/system/mediaroom-browser-refresh.timer 0644
+missing=$(need_pkgs unattended-upgrades)
+auto=$(apt-config shell v APT::Periodic::Unattended-Upgrade); v=0; eval "$auto"
+if [[ -n "$missing" || "$v" != 1 ]]; then drift "Ubuntu's automatic updates are off (sudo dpkg-reconfigure -plow unattended-upgrades)"; fi
+if ((CHECK)); then
+    systemctl is-active --quiet mediaroom-browser-refresh.timer || drift "mediaroom-browser-refresh.timer not running"
+else
+    systemctl daemon-reload
+    systemctl enable --now mediaroom-browser-refresh.timer >/dev/null 2>&1 && note "ok"
 fi
 
 echo

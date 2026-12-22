@@ -1,0 +1,7 @@
+# Installed by media-room/deploy/setup.sh. Started by mediaroom-browser-refresh.timer.
+[Unit]
+Description=Media room: reopen the kiosk's browsers if Vivaldi was updated
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/mediaroom/kiosk-browser-refresh.sh

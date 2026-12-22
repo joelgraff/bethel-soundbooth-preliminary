@@ -1,6 +1,6 @@
 # Media room kiosk: hardware deployment and app plan
 
-Status: **planning** (started 2026-12-15). Nothing bought, nothing built. This is the repo-side build plan.
+Status: **started** (planning since 2026-12-15). The media PC runs the kiosk with the clickable prototype; nothing bought. This is the repo-side build plan.
 It doesn't repeat the design; it links to it and turns the development plan into concrete hardware and
 build steps, and holds the build status. Decisions live in `decisions-log.md`; this plan follows it.
 
@@ -20,14 +20,14 @@ build steps, and holds the build status. Decisions live in `decisions-log.md`; t
 
 ## Build status
 
-Updated whenever a gate or milestone moves. Nothing is built or bought yet.
+Updated whenever a gate or milestone moves. Nothing is bought yet.
 
 | Item | Status | Notes |
 |---|---|---|
 | Demo | Planned | Date and audience not set (`context/demo-plan.md`) |
 | G1 audio interfaces | Not started | 2i2 first, then the PreSonus; right after demo Test A |
 | G2 media PC (old Windows PC) | In progress | ASUS Z97-A, i7-4790K, 16 GB, 500 GB SSD, 2× GT 720. Whisper: 30 min in 405 s (pass). Render: 10 min of 1080p in 224 s, CPU only (pass). Windows files backed up to the NAS; Ubuntu 26.04.1 installed beside Windows 2026-12-15, reached by SSH (see `SYSTEM-STATE.md`). Graphics: the GT 720s work for display only (no video decode or encode on their driver); recommended: try the CPU's own Intel graphics first (decisions log, screens). Next (needs Joel there): graphics/outputs, audio (G1), dongles, load, fan noise |
-| G3 network | Not started | First question: is there an Ethernet drop in the storage room |
+| G3 network | Not started | Joel expects a Wi-Fi node with a guest login, not the booth's network (2026-12-22). The PC has no Wi-Fi adapter. Ask IT to put the room's port on the booth's network (options: decisions log, 2026-12-22). First question: is there an Ethernet drop in the storage room |
 | M0 Foundations | Not started | Can start now; built and tested on the media PC once it's on Tailscale |
 | M2 Kiosk shell + diagnostics | Started | Kiosk session done on the media PC (2026-12-15, `deploy/setup.sh`): greetd → Sway → panels from `panels.json` (seamless, Joel designs the screens; the TV has its own page since UI-1), admin key to a GNOME desktop; guide `deploy/kiosk/README.md`. App, status light, room check, admin screen still to build; needs G1 (2i2) |
 | UI-1 clickable prototype | Built, on the kiosk | 2026-12-16: the M3 flow in C's layout with sample data (`prototype/`, `mediaroom-prototype.service`, port 8000); the kiosk and TV pages follow each other, phones agree and review by QR. Next: the three-person test (`prototype/README.md`), and a TV plugged in |

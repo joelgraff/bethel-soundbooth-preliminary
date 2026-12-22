@@ -3,7 +3,7 @@
 The truth about the media room's computer, as it is. Update it whenever the machine changes. (The repo-root
 `SYSTEM-STATE.md` is the booth PC, not this one.)
 
-Last verified: 2026-12-15, at the booth (bench), by Claude Code over SSH.
+Last verified: 2026-12-22, at the booth (bench), by Claude Code over SSH (analysis, updates and a restart; see the end).
 
 ## Hardware
 
@@ -21,7 +21,9 @@ Last verified: 2026-12-15, at the booth (bench), by Claude Code over SSH.
   cards out (decisions log, 2026-12-15 screens). GNOME (admin mode) can't drive card1 at all.
 - **USB:** two xHCI controllers (Intel, bus 1/3; ASMedia USB 3.1, bus 5/6), plus Intel EHCI hubs. Put the audio
   interface and the capture dongles on different controllers.
-- **Network:** `eno1`, DHCP on the booth's subnet (192.168.2.11 at the bench).
+- **Network:** `eno1`, DHCP on the booth's subnet (192.168.2.11 at the bench); a second wired port `enp8s0`, unused. **No Wi-Fi
+  adapter.** At every boot the first DHCP request goes unanswered and the address comes ~35-45 s after the link (6 of 6
+  boots; cause not confirmed, likely the switch port). Nothing at the kiosk waits for it any more.
 
 ## Disk layout (MBR)
 
@@ -60,7 +62,8 @@ Partition table before the shrink: `sda1 start 2048 size 1024000; sda2 start 102
   /usr/local/share/mediaroom/prototype/serve.py --port 8000`, from `prototype/` in the repo via `deploy/setup.sh`.
   Listens on all addresses so phones on the room network can open the consent and review pages (QR codes point at
   `http://192.168.2.11:8000`, made with `qrencode`); only requests from the PC itself may change the flow. State is
-  in memory. Firewall (ufw) is inactive. Guide: `prototype/README.md`.
+  in memory. It doesn't wait for the network (2026-12-22; before, the kiosk's page came ~40 s after its screen at boot).
+  Firewall (ufw) is inactive, and the phone pages have no login: fine for sample data only. Guide: `prototype/README.md`.
 
 ## Machine audit (2026-12-16)
 
@@ -71,7 +74,18 @@ Partition table before the shrink: `sda1 start 2048 size 1024000; sda2 start 102
   tailscaled.service ssh.service NetworkManager.service"`. **Change it when UI-2 replaces `mediaroom-prototype`.**
 - Added for it: `debsums smartmontools shellcheck` (smartmontools enabled `smartd`, its package default).
 - The booth fetches the report hourly over SSH and Claude reviews both on Tuesdays (booth side: repo-root `STATUS.md`).
-  **Baseline not approved yet** (operator approves after reading `latest/inventory/`).
+  Baseline approved by the operator 2026-12-16 08:56. The next report will list `mediaroom-browser-refresh` (added
+  2026-12-22) as a change; `sudo machine-audit approve` accepts it.
+
+## Automatic updates (2026-12-22)
+
+- `unattended-upgrades` (daily, 6-7 am, or at the next start if the PC was off) installs Ubuntu's updates and, by
+  `/etc/apt/apt.conf.d/52mediaroom-upgrades`, **Vivaldi and Tailscale**. Snaps update themselves.
+- A new kernel restarts the PC at **4:00 am**, only when one is waiting.
+- `mediaroom-browser-refresh.timer` (4:20 am) closes the kiosk's browsers if Vivaldi was replaced since they started; the
+  panel keeper reopens them on the new version in ~2 s. Check: `sudo /usr/local/lib/mediaroom/kiosk-browser-refresh.sh --check`.
+- When the recorder exists, both the restart and the refresh must respect its "room busy" hold.
+- Tested 2026-12-22: Vivaldi 8.3.4191.57 -> .64 by this route, browsers reopened, restart clean.
 
 ## Kiosk session (deploy/setup.sh, 2026-12-15)
 
@@ -136,3 +150,14 @@ from the booth (`~/Downloads/ubuntu-26.04.1-desktop-amd64.iso`, Disk Image Write
   3.1×. So a 30-minute conversation video renders in roughly 11 minutes. No hardware H.264 encode (GT 720s). CPU
   package 58–59 °C under load (warning level 80 °C).
 - Still to run: both outputs, audio interface, dongles, load (recording during whisper + render), fan noise.
+
+## Analysis 2026-12-22 (what's left)
+
+Healthy: no failed units, disk 8%, SMART clean, repo and PC in step, kiosk and page server without a crash since 12-16.
+Fixed the same day: updates, the startup wait, these notes. Still open:
+
+- **Before real recordings:** NAS share not mounted, nothing backed up; phone pages without login and the firewall off;
+  sound untested (WirePlumber aborted three times on setup day, stable since; `mediaroom` isn't in the `audio` group, so
+  `aplay -l` over SSH says "no soundcards", though the kernel sees three cards).
+- **At the PC:** BIOS "restore on AC power loss"; unplug the Ubuntu install stick; connect a TV; try the CPU's graphics.
+- The browser is **not** locked down, on purpose (decisions log, 2026-12-22).

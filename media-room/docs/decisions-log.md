@@ -5,6 +5,17 @@ is made. Entries before then were written in the claude.ai project; their `claud
 (or `context/older/<name>.md`), and their claude.ai links to the development plan and wizard design now mean
 `development-plan.md` and `wizard-design.md` in this folder.
 
+## 2026-12-22: updates automatic; browser not locked down; the room's network
+- **Joel:** automatic updates have to happen. Done: Ubuntu, Vivaldi and Tailscale install by themselves; a restart at
+  4 am only for a new kernel (`SYSTEM-STATE.md`, "Automatic updates").
+- **Joel:** wants the keyboard shortcut (opening a normal browser window from the kiosk) kept; locking the kiosk
+  browser down isn't critical here. No browser policy will be added.
+- **Joel:** in the basement the PC will be on a Wi-Fi node, probably with a guest login; he doubts the booth's Wi-Fi
+  reaches it. **Not decided.** Facts: the PC has no Wi-Fi adapter, only wired ports. Tailscale already gives the booth
+  `ssh mediaroom` from any network with internet. What a guest network probably blocks: phones reaching the PC (the QR
+  pages) and the NAS. Options, best first (Claude Code): (1) IT puts a wired port at the node, or a drop, on the booth's
+  network; (2) guest network + Tailscale, with the booth PC passing on the NAS only; phones still need solving.
+
 ## 2026-12-16: C's layout for every screen; colours open
 - **Joel:** "Colors aren't much of an issue and I'm more open to variation in them. Information load and layout are
   my concern." He likes the purple-button layout (C, soft and friendly) rather than the green-button one (A, warm

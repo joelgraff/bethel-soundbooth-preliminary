@@ -2,8 +2,9 @@
 # Installed by deploy/setup.sh. The app (UI-2) replaces it.
 [Unit]
 Description=Media room UI prototype: kiosk, TV and phone pages on port 8000
-After=network-online.target
-Wants=network-online.target
+# Not network-online: the kiosk itself uses 127.0.0.1, and waiting for an address left the kiosk's page missing for
+# ~40 s at every start (and longer with no network at all). Phones can connect as soon as there is a network.
+After=network.target
 
 [Service]
 ExecStart=/usr/bin/python3 /usr/local/share/mediaroom/prototype/serve.py --port 8000

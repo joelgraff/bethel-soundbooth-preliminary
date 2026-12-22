@@ -1,0 +1,10 @@
+// Media room PC: what updates itself besides Ubuntu (Joel, 2026-12-22). Installed by media-room/deploy/setup.sh.
+// 50unattended-upgrades covers Ubuntu only; these add the browser the kiosk runs and the remote access.
+Unattended-Upgrade::Origins-Pattern {
+	"origin=Vivaldi Technologies,archive=stable";
+	"origin=Tailscale,label=Tailscale";
+};
+// Restart for a new kernel, only when one is waiting, at 4 am. The kiosk is always logged in, so "with users".
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-WithUsers "true";
+Unattended-Upgrade::Automatic-Reboot-Time "04:00";

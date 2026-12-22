@@ -1,0 +1,9 @@
+# Installed by media-room/deploy/setup.sh. Not Persistent: if the PC was off at 4:20, its browsers start fresh anyway.
+[Unit]
+Description=Media room: nightly check for an outdated kiosk browser
+
+[Timer]
+OnCalendar=*-*-* 04:20
+
+[Install]
+WantedBy=timers.target
