@@ -18,4 +18,13 @@ args=()
 for r in "${rows[@]}"; do args+=("${r%%$'\t'*}" "${r#*$'\t'}"); done
 id=$(zenity --list --title="Hidden windows" --width=520 --height=360 \
     --column=id --column="Window" --hide-column=1 --print-column=1 "${args[@]}") || exit 0
-[[ -n "$id" ]] && swaymsg "[con_id=$id] scratchpad show" >/dev/null
+[[ -n "$id" ]] || exit 0
+# A booth tile comes back as a tile (the layout script un-hides it), not floating over the others.
+for r in "${rows[@]}"; do
+    [[ "${r%%$'\t'*}" == "$id" ]] || continue
+    case "${r#*$'\t'}" in
+        "freeshow: FreeShow"|[Ss]potify:*|SoundboothWidgetCamera:*|SoundboothWidgetOps:*|SoundboothWidgetLivestream:*)
+            exec "$(dirname "${BASH_SOURCE[0]}")/sway-booth-layout.sh" ;;
+    esac
+done
+swaymsg "[con_id=$id] scratchpad show" >/dev/null

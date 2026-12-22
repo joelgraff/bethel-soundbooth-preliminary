@@ -11,5 +11,11 @@ def walk(n):
 walk(json.load(sys.stdin))')
 case "$info" in
     "freeshow Primary"|"freeshow Stage"|ffplay*|"") exit 0 ;;
+    # The booth tiles stay put: hiding one breaks the layout, and Sway brings it back floating over the
+    # others (reproduced 2026-12-21; the likely cause of the 2026-12-20 mess).
+    "freeshow FreeShow"|[Ss]potify*|SoundboothWidgetCamera*|SoundboothWidgetOps*|SoundboothWidgetLivestream*)
+        zenity --info --title="Hide" --timeout=5 --width=340 \
+            --text="This is one of the fixed booth tiles, so it can't be hidden." >/dev/null 2>&1
+        exit 0 ;;
 esac
 exec swaymsg 'move scratchpad'

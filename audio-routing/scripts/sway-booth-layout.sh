@@ -70,7 +70,9 @@ def walk(n):
         elif "terminal" in app.lower():
             role = "claude" if re.search(r"Claude|Project status|[✳-✿◐-◓⠐-⣿]", title) else "terminal"
         elif app == "vivaldi-stable": role = "browser"
-        if role and (n.get("type") == "con" or role.startswith("w")): print(role, n["id"])
+        # FreeShow and Spotify are found when floating too (2026-12-20: FreeShow was left floating over the
+        # tiles after login and the rebuild ignored it); the rebuild below tiles them again.
+        if role and (n.get("type") == "con" or role.startswith("w") or role in ("freeshow", "spotify")): print(role, n["id"])
     for c in n.get("nodes", []) + n.get("floating_nodes", []):
         if n.get("type") != "con" or True: walk(c)
 walk(t)
@@ -79,6 +81,24 @@ walk(t)
 
 have() { find_windows | awk -v r="$1" '$1==r{print $2; exit}'; }
 M() { swaymsg "$@" >/dev/null; }
+
+# Bring booth tiles out of the scratchpad (the bar's old Hide button could put them there): Sway refuses
+# `floating disable` on a hidden window, so without this Super+Shift+L could not repair it (2026-12-21).
+unhide_tiles() {
+    local id hidden
+    hidden=" $(swaymsg -t get_tree -r | python3 -I -c '
+import json, sys
+def walk(n, hid=False):
+    hid = hid or n.get("name") == "__i3_scratch"
+    if hid and n.get("pid"): print(n["id"])
+    for c in n.get("nodes", []) + n.get("floating_nodes", []): walk(c, hid)
+walk(json.load(sys.stdin))' | tr '\n' ' ')"
+    for id in $(find_windows | awk '$1 ~ /^(freeshow|spotify|wcamera|wops|wlive)$/{print $2}'); do
+        [[ "$hidden" == *" $id "* ]] || continue
+        echo "sway-booth-layout: tile $id was hidden; bringing it back"
+        M "workspace booth"; M "[con_id=$id] scratchpad show"; M "[con_id=$id] floating disable"
+    done
+}
 
 # Right-hand column: [Camera over Ops] | Livestream, after Spotify. Built as nested PAIRS,
 #   FreeShow | [ Spotify | [ [Camera / Ops] | Livestream ] ]
@@ -187,6 +207,7 @@ verify_sizes() {
 
 if [[ "$MODE" == --widgets ]]; then
     sleep 1   # let the new widget window finish mapping
+    unhide_tiles
     place_widgets
     echo "sway-booth-layout: widgets re-placed"
     verify_sizes
@@ -201,6 +222,7 @@ while (( waited < WAIT )); do
     sleep 2; waited=$((waited + 2))
 done
 
+unhide_tiles
 FS=$(have freeshow); SP=$(have spotify); CL=$(have claude)
 BR=$(have browser)
 OTHER_TERMS=$(find_windows | awk '$1=="terminal"{print $2}')
@@ -222,9 +244,9 @@ M "workspace tmp"
 M "workspace booth"
 M "layout splith"
 
-[[ -n "$FS" ]] && M "[con_id=$FS] move container to workspace booth"
+[[ -n "$FS" ]] && M "[con_id=$FS] floating disable, move container to workspace booth"
 [[ -n "$FS" ]] && { M "[con_id=$FS] focus"; M "focus parent"; M "layout splith"; }
-[[ -n "$SP" ]] && M "[con_id=$SP] move container to workspace booth"
+[[ -n "$SP" ]] && M "[con_id=$SP] floating disable, move container to workspace booth"
 # (the Claude terminal is NOT tiled any more: it is a Super+5 overlay, parked after the layout, see below)
 
 # Right column: terminal over Spotify. Wrap Spotify in a vertical container, move the terminal in.

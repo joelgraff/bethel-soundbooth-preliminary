@@ -96,6 +96,8 @@ walk(t,False)" "$1"; }
 echo "== booth layout (sway-booth-layout.sh): FreeShow 1640 | Spotify 860 | Camera/Ops 470 | Livestream 470"
 # the live booth had the widgets FLOATING (sticky, possibly off-screen) before 2026-11-17: the layout must tile them
 swaymsg '[title="^Livestream$"] floating enable, sticky enable, move absolute position 5000 36' >/dev/null
+# ...and FreeShow was left FLOATING over the tiles after the 2026-12-20 login: the rebuild must tile it too
+swaymsg '[title="^FreeShow$"] floating enable, resize set 1200 800, move absolute position 860 211' >/dev/null
 BOOTH_WAIT_SEC=5 "$HERE/../scripts/sway-booth-layout.sh" >/dev/null 2>&1; sleep 1
 check "FreeShow tile at 0, 1640 wide"            '[[ "$(rect FreeShow)" == "0 0 1640 1440 tiled" ]]'
 check "Spotify tile at 1640, 860 wide"           '[[ "$(rect Spotify)" == "1640 0 860 1440 tiled" ]]'
@@ -108,6 +110,28 @@ start SoundboothWidgetCamera Camera; sleep 4
 check "restarted Camera back at 2500,0 470x760"  '[[ "$(rect Camera)" == "2500 0 470 760 tiled" ]]'
 check "FreeShow + Spotify unchanged"             '[[ "$(rect FreeShow)" == "0 0 1640 1440 tiled" && "$(rect Spotify)" == "1640 0 860 1440 tiled" ]]'
 check "Livestream unchanged"                     '[[ "$(rect Livestream)" == "2970 0 470 1440 tiled" ]]'
+
+echo "== bar Hide / Windows on a booth tile"
+mkdir -p "$WORK/zshim"
+printf '%s\n' '#!/bin/bash' 'for a in "$@"; do [[ $a =~ ^[0-9]+$ ]] && { echo "$a"; exit 0; }; done; exit 1' > "$WORK/zshim/zenity"
+chmod +x "$WORK/zshim/zenity"
+for t in FreeShow Spotify Camera; do
+    swaymsg "[title=\"^$t\$\"] focus" >/dev/null
+    PATH="$WORK/zshim:$PATH" "$HERE/../scripts/sway-hide-window.sh" >/dev/null 2>&1; sleep 0.3
+done
+all_tiled() { [[ "$(rect FreeShow)" == "0 0 1640 1440 tiled" && "$(rect Spotify)" == "1640 0 860 1440 tiled" && "$(rect Camera)" == "2500 0 470 760 tiled" && "$(rect Livestream)" == "2970 0 470 1440 tiled" ]]; }
+check "Hide leaves FreeShow, Spotify and Camera in place" 'all_tiled'
+swaymsg '[title="^FreeShow$"] move scratchpad' >/dev/null; swaymsg '[title="^Camera$"] move scratchpad' >/dev/null
+check "(setup) both tiles really are hidden" '[[ "$(where FreeShow)" == __i3_scratch* && "$(where Camera)" == __i3_scratch* ]]'
+BOOTH_WAIT_SEC=5 "$HERE/../scripts/sway-booth-layout.sh" >/dev/null 2>&1
+check "layout (Super+Shift+L) brings hidden tiles back" 'all_tiled'
+swaymsg '[title="^FreeShow$"] move scratchpad' >/dev/null
+PATH="$WORK/zshim:$PATH" BOOTH_WAIT_SEC=5 "$HERE/../scripts/sway-recall-window.sh" >/dev/null 2>&1
+check "Windows restores a hidden tile as a tile, not floating" 'all_tiled'
+start other "Some Window"; swaymsg '[title="^Some Window$"] focus' >/dev/null
+"$HERE/../scripts/sway-hide-window.sh" >/dev/null; sleep 0.3
+check "Hide still hides other windows" '[[ "$(where "Some Window")" == __i3_scratch* ]]'
+kill "${WINPID[Some Window]}"; sleep 0.5
 
 echo "== size check and retry (a swaymsg stand-in silently drops resize commands, as seen at login 2026-12-05)"
 mkdir -p "$WORK/shim"
