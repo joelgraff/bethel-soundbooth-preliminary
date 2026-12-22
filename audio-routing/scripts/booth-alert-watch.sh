@@ -14,6 +14,7 @@
 #   Recording ATEM has no disk while live / starts not taking      (atem-record follow)
 #   FreeShow  GPU process exited                                   (freeshow-gpu-watch)
 #   Line-out  wiring wrong / self-test failed: board ch 21 would lose speech (lineout-fallback, -selftest)
+#   Board USB not connecting while the booth is in use          (presonus-foh-bridge retries)
 #   Board rec stream-audio recorder cannot capture the board            (stream-audio-record)
 # Priority is "auto" (loud while live or Sunday 08:30-11:59, quiet otherwise) unless noted.
 #
@@ -21,12 +22,16 @@
 
 set -uo pipefail
 NOTIFY="${BOOTH_NOTIFY:-${HOME}/bin/booth-notify.sh}"
+ATEM_DEV="${BOOTH_ALERT_ATEM_DEV:-/dev/video0}"   # present = the ATEM is on, i.e. the booth is in use
+# shellcheck source=livestream-window.sh
+source "$(dirname "${BASH_SOURCE[0]}")/livestream-window.sh"
 log() { echo "[booth-alert-watch $(date +%T)] $*"; }
 alert() { "$NOTIFY" "$@"; }
 hm() { date -d "@$1" +%H:%M; }
 dur() { local s=$1; printf '%dh %02dm' $((s / 3600)) $((s % 3600 / 60)); }
 
 live_since=0 drop_at=0 stopping=0 end_reason="" sched_at=0 cap_restart_at=0 bounce=0 pending_end=0
+usb_fails=0 usb_last=0 usb_alerted=0
 
 end_alert() {  # when(epoch)
     local d=""; (( live_since )) && d=" after $(dur $(($1 - live_since)))"
@@ -132,6 +137,19 @@ handle() {
         *"BOARD RECORDING FAILING"*)
             alert --key board-rec --gap 1800 --tags warning "Board audio not recording" \
                 "${line#*BOARD RECORDING FAILING: }" ;;
+        *"presonus-foh-bridge.service: Scheduled restart job, restart counter is at "*)
+            # The bridge retries every 60 s while the board is off, all week long (~1400 a day), so systemd's
+            # counter means nothing by itself. Count retries only while the booth is in use (ATEM on, or in the
+            # livestream window): 5 = the board's USB is not there / not locking (2026-12-20: 30 restarts,
+            # 08:22-08:52, before anyone knew). One alert per outage; no retry for 3 min = the outage ended.
+            (( now - usb_last > 180 )) && usb_fails=0 usb_alerted=0
+            usb_last=$now
+            if [[ -e "$ATEM_DEV" ]] || in_livestream_window; then usb_fails=$((usb_fails + 1)); else usb_fails=0; fi
+            if (( usb_fails >= 5 && ! usb_alerted )); then
+                usb_alerted=1
+                alert --key presonus-usb --gap 3600 --tags warning "Board USB not connecting" \
+                    "The PreSonus board's USB link is not coming up (${usb_fails} failed tries in a row). PC audio on the USB return (1-2) is silent; the ch 21 line-out path is not affected. Power-cycle the board; if that fails, reboot the PC."
+            fi ;;
         *"CAMERA LOST while live"*)
             alert --key camera-lost --gap 600 --priority 5 --tags rotating_light "Camera lost - stream still live" \
                 "The program camera stopped sending video at $(hm "$now"). The stream is still live (sound + whatever the ATEM shows). Switch the ATEM to slides or the placard; check the camera's power and network. Don't press Stop: the event can't be restarted." ;;

@@ -68,6 +68,22 @@ check "scheduled start -> ONE live alert, says scheduled" '[[ $(grep -c "title=S
 out=$(live_feed "$STARTED" "ffmpeg-srt-relay.service: Failed with result 'exit-code'." "$STARTED")
 check "reconnect is not a second live alert"         '[[ $(grep -c "title=Stream is live" <<<"$out") == 1 && "$out" == *"title=Stream reconnected"* ]]'
 
+echo "== booth-alert-watch: board USB not connecting, only while the booth is in use"
+usb_feed() {  # n lines, counters as on a midweek day with the board off
+    local i a=(); for ((i = 0; i < $1; i++)); do a+=("presonus-foh-bridge.service: Scheduled restart job, restart counter is at $((900 + i))."); done
+    live_feed "${a[@]}"
+}
+usb_alerts() { grep -c "title=Board USB not connecting" <<<"$out"; }
+out=$(LIVESTREAM_WINDOW=0 BOOTH_ALERT_ATEM_DEV="$W/none" usb_feed 20)
+check "booth off midweek (ATEM off, no stream due): no alert" '[[ $(usb_alerts) == 0 ]]'
+out=$(LIVESTREAM_WINDOW=0 BOOTH_ALERT_ATEM_DEV=/dev/null usb_feed 4)
+check "ATEM on, 4 retries: no alert yet"             '[[ $(usb_alerts) == 0 ]]'
+out=$(LIVESTREAM_WINDOW=0 BOOTH_ALERT_ATEM_DEV=/dev/null usb_feed 20)
+check "ATEM on, board missing: one alert, at the 5th" '[[ $(usb_alerts) == 1 && "$out" == *"5 failed tries"* ]]'
+check "one per outage by itself, not only by the notify gap" '[[ "$out" != *suppressed* ]]'
+out=$(LIVESTREAM_WINDOW=1 BOOTH_ALERT_ATEM_DEV="$W/none" usb_feed 6)
+check "stream due soon, ATEM still off: alert"       '[[ $(usb_alerts) == 1 ]]'
+
 echo "== booth-alert-watch: camera lost/back; capture restart bounces the relay"
 out=$(live_feed "[livestream-camera-watch 09:50:00] CAMERA LOST while live for 61s (192.0.2.1) — stream kept running (protected for another 100 min); switch the ATEM to slides or a placard" \
                 "[livestream-camera-watch 09:52:00] CAMERA BACK while live after 180s (192.0.2.1) — switch the ATEM back to the camera when ready")
