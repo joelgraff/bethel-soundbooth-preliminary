@@ -13,8 +13,7 @@ Documentation=file:///home/soundbooth/soundbooth-project/SYSTEM-STATE.md
 [Service]
 Type=oneshot
 Environment=PATH=%h/bin:/usr/local/bin:/usr/bin:/bin
-# Same job the weekly timer runs, so the camera wait applies. --no-block: that job
-# can wait up to 20 min for the camera, and this unit only has to hand it off.
+# Same job the weekly timer runs. --no-block: this unit only has to hand it off.
 ExecStart=/usr/bin/systemctl --user start --no-block livestream-autostart.service
 # Then delete the timer (disable, remove the file, daemon-reload): it was for one
 # date only. "-" = a failed cleanup must not mark the start as failed; a leftover

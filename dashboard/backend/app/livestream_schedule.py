@@ -31,7 +31,7 @@ from pathlib import Path
 TIMER_UNIT = "livestream-autostart.timer"
 RELAY_UNIT = "ffmpeg-srt-relay.service"
 # One-time start (special event): a saved timer (written by livestream-schedule.sh --once,
-# survives shutdown) that starts the same autostart job (camera wait included).
+# survives shutdown) that starts the same autostart job.
 # Independent of the recurring timer and its armed state.
 ONCE_UNIT = "livestream-once.timer"
 _ONCE_RE = re.compile(r"^\d{4}-\d\d-\d\d \d\d:\d\d$")
@@ -101,7 +101,7 @@ def get_schedule() -> dict:
         "LastTriggerUSec",
     )
     relay = _show(RELAY_UNIT, "ActiveState", "UnitFileState")
-    # The oneshot waits for a camera frame after the timer fires (up to 20 min).
+    # The oneshot runs for a few seconds after the timer fires.
     autostart = _show("livestream-autostart.service", "ActiveState")
     once = _show(ONCE_UNIT, "ActiveState", "NextElapseUSecRealtime")
     once_epoch = None

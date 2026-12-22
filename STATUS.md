@@ -5,6 +5,14 @@ Updated: 2026-12-17 (livestream one-time start now survives shutdown; Christmas 
 
 ## Open items (current; keep this list short and true)
 
+- [ ] **Scheduled start no longer waits for the camera (operator, 2026-12-22; INSTALLED 05:50, 26/26 suites).** `livestream-autostart.sh` starts the stream
+      at once (weekly and one-time); the 20-min wait, its settings and its "camera never answered" alert are gone. Without
+      camera video you get "Camera lost - stream still live" ~2 min in; after 2 h live that still ends the stream (unchanged).
+      New test `livestream-autostart-test.sh`. First real run: Thu 2026-12-24 16:56 (one-time start). The intro video
+      (`docs/video/`) still says "as soon as the camera answers"; fix at the next re-render.
+      **Camera wake over the network (asked, not built):** in standby the camera still answers ping and VISCA (checked 12-22:
+      power = standby), so a VISCA power-on (`81 01 04 00 02 FF`) should wake it; not sent to the real camera yet. Pre-service
+      check only pings, so a camera in standby shows as "on the network".
 - [ ] **System analysis 2026-12-21: four fixes INSTALLED ~23:20 (25/25 suites, health 60/0/0); leftovers below.**
       Done: (1) "Board USB not connecting" alert: the 12-20 version would have sent ~24 a day midweek (board off = ~1400 bridge
       retries a day). Now only while the ATEM is on or in the livestream window, 5 tries in a row, once per outage;

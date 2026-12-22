@@ -7,7 +7,7 @@ the emergency fallback). If this page and `SYSTEM-STATE.md` disagree, `SYSTEM-ST
 
 1. Power on the **PreSonus 32SX board first**, then the PC. The PC logs in and starts everything itself.
 2. The **livestream widget** (right edge of the booth screen) counts down to **09:23** and starts the
-   stream once the camera answers. The ATEM records to its disk while the stream is live.
+   stream, camera on or not: **have the camera on before then**. The ATEM records to its disk while the stream is live.
 3. At the end of the service, press **Stop Livestream** on the widget and confirm; the ATEM recording stops
    2 minutes later. Then power the camera off. (Turning the camera off does **not** end the stream: within the
    first 2 hours it keeps running and your phone says "Camera lost". Always press Stop.) **Never stop the

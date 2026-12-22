@@ -49,11 +49,15 @@ same Camera Capture as the stream.
 
 ### The stream didn't start at 9:23 (countdown says "Starting…", or still "Off air")
 
-The automatic start **waits for the camera** (up to 20 minutes) so it never streams a black picture.
+The stream starts at 9:23 **whether or not the camera is on**, so the camera is not the reason.
 
-1. Is the **camera** on? Turn it on; the stream starts by itself once the camera answers (about a minute).
-2. Camera on and still not live after 2 minutes: press **Start Livestream** in the widget and confirm.
-3. Still nothing: **Ops → Health** and read the red line; then *Ask Claude* (below).
+1. Not live after 2 minutes: press **Start Livestream** in the widget and confirm.
+2. Still nothing: **Ops → Health** and read the red line; then *Ask Claude* (below).
+
+### The stream is live but the picture is black
+
+The camera is off or in standby. Turn it on; meanwhile switch the ATEM to slides or the placard (Camera 3).
+**Don't press Stop.** About 2 minutes in, your phone also says **"Camera lost - stream still live"**.
 
 ### The stream stopped by itself during the service
 
@@ -67,7 +71,7 @@ The automatic start **waits for the camera** (up to 20 minutes) so it never stre
   livestream widget shows a red banner. Switch the ATEM to slides or the placard (Camera 3), then check the
   camera's power and network. **Don't press Stop.** "Camera back" follows when its video returns. (After 2 hours,
   a lost camera does end a stream someone forgot to stop.)
-- Stopped, the camera is on and the internet is up: press **Start Livestream** now.
+- Stopped and the internet is up: press **Start Livestream** now.
 
 ### The event has ended on Subsplash
 

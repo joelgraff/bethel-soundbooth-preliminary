@@ -253,12 +253,11 @@ probes the network, stay inside this table and add it here.
 |---|---|---|---|
 | Internet diagnostics (`wan-watch`) | internet | only after a stream failure, or by hand | one check per 10 s (1 ping; 8.8.8.8 / web / router only if it fails); 5 min, hard cap 15 min; 4 a day; one 3-cycle `mtr` per run, at most every 30 min |
 | Pre-service check (`booth-preflight`) | internet + camera | once, ~15 min before a start (weekly or one-time) | 2 pings each |
-| Scheduled start camera wait (`livestream-autostart`) | camera (LAN) | from the start time, up to 20 min | ping + one frame every 30 s |
 | Camera watcher (`livestream-camera-watch`) | camera (LAN) | only while the stream is live | ping + one frame every 30 s |
 | Health ATEM / camera (`soundbooth-health.sh`) | ATEM, camera (LAN) | only in the livestream window (below) | 2 pings each, result reused for 60 s |
 
 **Livestream window** (`~/bin/livestream-window.sh`, sourced): relay active/restarting, or
-`livestream-autostart.service` running (camera wait), or the next start (weekly or one-time timer) within 30 min
+`livestream-autostart.service` running, or the next start (weekly or one-time timer) within 30 min
 (`LIVESTREAM_WINDOW_BEFORE_SEC`; `LIVESTREAM_WINDOW=1/0` forces it). Outside it the health sections `atem-net` /
 `camera-net` read PASS "not checked".
 **Before 2026-12-20:** `wan-watch` pinged 1.1.1.1 every 2 s around the clock (~43,000 a day), the camera watcher
@@ -371,31 +370,29 @@ daemon. **Live schedule: every Sunday 09:23** local (`America/Chicago`).
   `Persistent=true`, booting at 10:15 would immediately start streaming for a 09:23
   trigger that had already passed. `AccuracySec=1s` because systemd's 1-minute
   default would scatter the start time inside the minute.
-- **The trigger waits for the camera before starting the relay.** It polls for a real
-  RTSP frame (same probe as `livestream-camera-watch.sh` — ping alone is not
-  trustworthy on this camera, see 2026-08-30) every 30 s (15 s before 2026-12-20) for up to 20 min, then starts. Without
-  this, a 09:23 trigger with the camera still off would start a stream that
-  `livestream-camera-watch` then killed ~75s later — a stream that "won't stay up"
-  for no visible reason. On timeout it does **not** start, and logs a WARNING.
+- **The trigger starts the stream on time whatever the camera is doing (operator, 2026-12-22).** No camera probe
+  before the start. Until then it waited up to 20 min for an RTSP frame and gave up without one, because
+  `livestream-camera-watch` used to end a stream without camera video after ~75 s; since 2026-11-18 that watcher
+  protects the first 2 h of a live session and only alerts ("Camera lost - stream still live", ~1.5-2 min in).
+  Still true: after those 2 h, a camera with no video ends the stream.
 - **Widget countdown + editor (2026-10-18):** the livestream widget shows a large countdown to the next start
-  (soonest of the weekly timer and a one-time start; the date line starts "Weekly ·" or "One-time ·" — was a ↻ / ① symbol until 2026-12-17, which read as a refresh button; "Starting…" while the job waits
-  for the camera; hidden while live) and an **Edit schedule** button (renamed from "Change" 2026-12-17): weekly days/time + arm/disarm, and a **one-time start**
+  (soonest of the weekly timer and a one-time start; the date line starts "Weekly ·" or "One-time ·" — was a ↻ / ① symbol until 2026-12-17, which read as a refresh button; "Starting…" while the job
+  runs; hidden while live) and an **Edit schedule** button (renamed from "Change" 2026-12-17): weekly days/time + arm/disarm, and a **one-time start**
   (special event). API: `/api/livestream/schedule` also returns `next_run_epoch`,
   `once_epoch`, `autostart_running`; `POST|DELETE /api/livestream/schedule/once`.
 - **One-time start (special event) survives shutdown (2026-12-17).** `livestream-schedule.sh --once "YYYY-MM-DD HH:MM"`
   (the widget's one-time Set calls it; `--once-clear` = Clear) writes a real unit file
   `~/.config/systemd/user/livestream-once.timer` (enabled, `WantedBy=timers.target`, `AccuracySec=1s`,
   **`Persistent=false`**: if the PC is off at that minute the start is missed, never run late) →
-  `livestream-once.service` (repo unit, no `[Install]`) → `systemctl --user start --no-block livestream-autostart.service`
-  (camera wait applies), then `ExecStartPost` runs `--once-clear` to delete the timer. Independent of the weekly
+  `livestream-once.service` (repo unit, no `[Install]`) → `systemctl --user start --no-block livestream-autostart.service`,
+  then `ExecStartPost` runs `--once-clear` to delete the timer. Independent of the weekly
   timer's armed state; `livestream-schedule.sh` with no args shows it. **Before 2026-12-17 it was a `systemd-run`
   transient timer in /run**, lost at every shutdown — and the Sunday checklist shuts the PC down, so a special-event
   start set days ahead silently vanished. One timer at a time; setting a new one replaces it. The timer file is
   runtime state, not in the repo (the installer neither installs nor flags it).
 - Tuning: `~/.config/soundbooth/livestream-schedule.conf`
   (template `audio-routing/livestream-schedule.conf.example`) —
-  `LIVESTREAM_AUTOSTART_DISABLE`, `…_REQUIRE_CAMERA`, `…_CAMERA_WAIT_SEC`,
-  `…_POLL_SEC`, `…_PROBE_TIMEOUT_SEC`. Camera IP still comes from `camera.conf`.
+  `LIVESTREAM_AUTOSTART_DISABLE` only (the camera-wait settings were removed 2026-12-22).
 - **No auto-stop is scheduled.** End of service is **Stop Livestream** (widget/dashboard or
   `stop-live-stream.sh`). `livestream-camera-watch` ends a stream on camera loss only after its
   2 h protected window (see above), as a backstop for a forgotten stream.

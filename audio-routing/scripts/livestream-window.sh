@@ -8,7 +8,7 @@
 #
 # In the window when ANY of these holds:
 #   - the livestream relay is up or restarting (ActiveState active / activating / reloading)
-#   - the scheduled-start job (livestream-autostart.service) is running, e.g. waiting for the camera
+#   - the scheduled-start job (livestream-autostart.service) is running
 #   - the next start (weekly livestream-autostart.timer or one-time livestream-once.timer) is within
 #     LIVESTREAM_WINDOW_BEFORE_SEC (default 1800 = 30 min)
 # A manual start is covered from the moment the relay starts.

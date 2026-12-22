@@ -5,8 +5,8 @@
 #   ~15 min before a scheduled start   one "Ready" / "NOT ready" alert listing board, ATEM, capture,
 #                                      camera, internet, disk and any health FAILs
 #   ~12 min after a scheduled start    "Stream not live yet" if the relay is not running
-#                                      (livestream-autostart waits up to 20 min for the camera;
-#                                      booth-alert-watch reports when it gives up)
+#                                      (livestream-autostart starts it on time, camera or not;
+#                                      booth-alert-watch reports a failed start)
 #
 #   booth-preflight.sh            timer mode (does nothing outside those windows)
 #   booth-preflight.sh --now      run the readiness check now and send it (manual test)
@@ -46,7 +46,7 @@ readiness() {  # prints "<ok 0/1>\n<lines>"
     if systemctl --user is-active --quiet ffmpeg-capture.service && pgrep -f 'ffmpeg .*-f v4l2' >/dev/null; then out+="✓ Capture running"$'\n'; else out+="✗ Capture not running"$'\n'; ok=0; fi
     # shellcheck disable=SC1090
     [[ -f "$HOME/.config/soundbooth/camera.conf" ]] && cam_ip=$(source "$HOME/.config/soundbooth/camera.conf"; echo "${CAMERA_NETWORK_IP:-}")
-    if [[ -n "$cam_ip" ]] && ping -c 2 -W 1 "$cam_ip" >/dev/null 2>&1; then out+="✓ Camera on the network"$'\n'; else out+="✗ Camera not answering — power it on (the stream waits for it)"$'\n'; ok=0; fi
+    if [[ -n "$cam_ip" ]] && ping -c 2 -W 1 "$cam_ip" >/dev/null 2>&1; then out+="✓ Camera on the network"$'\n'; else out+="✗ Camera not answering — power it on (the stream starts without it)"$'\n'; ok=0; fi
     if ping -c 2 -W 2 1.1.1.1 >/dev/null 2>&1 || ping -c 2 -W 2 8.8.8.8 >/dev/null 2>&1; then out+="✓ Internet"$'\n'; else out+="✗ No internet"$'\n'; ok=0; fi
     local free_root free_home
     free_root=$(df -BG --output=avail / | tail -1 | tr -dc 0-9); free_home=$(df -BG --output=avail /home | tail -1 | tr -dc 0-9)
@@ -109,7 +109,7 @@ if (( last > 0 && now > last )); then
         if [[ "${BOOTH_PREFLIGHT_LIVE:-}" == 0 ]] || { [[ -z "${BOOTH_PREFLIGHT_LIVE:-}" ]] \
                 && ! systemctl --user is-active --quiet ffmpeg-srt-relay.service; }; then
             "$NOTIFY" --key preflight-notlive --gap 0 --priority 4 --tags warning "Stream not live yet" \
-                "Scheduled for $(date -d "@$last" +%H:%M) but not streaming. It waits up to 20 min for the camera; is the camera on?"
+                "Scheduled for $(date -d "@$last" +%H:%M) but not streaming. Press Start Livestream; if that fails, Ops -> Health shows why."
             echo "preflight: not-live alert sent"
         fi
     fi

@@ -34,7 +34,7 @@ The livestream starts by itself at **9:23**.
 
 - [ ] **FreeShow:** today's show loaded; slides appear on the front TVs and the pulpit monitor.
 - [ ] **ATEM:** program on the right input (camera or slides); multiview shows every input.
-- [ ] **Camera:** on, picture in the camera widget, a starting preset chosen.
+- [ ] **Camera:** on before 9:23 (the stream doesn't wait for it), picture in the camera widget, a starting preset chosen.
 - [ ] **Livestream widget:** countdown to **9:23** showing (no countdown = schedule off; *Ask Claude*).
 - [ ] **Overflow TVs:** picture and sound. Very quiet → TV volume to 0, then back up (soundbar quirk).
 - [ ] Any extra requests (a slideshow or video for the overflow TVs) tested, with sound.

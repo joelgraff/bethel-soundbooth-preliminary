@@ -1,5 +1,5 @@
 [Unit]
-Description=Scheduled start of the Subsplash livestream (waits for program camera)
+Description=Scheduled start of the Subsplash livestream (does not wait for the camera)
 Documentation=file:///home/soundbooth/soundbooth-project/SYSTEM-STATE.md
 After=graphical-session.target network-online.target
 # Deliberately no [Install] section: this unit is triggered by
@@ -11,7 +11,5 @@ After=graphical-session.target network-online.target
 Type=oneshot
 Environment=PATH=%h/bin:/usr/local/bin:/usr/bin:/bin
 ExecStart=%h/bin/livestream-autostart.sh
-# The script polls for a live camera frame before starting the relay
-# (default up to 20 min, LIVESTREAM_AUTOSTART_CAMERA_WAIT_SEC). Must exceed
-# that window plus probe overhead or systemd would kill it mid-wait.
-TimeoutStartSec=1800
+# Starts the relay at once (no camera wait since 2026-12-22); normally done in seconds.
+TimeoutStartSec=120

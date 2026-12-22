@@ -46,7 +46,7 @@ The booth is one Ubuntu 26.04 PC running bespoke software around off-the-shelf a
 - `SYSTEM-STATE.md` as one canonical description, and `AGENTS.md` rules any agent loads.
 - `install-soundbooth-system.sh --check`, which reports drift between the repo and the live machine without changing anything.
 - `soundbooth-health.sh`, which returns ok, warn or fail, plus Health, Services and Troubleshooting tabs on the booth screen.
-- Sunday automation: the stream starts at 09:23 once the camera answers. The ATEM records whenever the stream is live, and the stream ends when the camera powers off.
+- Sunday automation: the stream starts at 09:23, camera on or not. The ATEM records whenever the stream is live, and the stream ends when the camera powers off.
 - A restricted dashboard agent, which can't run shell commands and needs a human click to start or stop the stream.
 - Secrets kept out of git, and a `/handoff` command so agent sessions survive reboots.
 
@@ -136,7 +136,7 @@ The first two stages are invisible until something goes wrong. That is why Phase
 
 **A normal Sunday already needs almost no expertise.** The risk is the abnormal Sunday, so the plan is a ladder of fallbacks, each simpler than the one above. Print it as one laminated card and keep it at the booth.
 
-**Normal path (from the repo):** PreSonus on first, then the PC. Autologin starts the apps. The livestream widget counts down to 09:23 and starts the stream once the camera answers. The ATEM records while the stream is live. Powering the camera off at the end ends the stream within about a minute.
+**Normal path (from the repo):** PreSonus on first, then the PC. Autologin starts the apps. The livestream widget counts down to 09:23 and starts the stream, camera on or not. The ATEM records while the stream is live. Powering the camera off at the end ends the stream within about a minute.
 
 | Level | When | What the operator does | Needs the PC? |
 | --- | --- | --- | --- |

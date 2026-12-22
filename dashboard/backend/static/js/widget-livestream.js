@@ -185,7 +185,7 @@ function renderCountdown() {
   box.hidden = false;
   if (schedule.autostart_running) {
     time.textContent = "Starting…";
-    sub.textContent = "waiting for the camera";
+    sub.textContent = "starting the livestream";
     return;
   }
   const n = nextStart();

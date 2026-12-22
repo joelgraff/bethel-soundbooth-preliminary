@@ -28,7 +28,7 @@ atem-record: WARNING: stream is live but the ATEM has no recording disk
 [livestream-camera-watch 10:48:00] camera unreachable for 60s — ending livestream
 Stopping ffmpeg-srt-relay.service - FFmpeg SRT relay (local capture → Subsplash livestream)...
 Stopped ffmpeg-srt-relay.service - FFmpeg SRT relay (local capture → Subsplash livestream).
-[livestream-autostart 09:43:00] WARNING: no camera frame within 1200s — livestream NOT started.
+[livestream-autostart 09:43:00] ERROR: start-live-stream.sh failed (exit 1)
 [lineout-fallback 10:50:00] LINE-OUT WIRING WRONG (board ch 21 would lose speech/vocals): WRONG: FIXED: removed x -> y
 FAIL: LINE-OUT SELF-TEST FAILED: centre (speech) missing at ch 21 (-105.4 dBFS)
 stream-audio: BOARD RECORDING FAILING: the board refused USB capture 3 times in a row (kernel: usb_set_interface failed (-71)). Power-cycle the board after the service.
@@ -48,7 +48,7 @@ check "ATEM no disk"                             'has "title=ATEM not recording"
 check "FreeShow GPU exit"                        'has "title=FreeShow graphics restarted"'
 check "deliberate stop -> ended, with reason"    'grep -q "title=Stream ended message=Livestream ended .*(camera switched off)" "$A"'
 check "deliberate stop is NOT a drop"            '[[ $(grep -c "title=Stream connection dropped" "$A") == 1 ]]'
-check "camera never answered -> urgent"          'has "priority=5 tags=rotating_light title=Stream NOT started"'
+check "scheduled start failed -> urgent"         'has "priority=5 tags=rotating_light title=Stream NOT started"'
 check "line-out miswired"                        'has "title=PC audio line-out miswired"'
 check "line-out self-test failed"                'has "title=PC audio self-test FAILED"'
 check "board recording failing, with reason"     'has "title=Board audio not recording message=the board refused USB capture 3 times"'

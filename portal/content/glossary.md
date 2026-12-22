@@ -72,7 +72,7 @@ When a page uses a word that isn't here yet, add it here first. Plain meaning fi
 
 | Word | Meaning |
 |------|---------|
-| **Livestream** | The service sent live over the internet to Subsplash. Starts by itself at **9:23** on Sundays once the camera answers. |
+| **Livestream** | The service sent live over the internet to Subsplash. Starts by itself at **9:23** on Sundays, whether or not the camera is on. |
 | **Event** (Subsplash) | One scheduled livestream on Subsplash. If our stream stops for ~90 seconds, Subsplash ends the event, and it **can't be restarted**. |
 | **Unlisted** | A Subsplash page or video that works by link only, not shown in the app or website lists. Used for events. |
 | **Camera Capture** | The part of the booth PC that takes the ATEM's picture and sound over USB and feeds both the stream and the overflow TVs. |

@@ -56,7 +56,7 @@ check "relay active -> in"                             inwin
 unit ffmpeg-srt-relay.service ActiveState activating
 check "relay restarting (activating) -> in"            inwin
 reset; unit livestream-autostart.service ActiveState activating
-check "scheduled-start job waiting for the camera -> in" inwin
+check "scheduled-start job running -> in" inwin
 reset; unit livestream-autostart.timer ActiveState active
 unit livestream-autostart.timer NextElapseUSecRealtime "$(fmt $((NOW + 20*60)))"
 check "weekly start in 20 min -> in"                   inwin

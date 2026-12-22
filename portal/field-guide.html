@@ -326,7 +326,7 @@ footer { padding-block: 30px 50px; color: var(--muted); font-size: .85rem; }
       <div class="tl you"><time>Arrive</time><div><h3>Board first, then the PC <span class="tag you">you</span></h3><p>Power the mixing board on before (or with) the PC. Then the ATEM and the camera. The PC logs in and opens everything by itself.</p></div></div>
       <div class="tl auto"><time>Boot</time><div><h3>Apps open, screens arrange themselves <span class="tag auto">automatic</span></h3><p>FreeShow, Spotify, the camera, livestream and Ops panels take their places on the booth monitor; the overflow TVs start showing the program picture once the ATEM is on.</p></div></div>
       <div class="tl alert"><time>09:08</time><div><h3>“Ready for the stream” on your phone <span class="tag phone">phone</span></h3><p>About 15 minutes before the scheduled start, the PC checks the board, ATEM, capture, camera, internet and disk, and sends “Ready” or “NOT ready” with exactly what’s missing.</p></div></div>
-      <div class="tl auto"><time>09:23</time><div><h3>Livestream starts <span class="tag auto">automatic</span></h3><p>As soon as the camera answers, the stream goes to Subsplash and the ATEM starts recording. If the camera is still off it waits up to 20 minutes. Change the time with <b>Edit schedule</b> on the livestream panel.</p></div></div>
+      <div class="tl auto"><time>09:23</time><div><h3>Livestream starts <span class="tag auto">automatic</span></h3><p>The stream goes to Subsplash and the ATEM starts recording, whether or not the camera is on. Have the camera on before then. Change the time with <b>Edit schedule</b> on the livestream panel.</p></div></div>
       <div class="tl"><time>Service</time><div><h3>Run slides, mix, move the camera</h3><p>Slides in FreeShow (or from a phone with RemoteShow), camera moves and presets on the camera panel, sound at the board. A short internet blip reconnects the stream within about 10 seconds.</p></div></div>
       <div class="tl you"><time>End</time><div><h3>Press Stop Livestream <span class="tag you">you</span></h3><p>On the livestream widget, after the service (never during it: Subsplash can’t restart an ended event). Then switch the camera off (that alone doesn’t end the stream). The ATEM recording stops 2 minutes later, and your phone gets “Stream ended … after 1h 25m”.</p></div></div>
       <div class="tl"><time>After</time><div><h3>Board, ATEM off</h3><p>The PC can stay on. While the board and ATEM are off, the Health tab simply says “Booth hardware off”, which is normal.</p></div></div>
@@ -453,7 +453,7 @@ footer { padding-block: 30px 50px; color: var(--muted); font-size: .85rem; }
         <h3>What you might see</h3>
         <ul class="plain">
           <li><b>Ready / NOT ready</b>: 15 min before each scheduled start, with what’s missing.</li>
-          <li><b>Stream NOT started</b>: the camera never answered. Switch it on, then press Start Livestream.</li>
+          <li><b>Stream NOT started</b>: the scheduled start failed. Press Start Livestream; if that fails, look at Ops → Health.</li>
           <li><b>Stream not live yet</b>: 12 min after the start time.</li>
           <li><b>Connection dropped → reconnected</b>: an internet blip; it fixes itself.</li>
           <li><b>Internet down / back</b>: whether it’s the router or the internet provider.</li>
@@ -485,7 +485,7 @@ footer { padding-block: 30px 50px; color: var(--muted); font-size: .85rem; }
           <tr><td>No music / video sound in the room</td><td>Channel 21 fader down, or the app is muted</td><td>Raise channel 21. Still nothing: Ops → Services → restart “Audio Routes”.</td></tr>
           <tr><td>Overflow TVs black</td><td>ATEM off, or the TV player stopped</td><td>Check the ATEM is on. Then Ops → Services → restart “Overflow TV Display”.</td></tr>
           <tr><td>Front TVs show the wrong thing</td><td>ATEM output 2 routing</td><td>On the ATEM, set output 2 back to Cam 3 (slides) or to the camera.</td></tr>
-          <tr><td>Stream didn’t start at 09:23</td><td>Camera off or still waking</td><td>Switch the camera on; it starts by itself. Or press <b>Start Livestream</b>.</td></tr>
+          <tr><td>Stream didn’t start at 09:23</td><td>The start failed (it doesn’t wait for the camera)</td><td>Press <b>Start Livestream</b>. Still nothing: <b>Ops → Health</b>.</td></tr>
           <tr><td>“Stream connection dropped”</td><td>Internet blip</td><td>Nothing; it reconnects. Only act on “relay gave up”: press Start Livestream.</td></tr>
           <tr><td>Panels out of place on the booth screen</td><td>A window moved</td><td><kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>.</td></tr>
           <tr><td>Browser or another window vanished</td><td>It’s hidden, not closed</td><td>Top bar <b>Windows</b> (or its number button) brings it back.</td></tr>
@@ -504,7 +504,7 @@ footer { padding-block: 30px 50px; color: var(--muted); font-size: .85rem; }
       <p>Small helper programs on the PC watch for known problems and fix them, so a volunteer rarely has to. Each one does a single job.</p>
     </div>
     <div class="grid">
-      <div class="card"><h3>Stream start</h3><p>Starts the stream on schedule once the camera answers (waits up to 20 min).</p><span class="where">livestream-autostart</span></div>
+      <div class="card"><h3>Stream start</h3><p>Starts the stream on schedule, whether or not the camera is on.</p><span class="where">livestream-autostart</span></div>
       <div class="card"><h3>Camera watch</h3><p>If the camera stops sending video during the first 2 hours of a stream, the stream keeps running and phones get “Camera lost”. After 2 hours it ends a stream nobody stopped.</p><span class="where">livestream-camera-watch</span></div>
       <div class="card"><h3>Reconnect</h3><p>Restarts the stream relay 2 s after a drop, backing off during long outages.</p><span class="where">ffmpeg-srt-relay + srt-watch</span></div>
       <div class="card"><h3>Capture watchdog</h3><p>Restarts capture if its sound stalls or the picture freezes.</p><span class="where">ffmpeg-capture-watch</span></div>

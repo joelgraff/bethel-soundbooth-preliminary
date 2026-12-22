@@ -4,7 +4,7 @@
 # Follows `journalctl --user -f` for lines the existing services already write; no service had to
 # change. Every minute it also resends alerts spooled while the internet was down (booth-notify --flush).
 #
-#   Stream    live (scheduled or by hand) / NOT started (camera never answered, start failed) / connection dropped -> reconnected
+#   Stream    live (scheduled or by hand) / NOT started (start failed) / connection dropped -> reconnected
 #             after N s / ended (with duration and why) / relay gave up (restart limit)
 #   Internet  router or internet DOWN (only arrives if it can) / back: one alert with the outage window
 #             and cause, so a short outage gives exactly one message, after it ends     (wan-watch)
@@ -57,9 +57,6 @@ handle() {
                 live_since=$now; drop_at=0; end_reason=""
                 alert --key stream-live --gap 300 --tags green_circle "Stream is live" "Livestream started $(hm "$now") (scheduled start)."
             fi ;;
-        *"WARNING: no camera frame within"*)
-            alert --key stream-notstarted --priority 5 --tags rotating_light "Stream NOT started" \
-                "The camera never answered, so the scheduled livestream did not start. Power on the camera, then press Start Livestream." ;;
         *"ERROR: start-live-stream.sh failed"*)
             alert --key stream-notstarted --priority 5 --tags rotating_light "Stream NOT started" \
                 "The scheduled start failed. Ops -> Health shows why; or press Start Livestream." ;;

@@ -30,7 +30,7 @@ DROPIN="${DROPIN_DIR}/schedule.conf"
 # being shut down before the event — the dashboard used to make this a
 # `systemd-run` transient timer, which lives in /run and was lost at every
 # shutdown. Fires livestream-once.service, which starts livestream-autostart.service
-# (camera wait included) and then calls --once-clear to delete this file.
+# and then calls --once-clear to delete this file.
 # Persistent=false like the weekly timer: if the PC is off at that minute, the
 # start is missed, never run late at the next boot.
 ONCE_TIMER="livestream-once.timer"
