@@ -67,7 +67,7 @@ def list_services(*, manifest_path: Path) -> list[dict]:
     entries = units_mod.load_units(manifest_path)
     out = []
     for entry in entries.values():
-        status = systemctl_client.get_status(entry.unit)
+        status = systemctl_client.get_status_cached(entry.unit)
         out.append(
             {
                 "unit": entry.unit,
@@ -105,7 +105,7 @@ def get_output_status(*, display: str, preview_dir: Path, max_age_sec: int) -> d
         active = None
         for service in services:
             try:
-                if systemctl_client.get_status(service)["active_state"] == "active":
+                if systemctl_client.get_status_cached(service)["active_state"] == "active":
                     active = service
                     break
             except systemctl_client.SystemctlError:

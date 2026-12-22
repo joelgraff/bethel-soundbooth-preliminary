@@ -183,9 +183,14 @@ def api_output_frame(display: str, _: None = Depends(require_session)):
     )
     if not status["available"]:
         raise HTTPException(status_code=404, detail=status["reason"])
-    filename = agent_tools.PREVIEW_FILES[display]
-    return FileResponse(
-        settings.preview_dir / filename,
+    # Read once and send those bytes. FileResponse takes the size first and opens the file later; the capture
+    # replaces the file every 2 s, so the two could differ ("Content-Length" crashes, 149 in ten days).
+    try:
+        frame = (settings.preview_dir / agent_tools.PREVIEW_FILES[display]).read_bytes()
+    except OSError as exc:
+        raise HTTPException(status_code=404, detail="no frame captured yet") from exc
+    return Response(
+        frame,
         media_type="image/jpeg",
         headers={"Cache-Control": "no-store"},
     )
