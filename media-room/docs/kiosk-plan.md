@@ -27,7 +27,7 @@ Updated whenever a gate or milestone moves. Nothing is bought yet.
 | Demo | Planned | Date and audience not set (`context/demo-plan.md`) |
 | G1 audio interfaces | Not started | 2i2 first, then the PreSonus; right after demo Test A |
 | G2 media PC (old Windows PC) | In progress | ASUS Z97-A, i7-4790K, 16 GB, 500 GB SSD, 2× GT 720. Whisper: 30 min in 405 s (pass). Render: 10 min of 1080p in 224 s, CPU only (pass). Windows files backed up to the NAS; Ubuntu 26.04.1 installed beside Windows 2026-12-15, reached by SSH (see `SYSTEM-STATE.md`). Graphics: the GT 720s work for display only (no video decode or encode on their driver); recommended: try the CPU's own Intel graphics first (decisions log, screens). Next (needs Joel there): graphics/outputs, audio (G1), dongles, load, fan noise |
-| G3 network | Not started | Joel expects a Wi-Fi node with a guest login, not the booth's network (2026-12-22). The PC has no Wi-Fi adapter. Ask IT to put the room's port on the booth's network (options: decisions log, 2026-12-22). First question: is there an Ethernet drop in the storage room |
+| G3 network | Not started | Wi-Fi with a protected login, not the booth's network and no wired drop (Joel, 2026-12-22). Needs a Wi-Fi adapter. To find out: signal in the room, phones reaching the PC, the NAS (decisions log, 2026-12-22) |
 | M0 Foundations | Not started | Can start now; built and tested on the media PC once it's on Tailscale |
 | M2 Kiosk shell + diagnostics | Started | Kiosk session done on the media PC (2026-12-15, `deploy/setup.sh`): greetd → Sway → panels from `panels.json` (seamless, Joel designs the screens; the TV has its own page since UI-1), admin key to a GNOME desktop; guide `deploy/kiosk/README.md`. App, status light, room check, admin screen still to build; needs G1 (2i2) |
 | UI-1 clickable prototype | Built, on the kiosk | 2026-12-16: the M3 flow in C's layout with sample data (`prototype/`, `mediaroom-prototype.service`, port 8000); the kiosk and TV pages follow each other, phones agree and review by QR. Next: the three-person test (`prototype/README.md`), and a TV plugged in |
@@ -144,7 +144,7 @@ kitchen wall. What the media PC connects to, and where:
 | Handheld clicker (start, next, pause, retake) | Table | USB RF receiver on the media PC |
 | Script tablet + silent Bluetooth pedal | VO mic stand | Wi-Fi: browser on the script-view page (pedal pairs with the tablet) |
 | C2, C3 (Phase 2) | Ceiling-grid tees | ATEM Mini Pro ISO records them; files ingested later |
-| NAS, internet | A NAS is on the booth's subnet; reach from this room unknown | **Ethernet drop: to confirm** (G3) |
+| NAS, internet | A NAS is on the booth's subnet; reach from this room unknown | **Wi-Fi, protected login** (G3) |
 
 Power: recorder and computer on one strip (ground-loop hum); light cords apart from mic cables. Whether the
 back wall has an outlet is still unknown; the baseboard run assumes the set gear is powered from there or
@@ -206,8 +206,8 @@ the interface and capture, RAM, GPU for whisper.
 only if that can't be done, or real use later shows the load justifies it. Ubuntu goes on **beside**
 Windows (dual-boot, 2026-12-15); Windows comes off after the demo, which records on it.
 
-**G3: the network** (one conversation with the IT manager): Ethernet drop in the storage room (or a run);
-fixed address; NAS share with its own account (the NAS is a WD My Cloud Pro at 192.168.1.20: can the room reach it,
+**G3: the network** (one conversation with the IT manager): Wi-Fi with a password login (no wired drop, Joel 2026-12-22);
+signal in the storage room; a Wi-Fi adapter for the PC; fixed address; NAS share with its own account (the NAS is a WD My Cloud Pro at 192.168.1.20: can the room reach it,
 and how much space can the media room have?); outbound HTTPS (Auphonic, AI API); Tailscale for remote
 admin (as the booth); phones and tablets on church Wi-Fi reaching the media PC (QR upload, script view,
 phone preview).
@@ -336,6 +336,6 @@ Never change booth services or configs for media room work.
 3. Demo mixer **Test A** on the same PC's Windows side; demo date and audience (still open in the demo plan).
 4. **M0** in this folder, built and tested on the media PC: skeleton, setup script, job runner with the
    resume test, CI, render engine trial.
-5. **G3** with the IT manager: whether the storage room has an Ethernet drop, and the NAS on the booth's
+5. **G3** with the IT manager: the Wi-Fi login and signal in the storage room, and the NAS on the booth's
    subnet (reach from the room, a share and account, space).
 6. Move the PC to the room and connect the TV once the room is set up.

@@ -5,6 +5,15 @@ is made. Entries before then were written in the claude.ai project; their `claud
 (or `context/older/<name>.md`), and their claude.ai links to the development plan and wizard design now mean
 `development-plan.md` and `wizard-design.md` in this folder.
 
+## 2026-12-22 (later): the room uses Wi-Fi with a protected login, not a wired drop
+- **Joel:** there is no Wi-Fi unit near the room, the network need isn't enough to ask for a wired connection, and he can
+  probably get a protected login, just not on the soundbooth network. **Replaces** option 1 (wired port) in the entry below.
+- **So:** the PC needs a Wi-Fi adapter (Linux driver in the kernel, external antennas; not bought). The booth reaches it by
+  Tailscale. Recording and the kiosk must work with no network at all; copies to the NAS wait and retry.
+- **To find out:** signal in the room (test with a phone on that network); password login or a web sign-in page (needs to
+  be a password); may devices on it talk to each other (phones opening the QR pages); does it reach the NAS (192.168.1.20).
+  If not the NAS: the booth PC passes copies on over Tailscale (to be designed).
+
 ## 2026-12-22: updates automatic; browser not locked down; the room's network
 - **Joel:** automatic updates have to happen. Done: Ubuntu, Vivaldi and Tailscale install by themselves; a restart at
   4 am only for a new kernel (`SYSTEM-STATE.md`, "Automatic updates").
