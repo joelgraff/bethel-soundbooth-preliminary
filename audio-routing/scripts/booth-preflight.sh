@@ -2,6 +2,8 @@
 # Pre-service phone check, keyed to the livestream schedule (weekly livestream-autostart.timer and a
 # one-time livestream-once.timer), so it follows any schedule change by itself. Its camera and
 # internet pings run only inside these windows (network checks only before / during a livestream). Run every 5 min by booth-preflight.timer; acts at most once per start:
+#   from 25 min before a scheduled start   wake the camera from standby (camera-power.py, via the
+#                                      dashboard); retried every 5 min until it is on, then left alone
 #   ~15 min before a scheduled start   one "Ready" / "NOT ready" alert listing board, ATEM, capture,
 #                                      camera, internet, disk and any health FAILs
 #   ~12 min after a scheduled start    "Stream not live yet" if the relay is not running
@@ -12,10 +14,13 @@
 #   booth-preflight.sh --now      run the readiness check now and send it (manual test)
 #
 # Test hooks: BOOTH_PREFLIGHT_NOW / _NEXT / _LAST (epoch seconds), BOOTH_PREFLIGHT_STATE (stamp dir),
-# BOOTH_PREFLIGHT_SKIP_CHECKS=1 (timing only).
+# BOOTH_PREFLIGHT_SKIP_CHECKS=1 (timing only; also no camera wake unless BOOTH_CAMERA_POWER is set),
+# BOOTH_CAMERA_POWER (stand-in for camera-power.py).
 
 set -uo pipefail
 NOTIFY="${BOOTH_NOTIFY:-${HOME}/bin/booth-notify.sh}"
+if [[ "${BOOTH_PREFLIGHT_SKIP_CHECKS:-0}" == 1 ]]; then CAMERA_POWER="${BOOTH_CAMERA_POWER:-}"
+else CAMERA_POWER="${BOOTH_CAMERA_POWER:-${HOME}/bin/camera-power.py}"; fi
 STATE="${BOOTH_PREFLIGHT_STATE:-${HOME}/.local/state/soundbooth/preflight}"
 mkdir -p "$STATE"
 now="${BOOTH_PREFLIGHT_NOW:-$(date +%s)}"
@@ -37,16 +42,30 @@ else
     last="$BOOTH_PREFLIGHT_LAST"
 fi
 
+camera_line() {  # prints "<ok 0/1> <line>". The camera answers ping in standby, so ask for its power state.
+    local cam_ip="" state=""
+    [[ -n "$CAMERA_POWER" ]] && state=$("$CAMERA_POWER" status 2>/dev/null)
+    case "$state" in
+        on)      echo "1 ✓ Camera on"; return ;;
+        standby) echo "0 ✗ Camera in standby — press Wake camera in the camera widget (the stream starts without it)"; return ;;
+        waking)  echo "0 ✗ Camera still waking up — check its picture (the stream starts without it)"; return ;;
+        unreachable) echo "0 ✗ Camera not answering — check its power (the stream starts without it)"; return ;;
+    esac
+    # The dashboard couldn't say: at least see whether the camera is on the network.
+    # shellcheck disable=SC1090
+    [[ -f "$HOME/.config/soundbooth/camera.conf" ]] && cam_ip=$(source "$HOME/.config/soundbooth/camera.conf"; echo "${CAMERA_NETWORK_IP:-}")
+    if [[ -n "$cam_ip" ]] && ping -c 2 -W 1 "$cam_ip" >/dev/null 2>&1; then echo "1 ✓ Camera on the network (could be in standby: check its picture)"
+    else echo "0 ✗ Camera not answering — check its power (the stream starts without it)"; fi
+}
+
 readiness() {  # prints "<ok 0/1>\n<lines>"
-    local ok=1 out="" cam_ip="" lsusb_out
+    local ok=1 out="" cam lsusb_out
     if [[ "${BOOTH_PREFLIGHT_SKIP_CHECKS:-0}" == 1 ]]; then printf '1\n(checks skipped)\n'; return; fi
     lsusb_out=$(lsusb 2>/dev/null || true)
     if grep -qi '194f:0809' <<< "$lsusb_out"; then out+="✓ Board (PreSonus) on"$'\n'; else out+="✗ Board (PreSonus) not on USB — power it on"$'\n'; ok=0; fi
     if grep -qi '1edb:' <<< "$lsusb_out" && [[ -e /dev/video0 ]]; then out+="✓ ATEM on"$'\n'; else out+="✗ ATEM not on USB — power it on"$'\n'; ok=0; fi
     if systemctl --user is-active --quiet ffmpeg-capture.service && pgrep -f 'ffmpeg .*-f v4l2' >/dev/null; then out+="✓ Capture running"$'\n'; else out+="✗ Capture not running"$'\n'; ok=0; fi
-    # shellcheck disable=SC1090
-    [[ -f "$HOME/.config/soundbooth/camera.conf" ]] && cam_ip=$(source "$HOME/.config/soundbooth/camera.conf"; echo "${CAMERA_NETWORK_IP:-}")
-    if [[ -n "$cam_ip" ]] && ping -c 2 -W 1 "$cam_ip" >/dev/null 2>&1; then out+="✓ Camera on the network"$'\n'; else out+="✗ Camera not answering — power it on (the stream starts without it)"$'\n'; ok=0; fi
+    cam=$(camera_line); out+="${cam#* }"$'\n'; [[ "${cam%% *}" == 1 ]] || ok=0
     if ping -c 2 -W 2 1.1.1.1 >/dev/null 2>&1 || ping -c 2 -W 2 8.8.8.8 >/dev/null 2>&1; then out+="✓ Internet"$'\n'; else out+="✗ No internet"$'\n'; ok=0; fi
     local free_root free_home
     free_root=$(df -BG --output=avail / | tail -1 | tr -dc 0-9); free_home=$(df -BG --output=avail /home | tail -1 | tr -dc 0-9)
@@ -91,6 +110,17 @@ if [[ "${1:-}" == --now ]]; then
     send_readiness "$( (( next )) && date -d "@$next" '+%a %H:%M' || echo 'when scheduled' )"; exit 0
 fi
 
+# Wake the camera (operator 2026-12-22). Stamped only once it is on, so a failed try is repeated by the
+# next timer run, and a camera put back in standby on purpose afterwards is left alone. Runs before the
+# readiness check below, so that one reports the result.
+if (( next > now && next - now <= 25*60 )) && [[ -n "$CAMERA_POWER" && "$(cat "$STATE/woke" 2>/dev/null)" != "$next" ]]; then
+    if err=$("$CAMERA_POWER" on 2>&1 >/dev/null); then
+        echo "$next" > "$STATE/woke"
+        echo "preflight: camera is on"
+    else
+        echo "preflight: camera not woken: ${err:-no reason given}"
+    fi
+fi
 # 15 min before (window 12..18 min, so a 5-min timer always lands in it once)
 if (( next > now )); then
     left=$(( next - now ))

@@ -56,7 +56,8 @@ The stream starts at 9:23 **whether or not the camera is on**, so the camera is 
 
 ### The stream is live but the picture is black
 
-The camera is off or in standby. Turn it on; meanwhile switch the ATEM to slides or the placard (Camera 3).
+The camera is off or in standby. Press **Wake camera** in the camera widget (about 20 seconds), then pick a preset.
+"Camera unreachable" instead: check the camera's power. Meanwhile switch the ATEM to slides or the placard (Camera 3).
 **Don't press Stop.** About 2 minutes in, your phone also says **"Camera lost - stream still live"**.
 
 ### The stream stopped by itself during the service

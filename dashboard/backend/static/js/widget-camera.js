@@ -30,20 +30,61 @@ function renderStatus() {
   const label = document.getElementById("cam-label");
   const sub = document.getElementById("cam-sub");
   const s = ptzState;
-  if (!s.reachable) {
+  const power = document.getElementById("ptz-power");
+  if (s.waking) {
+    lamp.className = "tally-lamp";
+    label.textContent = "Camera waking up…";
+    sub.textContent = "Takes about 20 seconds.";
+  } else if (!s.reachable) {
     lamp.className = "tally-lamp";
     label.textContent = "Camera unreachable";
     sub.textContent = s.error || "";
   } else if (s.power !== "on") {
     lamp.className = "tally-lamp";
     label.textContent = s.power === "standby" ? "Camera in standby" : `Camera power: ${s.power}`;
-    sub.textContent = "Power the camera on to use these controls.";
+    sub.textContent = s.power === "standby" ? "Wake it to use these controls." : "Power the camera on to use these controls.";
   } else {
     lamp.className = "tally-lamp live";
     label.textContent = "Camera ready";
     sub.textContent = "";
   }
+  // One button: Wake in standby, Standby when on. Hidden when neither applies.
+  power.hidden = !!s.waking || !s.reachable || !["on", "standby"].includes(s.power);
+  power.disabled = powerBusy;
+  power.textContent = s.power === "standby" ? "Wake camera" : "Standby";
+  power.className = `btn btn-sm ptz-power ${s.power === "standby" ? "btn-primary" : "btn-ghost"}`;
   setControlsEnabled(s.reachable && s.power === "on");
+}
+
+// ---- power -------------------------------------------------------------
+let powerBusy = false;
+
+async function setPower(power) {
+  if (powerBusy) return;
+  powerBusy = true;
+  stopHold(true);
+  noteCommand();
+  renderStatus();
+  try {
+    const res = await api.ptzPower(power);
+    ptzState = { ...ptzState, power: res.power === "waking" ? "standby" : res.power, waking: res.power === "waking" };
+  } catch (err) {
+    showToast(`Camera: ${err.message}`);
+  } finally {
+    powerBusy = false;
+    renderStatus();
+    renderPresets();
+  }
+}
+
+function onPowerClick() {
+  if (ptzState.power === "standby") { setPower("on"); return; }
+  showConfirmModal({
+    title: "Put the camera in standby?",
+    message: "The camera picture goes black on the ATEM, the TVs and any recording. You can wake it again from here (about 20 seconds).",
+    confirmLabel: "Standby",
+    onConfirm: () => setPower("standby"),
+  });
 }
 
 // The camera answers one VISCA connection at a time and goes quiet for a few seconds while it
@@ -65,7 +106,8 @@ async function refreshStatus() {
   } catch (err) {
     next = { reachable: false, power: "unknown", presets: ptzState.presets, error: err.message };
   }
-  const ok = next.reachable && next.power && next.power !== "unknown";
+  // "waking" is a definite answer too: the camera drops off the network while it boots.
+  const ok = next.waking || (next.reachable && next.power && next.power !== "unknown");
   if (ok) {
     failStreak = 0;
     hasGoodState = true;
@@ -316,6 +358,7 @@ async function updatePreset(slot) {
     noteCommand();
     try { await api.ptzHome(); } catch (err) { showToast(`Camera: ${err.message}`); }
   };
+  document.getElementById("ptz-power").onclick = onPowerClick;
   document.getElementById("ptz-edit-toggle").onclick = () => setEditMode(!editMode);
   // A hidden/blurred window must never keep driving the camera.
   window.addEventListener("blur", () => stopHold(true));

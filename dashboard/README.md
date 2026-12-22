@@ -180,7 +180,10 @@ stays small enough to pin on DP-1 (replaces CMP for day-to-day moves; see
 - **Safety**: movement is press-and-hold. The page re-sends the drive command every 500 ms and sends a stop
   on release, pointer-cancel, window blur or a hidden tab; the backend also stops the camera on its own
   1.5 s after the last drive command. In **standby** the camera ignores commands, so the API refuses them
-  (409) and the page greys out; a *stop* is always allowed through. Power on/off is intentionally not offered.
+  (409) and the page greys out; a *stop* is always allowed through.
+- **Power** (2026-12-22): `POST /api/ptz/power {"power": "on"|"standby"}`. Waking takes ~20 s with the camera off the
+  network; `status` returns `"waking": true` meanwhile (max 60 s). Standby is refused (409) unless the livestream relay is
+  stopped. `~/bin/camera-power.py` is the command-line client.
 - Tests: `backend/tests/ptz-visca-test.py` (fake VISCA camera: frames, clamping, watchdog, preset rules, errors;
   `.venv/bin/python tests/ptz-visca-test.py`) and `tests/ptz-widget-ui-test.js` (`node`; the hold/stop logic
   against a DOM stub).

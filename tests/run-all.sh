@@ -44,6 +44,7 @@ run output-status         0 "$R/dashboard/backend" "$R/$PY" tests/output-status-
 run health-cache          0 "$R/dashboard/backend" "$R/$PY" tests/health-cache-test.py
 run podcast-api           0 "$R/dashboard/backend" "$R/$PY" tests/podcast-api-test.py
 run ptz-visca             0 "$R/dashboard/backend" "$R/$PY" tests/ptz-visca-test.py
+run camera-power          0 "$R" python3 -I audio-routing/tests/camera-power-test.py
 run signal-chain-layout   0 "$R/dashboard/backend" "$R/$PY" tests/signal-chain-layout-check.py
 run architecture-docs     0 "$R" bash -c 'python3 -I docs/tools/gen-architecture.py --check && python3 -I docs/tools/gen-mixer-channel-map.py --check'
 run schedule-ui           0 "$R" node dashboard/tests/livestream-schedule-ui-test.js

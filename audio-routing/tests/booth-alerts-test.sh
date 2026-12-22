@@ -125,4 +125,23 @@ check "12 min after, not live: alert"         '[[ "$(pf $((T+780)) 0 $T)" == *"t
 check "...only once per start"                '[[ -z "$(pf $((T+900)) 0 $T | grep DRY-RUN)" ]]'
 check "no schedule at all: nothing"           '[[ -z "$(pf $T 0 0)" ]]'
 
+echo "== booth-preflight: camera wake before a start (fake camera-power)"
+printf '#!/usr/bin/env bash\necho "$1" >> "%s/cam.calls"\n[[ $1 == status ]] && { cat "%s/cam.state"; exit; }\n[[ -e "%s/cam.fail" ]] && { echo "camera not answering" >&2; exit 1; }\necho on\n' "$W" "$W" "$W" > "$W/cam"
+chmod +x "$W/cam"; export BOOTH_CAMERA_POWER="$W/cam"
+wakes() { local n; n=$(grep -c '^on$' "$W/cam.calls" 2>/dev/null); echo "${n:-0}"; }
+rm -rf "$W/pf"; : > "$W/cam.calls"
+pf $((T-1740)) $T 0 >/dev/null;               check "29 min before: camera left alone"        '[[ $(wakes) == 0 ]]'
+touch "$W/cam.fail"; out=$(pf $((T-1440)) $T 0)
+check "24 min before: wake tried, failure logged"  '[[ $(wakes) == 1 && "$out" == *"camera not woken: camera not answering"* ]]'
+rm "$W/cam.fail"; pf $((T-1140)) $T 0 >/dev/null; check "19 min before: tried again, on"      '[[ $(wakes) == 2 ]]'
+out=$(pf $((T-840)) $T 0)
+check "once on, not woken again; readiness still sent" '[[ $(wakes) == 2 && "$out" == *"title=Ready for the stream"* ]]'
+pf $((T+780)) 0 $T >/dev/null;                check "after the start: camera left alone"      '[[ $(wakes) == 2 ]]'
+pf $((T+604800-600)) $((T+604800)) 0 >/dev/null; check "next start (booted 10 min before): woken" '[[ $(wakes) == 3 ]]'
+line() { echo "$1" > "$W/cam.state"; bash -c 'CAMERA_POWER=$1; eval "$(sed -n "/^camera_line()/,/^}/p" "$2")"; camera_line' _ "$W/cam" "$S/booth-preflight.sh"; }
+check "readiness line: on is OK"              '[[ "$(line on)" == "1 ✓ Camera on" ]]'
+check "readiness line: standby is NOT ok"     '[[ "$(line standby)" == "0 ✗ Camera in standby"* ]]'
+check "readiness line: unreachable is NOT ok" '[[ "$(line unreachable)" == "0 ✗ Camera not answering"* ]]'
+unset BOOTH_CAMERA_POWER
+
 echo; if (( FAILED )); then echo "=== $FAILED failed ==="; exit 1; else echo "=== all passed ==="; fi

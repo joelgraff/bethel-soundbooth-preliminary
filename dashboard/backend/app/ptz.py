@@ -12,6 +12,9 @@ fake camera, not the real one):
     completion 90 5z FF, error 90 6z ee FF, inquiry reply 90 50 ... FF.
   * Power inquiry reads 02=on, 03=standby. Commands sent in standby are
     ignored by the camera, so we refuse them with a clear message instead.
+  * Power on/off (81 01 04 00 02|03 FF) verified on the real camera 2026-12-22. After power-on it
+    drops off the network, then answers errors (60 02), and reads "on" after ~21 s. set_power()
+    returns at once; get_status() says "waking" meanwhile.
 
 Safety:
   * Pan/tilt/zoom "drive" commands keep moving until told to stop. A watchdog
@@ -230,12 +233,62 @@ def get_status() -> dict:
 
 
 def _get_status_locked() -> dict:
+    status = _read_status()
+    if status["power"] != "on" and is_waking():
+        status["waking"] = True
+    return status
+
+
+# ------------------------------------------------------------------ power
+
+WAKE_TIMEOUT_SEC = 60.0  # the real camera took ~21 s
+_POWER = {"on": bytes.fromhex("8101040002ff"), "standby": bytes.fromhex("8101040003ff")}
+_waking_until = 0.0
+
+
+def is_waking() -> bool:
+    return time.monotonic() < _waking_until
+
+
+def _clear_waking() -> None:
+    global _waking_until
+    _waking_until = 0.0
+
+
+def set_power(power: str) -> dict:
+    """Wake the camera or put it in standby. Callers must not allow standby while live."""
+    global _waking_until
+    if power not in _POWER:
+        raise PtzError(f"unknown power state {power!r}")
+    with _io_lock:
+        if power == "on" and is_waking():
+            return {"ok": True, "power": "waking"}
+        if get_power() == power:
+            return {"ok": True, "power": power}
+        try:
+            # Once, no retry: get_power() just proved the connection, and a camera that acts on
+            # power-on may drop off the network before its ACK arrives.
+            _visca_once(_POWER[power])
+        except PtzError as exc:
+            _drop_sock()
+            if power != "on" or "rejected" in str(exc):
+                raise
+        if power == "standby":
+            _clear_waking()
+            return {"ok": True, "power": "standby"}
+        _drop_sock()  # the camera restarts its network: this connection is dead
+        _waking_until = time.monotonic() + WAKE_TIMEOUT_SEC
+        return {"ok": True, "power": "waking"}
+
+
+def _read_status() -> dict:
     try:
         power = get_power()
     except PtzError as exc:
         return {"reachable": False, "power": "unknown", "error": str(exc)}
     status = {"reachable": True, "power": power}
     if power == "on":
+        _clear_waking()
         try:
             pt = _visca(bytes.fromhex("81090612ff"), inquiry=True)
             zm = _visca(bytes.fromhex("81090447ff"), inquiry=True)

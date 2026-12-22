@@ -252,7 +252,8 @@ probes the network, stay inside this table and add it here.
 | Check | Where | When | How much |
 |---|---|---|---|
 | Internet diagnostics (`wan-watch`) | internet | only after a stream failure, or by hand | one check per 10 s (1 ping; 8.8.8.8 / web / router only if it fails); 5 min, hard cap 15 min; 4 a day; one 3-cycle `mtr` per run, at most every 30 min |
-| Pre-service check (`booth-preflight`) | internet + camera | once, ~15 min before a start (weekly or one-time) | 2 pings each |
+| Pre-service check (`booth-preflight`) | internet + camera | once, ~15 min before a start (weekly or one-time) | internet: 2 pings; camera: one power read (2 pings if the dashboard is down) |
+| Camera wake (`booth-preflight` -> `camera-power.py`) | camera (LAN) | from 25 min before a start until it is on, at most every 5 min | one power-on, then a power read every 3 s for at most 75 s |
 | Camera watcher (`livestream-camera-watch`) | camera (LAN) | only while the stream is live | ping + one frame every 30 s |
 | Health ATEM / camera (`soundbooth-health.sh`) | ATEM, camera (LAN) | only in the livestream window (below) | 2 pings each, result reused for 60 s |
 
@@ -421,6 +422,13 @@ Program video is **SDI → ATEM**, not this IP stream.
   grid recalling camera presets 1-9** (the presets stored on the camera; VISCA slot N = camera
   preset N, verified 2026-10-08). Names are app-side only
   (`~/.config/soundbooth/ptz-presets.json`); "Save view" overwrites the camera's slot.
+- **Power over the network (2026-12-22, tested on the real camera):** in standby the camera stays on the network and
+  answers VISCA. Power-on `81 01 04 00 02 FF`: it drops off the network, answers errors (`60 02`) while booting, reads
+  "on" after ~21 s, video ~1 s later, at its wide view (then recall a preset). Standby `81 01 04 00 03 FF`: immediate.
+  Needs mains power at the camera. Three ways in, all through the dashboard's one connection (`POST /api/ptz/power`):
+  the widget's **Wake camera** / **Standby** button (standby asks first), `~/bin/camera-power.py on|standby|status`, and
+  `booth-preflight.sh`, which **wakes it from 25 min before every scheduled start** (once on, it is left alone). Standby
+  is **refused while the livestream relay runs**. Nothing puts it in standby automatically.
 - **VISCA connection (2026-10-18):** the PT12X never closes its end of a connection we close, so a
   connection per command leaked camera sessions until `:5678` stopped answering ("camera did not answer in
   time" after a few presets; HTTP/RTSP/ping still fine). `ptz.py` now keeps **one persistent connection** under
@@ -486,7 +494,7 @@ Pushover quiet hours).
   capture watchdog restarts; ATEM not recording while live; FreeShow GPU exits; board USB not connecting (5 `presonus-foh-bridge` retries in a row while the ATEM is on or in the livestream window; once per outage, 2026-12-21). Flushes the spool every minute.
 - `booth-preflight.timer` (every 5 min) -> `booth-preflight.sh`: keyed to the next start of the weekly timer **or a
   one-time start** (`livestream-once.timer`; added 2026-12-20, before that special events got no readiness
-  alert), so it follows schedule changes; "last start" = when `livestream-autostart.service` last ran. ~15 min before a start: "Ready" / "NOT ready" with board, ATEM, capture, camera,
+  alert), so it follows schedule changes; "last start" = when `livestream-autostart.service` last ran. From 25 min before a start it wakes the camera (above). ~15 min before a start: "Ready" / "NOT ready" with board, ATEM, capture, camera,
   internet, disk, health FAILs. ~12 min after a start with no stream: "Stream not live yet".
   `booth-preflight.sh --now` sends a readiness check immediately (manual test).
 - Tests: `audio-routing/tests/booth-alerts-test.sh` (dry-run; nothing sent).
@@ -500,7 +508,7 @@ guard and fixers and still drifted). Booth workspace, built as nested pairs so w
     FreeShow 1640 | Spotify 860 | [ Camera 470x760 / Ops 470x644 ] | Livestream 470x1404     (y from 36, below waybar)
 
 - **Livestream** (`widget-livestream.html`): countdown, Start/Stop Livestream and Recording, the four DP output previews.
-- **Camera** (`widget-camera.html`, `ptz.py`): pad, zoom, Home, presets 1-9 (stored on the camera).
+- **Camera** (`widget-camera.html`, `ptz.py`): pad, zoom, Home, presets 1-9 (stored on the camera), Wake camera / Standby.
 - **Ops tabs** (`widget-ops.html`, class `SoundboothWidgetOps`): Health | Services | Troubleshooting.
 - Sway `assign`s the three to workspace `booth`; a `for_window` rule runs `sway-booth-layout.sh --widgets` when
   one appears (e.g. after a widget restart) to re-place only that column. Super+Shift+L re-runs the whole layout.

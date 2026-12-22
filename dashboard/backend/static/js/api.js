@@ -80,6 +80,7 @@ const api = {
   signalChainSheets: () => apiFetch("/api/signal-chain/sheets"),
   ptzStatus: () => apiFetch("/api/ptz/status"),
   atemRecording: () => apiFetch("/api/atem/recording"),
+  ptzPower: (power) => apiFetch("/api/ptz/power", { method: "POST", body: JSON.stringify({ power }) }),
   ptzMove: (direction, speed) => apiFetch("/api/ptz/move", { method: "POST", body: JSON.stringify({ direction, speed }) }),
   ptzZoomTo: (position) => apiFetch("/api/ptz/zoom/position", { method: "POST", body: JSON.stringify({ position }) }),
   ptzZoom: (direction, speed) => apiFetch("/api/ptz/zoom", { method: "POST", body: JSON.stringify({ direction, speed }) }),

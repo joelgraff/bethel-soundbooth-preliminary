@@ -14,7 +14,7 @@ looks the same every Sunday. If something is missing or in the wrong place, see 
 | 1 | **Top bar** | Left: numbered buttons to bring up each app (same as **Super+1 … Super+7**), **Podcast** (Super+P) and **Apps** for anything else. Middle: **Help** (key list), **Hide**, **Windows**, **Close**. Right: the clock, **Logout**, **Restart**, **Shutdown**. |
 | 2 | **FreeShow** | Slides, lyrics and videos. Shows list on the left, the **Primary** (front TVs) and **Stage** (pulpit) previews top right. |
 | 3 | **Spotify** | Music before and after the service. Its sound goes to the board on **channel 21**. |
-| 4 | **Camera** widget | Move the camera (arrows), zoom (slider), **Home**, and **presets** (Pulpit, Pulpit Mid, Pulpit Near, Worship, Baptistry, …). Says **Camera in standby** when the camera is off. |
+| 4 | **Camera** widget | Move the camera (arrows), zoom (slider), **Home**, and **presets** (Pulpit, Pulpit Mid, Pulpit Near, Worship, Baptistry, …). **Wake camera** turns it on from standby (about 20 seconds); **Standby** turns it off (not while the stream is live). |
 | 5 | **Ops** widget | Three tabs: **Health** (anything wrong, in plain words), **Services** (each part with a **Restart** button), **Troubleshooting** (logs). |
 | 6 | **Livestream** widget | Countdown to the next start (**Edit schedule** to change it, or to set a one-time start for an event), the stream status (**Off air** / live) with **Start / Stop Livestream**, the ATEM recording line with **Start / Stop Recording**, and small previews of what each output is showing. |
 

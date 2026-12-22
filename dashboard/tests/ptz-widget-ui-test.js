@@ -12,8 +12,8 @@ const src = fs.readFileSync(path.join(__dirname, "../backend/static/js/widget-ca
 let failed = 0;
 const check = (label, cond) => { console.log((cond ? "  ok   - " : "  FAIL - ") + label); if (!cond) failed++; };
 
-async function makeEnv({ failDrive = false, statuses = null } = {}) {
-  const calls = [];
+async function makeEnv({ failDrive = false, failPower = false, statuses = null } = {}) {
+  const calls = [], toasts = [], modals = [];
   const statusCalls = [];
   const timers = new Map();
   let nextTimer = 1;
@@ -46,9 +46,10 @@ async function makeEnv({ failDrive = false, statuses = null } = {}) {
       return { reachable: true, power: "on", presets: [] };
     },
     ptzHome: async () => ({}),
+    ptzPower: async (p) => { calls.push(["power", p]); if (failPower) throw new Error("the livestream is running"); return { power: p === "on" ? "waking" : p }; },
   };
   const ctx = {
-    document: doc, api, escapeHtml: (s) => s, showToast: () => {}, showConfirmModal: () => {},
+    document: doc, api, escapeHtml: (s) => s, showToast: (t) => toasts.push(t), showConfirmModal: (m) => modals.push(m),
     bootstrapLocalToken: async () => {}, localStorage: { getItem: () => null, setItem() {} },
     window: { addEventListener(t, f) { listeners["win:" + t] = f; } },
     setInterval: (f, ms) => { const id = nextTimer++; timers.set(id, { f, ms }); return id; },
@@ -58,7 +59,7 @@ async function makeEnv({ failDrive = false, statuses = null } = {}) {
   vm.createContext(ctx);
   vm.runInContext(src.replace("const HOLD_RESEND_MS", "var HOLD_RESEND_MS"), ctx);
   for (let i = 0; i < 4; i++) await new Promise((r) => setImmediate(r)); // let init() finish
-  return { ctx, calls, statusCalls, timers, listeners, mkEl, held, base: timers.size };
+  return { ctx, toasts, modals, calls, statusCalls, timers, listeners, mkEl, held, base: timers.size };
 }
 
 const tick = () => new Promise((r) => setImmediate(r));
@@ -152,6 +153,31 @@ const tickAll = (timers) => timers.forEach((t) => t.f());
   await e.ctx.refreshStatus();
   check("no status poll right after a command (camera busy)",
         e.statusCalls.length === before);
+
+  // power button: Wake in standby, Standby (confirmed) when on, hidden while waking / unreachable
+  const setState = (env, s) => { vm.runInContext(`ptzState = ${JSON.stringify({ presets: [], ...s })}`, env.ctx); env.ctx.renderStatus(); };
+  e = await makeEnv();
+  let pw = e.ctx.document.getElementById("ptz-power"), lbl = e.ctx.document.getElementById("cam-label");
+  check("on -> button says Standby", pw.hidden === false && pw.textContent === "Standby");
+  pw.onclick(); await tick();
+  check("Standby asks first, sends nothing yet", e.modals.length === 1 && e.calls.length === 0);
+  e.modals[0].onConfirm(); await tick(); await tick();
+  check("confirmed -> standby sent, button turns into Wake", JSON.stringify(e.calls) === '[["power","standby"]]' && pw.textContent === "Wake camera");
+  pw.onclick(); await tick(); await tick();
+  check("Wake needs no confirmation", e.modals.length === 1 && JSON.stringify(e.calls[1]) === '["power","on"]');
+  check("waking: says so, button hidden", pw.hidden === true && /waking/.test(lbl.textContent));
+  vm.runInContext("lastCommandAt = 0", e.ctx);
+  await e.ctx.refreshStatus();
+  check("next poll reads on -> ready", lbl.textContent === "Camera ready" && pw.textContent === "Standby");
+  setState(e, { reachable: false, power: "unknown", waking: true });
+  check("off the network while booting -> still 'waking', not unreachable", /waking/.test(lbl.textContent));
+  setState(e, { reachable: false, power: "unknown" });
+  check("unreachable -> no power button", pw.hidden === true && /unreachable/.test(lbl.textContent));
+  e = await makeEnv({ failPower: true });
+  e.ctx.onPowerClick(); e.modals[0].onConfirm(); await tick(); await tick();
+  pw = e.ctx.document.getElementById("ptz-power");
+  check("refused standby -> reason shown, state unchanged, button usable",
+        /livestream is running/.test(e.toasts[0]) && pw.textContent === "Standby" && pw.disabled === false);
 
   // the preset grid is not rebuilt on every poll
   e = await makeEnv();

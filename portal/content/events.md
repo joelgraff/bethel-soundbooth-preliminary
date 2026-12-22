@@ -72,7 +72,7 @@ often break a Sunday):
 - [ ] Stream ended (**Stop Livestream**). The one-time start clears itself once it has run (if the event was cancelled, **Clear** it)
 - [ ] ATEM recording stopped; the event's file copied off
 - [ ] Screens and overflow TVs back to normal; TV volume sensible
-- [ ] Power off: camera, then the rest as on a Sunday
+- [ ] Power off: camera (**Standby** in the camera widget), then the rest as on a Sunday
 - [ ] Note anything that broke or that you changed in the booth log (STATUS.md, or tell Claude to note it)
 
 ## 6. Questions to ask the organizer (the request form)

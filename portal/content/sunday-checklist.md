@@ -34,7 +34,7 @@ The livestream starts by itself at **9:23**.
 
 - [ ] **FreeShow:** today's show loaded; slides appear on the front TVs and the pulpit monitor.
 - [ ] **ATEM:** program on the right input (camera or slides); multiview shows every input.
-- [ ] **Camera:** on before 9:23 (the stream doesn't wait for it), picture in the camera widget, a starting preset chosen.
+- [ ] **Camera:** wakes by itself about 20 minutes before the stream; or press **Wake camera** in the camera widget. On before 9:23 (the stream doesn't wait for it), picture in the camera widget, a starting preset chosen.
 - [ ] **Livestream widget:** countdown to **9:23** showing (no countdown = schedule off; *Ask Claude*).
 - [ ] **Overflow TVs:** picture and sound. Very quiet → TV volume to 0, then back up (soundbar quirk).
 - [ ] Any extra requests (a slideshow or video for the overflow TVs) tested, with sound.
@@ -55,7 +55,7 @@ The livestream starts by itself at **9:23**.
 
 - [ ] When the service is over: **Stop Livestream** on the widget, confirm. The ATEM recording stops 2 minutes
       later; the phone says "Stream ended … after 1h 25m".
-- [ ] Camera off.
+- [ ] Camera off: **Standby** in the camera widget (after Stop Livestream).
 - [ ] House TVs off.
 
 ### Sound operator

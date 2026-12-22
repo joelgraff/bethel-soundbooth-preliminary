@@ -7,6 +7,7 @@ Exit 0 = all passed.
 from __future__ import annotations
 
 import os
+import socket
 import socketserver
 import sys
 import tempfile
@@ -24,6 +25,8 @@ class FakeCamera:
         self.power = 0x02
         self.frames: list[bytes] = []
         self.fail_next = False
+        self.slow_boot = True   # power-on is ACKed but the power state changes later (by the test)
+        self.drop_on_power = False
         outer = self
 
         class Handler(socketserver.BaseRequestHandler):
@@ -51,6 +54,13 @@ class FakeCamera:
                     elif q == b"\x04\x47":  # zoom 0x1234
                         self.request.sendall(bytes([0x90, 0x50, 1, 2, 3, 4, 0xFF]))
                 else:
+                    if data[2:4] == b"\x04\x00":
+                        if outer.drop_on_power:  # like a camera that reboots before its ACK
+                            outer.drop_on_power = False
+                            self.request.shutdown(socket.SHUT_RDWR)
+                            return
+                        if data[4] == 0x03 or not outer.slow_boot:
+                            outer.power = data[4]
                     self.request.sendall(bytes([0x90, 0x41, 0xFF, 0x90, 0x51, 0xFF]))
 
         class Server(socketserver.ThreadingTCPServer):
@@ -204,6 +214,65 @@ cam.frames.clear()
 res = ptz.move("left", 5)
 check("next hold after a stop drives normally", res["dropped"] is False and len(cam.commands()) == 1)
 ptz.move("stop")
+
+# --- power: wake and standby
+ON, STANDBY = bytes([0x81, 1, 4, 0, 2, 0xFF]), bytes([0x81, 1, 4, 0, 3, 0xFF])
+cam.power = 0x03
+cam.frames.clear()
+res = ptz.set_power("on")
+check("wake: sends power-on once, answers 'waking'", cam.commands() == [ON] and res["power"] == "waking")
+check("wake: the old connection is dropped", ptz._sock is None)
+st = ptz.get_status()
+check("status says waking until it reads on", st.get("waking") is True and st["power"] == "standby")
+check("second wake while waking sends nothing", ptz.set_power("on")["power"] == "waking" and cam.commands() == [ON])
+cam.fail_next = True  # 90 60 02 FF, as the real camera answers while it boots
+st = ptz.get_status()
+check("boot-time error reply still reads as waking", st["reachable"] is False and st.get("waking") is True)
+cam.power = 0x02
+st = ptz.get_status()
+check("on: waking cleared", st["power"] == "on" and "waking" not in st and not ptz.is_waking())
+cam.frames.clear()
+check("wake when already on sends nothing", ptz.set_power("on")["power"] == "on" and cam.commands() == [])
+check("standby: frame sent, state reads standby", ptz.set_power("standby")["power"] == "standby"
+      and cam.commands() == [STANDBY] and ptz.get_status() == {"reachable": True, "power": "standby"})
+check("standby when already in standby sends nothing", ptz.set_power("standby")["power"] == "standby"
+      and cam.commands() == [STANDBY])
+cam.drop_on_power = True
+check("connection lost right after power-on still counts as waking", ptz.set_power("on")["power"] == "waking")
+ptz._waking_until = 0.0
+check("a wake that never finishes stops reading as waking", "waking" not in ptz.get_status())
+raises("unknown power state refused", ptz.PtzError, ptz.set_power, "off")
+cam.power = 0x02
+
+# --- POST /api/ptz/power: standby is refused while the stream runs (or can't be checked)
+from fastapi.testclient import TestClient  # noqa: E402
+from app import main  # noqa: E402
+
+main.app.dependency_overrides[main.require_session] = lambda: None
+client = TestClient(main.app)
+cam.frames.clear()
+for relay in ("active", "activating", "deactivating", "unknown"):
+    main.unit_status = lambda unit, relay=relay: {"active_state": relay}
+    r = client.post("/api/ptz/power", json={"power": "standby"})
+    check(f"API: standby refused, relay {relay}", r.status_code == 409 and cam.commands() == [])
+
+
+def no_systemd(unit):
+    raise main.SystemctlError("x")
+
+
+main.unit_status = no_systemd
+check("API: standby refused when the relay state can't be read",
+      client.post("/api/ptz/power", json={"power": "standby"}).status_code == 502 and cam.commands() == [])
+main.unit_status = lambda unit: {"active_state": "inactive"}
+r = client.post("/api/ptz/power", json={"power": "standby"})
+check("API: standby allowed when not live", r.status_code == 200 and cam.commands() == [STANDBY])
+main.unit_status = lambda unit: {"active_state": "active"}
+r = client.post("/api/ptz/power", json={"power": "on"})
+check("API: wake allowed while live", r.status_code == 200 and r.json()["power"] == "waking")
+check("API: bad power value -> 400", client.post("/api/ptz/power", json={"power": "off"}).status_code == 400)
+ptz._waking_until = 0.0
+cam.power = 0x02
 
 # --- camera errors / unreachable
 cam.fail_next = True

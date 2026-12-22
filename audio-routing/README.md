@@ -28,6 +28,7 @@ way to confirm the live machine still matches git. It never starts or stops anyt
 - `scripts/stop-live-stream.sh` / `scripts/start-live-stream.sh` — end/resume the Subsplash livestream now (e.g. at end of service) without touching capture or the sanctuary TV.
 - `scripts/livestream-camera-watch.sh` — auto-ends the livestream if the program camera goes unreachable on the network for 60s (safe proxy for "camera powered off"; never auto-resumes).
 - `scripts/livestream-schedule.sh` — show/set the recurring livestream auto-start schedule (**live: Sundays 09:23**). Validates the calendar spec and writes a `livestream-autostart.timer` drop-in.
+- `scripts/camera-power.py` — `status` / `on` / `standby` for the program camera, through the dashboard; `booth-preflight.sh` uses it to wake the camera before a scheduled start.
 - `scripts/livestream-autostart.sh` — fired by `livestream-autostart.timer`; starts the stream on time, whether or not the camera is on (no camera wait since 2026-12-22). The relay is **not** boot-enabled, so this and the manual scripts are the only automatic/deliberate start paths.
 - `scripts/start-ffmpeg-display.sh` — ffplay fullscreen on DP-4.
 - `scripts/soundbooth-health.sh` — Boot/ops diagnostics.

@@ -10,9 +10,11 @@ Updated: 2026-12-17 (livestream one-time start now survives shutdown; Christmas 
       camera video you get "Camera lost - stream still live" ~2 min in; after 2 h live that still ends the stream (unchanged).
       New test `livestream-autostart-test.sh`. First real run: Thu 2026-12-24 16:56 (one-time start). The intro video
       (`docs/video/`) still says "as soon as the camera answers"; fix at the next re-render.
-      **Camera wake over the network (asked, not built):** in standby the camera still answers ping and VISCA (checked 12-22:
-      power = standby), so a VISCA power-on (`81 01 04 00 02 FF`) should wake it; not sent to the real camera yet. Pre-service
-      check only pings, so a camera in standby shows as "on the network".
+- [ ] **Camera wake / standby over the network (operator, 2026-12-22; INSTALLED 06:10, 27/27 suites, wake + standby run on the real camera).** Widget button **Wake camera** / **Standby**,
+      `camera-power.py on|standby|status`, automatic wake from 25 min before every scheduled start, and the "Ready" alert now
+      reads the camera's power state (it only pinged, so standby looked fine). Details: SYSTEM-STATE "Power over the network".
+      **Watch on 12-24 ~16:32-16:41:** journal `booth-preflight` says "camera is on" and the alert says "✓ Camera on". An
+      "IR No. 1" label showed right after one wake and was gone ~30 s after the next.
 - [ ] **System analysis 2026-12-21: four fixes INSTALLED ~23:20 (25/25 suites, health 60/0/0); leftovers below.**
       Done: (1) "Board USB not connecting" alert: the 12-20 version would have sent ~24 a day midweek (board off = ~1400 bridge
       retries a day). Now only while the ATEM is on or in the livestream window, 5 tries in a row, once per outage;

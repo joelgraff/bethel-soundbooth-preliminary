@@ -34,7 +34,7 @@ from .calibrate import CalibrationError
 from .config import load_settings
 from . import health as health_mod
 from .health import HealthCheckError
-from .systemctl_client import SystemctlError
+from .systemctl_client import SystemctlError, get_status as unit_status
 from .units import ActionNotAllowedError, UnknownUnitError, load_groups, load_quick_actions
 
 settings = load_settings()
@@ -352,6 +352,10 @@ def api_schedule_arm(body: ScheduleArmBody, _: None = Depends(require_session)):
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
+class PtzPowerBody(BaseModel):
+    power: str  # "on" | "standby"
+
+
 class PtzMoveBody(BaseModel):
     direction: str
     speed: int = 8
@@ -390,6 +394,22 @@ def api_ptz_status(_: None = Depends(require_session)):
     status = ptz_mod.get_status()
     status["presets"] = _ptz_call(ptz_mod.load_presets)
     return status
+
+
+@app.post("/api/ptz/power")
+def api_ptz_power(body: PtzPowerBody, _: None = Depends(require_session)):
+    if body.power == "standby":
+        # Standby kills the picture of a running stream. Not live = the relay is fully stopped
+        # (a reconnecting relay is "activating"); if we can't tell, refuse.
+        try:
+            state = unit_status("ffmpeg-srt-relay.service").get("active_state")
+        except SystemctlError as exc:
+            raise HTTPException(status_code=502, detail=f"can't tell if the stream is live: {exc}") from exc
+        if state not in ("inactive", "failed"):
+            raise HTTPException(
+                status_code=409, detail="the livestream is running; press Stop Livestream first"
+            )
+    return _ptz_call(ptz_mod.set_power, body.power)
 
 
 @app.post("/api/ptz/move")
