@@ -5,6 +5,16 @@ is made. Entries before then were written in the claude.ai project; their `claud
 (or `context/older/<name>.md`), and their claude.ai links to the development plan and wizard design now mean
 `development-plan.md` and `wizard-design.md` in this folder.
 
+## 2026-12-23 (later): an old laptop is the stand-in for the media PC
+- **Joel:** wanted a laptop to act as a "proxy" for the media PC; chose **stand-in** (it runs the room's software in the
+  PC's place), not an SSH jump host or a web proxy.
+- **So:** the UI-1 prototype runs on the laptop as a user service (starts at boot); the laptop's hostname is `mediaroom`,
+  so `mediaroom.local` finds it; it is on the tailnet as `shawty-laptop` (Joel kept that name) with key SSH from the
+  booth. `deploy/setup.sh` is deliberately **not** run on it. Details in `SYSTEM-STATE.md` "Stand-in laptop".
+- **Out of date now:** nothing replaced. **Open:** both machines claim `mediaroom.local` (keep the real PC off the network
+  while the laptop stands in); a phone test on the room's Wi-Fi; the admin password for the real PC's console is unknown
+  (reset over SSH with `sudo passwd mediaroom`, not done yet).
+
 ## 2026-12-23: the media room is addressed by name, not by IP
 - **Joel:** asked for a host name so he does not have to worry about a static IP.
 - **So:** QR codes (`prototype/serve.py`, `qr_host()`) and the SSH fallback now use `mediaroom.local` (mDNS; the PC's

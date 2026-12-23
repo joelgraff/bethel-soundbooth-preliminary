@@ -4,6 +4,7 @@ The truth about the media room's computer, as it is. Update it whenever the mach
 `SYSTEM-STATE.md` is the booth PC, not this one.)
 
 Last verified: 2026-12-22, at the booth (bench), by Claude Code over SSH (analysis, updates and a restart; see the end).
+Stand-in laptop added 2026-12-23 (see "Stand-in laptop").
 
 ## Hardware
 
@@ -64,6 +65,30 @@ Partition table before the shrink: `sda1 start 2048 size 1024000; sda2 start 102
   `http://<hostname>.local:8000`, i.e. `mediaroom.local`, made with `qrencode`; `MEDIAROOM_QR_HOST` overrides it, e.g. with an IP); only requests from the PC itself may change the flow. State is
   in memory. It doesn't wait for the network (2026-12-22; before, the kiosk's page came ~40 s after its screen at boot).
   Firewall (ufw) is inactive, and the phone pages have no login: fine for sample data only. Guide: `prototype/README.md`.
+
+## Stand-in laptop (2026-12-23)
+
+An old Linux laptop (hostname was `t340s`) stands in for the media PC while the real PC is away or off. It runs only the
+UI-1 prototype; none of the kiosk session, `panels.json`, capture or audio hardware is on it. **Not** set up with
+`deploy/setup.sh` (that script takes over a whole machine).
+
+- **Names:** hostname `mediaroom`, so it answers `mediaroom.local` (mDNS, on the room's Wi-Fi, 192.168.2.99 at the bench).
+  Tailnet node **`shawty-laptop`** (100.84.144.35; the node name was left as it came, Joel 2026-12-23).
+  **Both machines claim `mediaroom.local`: keep the real PC off the network while the laptop is the stand-in**, or
+  one of them becomes `mediaroom-2.local` and the QR codes can point at the wrong one. The real PC stays `mediaroom` on the tailnet.
+- **Software:** a git clone at `~/Projects/bethel-soundbooth-preliminary` (update with `git pull`, then
+  `systemctl --user restart mediaroom-prototype`). `qrencode` installed.
+- **Service:** user unit `~/.config/systemd/user/mediaroom-prototype.service` (`serve.py --port 8000`,
+  `MEDIAROOM_QR_HOST=mediaroom.local`, `Restart=always`); user lingering is on, so it starts at boot with nobody logged in.
+  **Tested:** after a reboot it was back with 0 restarts, `/kiosk`, `/tv`, `/phone` return 200 by `mediaroom.local`,
+  `shawty-laptop` and the address, and a POST to `/api/state` from another machine is refused (403).
+- **Access:** OpenSSH, key login from the booth: `ssh shawty-laptop` (booth `~/.ssh/config` entry, user `user`, the same key as
+  the real PC, `~/.ssh/mediaroom_ed25519`). `sudo` on the laptop asks for a password (unlike the real PC), so Claude Code cannot
+  install or restart system services there.
+- **Not tested:** a phone scanning a QR code on the room's Wi-Fi (mDNS may be blocked there; then set the unit's
+  `MEDIAROOM_QR_HOST` to the address). Not checked whether the laptop itself runs a kiosk session.
+- The booth's own lookup of `mediaroom.local` failed for a while on 2026-12-23 even though the laptop answered a direct mDNS
+  query; it recovered by itself (cause not found; Spotify and FreeShow also bind port 5353 on the booth).
 
 ## Machine audit (2026-12-16)
 
