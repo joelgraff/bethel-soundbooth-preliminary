@@ -92,6 +92,19 @@ def lan_address():
         return '127.0.0.1'
 
 
+def qr_host():
+    """What the QR codes put before the port: this computer's mDNS name (`mediaroom.local`), so a changed DHCP
+    address does not break them. MEDIAROOM_QR_HOST overrides it (a name or an address); with no usable hostname
+    it falls back to the raw address."""
+    forced = os.environ.get('MEDIAROOM_QR_HOST', '').strip()
+    if forced:
+        return forced
+    name = socket.gethostname().split('.')[0].strip().lower()
+    if name and name != 'localhost' and all(c.isalnum() or c == '-' for c in name):
+        return f'{name}.local'
+    return lan_address()
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = 'mediaroom-prototype'
 
@@ -159,7 +172,7 @@ class Handler(BaseHTTPRequestHandler):
         """An SVG QR code for this computer's address on the room network plus path (needs qrencode)."""
         if not path.startswith('/') or len(path) > 200:
             return self.fail(HTTPStatus.BAD_REQUEST, 'bad path')
-        target = f'http://{lan_address()}:{self.server.server_port}{quote(path, safe="/?=&")}'
+        target = f'http://{qr_host()}:{self.server.server_port}{quote(path, safe="/?=&")}'
         exe = shutil.which('qrencode')
         if not exe:
             return self.fail(HTTPStatus.NOT_IMPLEMENTED, 'qrencode is not installed')

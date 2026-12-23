@@ -19,8 +19,10 @@ The kiosk posts the shared state to the server; the TV and phones wait for chang
 the moment the kiosk does. State is in memory: restarting the service starts the room fresh. Phones can only
 agree or approve; only the kiosk, on the media PC itself, can change the flow.
 
-**Phones:** the QR codes point at the media PC's address on the room network (`http://192.168.2.11:8000/...`
-today, made with `qrencode`). They work only for a phone on that network. Without `qrencode` a placeholder pattern
+**Phones:** the QR codes point at the media PC's mDNS name on the room network (`http://mediaroom.local:8000/...`,
+made with `qrencode`; the PC's hostname + `.local`, or `MEDIAROOM_QR_HOST` if set). They work only for a phone on that
+network, and only where mDNS gets through (guest Wi-Fi with client isolation often blocks it; then set `MEDIAROOM_QR_HOST`
+to the address). Without `qrencode` a placeholder pattern
 shows instead.
 
 ## The flow

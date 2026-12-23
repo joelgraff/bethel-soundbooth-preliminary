@@ -21,7 +21,7 @@ Last verified: 2026-12-22, at the booth (bench), by Claude Code over SSH (analys
   cards out (decisions log, 2026-12-15 screens). GNOME (admin mode) can't drive card1 at all.
 - **USB:** two xHCI controllers (Intel, bus 1/3; ASMedia USB 3.1, bus 5/6), plus Intel EHCI hubs. Put the audio
   interface and the capture dongles on different controllers.
-- **Network:** `eno1`, DHCP on the booth's subnet (192.168.2.11 at the bench); a second wired port `enp8s0`, unused. **No Wi-Fi
+- **Network:** `eno1`, DHCP on the booth's subnet (192.168.2.11 at the bench; reach it by name, `mediaroom.local` on the LAN or `mediaroom` over Tailscale, not by address); a second wired port `enp8s0`, unused. **No Wi-Fi
   adapter.** At every boot the first DHCP request goes unanswered and the address comes ~35-45 s after the link (6 of 6
   boots; cause not confirmed, likely the switch port). Nothing at the kiosk waits for it any more.
 
@@ -54,14 +54,14 @@ Partition table before the shrink: `sda1 start 2048 size 1024000; sda2 start 102
   **Tailscale SSH is on** (`tailscale set --ssh=true`). Joel changed the tailnet's SSH policy from "check" to
   "accept" (2026-12-15), so there's no browser login. From the booth: `ssh mediaroom` (entry in the booth's
   `~/.ssh/config`); over the tailnet Tailscale SSH answers and the key isn't used. Fallback on the local network:
-  OpenSSH, key only, `ssh -i ~/.ssh/mediaroom_ed25519 mediaroom@192.168.2.11`.
+  OpenSSH, key only, `ssh -i ~/.ssh/mediaroom_ed25519 mediaroom@mediaroom.local` (mDNS; the address is DHCP, 192.168.2.11 at the bench).
 
 ## UI-1 prototype (2026-12-16)
 
 - **`mediaroom-prototype.service`** (system unit, `DynamicUser`, restarts on failure): `python3
   /usr/local/share/mediaroom/prototype/serve.py --port 8000`, from `prototype/` in the repo via `deploy/setup.sh`.
   Listens on all addresses so phones on the room network can open the consent and review pages (QR codes point at
-  `http://192.168.2.11:8000`, made with `qrencode`); only requests from the PC itself may change the flow. State is
+  `http://<hostname>.local:8000`, i.e. `mediaroom.local`, made with `qrencode`; `MEDIAROOM_QR_HOST` overrides it, e.g. with an IP); only requests from the PC itself may change the flow. State is
   in memory. It doesn't wait for the network (2026-12-22; before, the kiosk's page came ~40 s after its screen at boot).
   Firewall (ufw) is inactive, and the phone pages have no login: fine for sample data only. Guide: `prototype/README.md`.
 

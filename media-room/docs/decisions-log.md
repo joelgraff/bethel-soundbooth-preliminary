@@ -5,6 +5,17 @@ is made. Entries before then were written in the claude.ai project; their `claud
 (or `context/older/<name>.md`), and their claude.ai links to the development plan and wizard design now mean
 `development-plan.md` and `wizard-design.md` in this folder.
 
+## 2026-12-23: the media room is addressed by name, not by IP
+- **Joel:** asked for a host name so he does not have to worry about a static IP.
+- **So:** QR codes (`prototype/serve.py`, `qr_host()`) and the SSH fallback now use `mediaroom.local` (mDNS; the PC's
+  hostname + `.local`, `MEDIAROOM_QR_HOST` overrides). Admin from the booth keeps using `mediaroom` over Tailscale
+  (MagicDNS, 100.65.40.118). **Replaces** the raw `192.168.2.11` in QR codes and the SSH line.
+- **Out of date now:** "fixed address" as a G3 requirement (kiosk-plan G3 note updated). **Open:** mDNS does not cross
+  isolated or guest Wi-Fi; the room's protected login may be exactly that. If phones cannot open the QR page there, set
+  `MEDIAROOM_QR_HOST` to the address and ask for a DHCP reservation.
+- **Not yet on the media PC:** the new `serve.py` is in the repo only; it reaches the PC with the next `deploy/setup.sh`
+  run (QR codes there still show the IP until then).
+
 ## 2026-12-22 (later): the room uses Wi-Fi with a protected login, not a wired drop
 - **Joel:** there is no Wi-Fi unit near the room, the network need isn't enough to ask for a wired connection, and he can
   probably get a protected login, just not on the soundbooth network. **Replaces** option 1 (wired port) in the entry below.

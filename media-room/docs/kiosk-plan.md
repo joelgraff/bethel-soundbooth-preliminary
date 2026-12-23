@@ -207,7 +207,7 @@ only if that can't be done, or real use later shows the load justifies it. Ubunt
 Windows (dual-boot, 2026-12-15); Windows comes off after the demo, which records on it.
 
 **G3: the network** (one conversation with the IT manager): Wi-Fi with a password login (no wired drop, Joel 2026-12-22);
-signal in the storage room; a Wi-Fi adapter for the PC; fixed address; NAS share with its own account (the NAS is a WD My Cloud Pro at 192.168.1.20: can the room reach it,
+signal in the storage room; a Wi-Fi adapter for the PC; fixed address (or a DHCP reservation; since 2026-12-23 nothing in the repo needs one, everything uses `mediaroom.local` / `mediaroom`, but test that mDNS reaches phones on the room's Wi-Fi); NAS share with its own account (the NAS is a WD My Cloud Pro at 192.168.1.20: can the room reach it,
 and how much space can the media room have?); outbound HTTPS (Auphonic, AI API); Tailscale for remote
 admin (as the booth); phones and tablets on church Wi-Fi reaching the media PC (QR upload, script view,
 phone preview).
