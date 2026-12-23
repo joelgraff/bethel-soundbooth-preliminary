@@ -178,12 +178,12 @@ def _pids_listening_udp_port(port: int) -> List[int]:
     return pids
 
 
-def _kill_udp_readers(port: int) -> bool:
+def _kill_udp_readers(port: int) -> None:
     """
     Kill non-encoder readers on a unicast UDP port (socket stays bound under SIGSTOP).
-    Returns True if multiview should be restarted afterward.
+    (Until 2026-12-23 this returned a flag to restart the booth multiview afterwards; the multiview was
+    retired 2026-11-08 and its starter no longer exists.)
     """
-    need_multiview = False
     for pid in _pids_listening_udp_port(port):
         try:
             cmd = Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\0", b" ").decode(
@@ -195,21 +195,9 @@ def _kill_udp_readers(port: int) -> bool:
             continue
         if "ffplay" in cmd:
             continue
-        if "5001" in cmd or "booth-multiview" in cmd or "rawvideo" in cmd:
-            need_multiview = True
         run(["kill", str(pid)])
         time.sleep(0.2)
         run(["kill", "-9", str(pid)])
-    return need_multiview
-
-
-def _restart_multiview_if_needed(needed: bool) -> None:
-    if not needed:
-        return
-    starter = Path.home() / "bin/start-booth-multiview.sh"
-    if starter.is_file():
-        print("Restarting booth multiview (preview reader was stolen)…", flush=True)
-        run([str(starter)], capture_output=True)
 
 
 # Expected, harmless noise from joining an H.264/MPEG-TS stream mid-GOP
@@ -263,38 +251,34 @@ def capture_udp(dst: Path, seconds: float, url: str, *, steal_port: bool = True)
     if m:
         port = int(m.group(1))
 
-    restore_mv = False
-    try:
-        if steal_port and port in (5001, 5002):
-            # Only steal when bind would fail (reader present)
-            if _pids_listening_udp_port(port):
-                restore_mv = _kill_udp_readers(port)
-                time.sleep(0.4)
-        # Mid-stream UDP needs large probe to latch SPS/PPS (same as multiview feeder).
-        common = [
-            FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
-            "-fflags", "+genpts+discardcorrupt",
-            "-analyzeduration", "5000000", "-probesize", "5000000",
-            "-i", url,
-            "-t", f"{seconds:.2f}",
+    if steal_port and port in (5001, 5002):
+        # Only steal when bind would fail (reader present)
+        if _pids_listening_udp_port(port):
+            _kill_udp_readers(port)
+            time.sleep(0.4)
+    # Mid-stream UDP needs large probe to latch SPS/PPS (same as multiview feeder).
+    common = [
+        FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+        "-fflags", "+genpts+discardcorrupt",
+        "-analyzeduration", "5000000", "-probesize", "5000000",
+        "-i", url,
+        "-t", f"{seconds:.2f}",
+    ]
+    cmd = common + ["-c:v", "copy", "-c:a", "copy", "-f", "mpegts", str(dst)]
+    r = _run_and_summarize_stderr(cmd, "capture")
+    if r.returncode != 0 or not dst.is_file() or dst.stat().st_size < 50000:
+        cmd2 = common + [
+            "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-ar", "48000", "-ac", "2",
+            "-f", "mpegts", str(dst),
         ]
-        cmd = common + ["-c:v", "copy", "-c:a", "copy", "-f", "mpegts", str(dst)]
-        r = _run_and_summarize_stderr(cmd, "capture")
-        if r.returncode != 0 or not dst.is_file() or dst.stat().st_size < 50000:
-            cmd2 = common + [
-                "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-ar", "48000", "-ac", "2",
-                "-f", "mpegts", str(dst),
-            ]
-            r = _run_and_summarize_stderr(cmd2, "capture-fallback")
-        if r.returncode != 0 or not dst.is_file() or dst.stat().st_size < 50000:
-            sys.exit(
-                f"ERROR: UDP capture failed or empty ({dst}). "
-                "Need ffmpeg-capture tee on :5002 (restart ffmpeg-capture after script update) "
-                "or free :5001. ffplay owns :5000."
-            )
-    finally:
-        _restart_multiview_if_needed(restore_mv)
+        r = _run_and_summarize_stderr(cmd2, "capture-fallback")
+    if r.returncode != 0 or not dst.is_file() or dst.stat().st_size < 50000:
+        sys.exit(
+            f"ERROR: UDP capture failed or empty ({dst}). "
+            "Need ffmpeg-capture tee on :5002 (restart ffmpeg-capture after script update) "
+            "or free :5001. ffplay owns :5000."
+        )
 
 
 def capture_atem(
