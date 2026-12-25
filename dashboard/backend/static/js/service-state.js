@@ -22,6 +22,8 @@ const SECTION_QUICK_FIX = {
 
 function stateOf(svc) {
   if (svc.active_state === "active") return { cls: "good", label: "Running" };
+  // A unit built to retry until its hardware shows up (FOH bridge, board off) is waiting, not starting or broken.
+  if (svc.active_state === "activating" && svc.sub_state === "auto-restart" && svc.waiting_label) return { cls: "off", label: svc.waiting_label };
   if (svc.active_state === "activating") return { cls: "warn", label: "Starting" };
   if (svc.active_state === "failed" || svc.result === "exit-code") return { cls: "fail", label: "Failed" };
   return { cls: "off", label: "Stopped" };

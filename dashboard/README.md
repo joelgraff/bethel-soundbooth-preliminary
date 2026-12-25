@@ -22,7 +22,9 @@ Working:
   that flag, no changes needed there); rendered as the dashboard's health
   banner + a troubleshooting list of the actual failing/warning checks
 - `GET /api/services` — status of every unit in `backend/app/units_manifest.json`,
-  rendered as the grouped services list + quick-actions bar
+  rendered as the grouped services list + quick-actions bar. An entry may carry `waiting_label`: while that unit sits in
+  its restart back-off (`activating`/`auto-restart`) the tabs show the label instead of "Starting" (2026-12-24: the FOH bridge
+  with the board off shows "Waiting for board"; `static/js/service-state.js` and `service.js`)
 - `POST /api/services/{unit}/restart` — allowlisted, unconfirmed (low-stakes)
 - `POST /api/services/{unit}/start` / `stop` — allowlisted, confirm-token
   gated where the manifest marks it (currently just the livestream relay) —

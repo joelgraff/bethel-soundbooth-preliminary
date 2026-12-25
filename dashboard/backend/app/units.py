@@ -18,6 +18,9 @@ class UnitEntry:
     group_label: str
     actions: tuple[str, ...]
     confirm: dict[str, str]
+    # Shown instead of "Starting" while the unit sits in its restart back-off (activating/auto-restart): for units
+    # that are meant to keep retrying until hardware appears (the FOH bridge with the board off).
+    waiting_label: str = ""
 
 
 class UnknownUnitError(ValueError):
@@ -46,6 +49,7 @@ def load_units(manifest_path: Path) -> dict[str, UnitEntry]:
                 group_label=group["label"],
                 actions=tuple(entry.get("actions", [])),
                 confirm=entry.get("confirm", {}),
+                waiting_label=entry.get("waiting_label", ""),
             )
     return units
 

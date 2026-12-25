@@ -8,6 +8,7 @@ document.getElementById("back-link").innerHTML = `${ICONS.chevronLeft()} Back to
 
 function stateOf(svc) {
   if (svc.active_state === "active") return { cls: "good", label: "Running" };
+  if (svc.active_state === "activating" && svc.sub_state === "auto-restart" && svc.waiting_label) return { cls: "neutral", label: svc.waiting_label };
   if (svc.active_state === "activating") return { cls: "warn", label: "Starting" };
   if (svc.active_state === "failed" || svc.result === "exit-code") return { cls: "fail", label: "Failed" };
   return { cls: "neutral", label: "Stopped" }; // keep in sync with dashboard.js's stateOf()

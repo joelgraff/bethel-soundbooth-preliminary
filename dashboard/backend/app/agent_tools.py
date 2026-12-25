@@ -74,6 +74,7 @@ def list_services(*, manifest_path: Path) -> list[dict]:
                 "display_name": entry.display_name,
                 "group": entry.group_label,
                 "actions": list(entry.actions),
+                "waiting_label": entry.waiting_label,
                 **status,
             }
         )

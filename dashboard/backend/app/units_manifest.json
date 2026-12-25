@@ -22,6 +22,7 @@
         {
           "unit": "presonus-foh-bridge.service",
           "display_name": "FOH Bridge",
+          "waiting_label": "Waiting for board",
           "actions": [
             "restart"
           ]
