@@ -525,6 +525,16 @@ def api_podcast_list(_: None = Depends(require_session)):
     return {"recordings": podcast_mod.list_recordings(), "intros": podcast_mod.intros()}
 
 
+@app.get("/api/podcast/settings")   # before /api/podcast/{prep_id}, or "settings" would be taken for a recording id
+def api_podcast_settings(_: None = Depends(require_session)):
+    return podcast_mod.get_settings()
+
+
+@app.post("/api/podcast/settings")
+def api_podcast_settings_set(body: dict, _: None = Depends(require_session)):
+    return _podcast_call(podcast_mod.set_settings, body)
+
+
 @app.get("/api/podcast/intros/{name}/audio")
 def api_podcast_intro_audio(name: str, _: None = Depends(require_session)):
     return FileResponse(_podcast_call(podcast_mod.intro_file, name))

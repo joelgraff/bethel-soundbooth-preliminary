@@ -11,10 +11,13 @@ mid-render just shows the last known state, and the render process carries on by
 """
 from __future__ import annotations
 
+import glob
 import json
 import os
 import re
+import shutil
 import subprocess
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -25,6 +28,10 @@ PODCAST = Path(os.environ.get("PODCAST_OUT_DIR", HOME / "Recordings/podcast"))
 PREP_ROOT = PODCAST / "prep"
 INTRO_DIR = Path(os.environ.get("PODCAST_INTRO_DIR", HOME / "Recordings/podcast/intros"))
 RENDER_CMD = os.environ.get("PODCAST_RENDER_CMD", str(HOME / "bin/podcast-render.py"))
+# Where finished episodes go. Set from the editor ("Save to"); kept in this file so it survives restarts. Prep files,
+# listening copies and the edits log always stay under PODCAST: only the episode (mp3 + .json + .txt) moves.
+SETTINGS_FILE = Path(os.environ.get("PODCAST_SETTINGS", HOME / ".config/soundbooth/podcast.json"))
+EDITS_LOG = PODCAST / "edits.jsonl"   # one line per render: what prep suggested vs what the operator chose (see _log_edit)
 _ID_RE = re.compile(r"^[A-Za-z0-9_.-]{1,120}$")
 _INTRO_EXT = (".mp3", ".wav", ".flac", ".m4a")
 
@@ -53,14 +60,22 @@ def _dir(prep_id: str) -> Path:
     return d
 
 
+def out_root() -> Path:
+    """The folder episodes are saved under: the "Save to" setting, else the default (PODCAST)."""
+    d = ((_read(SETTINGS_FILE) or {}).get("out_dir") or "").strip()
+    return Path(d) if d else PODCAST
+
+
 def episode_path(date: str) -> Path:
-    return PODCAST / date / f"{date} sermon.mp3"
+    return out_root() / date / f"{date} sermon.mp3"
 
 
 def _episode(date: Optional[str]):
     if not date:
         return None
     mp3 = episode_path(date)
+    if not mp3.is_file():   # made before the folder was changed: still listed, from the default folder
+        mp3 = PODCAST / date / f"{date} sermon.mp3"
     if not mp3.is_file():
         return None
     side = _read(mp3.with_suffix(".json")) or {}
@@ -69,6 +84,71 @@ def _episode(date: Optional[str]):
             "duration": (side.get("result") or {}).get("duration"),
             "lufs": (side.get("result") or {}).get("integrated_lufs"),
             "source": side.get("source")}
+
+
+def _free_bytes(p: Path) -> Optional[int]:
+    q = p
+    while not q.exists() and q != q.parent:
+        q = q.parent
+    try:
+        return shutil.disk_usage(q).free
+    except OSError:
+        return None
+
+
+def _can_write(p: Path) -> bool:
+    try:
+        with tempfile.NamedTemporaryFile(dir=p):
+            return True
+    except OSError:
+        return False
+
+
+def get_settings() -> dict:
+    cur = out_root()
+    user = os.environ.get("USER") or HOME.name
+    spots = [str(PODCAST)]
+    for pat in (f"/run/media/{user}/*", f"/media/{user}/*", "/mnt/*"):   # USB sticks and mounted shares
+        spots += [d for d in sorted(glob.glob(pat)) if os.path.isdir(d) and os.access(d, os.W_OK)]
+    return {"out_dir": str(cur), "is_default": cur == PODCAST, "default_dir": str(PODCAST),
+            "exists": cur.is_dir(), "writable": cur.is_dir() and _can_write(cur), "free_bytes": _free_bytes(cur),
+            "suggestions": spots}
+
+
+def set_settings(body: dict) -> dict:
+    """Change the folder episodes are saved under. Empty (or the default) = back to the default."""
+    raw = str((body or {}).get("out_dir") or "").strip()
+    with _render_lock:
+        if _render and _render["proc"].poll() is None:
+            raise PodcastError("an episode is rendering; change the folder after it finishes")
+    if not raw or Path(raw).expanduser() == PODCAST:
+        new = ""
+    else:
+        p = Path(raw).expanduser()
+        if not p.is_absolute():
+            raise PodcastError("use the full path of the folder, starting with /")
+        if p.exists() and not p.is_dir():
+            raise PodcastError("that path is a file, not a folder")
+        if not p.exists():
+            if not p.parent.is_dir():
+                raise PodcastError("the folder's parent does not exist (only the last folder is created for you)")
+            try:
+                p.mkdir()
+            except OSError as e:
+                raise PodcastError(f"could not create the folder: {e.strerror}") from e
+        if not _can_write(p):
+            raise PodcastError("this computer cannot write to that folder")
+        new = str(p)
+    SETTINGS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    cfg = _read(SETTINGS_FILE) or {}
+    if new:
+        cfg["out_dir"] = new
+    else:
+        cfg.pop("out_dir", None)
+    tmp = SETTINGS_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(cfg, indent=2) + "\n")
+    tmp.replace(SETTINGS_FILE)
+    return get_settings()
 
 
 def list_recordings():
@@ -198,6 +278,34 @@ def _num(v, name, lo=0.0, hi=6 * 3600.0):
     return f
 
 
+def _log_edit(prep_id: str, data: dict, t_in: float, t_out: float, fade_in: float, fade_out: float,
+              intro: str, rerender: bool) -> None:
+    """Append what prep suggested next to what the operator chose, so the suggestions can be tuned from evidence.
+
+    One JSON line per render (a re-render of the same recording adds a line, so earlier choices are not lost).
+    Numbers and reasons only: no title, description or transcript text. Never raises: a logging problem must not
+    stop an episode from being made."""
+    try:
+        sug_in, sug_out = data.get("suggested_in"), data.get("suggested_out")
+        rec = {
+            "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "id": prep_id, "date": data.get("date"),
+            "rerender": rerender, "prep_status": data.get("status"), "duration": data.get("duration"),
+            "suggested_in": sug_in, "in": t_in,
+            "moved_in": round(t_in - sug_in, 2) if isinstance(sug_in, (int, float)) else None,
+            "suggested_out": sug_out, "out": t_out,
+            "moved_out": round(t_out - sug_out, 2) if isinstance(sug_out, (int, float)) else None,
+            "in_reason": data.get("in_reason"), "out_reason": data.get("out_reason"),
+            "evidence": data.get("evidence"), "flags": data.get("flags"),
+            "suggested_fade_out": data.get("suggested_fade_out"), "fade_in": fade_in, "fade_out": fade_out,
+            "suggested_intro": data.get("intro"), "intro": intro,
+        }
+        EDITS_LOG.parent.mkdir(parents=True, exist_ok=True)
+        with open(EDITS_LOG, "a") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def start_render(prep_id: str, body: dict):
     d = _dir(prep_id)
     data = _read(d / "prep.json") or {}
@@ -225,6 +333,7 @@ def start_render(prep_id: str, body: dict):
     with _render_lock:
         if _render and _render["proc"].poll() is None:
             raise PodcastError("another episode is rendering; wait for it to finish")
+        rerender = _state_file(prep_id).exists()
         log = open(d / "render.log", "w")
         proc = subprocess.Popen(["nice", "-n", "10", *cmd], stdout=log, stderr=subprocess.STDOUT,
                                 stdin=subprocess.DEVNULL, start_new_session=True)
@@ -236,6 +345,7 @@ def start_render(prep_id: str, body: dict):
             "in": t_in, "out": t_out, "intro": intro, "fade_in": fade_in, "fade_out": fade_out,
             "title": title, "description": desc}}
         _state_file(prep_id).write_text(json.dumps(st, indent=2) + "\n")
+    _log_edit(prep_id, data, t_in, t_out, fade_in, fade_out, intro, rerender)
     threading.Thread(target=_watch, args=(prep_id, proc, st), daemon=True).start()
     return {"state": "running", "started": started}
 

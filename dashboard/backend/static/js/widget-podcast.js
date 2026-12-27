@@ -26,6 +26,16 @@
   // Same shape as the published episodes: "Title (Acts 3:1-10)" and "Pastor <name>" + the church line.
   const CHURCH_LINE = "Bethel Church, Dixon, IL";
   const defaultTitle = (p) => (p.title ? p.title + (p.scripture ? ` (${p.scripture})` : "") : "");
+  // First line of the description names the speaker ("Pastor Nathan Kennedy": the intro's name). A description carried
+  // over from an earlier episode or typed by hand keeps its other lines; only a "Pastor …" first line is swapped.
+  const speakerLine = (intro) => (intro ? `Pastor ${intro}` : "");
+  function withSpeaker(desc, intro) {
+    const line = speakerLine(intro);
+    if (!line) return desc;
+    const lines = String(desc || "").split("\n");
+    if (/^Pastor\s.+$/.test(lines[0])) lines[0] = line; else lines.unshift(line);
+    return lines.join("\n");
+  }
   const defaultDesc = (intro) => (intro ? `Pastor ${intro}\n${CHURCH_LINE}` : CHURCH_LINE);
 
   // ---- list ------------------------------------------------------------------------------------------
@@ -84,7 +94,7 @@
     intro.value = draft.intro ?? last.intro ?? p.intro ?? "";
     $("why-intro").textContent = p.intro_reason ? `Suggested because ${p.intro_reason}.` : "No suggestion: pick the speaker's intro.";
     $("title").value = draft.title ?? last.title ?? defaultTitle(p);
-    $("desc").value = draft.description ?? last.description ?? defaultDesc(intro.value);
+    $("desc").value = withSpeaker(draft.description ?? last.description ?? defaultDesc(intro.value), intro.value);
     S.descAuto = draft.description == null && last.description == null;
     $("fade-in").value = draft.fade_in ?? last.fade_in ?? 1.5;
     $("fade-out").value = draft.fade_out ?? last.fade_out ?? p.suggested_fade_out ?? 3;
@@ -276,10 +286,19 @@
   }
 
   // ---- zoom panes: pan, zoom, back to the marker ---------------------------------------------------------
+  // Panning slides the waveform under the yellow line: the line stays where it is on screen and the start/end time it
+  // marks moves with the audio (v0 / m0 = the view centre and marker time when the pan began; dt = how far to slide,
+  // seconds). Stops at the limits (the start can't go past 0 or the end, the end not within a minute of the start).
+  function panWithMarker(which, v0, m0, dt) {
+    const lo = which === "in" ? 0 : S.tin + 60, hi = which === "in" ? S.tout - 60 : S.duration;
+    const m = clamp(m0 + dt, lo, hi);
+    if (which === "in") S.tin = m; else S.tout = m;
+    S.view[which] = v0 + (m - m0);
+    saveDraft(); redraw();
+  }
   function panBy(which, dt) {
     if (!S) return;
-    S.view[which] = clamp(S.view[which] + dt, 0, S.duration);
-    redraw();
+    panWithMarker(which, S.view[which], which === "in" ? S.tin : S.tout, dt);
   }
   // dir +1 = zoom in (narrower), -1 = zoom out. anchor (a time in the pane) stays under the pointer; default: the centre.
   function zoomBy(which, dir, anchor) {
@@ -313,14 +332,24 @@
     playFrom((e.clientX - r.left) / r.width * S.duration);
   });
   for (const which of ["in", "out"]) {
-    // Click or drag: the line follows the pointer; the waveform stays put unless the line is pulled past an edge.
-    // Moves are tracked on the window (not just the canvas) and drawn once per frame.
+    // Drag the waveform to slide it under the yellow line (hand cursor; the line stays put, its time moves). Grab the yellow line (double-headed arrow, within MARK_GRAB px of it) to move
+    // the marker; the line follows the pointer and the waveform stays put unless the line is pulled past an edge.
+    // A plain click with no drag places the marker there. Moves are tracked on the window (not just the canvas)
+    // and the marker is drawn once per frame.
+    const MARK_GRAB = 10;
     const cv = $(`z-${which}`);
+    cv.style.cursor = "grab";
     const at = (e) => {
       const r = cv.getBoundingClientRect();
       return S.view[which] - S.zh[which] + (e.clientX - r.left) / r.width * S.zh[which] * 2;
     };
-    let pending = null, frame = 0;
+    const markerX = () => {
+      const r = cv.getBoundingClientRect(), m = which === "in" ? S.tin : S.tout;
+      return r.left + (m - (S.view[which] - S.zh[which])) / (S.zh[which] * 2) * r.width;
+    };
+    const nearMarker = (e) => Math.abs(e.clientX - markerX()) <= MARK_GRAB;
+    let busy = false, pending = null, frame = 0;
+    cv.addEventListener("pointermove", (e) => { if (S && !busy) cv.style.cursor = nearMarker(e) ? "ew-resize" : "grab"; });
     const onMove = (e) => {
       pending = e;
       if (!frame) frame = requestAnimationFrame(() => { frame = 0; if (pending) setMark(which, at(pending), true); });
@@ -330,25 +359,42 @@
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
       if (e && e.type === "pointerup") setMark(which, at(e), true);
-      pending = null;
+      pending = null; busy = false;
+      cv.style.cursor = e && nearMarker(e) ? "ew-resize" : "grab";
     };
     cv.addEventListener("pointerdown", (e) => {
       if (!S || (e.button !== 0 && e.button !== 1)) return;
       e.preventDefault();
-      if (e.shiftKey || e.button === 1) {
-        // shift-drag (or middle-drag) pans the waveform; the marker stays where it is
-        const x0 = e.clientX, v0 = S.view[which], secPerPx = (S.zh[which] * 2) / cv.getBoundingClientRect().width;
-        const move = (m) => { S.view[which] = clamp(v0 - (m.clientX - x0) * secPerPx, 0, S.duration); redraw(); };
-        const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); };
-        window.addEventListener("pointermove", move);
-        window.addEventListener("pointerup", up);
-        window.addEventListener("pointercancel", up);
+      busy = true;
+      if (e.button === 0 && nearMarker(e)) {   // on the line: move the marker
+        cv.style.cursor = "ew-resize";
+        setMark(which, at(e), true);
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointercancel", onUp);
         return;
       }
-      setMark(which, at(e), true);
-      window.addEventListener("pointermove", onMove);
-      window.addEventListener("pointerup", onUp);
-      window.addEventListener("pointercancel", onUp);
+      // anywhere else: drag slides the waveform under the line; a click that never moved places the marker
+      const x0 = e.clientX, v0 = S.view[which], m0 = which === "in" ? S.tin : S.tout;
+      const secPerPx = (S.zh[which] * 2) / cv.getBoundingClientRect().width;
+      let moved = false;
+      cv.style.cursor = "grabbing";
+      const move = (m) => {
+        if (!moved && Math.abs(m.clientX - x0) < 4) return;
+        moved = true;
+        panWithMarker(which, v0, m0, -(m.clientX - x0) * secPerPx);
+      };
+      const up = (u) => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", up);
+        busy = false;
+        cv.style.cursor = nearMarker(u) ? "ew-resize" : "grab";
+        if (!moved && u.type === "pointerup" && e.button === 0) setMark(which, at(u), true);
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", up);
     });
     // wheel / two-finger swipe pans; ctrl+wheel (or a pinch) zooms about the pointer
     let lastZoom = 0;
@@ -423,12 +469,46 @@
   aux.addEventListener("ended", () => { $("play-intro").textContent = "▶ Listen"; });
   aux.addEventListener("pause", () => { $("play-intro").textContent = "▶ Listen"; });
   // The description follows the intro (speaker) until someone types in it.
-  $("intro").addEventListener("change", () => { if (S && S.descAuto) { $("desc").value = defaultDesc($("intro").value); saveDraft(); } });
+  $("intro").addEventListener("change", () => { if (S) { $("desc").value = S.descAuto ? defaultDesc($("intro").value) : withSpeaker($("desc").value, $("intro").value); saveDraft(); } });
+  document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+    const el = $(b.dataset.copy), label = b.dataset.copy === "title" ? "Title" : "Description";
+    try { await navigator.clipboard.writeText(el.value); showToast(`${label} copied.`); }
+    catch (_) { el.focus(); el.select(); showToast(`Could not copy automatically: the ${label.toLowerCase()} is selected, press Ctrl+C.`); }
+  }));
   $("desc").addEventListener("input", () => { if (S) S.descAuto = false; });
   for (const id of ["intro", "title", "desc", "fade-in", "fade-out"]) {
     $(id).addEventListener("input", () => { saveDraft(); if (id.startsWith("fade")) redraw(); });
   }
   $("pick").addEventListener("change", () => open($("pick").value));
+  // ---- where episodes are saved ("Saves to:") ----------------------------------------------------------------
+  let saveCfg = null;
+  function showSaveTo(cfg) {
+    saveCfg = cfg;
+    $("saveto-path").textContent = cfg.out_dir;
+    const gb = cfg.free_bytes != null ? `${(cfg.free_bytes / 1e9).toFixed(0)} GB free` : "";
+    const warn = !cfg.exists ? "folder is missing (it is created when needed)" : !cfg.writable ? "cannot write here" : "";
+    $("saveto-free").textContent = [cfg.is_default ? "default folder" : "", gb, warn].filter(Boolean).join(" · ");
+    $("saveto-free").style.color = !cfg.writable && cfg.exists ? "var(--danger, #e5484d)" : "";
+    $("saveto-list").innerHTML = (cfg.suggestions || []).map((d) => `<option value="${esc(d)}">`).join("");
+  }
+  async function loadSaveTo() {
+    try { showSaveTo(await apiFetch("/api/podcast/settings")); }
+    catch (e) { $("saveto-path").textContent = `(could not read: ${e.message})`; }
+  }
+  function saveToMsg(t) { $("saveto-msg").hidden = !t; $("saveto-msg").textContent = t || ""; }
+  function editSaveTo(on) { $("saveto").hidden = on; $("saveto-edit").hidden = !on; saveToMsg(""); if (on) { $("saveto-input").value = saveCfg ? saveCfg.out_dir : ""; $("saveto-input").focus(); } }
+  async function setSaveTo(dir) {
+    try {
+      showSaveTo(await apiFetch("/api/podcast/settings", { method: "POST", body: JSON.stringify({ out_dir: dir }) }));
+      editSaveTo(false); showToast(dir ? "Episodes will be saved there." : "Back to the default folder.");
+    } catch (e) { saveToMsg(e.message); }
+  }
+  $("saveto-change").addEventListener("click", () => editSaveTo(true));
+  $("saveto-cancel").addEventListener("click", () => editSaveTo(false));
+  $("saveto-save").addEventListener("click", () => setSaveTo($("saveto-input").value.trim()));
+  $("saveto-default").addEventListener("click", () => setSaveTo(""));
+  $("saveto-input").addEventListener("keydown", (e) => { if (e.key === "Enter") setSaveTo($("saveto-input").value.trim()); if (e.key === "Escape") editSaveTo(false); });
+
   $("reload").addEventListener("click", () => loadList());
   window.addEventListener("resize", redraw);
   window.addEventListener("keydown", (e) => {
@@ -475,6 +555,7 @@
     const btn = $("render");
     st = st || { state: "none" };
     btn.disabled = st.state === "running";
+    $("saveto-change").disabled = st.state === "running";
     btn.textContent = st.state === "running" ? "Making the episode…" : ep ? "Make it again (replaces the file)" : "Make episode MP3";
     let html = "";
     if (st.state === "running") {
@@ -488,11 +569,17 @@
       const mb = (ep.bytes / 1e6).toFixed(1);
       html += `<div class="flag ok">Saved: ${esc(ep.title || "")} — ${fmt(ep.duration, 0)}, ${mb} MB${ep.lufs != null ? `, ${ep.lufs} LUFS` : ""}</div>
         <audio controls preload="none" src="/api/podcast/${encodeURIComponent(S.id)}/episode.mp3?v=${ep.mtime}"></audio>
-        <div class="row"><span class="hint">File:</span><span class="path">${esc(ep.path)}</span></div>
+        <div class="row"><span class="hint">File:</span><span class="path">${esc(ep.path)}</span>
+        <button class="btn btn-ghost btn-sm" id="copy-path" title="In the upload's file chooser press Ctrl+L and paste this">Copy path</button></div>
         <div class="row"><button class="btn btn-ghost btn-sm" id="copy-desc">Copy title + description</button>
         <span class="hint">Upload the MP3 at Spotify for Creators and paste the description there.</span></div>`;
     }
     box.innerHTML = html;
+    const cpp = $("copy-path");
+    if (cpp) cpp.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(ep.path); showToast("Path copied: in the file chooser press Ctrl+L, then paste."); }
+      catch (_) { showToast("Could not copy; select the path text and press Ctrl+C."); }
+    });
     const cp = $("copy-desc");
     if (cp) cp.addEventListener("click", async () => {
       const text = [$("title").value, $("desc").value].filter(Boolean).join("\n\n");
@@ -504,5 +591,6 @@
   (async function init() {
     await bootstrapLocalToken();
     await loadList();
+    loadSaveTo();
   })();
 })();

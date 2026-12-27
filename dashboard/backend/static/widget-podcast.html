@@ -31,7 +31,7 @@
   .zoom-head { display: flex; align-items: baseline; justify-content: space-between; }
   .zoom-head b { font-size: 14px; }
   .zoom-head .t { font-family: "IBM Plex Mono", monospace; font-size: 20px; font-weight: 600; color: var(--accent); }
-  .zoom canvas { height: 120px; cursor: ew-resize; touch-action: none; }
+  .zoom canvas { height: 120px; cursor: grab; touch-action: none; }
   .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .row .btn { font-size: 13px; padding: 7px 12px; }
   .zctl .zl { margin-left: auto; font-family: "IBM Plex Mono", monospace; }
@@ -41,6 +41,10 @@
   .words span.after { color: var(--text); }
   .words span.mark { background: var(--accent); color: var(--accent-text); }
   .hint { font-size: 12.5px; color: var(--text-faint); }
+  .copyrow { display: flex; gap: 8px; align-items: flex-start; }
+  .copyrow input, .copyrow textarea { flex: 1; min-width: 0; }
+  .copyrow .btn { flex: none; }
+  .row[hidden], .hint[hidden] { display: none !important; }
   .transport { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
   .transport .clock { font-family: "IBM Plex Mono", monospace; font-size: 16px; min-width: 190px; }
   .grid2 { display: grid; grid-template-columns: 100px 1fr; gap: 8px 12px; align-items: center; }
@@ -89,13 +93,13 @@
         <div class="zooms">
           <div class="zoom">
             <div class="zoom-head"><b>Start</b><span class="t" id="t-in">–</span></div>
-            <canvas id="z-in" title="Drag the yellow line (or click) to move the start. Scroll to pan, Ctrl+scroll to zoom, Shift+drag to pan."></canvas>
+            <canvas id="z-in" title="Drag the waveform to slide it under the yellow line (the start moves with it). Drag the line, or click, to move the start within the view. Scroll to slide, Ctrl+scroll to zoom."></canvas>
             <div class="row small zctl">
-              <button class="btn btn-ghost btn-sm" data-pan="in:-1" title="Show earlier audio (half a screen)">◀ Earlier</button>
-              <button class="btn btn-ghost btn-sm" data-pan="in:1" title="Show later audio (half a screen)">Later ▶</button>
+              <button class="btn btn-ghost btn-sm" data-pan="in:-1" title="Slide the waveform to earlier audio (half a screen); the line stays put">◀ Earlier</button>
+              <button class="btn btn-ghost btn-sm" data-pan="in:1" title="Slide the waveform to later audio (half a screen); the line stays put">Later ▶</button>
               <button class="btn btn-ghost btn-sm" data-zoom="in:1" title="Zoom in (Ctrl+scroll up)">＋ Zoom in</button>
               <button class="btn btn-ghost btn-sm" data-zoom="in:-1" title="Zoom out (Ctrl+scroll down)">－ Zoom out</button>
-              <button class="btn btn-ghost btn-sm" data-centre="in" title="Show the start marker again">⌖ Marker</button>
+              <button class="btn btn-ghost btn-sm" data-centre="in" title="Centre the view on the start line">⌖ Marker</button>
               <span class="hint zl" id="zl-in"></span>
             </div>
             <div class="row">
@@ -116,13 +120,13 @@
           </div>
           <div class="zoom">
             <div class="zoom-head"><b>End</b><span class="t" id="t-out">–</span></div>
-            <canvas id="z-out" title="Drag the yellow line (or click) to move the end. Scroll to pan, Ctrl+scroll to zoom, Shift+drag to pan."></canvas>
+            <canvas id="z-out" title="Drag the waveform to slide it under the yellow line (the end moves with it). Drag the line, or click, to move the end within the view. Scroll to slide, Ctrl+scroll to zoom."></canvas>
             <div class="row small zctl">
-              <button class="btn btn-ghost btn-sm" data-pan="out:-1" title="Show earlier audio (half a screen)">◀ Earlier</button>
-              <button class="btn btn-ghost btn-sm" data-pan="out:1" title="Show later audio (half a screen)">Later ▶</button>
+              <button class="btn btn-ghost btn-sm" data-pan="out:-1" title="Slide the waveform to earlier audio (half a screen); the line stays put">◀ Earlier</button>
+              <button class="btn btn-ghost btn-sm" data-pan="out:1" title="Slide the waveform to later audio (half a screen); the line stays put">Later ▶</button>
               <button class="btn btn-ghost btn-sm" data-zoom="out:1" title="Zoom in (Ctrl+scroll up)">＋ Zoom in</button>
               <button class="btn btn-ghost btn-sm" data-zoom="out:-1" title="Zoom out (Ctrl+scroll down)">－ Zoom out</button>
-              <button class="btn btn-ghost btn-sm" data-centre="out" title="Show the end marker again">⌖ Marker</button>
+              <button class="btn btn-ghost btn-sm" data-centre="out" title="Centre the view on the end line">⌖ Marker</button>
               <span class="hint zl" id="zl-out"></span>
             </div>
             <div class="row">
@@ -156,8 +160,10 @@
         <div class="step">
           <h2><span class="n">3</span> Title and description</h2>
           <div class="grid2">
-            <label for="title">Title</label><input id="title" maxlength="200">
-            <label for="desc">Description</label><textarea id="desc" maxlength="4000"></textarea>
+            <label for="title">Title</label>
+            <div class="copyrow"><input id="title" maxlength="200"><button class="btn btn-ghost btn-sm" data-copy="title" title="Copy the title to paste into Spotify for Creators">Copy</button></div>
+            <label for="desc">Description</label>
+            <div class="copyrow"><textarea id="desc" maxlength="4000"></textarea><button class="btn btn-ghost btn-sm" data-copy="desc" title="Copy the description to paste into Spotify for Creators">Copy</button></div>
           </div>
         </div>
       </div>
@@ -166,8 +172,21 @@
         <h2><span class="n">4</span> Make the episode <span class="why" id="length"></span></h2>
         <div class="row">
           <button class="btn btn-primary big" id="render">Make episode MP3</button>
-          <span class="hint" id="render-note">About 2 minutes. Saved on this computer for uploading.</span>
+          <span class="hint" id="render-note">About 2 minutes.</span>
         </div>
+        <div class="row" id="saveto">
+          <span class="hint">Saves to:</span><span class="path" id="saveto-path">…</span>
+          <span class="hint" id="saveto-free"></span>
+          <button class="btn btn-ghost btn-sm" id="saveto-change">Change…</button>
+        </div>
+        <div class="row" id="saveto-edit" hidden>
+          <input type="text" id="saveto-input" list="saveto-list" class="path" style="flex:1;min-width:260px" placeholder="/full/path/of/the/folder" spellcheck="false">
+          <datalist id="saveto-list"></datalist>
+          <button class="btn btn-primary btn-sm" id="saveto-save">Use this folder</button>
+          <button class="btn btn-ghost btn-sm" id="saveto-default">Back to default</button>
+          <button class="btn btn-ghost btn-sm" id="saveto-cancel">Cancel</button>
+        </div>
+        <div class="hint" id="saveto-msg" hidden></div>
         <div class="result" id="result"></div>
       </div>
     </div>
