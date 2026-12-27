@@ -53,6 +53,7 @@ run livestream-autostart  0 "$R" bash audio-routing/tests/livestream-autostart-t
 run wan-watch             0 "$R" bash audio-routing/tests/wan-watch-test.sh
 run livestream-window     0 "$R" bash audio-routing/tests/livestream-window-test.sh
 run ptz-widget-ui         0 "$R" node dashboard/tests/ptz-widget-ui-test.js
+run podcast-editor-ui     0 "$R" env NODE_PATH="$HOME/node_modules" node dashboard/tests/podcast-editor-ui-test.js
 run livestream-camera-watch 1 "$R" bash audio-routing/tests/livestream-camera-watch-test.sh
 run boot-gate             1 "$R" bash audio-routing/tests/boot-gate-test.sh
 run ffmpeg-capture-watch  1 "$R" bash audio-routing/tests/ffmpeg-capture-watch-test.sh

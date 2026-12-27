@@ -34,6 +34,7 @@
   .zoom canvas { height: 120px; cursor: ew-resize; touch-action: none; }
   .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .row .btn { font-size: 13px; padding: 7px 12px; }
+  .zctl .zl { margin-left: auto; font-family: "IBM Plex Mono", monospace; }
   .words { font-size: 14px; line-height: 1.6; min-height: 46px; max-height: 70px; overflow-y: auto; color: var(--text-muted); }
   .words span { cursor: pointer; padding: 1px 2px; border-radius: 4px; }
   .words span:hover { background: var(--surface-3); color: var(--text); }
@@ -88,9 +89,18 @@
         <div class="zooms">
           <div class="zoom">
             <div class="zoom-head"><b>Start</b><span class="t" id="t-in">–</span></div>
-            <canvas id="z-in" title="Drag the yellow line (or click) to move the start"></canvas>
+            <canvas id="z-in" title="Drag the yellow line (or click) to move the start. Scroll to pan, Ctrl+scroll to zoom, Shift+drag to pan."></canvas>
+            <div class="row small zctl">
+              <button class="btn btn-ghost btn-sm" data-pan="in:-1" title="Show earlier audio (half a screen)">◀ Earlier</button>
+              <button class="btn btn-ghost btn-sm" data-pan="in:1" title="Show later audio (half a screen)">Later ▶</button>
+              <button class="btn btn-ghost btn-sm" data-zoom="in:1" title="Zoom in (Ctrl+scroll up)">＋ Zoom in</button>
+              <button class="btn btn-ghost btn-sm" data-zoom="in:-1" title="Zoom out (Ctrl+scroll down)">－ Zoom out</button>
+              <button class="btn btn-ghost btn-sm" data-centre="in" title="Show the start marker again">⌖ Marker</button>
+              <span class="hint zl" id="zl-in"></span>
+            </div>
             <div class="row">
               <button class="btn" id="play-in">▶ Play from start</button>
+              <button class="btn" data-stop title="Stop playing (Esc). The playhead stays where it stopped.">■ Stop</button>
               <button class="btn btn-ghost" data-nudge="in:-1">−1 s</button>
               <button class="btn btn-ghost" data-nudge="in:-0.2">−0.2</button>
               <button class="btn btn-ghost" data-nudge="in:0.2">+0.2</button>
@@ -106,9 +116,18 @@
           </div>
           <div class="zoom">
             <div class="zoom-head"><b>End</b><span class="t" id="t-out">–</span></div>
-            <canvas id="z-out" title="Drag the yellow line (or click) to move the end"></canvas>
+            <canvas id="z-out" title="Drag the yellow line (or click) to move the end. Scroll to pan, Ctrl+scroll to zoom, Shift+drag to pan."></canvas>
+            <div class="row small zctl">
+              <button class="btn btn-ghost btn-sm" data-pan="out:-1" title="Show earlier audio (half a screen)">◀ Earlier</button>
+              <button class="btn btn-ghost btn-sm" data-pan="out:1" title="Show later audio (half a screen)">Later ▶</button>
+              <button class="btn btn-ghost btn-sm" data-zoom="out:1" title="Zoom in (Ctrl+scroll up)">＋ Zoom in</button>
+              <button class="btn btn-ghost btn-sm" data-zoom="out:-1" title="Zoom out (Ctrl+scroll down)">－ Zoom out</button>
+              <button class="btn btn-ghost btn-sm" data-centre="out" title="Show the end marker again">⌖ Marker</button>
+              <span class="hint zl" id="zl-out"></span>
+            </div>
             <div class="row">
               <button class="btn" id="play-out">▶ Play last 10 s</button>
+              <button class="btn" data-stop title="Stop playing (Esc). The playhead stays where it stopped.">■ Stop</button>
               <button class="btn btn-ghost" data-nudge="out:-1">−1 s</button>
               <button class="btn btn-ghost" data-nudge="out:-0.2">−0.2</button>
               <button class="btn btn-ghost" data-nudge="out:0.2">+0.2</button>

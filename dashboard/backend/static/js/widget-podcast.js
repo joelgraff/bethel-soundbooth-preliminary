@@ -5,7 +5,8 @@
   const $ = (id) => document.getElementById(id);
   const player = $("player");
   const aux = $("aux");
-  const ZOOM_HALF = 30; // seconds either side of the start / end marker
+  const ZOOM_HALF = 30; // default: seconds either side of the centre of each zoom pane
+  const ZOOM_STEPS = [2.5, 5, 10, 15, 30, 60, 120];  // half-widths a pane can show; the waveform has 20 peaks/s, so 2.5 s (100 peaks) is as close as it gets
   let S = null;         // current recording: {id, prep, peaks, pps, duration, words, tin, tout, ...}
   let stopAt = null;
   let renderPoll = null;
@@ -74,6 +75,7 @@
     S.tin = draft.tin ?? last.in ?? p.suggested_in ?? 0;
     S.tout = draft.tout ?? last.out ?? p.suggested_out ?? S.duration;
     S.view = { in: S.tin, out: S.tout };   // centre of each zoom pane; follows the marker only at the edges
+    S.zh = { in: ZOOM_HALF, out: ZOOM_HALF };   // half-width of each zoom pane, seconds (the zoom buttons / ctrl+wheel change it)
 
     // intro list
     const intro = $("intro");
@@ -183,7 +185,7 @@
     for (const which of ["in", "out"]) {
       const c = $(`z-${which}`);
       const center = which === "in" ? S.tin : S.tout;   // the marker
-      const t0 = S.view[which] - ZOOM_HALF, t1 = S.view[which] + ZOOM_HALF;
+      const t0 = S.view[which] - S.zh[which], t1 = S.view[which] + S.zh[which];
       const [ctx, w, h] = prepCanvas(c);
       const X = (t) => (t - t0) / (t1 - t0) * w;
       ctx.fillStyle = css("--bg");
@@ -193,11 +195,12 @@
       if (which === "in") ctx.fillRect(X(center), 0, w - X(center), h);
       else ctx.fillRect(0, 0, X(center), h);
       drawWave(ctx, w, h, t0, t1, wave);
-      // seconds ticks
+      // time ticks: a spacing that gives about 6-12 of them whatever the zoom
       ctx.fillStyle = muted; ctx.font = "10px IBM Plex Mono, monospace";
-      for (let s = Math.ceil(t0 / 10) * 10; s <= t1; s += 10) {
+      const tickStep = [0.25, 0.5, 1, 2, 5, 10, 20, 30, 60].find((d) => (t1 - t0) / d <= 12) || 60;
+      for (let s = Math.ceil(t0 / tickStep) * tickStep; s <= t1; s += tickStep) {
         vline(ctx, X(s), 6, muted, 1);
-        ctx.fillText(fmt(s, 0), X(s) + 3, 12);
+        ctx.fillText(fmt(s, tickStep < 1 ? 2 : tickStep < 5 ? 1 : 0), X(s) + 3, 12);
       }
       const fadeLen = Number($(which === "in" ? "fade-in" : "fade-out").value) || 0;
       if (fadeLen) {
@@ -207,6 +210,14 @@
       }
       vline(ctx, X(center), h, accent, 3);
       if (now >= t0 && now <= t1) vline(ctx, X(now), h, css("--text"), 1);
+      // panned away from the marker: say which way it is
+      if (center < t0 || center > t1) {
+        ctx.fillStyle = accent; ctx.font = "11px IBM Plex Mono, monospace";
+        const label = center < t0 ? `◀ ${fmt(center)}` : `${fmt(center)} ▶`;
+        ctx.fillText(label, center < t0 ? 6 : w - 6 - ctx.measureText(label).width, h - 8);
+      }
+      const zl = $(`zl-${which}`);
+      if (zl) zl.textContent = `${fmt(t0, S.zh[which] < 5 ? 2 : 1)} – ${fmt(t1, S.zh[which] < 5 ? 2 : 1)}`;   // what is on screen
     }
     $("t-in").textContent = fmt(S.tin);
     $("t-out").textContent = fmt(S.tout);
@@ -216,7 +227,10 @@
   }
 
   function drawWords() {
-    const box = (id, from, to, mark, after) => {
+    const box = (id, which, from, to, mark, after) => {
+      // panned away from the marker: show the words of what is on screen (never less than the usual window)
+      const v = S.view[which], z = S.zh[which];
+      from = Math.min(from, v - z - 3); to = Math.max(to, v + z + 3);
       // skip whisper's sound labels ("applauding)", "music)"): the "(" half was already dropped
       const ws = S.words.filter((w) => w[0] >= from && w[0] <= to && (!/\)$/.test(w[2]) || w[2].includes("(")));
       const el = $(id);
@@ -227,31 +241,63 @@
         if (!marked && mark(w)) { cls = "mark"; marked = true; }
         return `<span data-t="${w[0]}" class="${cls}" title="${fmt(w[0])}">${esc(w[2])}</span>`;
       }).join(" ");
-      const m = el.querySelector(".mark");   // keep the highlighted word in sight (scroll the box, not the page)
+      // keep the highlighted word in sight (scroll the box, not the page); panned away from it: the word at the pane's centre
+      let m = el.querySelector(".mark");
+      const mt = which === "in" ? S.tin : S.tout;
+      if (!m || Math.abs(mt - v) > z) {
+        const spans = [...el.querySelectorAll("span[data-t]")];
+        m = spans.find((x) => Number(x.dataset.t) >= v) || spans[spans.length - 1] || m;
+      }
       if (m) el.scrollTop = Math.max(0, m.offsetTop - el.offsetTop - el.clientHeight / 2);
     };
-    box("w-in", S.tin - 25, S.tin + 35, (w) => w[0] >= S.tin, (w) => w[0] >= S.tin);
-    box("w-out", S.tout - 40, S.tout + 15, (w) => w[0] >= S.tout, (w) => w[0] < S.tout);
+    box("w-in", "in", S.tin - 25, S.tin + 35, (w) => w[0] >= S.tin, (w) => w[0] >= S.tin);
+    box("w-out", "out", S.tout - 40, S.tout + 15, (w) => w[0] >= S.tout, (w) => w[0] < S.tout);
   }
 
   function tick() {
     $("clock").textContent = `${fmt(player.currentTime || 0)} / ${fmt(S ? S.duration : 0, 0)}`;
     $("play").textContent = player.paused ? "▶ Play" : "❚❚ Pause";
+    document.querySelectorAll("[data-stop]").forEach((b) => { b.disabled = player.paused; });
   }
 
   // ---- interaction -----------------------------------------------------------------------------------
   function setMark(which, t, dragging) {
     if (which === "in") S.tin = clamp(t, 0, S.tout - 60);
     else S.tout = clamp(t, S.tin + 60, S.duration);
-    const m = which === "in" ? S.tin : S.tout, v = S.view[which];
+    const m = which === "in" ? S.tin : S.tout, v = S.view[which], z = S.zh[which];
     if (dragging) {
       // dragged past an edge: scroll the waveform just enough to keep the line at that edge
-      if (m < v - ZOOM_HALF) S.view[which] = m + ZOOM_HALF;
-      if (m > v + ZOOM_HALF) S.view[which] = m - ZOOM_HALF;
-    } else if (m < v - ZOOM_HALF + 2 || m > v + ZOOM_HALF - 2) {
+      if (m < v - z) S.view[which] = m + z;
+      if (m > v + z) S.view[which] = m - z;
+    } else if (m < v - z + Math.min(2, z / 4) || m > v + z - Math.min(2, z / 4)) {
       S.view[which] = m;   // jumped out of view (word click, suggestion, playhead): centre on it
     }
     saveDraft(); redraw();
+  }
+
+  // ---- zoom panes: pan, zoom, back to the marker ---------------------------------------------------------
+  function panBy(which, dt) {
+    if (!S) return;
+    S.view[which] = clamp(S.view[which] + dt, 0, S.duration);
+    redraw();
+  }
+  // dir +1 = zoom in (narrower), -1 = zoom out. anchor (a time in the pane) stays under the pointer; default: the centre.
+  function zoomBy(which, dir, anchor) {
+    if (!S) return;
+    const cur = S.zh[which];
+    let i = ZOOM_STEPS.findIndex((z) => z >= cur - 1e-6);
+    if (i < 0) i = ZOOM_STEPS.length - 1;
+    const next = ZOOM_STEPS[clamp(i - dir, 0, ZOOM_STEPS.length - 1)];
+    if (next === cur) return;
+    const v = S.view[which];
+    const a = anchor == null ? v : anchor;
+    const frac = (a - (v - cur)) / (2 * cur);          // where the anchor sits across the pane, 0..1
+    S.zh[which] = next;
+    S.view[which] = clamp(a - frac * 2 * next + next, 0, S.duration);
+    redraw();
+  }
+  function stopPlayback() {
+    stopAt = null; player.pause(); aux.pause();   // the playhead stays where it stopped ("Start = playhead" still works)
   }
 
   function playFrom(t, until) {
@@ -272,7 +318,7 @@
     const cv = $(`z-${which}`);
     const at = (e) => {
       const r = cv.getBoundingClientRect();
-      return S.view[which] - ZOOM_HALF + (e.clientX - r.left) / r.width * ZOOM_HALF * 2;
+      return S.view[which] - S.zh[which] + (e.clientX - r.left) / r.width * S.zh[which] * 2;
     };
     let pending = null, frame = 0;
     const onMove = (e) => {
@@ -287,13 +333,37 @@
       pending = null;
     };
     cv.addEventListener("pointerdown", (e) => {
-      if (!S || e.button !== 0) return;
+      if (!S || (e.button !== 0 && e.button !== 1)) return;
       e.preventDefault();
+      if (e.shiftKey || e.button === 1) {
+        // shift-drag (or middle-drag) pans the waveform; the marker stays where it is
+        const x0 = e.clientX, v0 = S.view[which], secPerPx = (S.zh[which] * 2) / cv.getBoundingClientRect().width;
+        const move = (m) => { S.view[which] = clamp(v0 - (m.clientX - x0) * secPerPx, 0, S.duration); redraw(); };
+        const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); };
+        window.addEventListener("pointermove", move);
+        window.addEventListener("pointerup", up);
+        window.addEventListener("pointercancel", up);
+        return;
+      }
       setMark(which, at(e), true);
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerup", onUp);
       window.addEventListener("pointercancel", onUp);
     });
+    // wheel / two-finger swipe pans; ctrl+wheel (or a pinch) zooms about the pointer
+    let lastZoom = 0;
+    cv.addEventListener("wheel", (e) => {
+      if (!S) return;
+      e.preventDefault();
+      if (e.ctrlKey || e.metaKey) {
+        if (Date.now() - lastZoom < 120) return;   // one step per flick, not one per wheel event
+        lastZoom = Date.now();
+        zoomBy(which, e.deltaY < 0 ? 1 : -1, at(e));
+      } else {
+        const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        panBy(which, d / cv.getBoundingClientRect().width * S.zh[which] * 2);
+      }
+    }, { passive: false });
     $(`w-${which}`).addEventListener("click", (e) => {
       const t = e.target.dataset && e.target.dataset.t;
       if (t == null) return;
@@ -305,6 +375,19 @@
       }
     });
   }
+  document.querySelectorAll("[data-pan]").forEach((b) => b.addEventListener("click", () => {
+    const [which, d] = b.dataset.pan.split(":");
+    panBy(which, Number(d) * (S ? S.zh[which] : 0));   // half a screen
+  }));
+  document.querySelectorAll("[data-zoom]").forEach((b) => b.addEventListener("click", () => {
+    const [which, d] = b.dataset.zoom.split(":");
+    zoomBy(which, Number(d));
+  }));
+  document.querySelectorAll("[data-centre]").forEach((b) => b.addEventListener("click", () => {
+    const which = b.dataset.centre;
+    if (S) { S.view[which] = which === "in" ? S.tin : S.tout; redraw(); }
+  }));
+  document.querySelectorAll("[data-stop]").forEach((b) => b.addEventListener("click", stopPlayback));
   document.querySelectorAll("[data-nudge]").forEach((b) => b.addEventListener("click", () => {
     const [which, d] = b.dataset.nudge.split(":");
     setMark(which, (which === "in" ? S.tin : S.tout) + Number(d));
@@ -351,6 +434,7 @@
   window.addEventListener("keydown", (e) => {
     if (e.target.matches("input, textarea, select")) return;
     if (e.code === "Space") { e.preventDefault(); $("play").click(); }
+    if (e.code === "Escape") stopPlayback();
   });
 
   // ---- render ----------------------------------------------------------------------------------------
