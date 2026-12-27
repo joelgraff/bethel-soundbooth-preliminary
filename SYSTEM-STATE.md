@@ -659,7 +659,9 @@ before the session exists — nothing may activate `graphical-session.target` it
                           # stale since May 2026 — kept only until the new doc is verified)
 ```
 
-Config backup: `~/bin/soundbooth-backup-configs.sh`
+Config backup: `~/bin/soundbooth-backup-configs.sh` (by hand) → `replicability/backups/` on this disk, not in git. Holds scripts, units,
+booth/Sway/Waybar/FreeShow settings, FreeShow's shows; **not** FreeShow media, recordings or git history. **Contains secrets**
+(stream keys, tokens), so don't copy it unencrypted to a shared place.
 
 ---
 

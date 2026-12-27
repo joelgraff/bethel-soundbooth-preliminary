@@ -5,15 +5,17 @@ Updated: 2026-12-17 (livestream one-time start now survives shutdown; Christmas 
 
 ## Open items (current; keep this list short and true)
 
-- [ ] **Scheduled start no longer waits for the camera (operator, 2026-12-22; INSTALLED 05:50, 26/26 suites).** `livestream-autostart.sh` starts the stream
+- [x] **Scheduled start no longer waits for the camera (operator, 2026-12-22; INSTALLED 05:50, 26/26 suites).** `livestream-autostart.sh` starts the stream
       at once (weekly and one-time); the 20-min wait, its settings and its "camera never answered" alert are gone. Without
       camera video you get "Camera lost - stream still live" ~2 min in; after 2 h live that still ends the stream (unchanged).
-      New test `livestream-autostart-test.sh`. First real run: Thu 2026-12-24 16:56 (one-time start). The intro video
+      New test `livestream-autostart-test.sh`. First real run OK: Thu 2026-12-24 16:56 (one-time), live until 17:49; Sun 12-27 weekly start
+      also ran (relay up 1 h 28 min, stopped 10:51). **Left:** the intro video
       (`docs/video/`) still says "as soon as the camera answers"; fix at the next re-render.
 - [ ] **Camera wake / standby over the network (operator, 2026-12-22; INSTALLED 06:10, 27/27 suites, wake + standby run on the real camera).** Widget button **Wake camera** / **Standby**,
       `camera-power.py on|standby|status`, automatic wake from 25 min before every scheduled start, and the "Ready" alert now
       reads the camera's power state (it only pinged, so standby looked fine). Details: SYSTEM-STATE "Power over the network".
-      **Watch on 12-24 ~16:32-16:41:** journal `booth-preflight` says "camera is on" and the alert says "✓ Camera on". An
+      **Checked 12-24 and 12-27:** the journal says "camera is on" (16:35 / 09:00) and the alert was sent (16:40 / 09:10); its
+      wording isn't logged, so "✓ Camera on" on the phone is still to confirm. An
       "IR No. 1" label showed right after one wake and was gone ~30 s after the next.
 - [ ] **System analysis 2026-12-21: four fixes INSTALLED ~23:20 (25/25 suites, health 60/0/0); leftovers below.**
       Done: (1) "Board USB not connecting" alert: the 12-20 version would have sent ~24 a day midweek (board off = ~1400 bridge
@@ -24,8 +26,10 @@ Updated: 2026-12-17 (livestream one-time start now survives shutdown; Christmas 
       (`get_status_cached`, pollers only); user `systemd` 15.6% -> 5.7% of a core. (4) Preview frames sent from one read (149
       "Content-Length" crashes since 12-11).
       **Left:** journal holds only ~10 days at 300M (bridge retries = half the lines; ffplay wakes `org.gnome.ScreenSaver` every ~30 s:
-      try `SDL_VIDEO_ALLOW_SCREENSAVER=1`; no back-off on `ffmpeg-capture`); backups (last config archive 2026-07-12, same disk,
-      omits `~/.config/{soundbooth,sway,waybar,freeshow}`). Stale below: `companion`/`testuser` accounts are gone; health finds
+      try `SDL_VIDEO_ALLOW_SCREENSAVER=1`; no back-off on `ffmpeg-capture`); backups:
+      **2026-12-27** `backup-configs.sh` now covers `~/.config/{soundbooth,sway,waybar,freeshow}` + FreeShow's shows/config, private
+      file mode, no partial `.git`; new 15 MB archive, test restore OK. Still on the same disk and run by hand: a NAS copy
+      (`Soundbooth/Backups`) needs the operator's choice, because it holds stream keys and tokens. Stale below: `companion`/`testuser` accounts are gone; health finds
       FreeShow Primary/Stage.
 - [ ] **Sunday 2026-12-20 service: five things found (USB, layout, internet/Facebook; RemoteShow is the item below).**
       1. **Board USB (done, alert added):** PC rebooted 08:25; the 32SX did not enumerate until 08:51:56 (`error -71` x2 on 3-1) and

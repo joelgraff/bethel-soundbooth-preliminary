@@ -9,6 +9,7 @@
 # pre-restore safety snapshot of overlapping paths when possible.
 
 set -euo pipefail
+umask 077   # the safety copies hold stream keys and tokens
 
 DRY_RUN=false
 ARCHIVE=""
@@ -35,12 +36,12 @@ STAGING=$(mktemp -d)
 trap 'rm -rf "$STAGING"' EXIT
 
 log "Extracting archive listing..."
-tar -tzf "$ARCHIVE" | head -50
+tar -tzf "$ARCHIVE" | sed -n '1,50p'   # not head: it closes the pipe, and pipefail would end the script
 echo "..."
 
 if $DRY_RUN; then
     log "DRY RUN — would restore home/* from archive into $HOME"
-    tar -tzf "$ARCHIVE" | grep '^\./home/' | head -100
+    tar -tzf "$ARCHIVE" | grep '^\./home/' | sed -n '1,100p'
     exit 0
 fi
 
@@ -62,10 +63,11 @@ fi
 SAFETY_DIR="${HOME}/soundbooth-project/replicability/backups/pre-restore-$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$SAFETY_DIR"
 log "Safety copies → $SAFETY_DIR"
-for d in bin soundbooth-project patchbay_profile .config/wireplumber .config/pipewire .config/systemd/user; do
+for d in bin soundbooth-project patchbay_profile .config/wireplumber .config/pipewire .config/systemd/user \
+         .config/soundbooth .config/sway .config/waybar .config/freeshow Documents/FreeShow/Config Documents/FreeShow/Shows; do
     if [[ -e "$HOME/$d" ]]; then
         mkdir -p "$SAFETY_DIR/$(dirname "$d")"
-        rsync -a "$HOME/$d" "$SAFETY_DIR/$(dirname "$d")/" 2>/dev/null || true
+        rsync -a --exclude='/soundbooth-project/replicability/backups' "$HOME/$d" "$SAFETY_DIR/$(dirname "$d")/" 2>/dev/null || true
     fi
 done
 
