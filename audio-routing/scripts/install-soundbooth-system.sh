@@ -148,6 +148,7 @@ ENABLE_UNITS=(
     facebook-live-watch.timer        # Page live on Facebook ~15 min after start + Page token check (needs facebook.conf)
     livestream-autostart.timer
     stream-metrics-housekeeping.timer
+    backup-to-nas.timer              # weekly config backup copied to the church NAS (2026-12-27)
     hdmi-preview.service             # GNOME fallback session only (ConditionEnvironment); sway uses hdmi-preview-grim
     hdmi-preview-dp4.service
     hdmi-preview-livestream.service

@@ -659,9 +659,11 @@ before the session exists — nothing may activate `graphical-session.target` it
                           # stale since May 2026 — kept only until the new doc is verified)
 ```
 
-Config backup: `~/bin/soundbooth-backup-configs.sh` (by hand) → `replicability/backups/` on this disk, not in git. Holds scripts, units,
-booth/Sway/Waybar/FreeShow settings, FreeShow's shows; **not** FreeShow media, recordings or git history. **Contains secrets**
-(stream keys, tokens), so don't copy it unencrypted to a shared place.
+Config backup: `backup-to-nas.timer` (Sun 14:00, or after the next boot if missed) → `~/bin/backup-to-nas.sh`: makes an archive with
+`~/bin/soundbooth-backup-configs.sh` in `replicability/backups/` (not in git), copies it to the church NAS (`Soundbooth/Backups/booth-config/`),
+verifies the copy, keeps 8 in each place, phone alert on failure. Holds scripts, units, booth/Sway/Waybar/FreeShow settings, FreeShow's
+shows; **not** FreeShow media, recordings or git history. **Not encrypted (operator's decision, 2026-12-27)** although it holds stream keys
+and tokens: anyone with the NAS login can read them.
 
 ---
 

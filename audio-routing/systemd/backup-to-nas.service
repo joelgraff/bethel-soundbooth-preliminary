@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekly booth config backup, copied to the church NAS
+Documentation=file:///home/soundbooth/soundbooth-project/SYSTEM-STATE.md
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/bin/backup-to-nas.sh
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=20min

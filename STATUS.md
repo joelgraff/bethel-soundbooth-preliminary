@@ -28,8 +28,8 @@ Updated: 2026-12-17 (livestream one-time start now survives shutdown; Christmas 
       **Left:** journal holds only ~10 days at 300M (bridge retries = half the lines; ffplay wakes `org.gnome.ScreenSaver` every ~30 s:
       try `SDL_VIDEO_ALLOW_SCREENSAVER=1`; no back-off on `ffmpeg-capture`); backups:
       **2026-12-27** `backup-configs.sh` now covers `~/.config/{soundbooth,sway,waybar,freeshow}` + FreeShow's shows/config, private
-      file mode, no partial `.git`; new 15 MB archive, test restore OK. Still on the same disk and run by hand: a NAS copy
-      (`Soundbooth/Backups`) needs the operator's choice, because it holds stream keys and tokens. Stale below: `companion`/`testuser` accounts are gone; health finds
+      file mode, no partial `.git`; new 15 MB archive, test restore OK. Weekly NAS copy added the same day: see SYSTEM-STATE
+      "Config backup"; run by hand through the service OK (11:04, checksum verified); first timer run today 14:00. Stale below: `companion`/`testuser` accounts are gone; health finds
       FreeShow Primary/Stage.
 - [ ] **Sunday 2026-12-20 service: five things found (USB, layout, internet/Facebook; RemoteShow is the item below).**
       1. **Board USB (done, alert added):** PC rebooted 08:25; the 32SX did not enumerate until 08:51:56 (`error -71` x2 on 3-1) and

@@ -1,0 +1,10 @@
+[Unit]
+Description=Booth config backup to the church NAS, Sunday after the service
+
+[Timer]
+OnCalendar=Sun 14:00
+# PC off at that time: a missed run is made up after the next boot (small, low priority)
+Persistent=true
+
+[Install]
+WantedBy=timers.target
