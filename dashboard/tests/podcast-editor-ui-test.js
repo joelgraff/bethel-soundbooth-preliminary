@@ -37,6 +37,7 @@ const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css
   await page.addInitScript(() => { let clip = ""; Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => { clip = t; }, readText: async () => clip } }); });
   page.on("pageerror", (e) => { console.log("  page error:", e.message); failed++; });
 
+  let opened = 0;
   let saveDir = "/home/x/Recordings/podcast"; const saved = [];
   const peaks = Array.from({ length: DURATION * 20 }, (_, i) => 0.1 + 0.6 * Math.abs(Math.sin(i / 40)));
   const words = [];
@@ -48,6 +49,11 @@ const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css
   await page.route("http://booth.test/**", async (route) => {
     const url = new URL(route.request().url());
     const p = url.pathname;
+    if (p === "/api/podcast/open-spotify") { opened++; return route.fulfill({ json: { ok: true, result: "opened" } }); }
+    if (p === "/api/podcast/t1/render") {
+      if (route.request().method() === "POST") return route.fulfill({ json: { state: "running" } });
+      return route.fulfill({ json: { state: "running", log: ["measuring"], progress: { fraction: 0.42, label: "Measuring the sermon's loudness", elapsed: 75 } } });
+    }
     if (p === "/api/podcast/settings") {
       if (route.request().method() === "POST") {
         const want = JSON.parse(route.request().postData() || "{}").out_dir;
@@ -210,6 +216,18 @@ const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css
   check("Back to default sends an empty folder", saved[saved.length - 1] === "" && (await txt("#saveto-path")) === "/home/x/Recordings/podcast");
   await click("#saveto-change"); await click("#saveto-cancel");
   check("Cancel closes it without saving", !(await page.isVisible("#saveto-edit")) && saved.length === 2);
+
+  console.log("== Spotify button and the render progress bar");
+  await click("#open-spotify");
+  await page.waitForFunction(() => document.getElementById("open-spotify").disabled === false);
+  check("Open Spotify for Creators calls the launcher", opened === 1);
+  await page.selectOption("#intro", "Nathan Kennedy"); await page.fill("#title", "T");
+  await click("#render");
+  await page.waitForSelector("#bar-pct", { timeout: 8000 });
+  check("progress bar shows percent and elapsed time", (await txt("#bar-pct")).startsWith("42 %") && (await txt("#bar-pct")).includes("1:15"), await txt("#bar-pct"));
+  check("progress bar shows the stage", (await txt("#bar-label")).includes("Measuring the sermon"));
+  check("bar width follows the fraction", (await page.$eval(".bar > i", (e) => e.style.width)) === "42%");
+  check("the technical log is folded away under Details", !(await page.isVisible(".log-wrap .log")));
 
   console.log("== playback can be stopped from the zoom panes");
   const paused = () => page.$eval("#player", (p) => p.paused);

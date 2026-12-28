@@ -84,6 +84,14 @@ check "fade-out to near silence at the very end" 'python3 -I -c "import sys; sys
 check "sidecar JSON records the auto end" '[[ $auto == True ]]'
 check "no partial file left" '[[ -z "$(ls -A "$W/out" | grep partial)" ]]'
 
+# Progress file (the editor's bar): stages in order, fraction rising to ~1, written atomically
+PF="$W/progress.json"; rm -f "$PF"
+"$R" "$W/source.flac" --in 12 --out 40 --intro pastor --start-epoch $START --progress "$PF" -o "$W/out/prog.mp3" >/dev/null 2>&1
+check "progress file written, finishing in the last stage near 1" '[[ "$(num "$PF" "d[\"stage\"]")" == verify ]] && python3 -I -c "import json,sys; f=json.load(open(sys.argv[1]))[\"fraction\"]; sys.exit(not 0.9 <= f <= 1.0)" "$PF"'
+check "progress has a readable label" '[[ -n "$(num "$PF" "d[\"label\"]")" ]]'
+check "no leftover .tmp progress file" '[[ ! -e "$PF.tmp" ]]'
+check "progress does not change the result (mp3 made)" '[[ -s "$W/out/prog.mp3" ]]'
+
 echo
 (( FAILED )) && { echo "$FAILED check(s) failed"; exit 1; }
 echo "all passed"

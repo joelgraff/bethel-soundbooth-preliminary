@@ -41,6 +41,11 @@
   .words span.after { color: var(--text); }
   .words span.mark { background: var(--accent); color: var(--accent-text); }
   .hint { font-size: 12.5px; color: var(--text-faint); }
+  .bar { height: 14px; border-radius: 7px; background: var(--surface-2, rgba(128,128,128,.25)); overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0; background: var(--accent, #f5b800); transition: width .6s linear; }
+  .bar.indet > i { width: 35% !important; animation: slide 1.2s ease-in-out infinite alternate; transition: none; }
+  @keyframes slide { from { margin-left: 0; } to { margin-left: 65%; } }
+  .barlabel { display: flex; justify-content: space-between; font-size: 13px; margin: 6px 0 4px; }
   .copyrow { display: flex; gap: 8px; align-items: flex-start; }
   .copyrow input, .copyrow textarea { flex: 1; min-width: 0; }
   .copyrow .btn { flex: none; }
@@ -173,6 +178,7 @@
         <div class="row">
           <button class="btn btn-primary big" id="render">Make episode MP3</button>
           <span class="hint" id="render-note">About 2 minutes.</span>
+          <button class="btn btn-ghost" id="open-spotify" title="Open Spotify for Creators beside the editor (middle column) for the upload">Open Spotify for Creators</button>
         </div>
         <div class="row" id="saveto">
           <span class="hint">Saves to:</span><span class="path" id="saveto-path">…</span>

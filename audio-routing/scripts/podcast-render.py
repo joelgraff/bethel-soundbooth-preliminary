@@ -81,6 +81,57 @@ def run(cmd, **kw):
     return subprocess.run(cmd, capture_output=True, text=True, preexec_fn=nice, **kw)
 
 
+# ---- progress (for the podcast editor's bar) --------------------------------------------------------
+# --progress FILE: the stage and an overall 0..1 fraction are written to FILE (atomically) as the ffmpeg passes
+# run. Each pass reports its real position through ffmpeg's -progress output; the stage weights below are rough
+# shares of the total time (calibrated 2026-12-27), so the bar is smooth but approximate.
+PROGRESS_FILE = None
+STAGES = {  # name: (start, end, label); measured on a 5 min cut: 2 % / 62 % / 5 % / 22 % / 9 % of the time
+    "check":   (0.00, 0.03, "Checking the audio"),
+    "measure": (0.03, 0.65, "Measuring the sermon's loudness"),
+    "intro":   (0.65, 0.70, "Measuring the intro"),
+    "render":  (0.70, 0.92, "Rendering the MP3"),
+    "verify":  (0.92, 0.99, "Checking the finished file"),
+}
+
+
+def progress(stage, frac=0.0):
+    if not PROGRESS_FILE:
+        return
+    lo, hi, label = STAGES[stage]
+    f = lo + (hi - lo) * max(0.0, min(1.0, frac))
+    try:
+        tmp = PROGRESS_FILE + ".tmp"
+        with open(tmp, "w") as fh:
+            json.dump({"stage": stage, "label": label, "fraction": round(f, 4), "at": time.time()}, fh)
+        os.replace(tmp, PROGRESS_FILE)
+    except OSError:
+        pass
+
+
+def run_progress(cmd, stage, seconds):
+    """Like run(), but reports how far ffmpeg is through `seconds` of output audio as it goes."""
+    if not PROGRESS_FILE or not seconds or cmd[0] != "ffmpeg":
+        return run(cmd)
+    import tempfile
+    with tempfile.TemporaryFile("w+") as err:
+        p = subprocess.Popen([cmd[0], "-progress", "pipe:1", *cmd[1:]], stdout=subprocess.PIPE, stderr=err,
+                             text=True, preexec_fn=nice)
+        last = 0.0
+        for line in p.stdout:
+            if line.startswith("out_time_us=") or line.startswith("out_time_ms="):   # both are microseconds in ffmpeg
+                try:
+                    t = int(line.split("=", 1)[1]) / 1e6
+                except ValueError:
+                    continue
+                if t - last >= 1.0:
+                    last = t
+                    progress(stage, t / seconds)
+        p.wait()
+        err.seek(0)
+        return subprocess.CompletedProcess(cmd, p.returncode, "", err.read())
+
+
 # ---- source facts ---------------------------------------------------------------------------------
 
 def probe_duration(src):
@@ -220,12 +271,12 @@ def resolve_intro(name):
 
 # ---- loudness ---------------------------------------------------------------------------------------
 
-def loudnorm_measure(inputs, chain):
+def loudnorm_measure(inputs, chain, stage="measure", seconds=0):
     """First loudnorm pass; returns the measured values for the second (linear) pass."""
     cmd = ["ffmpeg", "-hide_banner", "-nostats", *inputs,
            "-af", f"{chain + ',' if chain else ''}loudnorm=I={TARGET_I}:TP={TARGET_TP}:LRA={TARGET_LRA}:print_format=json",
            "-f", "null", "-"]
-    r = run(cmd)
+    r = run_progress(cmd, stage, seconds)
     m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", r.stderr)
     if r.returncode or not m:
         die(f"loudness measurement failed: {r.stderr.strip()[-400:]}")
@@ -239,9 +290,9 @@ def loudnorm_apply(meas):
             f":offset={meas['target_offset']}:linear=true")
 
 
-def measure_result(path):
-    r = run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path),
-             "-af", "ebur128=peak=true:framelog=quiet", "-f", "null", "-"])
+def measure_result(path, seconds=0):
+    r = run_progress(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path),
+                      "-af", "ebur128=peak=true:framelog=quiet", "-f", "null", "-"], "verify", seconds)
     tail = r.stderr[r.stderr.rfind("Summary:"):]
     get = lambda k: (re.search(rf"{k}:\s+(-?[\d.]+)", tail) or [None, "nan"])[1]
     return {"integrated_lufs": float(get("I")), "lra_lu": float(get("LRA")), "true_peak_dbtp": float(get("Peak"))}
@@ -263,6 +314,7 @@ def main():
                                                          "next to the MP3 to paste into Spotify for Creators)")
     ap.add_argument("--start-epoch", type=float, help="wall-clock start of the source (for @ times)")
     ap.add_argument("-o", "--output", help="MP3 path (default ~/Recordings/podcast/<date>/<date> sermon.mp3)")
+    ap.add_argument("--progress", metavar="FILE", help="write the stage and an overall 0..1 fraction to FILE as it runs")
     ap.add_argument("--list-intros", action="store_true")
     ap.add_argument("--dry-run", action="store_true", help="resolve times and print the plan, render nothing")
     a = ap.parse_args()
@@ -282,6 +334,9 @@ def main():
     if shutil.which("ffmpeg") is None:
         die("ffmpeg not found")
 
+    global PROGRESS_FILE
+    PROGRESS_FILE = a.progress
+    progress("check", 0)
     t0 = time.time()
     intro = resolve_intro(a.intro)
     duration = probe_duration(a.source)
@@ -328,11 +383,13 @@ def main():
             log(f"  {name}: one channel is polarity-inverted (silent in mono) -> flipping it back")
     s_chain = (FLIP_R + "," if sermon_flip else "") + LEVELLER
     i_chain = FLIP_R if intro_flip else ""
+    progress("measure", 0)
     log("measuring sermon loudness (pass 1)...")
-    sm = loudnorm_measure([*sermon_in, "-map", "0:a:0"], s_chain)
+    sm = loudnorm_measure([*sermon_in, "-map", "0:a:0"], s_chain, "measure", length)
     log(f"  after levelling: {sm['input_i']} LUFS, LRA {sm['input_lra']}, peak {sm['input_tp']} dBTP")
     log("measuring intro loudness...")
-    im = loudnorm_measure(["-i", str(intro), "-map", "0:a:0"], i_chain)
+    progress("intro", 0)
+    im = loudnorm_measure(["-i", str(intro), "-map", "0:a:0"], i_chain, "intro", probe_duration(str(intro)))
     log(f"  intro: {im['input_i']} LUFS, peak {im['input_tp']} dBTP")
 
     fmt_ = "aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo"
@@ -345,17 +402,19 @@ def main():
     meta = (["-metadata", f"title={a.title}"] if a.title else []) + \
         (["-metadata", f"comment={a.description}"] if a.description else [])
     log("rendering (pass 2)...")
-    r = run(["ffmpeg", "-hide_banner", "-nostats", "-y", "-i", str(intro), *sermon_in,
+    progress("render", 0)
+    r = run_progress(["ffmpeg", "-hide_banner", "-nostats", "-y", "-i", str(intro), *sermon_in,
              "-filter_complex", graph, "-map", "[out]", "-c:a", "libmp3lame", "-b:a", "128k",
              "-ar", "44100", "-ac", "2", "-id3v2_version", "3", *meta,
-             "-metadata", f"date={date}", str(tmp)])
+             "-metadata", f"date={date}", str(tmp)], "render", probe_duration(str(intro)) + a.gap + length)
     if r.returncode:
         tmp.unlink(missing_ok=True)
         die(f"render failed: {r.stderr.strip()[-600:]}", 1)
     os.replace(tmp, out)
 
-    result = measure_result(out)
     total = probe_duration(str(out))
+    progress("verify", 0)
+    result = measure_result(out, total)
     log(f"done: {fmt(total)}, {result['integrated_lufs']} LUFS, LRA {result['lra_lu']}, "
         f"peak {result['true_peak_dbtp']} dBTP, {out.stat().st_size / 1e6:.1f} MB, {time.time() - t0:.0f} s")
     sidecar = {
@@ -371,6 +430,7 @@ def main():
         "result": {**result, "duration": round(total, 3), "bytes": out.stat().st_size},
         "rendered_at": datetime.now().isoformat(timespec="seconds"),
     }
+    progress("verify", 1)
     out.with_suffix(".json").write_text(json.dumps(sidecar, indent=2) + "\n")
     if a.title or a.description:
         out.with_suffix(".txt").write_text("\n\n".join(x for x in (a.title, a.description) if x) + "\n")

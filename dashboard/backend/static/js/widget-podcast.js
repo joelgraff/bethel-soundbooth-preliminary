@@ -503,6 +503,12 @@
       editSaveTo(false); showToast(dir ? "Episodes will be saved there." : "Back to the default folder.");
     } catch (e) { saveToMsg(e.message); }
   }
+  $("open-spotify").addEventListener("click", async () => {
+    const b = $("open-spotify"); b.disabled = true;
+    try { const r = await apiFetch("/api/podcast/open-spotify", { method: "POST", body: "{}" }); showToast(r.result === "opened" ? "Spotify for Creators opened in the middle column." : "Spotify for Creators raised."); }
+    catch (e) { showToast(`Could not open it: ${e.message}`); }
+    b.disabled = false;
+  });
   $("saveto-change").addEventListener("click", () => editSaveTo(true));
   $("saveto-cancel").addEventListener("click", () => editSaveTo(false));
   $("saveto-save").addEventListener("click", () => setSaveTo($("saveto-input").value.trim()));
@@ -559,7 +565,10 @@
     btn.textContent = st.state === "running" ? "Making the episode…" : ep ? "Make it again (replaces the file)" : "Make episode MP3";
     let html = "";
     if (st.state === "running") {
-      html += `<div class="log">${esc((st.log || []).join("\n") || "starting…")}</div>`;
+      const pr = st.progress, pct = pr ? Math.min(99, Math.round(pr.fraction * 100)) : 0;
+      html += `<div class="barlabel"><span id="bar-label">${esc(pr ? pr.label : "Starting…")}</span><span id="bar-pct">${pr ? pct + " %" : ""}${pr && pr.elapsed ? " · " + fmt(pr.elapsed, 0) : ""}</span></div>
+        <div class="bar${pr ? "" : " indet"}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+        <details class="log-wrap"><summary class="hint">Details</summary><div class="log">${esc((st.log || []).join("\n") || "starting…")}</div></details>`;
     } else if (st.state === "failed" || st.state === "live" || st.state === "unknown") {
       const msg = st.state === "live" ? "The livestream is on: make the episode after the service."
         : st.state === "unknown" ? "The last attempt was interrupted. Try again." : "Making the episode failed.";

@@ -535,6 +535,11 @@ def api_podcast_settings_set(body: dict, _: None = Depends(require_session)):
     return _podcast_call(podcast_mod.set_settings, body)
 
 
+@app.post("/api/podcast/open-spotify")
+def api_podcast_open_spotify(_: None = Depends(require_session)):
+    return _podcast_call(podcast_mod.open_creators)
+
+
 @app.get("/api/podcast/intros/{name}/audio")
 def api_podcast_intro_audio(name: str, _: None = Depends(require_session)):
     return FileResponse(_podcast_call(podcast_mod.intro_file, name))

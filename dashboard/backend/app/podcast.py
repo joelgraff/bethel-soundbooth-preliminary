@@ -151,6 +151,23 @@ def set_settings(body: dict) -> dict:
     return get_settings()
 
 
+OPEN_CREATORS_CMD = os.environ.get("PODCAST_OPEN_CREATORS_CMD", str(HOME / "bin/start-spotify-creators.sh"))
+
+
+def open_creators() -> dict:
+    """Open (or raise) the Spotify for Creators window beside the editor. Returns when it is on screen."""
+    if not Path(OPEN_CREATORS_CMD).is_file():
+        raise PodcastError("start-spotify-creators.sh is not installed in ~/bin")
+    try:
+        r = subprocess.run([OPEN_CREATORS_CMD], capture_output=True, text=True, timeout=30,
+                           stdin=subprocess.DEVNULL, start_new_session=True)
+    except subprocess.TimeoutExpired as e:
+        raise PodcastError("the window did not open in time") from e
+    if r.returncode != 0:
+        raise PodcastError((r.stderr or r.stdout or "could not open the window").strip()[-200:])
+    return {"ok": True, "result": (r.stdout or "").strip()}
+
+
 def list_recordings():
     items = []
     if PREP_ROOT.is_dir():
@@ -244,11 +261,20 @@ def _state_file(prep_id: str) -> Path:
     return PREP_ROOT / prep_id / "render.json"
 
 
+def _progress(prep_id: str, started: float):
+    """{"fraction", "label", "elapsed"} from the render script's progress file (None until it writes the first one)."""
+    p = _read(PREP_ROOT / prep_id / "render-progress.json")
+    if not isinstance(p, dict) or "fraction" not in p:
+        return None
+    return {"fraction": p["fraction"], "label": p.get("label", ""), "elapsed": round(time.time() - started, 1)}
+
+
 def render_state(prep_id: str):
     with _render_lock:
         if _render.get("id") == prep_id and _render["proc"].poll() is None:
             log = _tail(PREP_ROOT / prep_id / "render.log")
-            return {"state": "running", "started": _render["started"], "log": log}
+            return {"state": "running", "started": _render["started"], "log": log,
+                    "progress": _progress(prep_id, _render["started"])}
     st = _read(_state_file(prep_id))
     if st and st.get("state") == "running":
         # Started by an earlier dashboard process: still going?
@@ -325,7 +351,7 @@ def start_render(prep_id: str, body: dict):
     title = str(body.get("title") or "").strip()[:200]
     desc = str(body.get("description") or "").strip()[:4000]
     cmd = [RENDER_CMD, src, "--in", f"{t_in:.2f}", "--out", f"{t_out:.2f}", "--intro", str(intro_file(intro)),
-           "--fade-in", f"{fade_in:g}", "--fade-out", f"{fade_out:g}", "--title", title, "--description", desc]
+           "--progress", str(d / "render-progress.json"), "--fade-in", f"{fade_in:g}", "--fade-out", f"{fade_out:g}", "--title", title, "--description", desc]
     if data.get("source_start_epoch"):
         cmd += ["--start-epoch", str(data["source_start_epoch"])]
     if data.get("date"):
@@ -334,6 +360,7 @@ def start_render(prep_id: str, body: dict):
         if _render and _render["proc"].poll() is None:
             raise PodcastError("another episode is rendering; wait for it to finish")
         rerender = _state_file(prep_id).exists()
+        (d / "render-progress.json").unlink(missing_ok=True)
         log = open(d / "render.log", "w")
         proc = subprocess.Popen(["nice", "-n", "10", *cmd], stdout=log, stderr=subprocess.STDOUT,
                                 stdin=subprocess.DEVNULL, start_new_session=True)
